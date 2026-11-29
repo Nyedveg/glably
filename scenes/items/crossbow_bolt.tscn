@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="2"]
+
+[sub_resource type="BoxMesh" id="Shaft"]
+material = ExtResource("1")
+size = Vector3(0.04, 0.04, 0.5)
+
+[sub_resource type="PrismMesh" id="Head"]
+material = ExtResource("2")
+size = Vector3(0.1, 0.16, 0.06)
+
+[node name="CrossbowBolt" type="Node3D"]
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Shaft")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.32)
+cast_shadow = 0
+mesh = SubResource("Head")

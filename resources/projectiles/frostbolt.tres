@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/projectile_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/frostbolt.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+damage = 22.0
+damage_type = 6
+speed = 42.0
+radius = 0.16
+lifetime = 3.0
+model = ExtResource("2")

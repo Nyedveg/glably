@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/leaf.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="2"]
+
+[sub_resource type="PrismMesh" id="Leaf"]
+material = ExtResource("1")
+size = Vector3(0.16, 0.22, 0.05)
+
+[sub_resource type="BoxMesh" id="Stem"]
+material = ExtResource("2")
+size = Vector3(0.03, 0.1, 0.03)
+
+[node name="LeafPin" type="Node3D"]
+
+[node name="Leaf" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("Leaf")
+
+[node name="Stem" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+cast_shadow = 0
+mesh = SubResource("Stem")

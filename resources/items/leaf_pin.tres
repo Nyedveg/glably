@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/leaf_pin.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+
+[sub_resource type="Resource" id="line_bonuses_values"]
+script = ExtResource("values")
+dexterity = 4.4
+
+[sub_resource type="Resource" id="line_bonuses"]
+script = ExtResource("b")
+attributes = SubResource("line_bonuses_values")
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("b")
+move_speed = 0.088
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("b")
+jump_height = 0.11
+
+[resource]
+script = ExtResource("1")
+id = &"leaf_pin"
+display_name = "Leaf Pin"
+description = "Catches the wind."
+kind = 0
+grid_size = Vector2i(1, 1)
+model = ExtResource("2")
+icon_rotation = Vector3(0, 0, 0)
+bonuses = SubResource("line_bonuses")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")

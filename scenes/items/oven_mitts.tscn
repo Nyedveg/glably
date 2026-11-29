@@ -1,0 +1,39 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/cloth.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/ember.tres" id="2"]
+
+[sub_resource type="SphereMesh" id="Palm"]
+material = ExtResource("1")
+radius = 0.21
+height = 0.38
+radial_segments = 6
+rings = 3
+
+[sub_resource type="SphereMesh" id="Thumb"]
+material = ExtResource("1")
+radius = 0.08
+height = 0.16
+radial_segments = 6
+rings = 3
+
+[sub_resource type="BoxMesh" id="Patch"]
+material = ExtResource("2")
+size = Vector3(0.18, 0.18, 0.04)
+
+[node name="OvenMitt" type="Node3D"]
+
+[node name="Palm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Palm")
+
+[node name="Thumb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.02, -0.05)
+cast_shadow = 0
+mesh = SubResource("Thumb")
+
+[node name="Patch" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.19)
+cast_shadow = 0
+mesh = SubResource("Patch")

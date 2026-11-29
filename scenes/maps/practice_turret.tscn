@@ -1,0 +1,84 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/practice_turret.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/projectiles/turret_bolt.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/rock.tres" id="3"]
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/components/stats.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/components/damage_numbers.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/audio/hit_sounds.gd" id="hit_sounds"]
+[ext_resource type="Script" path="res://scripts/attributes/xp_reward.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/status/statuses.gd" id="statuses"]
+[ext_resource type="Script" path="res://scripts/loot/loot_dropper.gd" id="dropper"]
+[ext_resource type="Resource" path="res://resources/loot/turret_loot.tres" id="loot"]
+
+[sub_resource type="CylinderMesh" id="base"]
+material = ExtResource("3")
+top_radius = 0.35
+bottom_radius = 0.5
+height = 0.8
+radial_segments = 7
+rings = 1
+
+[sub_resource type="BoxMesh" id="barrel"]
+material = ExtResource("4")
+size = Vector3(0.3, 0.3, 0.9)
+
+[sub_resource type="CylinderShape3D" id="shape"]
+height = 1.2
+radius = 0.45
+
+[node name="PracticeTurret" type="StaticBody3D"]
+collision_layer = 9
+collision_mask = 0
+script = ExtResource("1")
+projectile = ExtResource("2")
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("5")
+team = &"enemies"
+max_health = 120.0
+health_regen = 0.0
+gloop_regen = 0.0
+
+[node name="Statuses" type="Node" parent="." node_paths=PackedStringArray("stats")]
+script = ExtResource("statuses")
+stats = NodePath("../Stats")
+
+[node name="DamageNumbers" type="Node" parent="."]
+script = ExtResource("6")
+
+[node name="HitSounds" type="Node" parent="."]
+script = ExtResource("hit_sounds")
+
+[node name="XpReward" type="Node" parent="."]
+script = ExtResource("7")
+amount = 60.0
+
+[node name="LootDropper" type="Node" parent="."]
+script = ExtResource("dropper")
+table = ExtResource("loot")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+mesh = SubResource("base")
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="Barrel" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.15)
+mesh = SubResource("barrel")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("shape")
+
+[node name="Label" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+pixel_size = 0.02
+billboard = 1
+texture_filter = 0
+text = "Practice turret"
+font_size = 28
+outline_size = 8

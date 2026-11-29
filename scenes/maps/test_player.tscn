@@ -1,0 +1,31 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1"]
+[ext_resource type="Resource" path="res://resources/classes/knight.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/input/post_input_source.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/maps/auto_trader.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="5"]
+[ext_resource type="Resource" path="res://resources/qualities/b.tres" id="6"]
+[ext_resource type="Resource" path="res://resources/items/stump_and_axe.tres" id="7"]
+[ext_resource type="Resource" path="res://resources/items/bark_vest.tres" id="8"]
+[ext_resource type="Resource" path="res://resources/items/brass_bell.tres" id="9"]
+[ext_resource type="Resource" path="res://resources/items/glow_bead.tres" id="10"]
+[ext_resource type="Resource" path="res://resources/items/frying_pan.tres" id="11"]
+[ext_resource type="Resource" path="res://resources/items/leaf_pin.tres" id="12"]
+
+[node name="TestPlayer" node_paths=PackedStringArray("input_source") instance=ExtResource("1")]
+input_source = NodePath("PostInputSource")
+character_class = ExtResource("2")
+username = "Pudding"
+is_remote = true
+
+[node name="PostInputSource" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("3")
+player = NodePath("..")
+
+[node name="AutoTrader" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("4")
+player = NodePath("..")
+worn = Array[ExtResource("5")]([ExtResource("7"), ExtResource("8"), ExtResource("9")])
+goods = Array[ExtResource("5")]([ExtResource("10"), ExtResource("11"), ExtResource("12")])
+quality = ExtResource("6")

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/paper_boat.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
+
+[sub_resource type="Resource" id="line_bonuses"]
+script = ExtResource("b")
+max_armor = 15.0
+gloop_regen = 0.4
+
+[sub_resource type="Resource" id="line_secondary_values"]
+script = ExtResource("values")
+elasticity = 5.0
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("b")
+attributes = SubResource("line_secondary_values")
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("b")
+max_gloop = 25.0
+
+[resource]
+script = ExtResource("1")
+id = &"paper_boat"
+display_name = "Paper Boat"
+description = "Once a letter."
+kind = 1
+grid_size = Vector2i(2, 2)
+model = ExtResource("2")
+icon_rotation = Vector3(20, 30, 0)
+bonuses = SubResource("line_bonuses")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")

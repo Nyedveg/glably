@@ -1,0 +1,52 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/leaf.tres" id="3"]
+
+[sub_resource type="BoxMesh" id="Front"]
+material = ExtResource("1")
+size = Vector3(0.56, 0.6, 0.18)
+
+[sub_resource type="BoxMesh" id="ShoulderLeft"]
+material = ExtResource("1")
+size = Vector3(0.16, 0.16, 0.2)
+
+[sub_resource type="BoxMesh" id="ShoulderRight"]
+material = ExtResource("1")
+size = Vector3(0.16, 0.16, 0.2)
+
+[sub_resource type="BoxMesh" id="Belt"]
+material = ExtResource("2")
+size = Vector3(0.6, 0.1, 0.22)
+
+[sub_resource type="PrismMesh" id="Leaf"]
+material = ExtResource("3")
+size = Vector3(0.16, 0.2, 0.05)
+
+[node name="BarkVest" type="Node3D"]
+
+[node name="Front" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+mesh = SubResource("Front")
+
+[node name="ShoulderLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0.66, 0)
+cast_shadow = 0
+mesh = SubResource("ShoulderLeft")
+
+[node name="ShoulderRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.66, 0)
+cast_shadow = 0
+mesh = SubResource("ShoulderRight")
+
+[node name="Belt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("Belt")
+
+[node name="Leaf" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.42, 0.1)
+cast_shadow = 0
+mesh = SubResource("Leaf")

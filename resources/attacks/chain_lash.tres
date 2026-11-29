@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/projectiles/chain_hook.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="3"]
+[ext_resource type="Resource" path="res://resources/sounds/swing.tres" id="sound"]
+
+[sub_resource type="Resource" id="sub1"]
+script = ExtResource("3")
+might = 0.2
+
+[resource]
+script = ExtResource("1")
+display_name = "Chain lash"
+active = 0.0
+projectile = ExtResource("2")
+windup = 0.15
+recovery = 0.35
+motion = &"throw"
+scaling = SubResource("sub1")
+sound = ExtResource("sound")

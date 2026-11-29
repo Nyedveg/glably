@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/projectiles/poison_flask.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/sounds/swing.tres" id="sound"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Poison flask"
+windup = 0.15
+active = 0.0
+recovery = 0.3
+motion = &"throw"
+projectile = ExtResource("2")
+sound = ExtResource("sound")

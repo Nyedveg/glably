@@ -1,0 +1,41 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/paper.tres" id="1"]
+
+[sub_resource type="CylinderMesh" id="Hull"]
+material = ExtResource("1")
+top_radius = 0.62
+bottom_radius = 0.36
+height = 0.22
+radial_segments = 4
+rings = 1
+
+[sub_resource type="PrismMesh" id="Sail"]
+material = ExtResource("1")
+size = Vector3(0.5, 0.42, 0.14)
+
+[sub_resource type="PrismMesh" id="Bow"]
+material = ExtResource("1")
+size = Vector3(0.26, 0.16, 0.2)
+
+[node name="PaperBoat" type="Node3D"]
+
+[node name="Hull" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.58336, 0, 0.58336, 0, 1, 0, -0.38891, 0, 0.38891, 0, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("Hull")
+
+[node name="Sail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
+cast_shadow = 0
+mesh = SubResource("Sail")
+
+[node name="BowLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.37, 0.28, 0)
+cast_shadow = 0
+mesh = SubResource("Bow")
+
+[node name="BowRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.37, 0.28, 0)
+cast_shadow = 0
+mesh = SubResource("Bow")

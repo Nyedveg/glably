@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="SpecialData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/special_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/quiver.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/casting/spell.gd" id="5"]
+[ext_resource type="Resource" path="res://resources/spells/load_arrow.tres" id="6"]
+[ext_resource type="Script" path="res://scripts/items/effects/ammo_effect.gd" id="7"]
+
+[sub_resource type="Resource" id="sub3"]
+script = ExtResource("7")
+ammo = 1
+factor = 1.15
+description = "Bows and crossbows deal 15% more damage."
+
+[sub_resource type="Resource" id="line_secondary_values"]
+script = ExtResource("3")
+dexterity = 9.0
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("4")
+attributes = SubResource("line_secondary_values")
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("4")
+critical_chance = 0.075
+
+[resource]
+script = ExtResource("1")
+id = &"quiver"
+display_name = "Quiver"
+description = "Never counts down."
+kind = 4
+grid_size = Vector2i(1, 1)
+classes = Array[StringName]([&"marksman"])
+model = ExtResource("2")
+moves = Array[ExtResource("5")]([ExtResource("6")])
+effect = SubResource("sub3")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")

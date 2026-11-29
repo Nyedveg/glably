@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ChipSound" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/chip_sound.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+wave = 1
+frequency = 180.0
+frequency_end = 60.0
+sustain = 0.012
+decay = 0.08
+punch = 1.3
+volume_db = -4.0

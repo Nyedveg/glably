@@ -1,0 +1,38 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/leaf.tres" id="3"]
+
+[sub_resource type="BoxMesh" id="Shaft"]
+material = ExtResource("1")
+size = Vector3(0.025, 0.025, 0.5)
+
+[sub_resource type="CylinderMesh" id="Tip"]
+material = ExtResource("2")
+top_radius = 0
+bottom_radius = 0.035
+height = 0.1
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="Feather"]
+material = ExtResource("3")
+size = Vector3(0.09, 0.012, 0.12)
+
+[node name="Arrow" type="Node3D"]
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Shaft")
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.3)
+cast_shadow = 0
+mesh = SubResource("Tip")
+
+[node name="Feather" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.2)
+cast_shadow = 0
+mesh = SubResource("Feather")

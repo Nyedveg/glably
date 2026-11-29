@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StrideAction" format=3]
+
+[ext_resource type="Script" path="res://scripts/actions/stride_action.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="2"]
+
+[sub_resource type="Resource" id="sub1"]
+script = ExtResource("2")
+move_speed = 0.12
+
+[resource]
+script = ExtResource("1")
+display_name = "Long stride"
+description = "Faster, slides far, keeps speed in slide jumps."
+gloop_cost = 0.0
+bonuses = SubResource("sub1")

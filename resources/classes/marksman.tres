@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="CharacterClass" format=3]
+
+[ext_resource type="Script" path="res://scripts/classes/character_class.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/items/twig_bow.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/classes/starting_item.gd" id="3"]
+[ext_resource type="Resource" path="res://resources/items/quiver.tres" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/player/bodies/cone.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="6"]
+[ext_resource type="Resource" path="res://resources/actions/stride.tres" id="7"]
+
+[sub_resource type="Resource" id="sub1"]
+script = ExtResource("3")
+item = ExtResource("2")
+slot = 5
+
+[sub_resource type="Resource" id="sub2"]
+script = ExtResource("3")
+item = ExtResource("4")
+slot = 7
+
+[sub_resource type="Resource" id="sub3"]
+script = ExtResource("6")
+hardness = 16.0
+viscosity = 14.0
+dexterity = 50.0
+might = 12.0
+luck = 24.0
+elasticity = 44.0
+
+[resource]
+script = ExtResource("1")
+id = &"marksman"
+display_name = "Marksman"
+description = "Shoots on the move."
+starting_items = Array[ExtResource("3")]([SubResource("sub1"), SubResource("sub2")])
+body = ExtResource("5")
+hat_height = 1.0
+accessory_points = Array[Vector3]([Vector3(-0.22, 0.2, 0.08), Vector3(0.22, 0.2, 0.08), Vector3(0, 0.36, -0.14)])
+accessory_room = 0.05
+accessory_scale = 0.85
+max_attributes = SubResource("sub3")
+action = ExtResource("7")

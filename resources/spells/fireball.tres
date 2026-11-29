@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PrimeAttackSpell" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/casting/prime_attack_spell.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/attacks/fireball_throw.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+attack = ExtResource("2")
+display_name = "Fireball"
+icon = &"fire"
+gloop_cost = 25.0
+command = Array[StringName]([&"move_left", &"move_right", &"move_left"])

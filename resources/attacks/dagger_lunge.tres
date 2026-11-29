@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Lunge"
+damage = 7.6923
+gloop_cost = 10.0
+windup = 0.1
+active = 0.2
+recovery = 0.3
+reach = 1.1
+radius = 0.8
+lunge_speed = 18.0
+lunge_time = 0.14
+motion = &"stab"
+scaling_share = 2.0

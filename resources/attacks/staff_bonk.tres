@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Bonk"
+damage = 2.9851
+scaling_share = 0.0
+windup = 0.16
+active = 0.12
+recovery = 0.32
+reach = 1.2
+radius = 0.9
+motion = &"swing"

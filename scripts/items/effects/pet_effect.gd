@@ -1,0 +1,159 @@
+class_name PetEffect
+extends MinionEffect
+## A pet: one buddy that stays beside its wearer and attacks what comes near. Its own rate times the
+## wearer's attack speed (so Dexterity) says how often; now and then, more often with more Viscosity,
+## it uses its special attack instead. Both grow with the tier and with the wearer's attributes, and
+## can be critical hits. While the wearer is down it does nothing.
+
+@export_group("Pet")
+## Normal attacks per second, before the wearer's attack speed.
+@export var attack_rate: float = 1.0
+## Where it waits: this far to the right of the wearer and this far ahead (behind if negative).
+@export var follow_offset: Vector2 = Vector2(0.8, -0.9)
+## Names of its two attacks, for the card.
+@export var attack_name: String = ""
+@export var special_name: String = ""
+## Pull towards its place, and how fast its swing dies down. Below twice the root of the pull it swings
+## past its place a little before it settles.
+@export var spring: float = 100.0
+@export var damping: float = 12.0
+## Ground beside the wearer counts if it is at most this far above or below the wearer's feet.
+@export var step_height: float = 0.7
+## While the wearer is in the air, it floats beside the wearer at least this high above the feet.
+@export var air_height: float = 0.4
+
+@export_group("Special")
+@export var special_damage: float = 10.0
+@export var special_type: DamageType.Kind = DamageType.Kind.PHYSICAL
+## Damage added per point of each attribute. Empty for none.
+@export var special_scaling: AttributeValues
+## Metres around the target that are hit too. 0 for the target alone.
+@export var special_radius: float = 0.0
+## Speed it throws what it hits with. 0 for none.
+@export var special_knockback: float = 0.0
+## Chance per point of Viscosity, before the curve: 0.005 makes 50% at 200 points.
+@export var special_per_point: float = 0.005
+
+## Returned when there is no ground to stand on.
+const NO_GROUND: Vector3 = Vector3(INF, INF, INF)
+
+## Whether its last attack was the special one, for looks.
+var last_was_special: bool = false
+## How fast it moves now, in metres per second.
+var velocity: Vector3 = Vector3.ZERO
+
+var _random: RandomNumberGenerator = RandomNumberGenerator.new()
+
+
+func enter(new_player: Player, new_item: ItemInstance, new_quality: ItemQuality) -> void:
+	count = 1
+	super(new_player, new_item, new_quality)
+	# Every pet rolls its own way, the same on every machine.
+	_random.seed = hash([player.stats.random_seed, item.uid if item != null else 0])
+
+
+func reset() -> void:
+	velocity = Vector3.ZERO
+	super()
+
+
+func step(frame: InputFrame, delta: float) -> void:
+	interval = 1.0 / maxf(attack_rate * player.stats.total_attack_speed(), 0.01)
+	super(frame, delta)
+
+
+## Its attacks are on the card in parts of their own (see [ItemCard]); this says the rest.
+func describe(_for_quality: ItemQuality, _attributes: AttributeValues) -> PackedStringArray:
+	return PackedStringArray() if description.is_empty() else PackedStringArray([description])
+
+
+## Normal attacks per second, with the wearer's attack speed.
+func attacks_per_second() -> float:
+	return attack_rate * player.stats.total_attack_speed() if player != null else attack_rate
+
+
+## Share of attacks that are the special one. [param attributes] may be null.
+func special_chance(attributes: AttributeValues) -> float:
+	var viscosity: float = attributes.get_value(AttributeValues.Kind.VISCOSITY) if attributes != null else 0.0
+	return Stats.soft(viscosity * special_per_point, 1.0)
+
+
+## Returns the damage of the special attack. [param attributes] may be null.
+func special_damage_for(for_quality: ItemQuality, attributes: AttributeValues) -> float:
+	var extra: float = special_scaling.dot(attributes) if special_scaling != null and attributes != null else 0.0
+	return (special_damage + extra) * for_quality.multiplier
+
+
+## Pulled towards its place like on a spring, so it swings past a little when the wearer stops.
+func _follow(index: int, delta: float) -> void:
+	var place: Vector3 = _place_of(index)
+	if positions[index].distance_to(place) > MAX_DISTANCE:
+		positions[index] = place
+		velocity = Vector3.ZERO
+		return
+	velocity += ((place - positions[index]) * spring - velocity * damping) * delta
+	positions[index] += velocity * delta
+
+
+## On the ground: on the first ground beside or behind the wearer that can be stood on, else at the
+## wearer's feet. In the air: floating beside the wearer.
+func _place_of(_index: int) -> Vector3:
+	var feet: Vector3 = player.global_position
+	var ahead: Vector3 = Vector3(player.movement.motor.facing.x, 0.0, player.movement.motor.facing.y)
+	var right: Vector3 = ahead.cross(Vector3.UP)
+	var side: Vector3 = right * follow_offset.x + ahead * follow_offset.y
+	if not player.movement.motor.on_floor:
+		return feet + side + Vector3.UP * maxf(height, air_height)
+	var behind: Vector3 = ahead * follow_offset.y
+	var spots: Array[Vector3] = [side, side - right * follow_offset.x * 2.0, behind, right * follow_offset.x, -right * follow_offset.x]
+	for spot: Vector3 in spots:
+		var ground: Vector3 = _ground_at(feet, feet + spot)
+		if ground != NO_GROUND:
+			return ground + Vector3.UP * height
+	return feet + behind.limit_length(0.35) + Vector3.UP * height
+
+
+## Ground at a spot that the wearer could step to, or [constant NO_GROUND].
+func _ground_at(feet: Vector3, spot: Vector3) -> Vector3:
+	var space: PhysicsDirectSpaceState3D = player.get_world_3d().direct_space_state
+	var waist: Vector3 = Vector3.UP * 0.4
+	# Not behind a wall.
+	if not space.intersect_ray(PhysicsRayQueryParameters3D.create(feet + waist, spot + waist, HitQuery.WORLD_MASK)).is_empty():
+		return NO_GROUND
+	var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(spot + Vector3.UP * step_height, spot + Vector3.DOWN * step_height, HitQuery.WORLD_MASK))
+	if hit.is_empty() or (hit["normal"] as Vector3).y < 0.6:
+		return NO_GROUND
+	return hit["position"]
+
+
+func _strike(index: int) -> bool:
+	var target: Node3D = _find_target(positions[index])
+	if target == null:
+		return false
+	var attributes: AttributeValues = player.attributes.total
+	var factor: float = player.combat.roll_critical()
+	last_was_special = _random.randf() < special_chance(attributes)
+	if last_was_special:
+		var center: Vector3 = HitQuery.center_of(target)
+		for victim: Node3D in _special_victims(target, center):
+			var hit: Hit = Hit.make(special_damage_for(quality, attributes) * factor, special_type, positions[index], player, factor > 1.0)
+			Stats.find_in(victim).take_hit(hit)
+			if special_knockback > 0.0:
+				var away: Vector3 = HitQuery.center_of(victim) - positions[index]
+				away.y = 0.0
+				Knockback.push(victim, away.normalized() * special_knockback + Vector3.UP * special_knockback * 0.45)
+	else:
+		Stats.find_in(target).take_hit(Hit.make(damage_for(quality, attributes) * factor, damage_type, positions[index], player, factor > 1.0))
+	struck.emit(index, HitQuery.center_of(target))
+	return true
+
+
+func _special_victims(target: Node3D, center: Vector3) -> Array[Node3D]:
+	var victims: Array[Node3D] = [target]
+	if special_radius <= 0.0:
+		return victims
+	for body: Node3D in HitQuery.find(player.get_world_3d(), center, special_radius, center, [player.get_rid()]):
+		var stats: Stats = Stats.find_in(body)
+		if body != target and not stats.is_dead() and not stats.is_ally(player.stats.team):
+			victims.append(body)
+	return victims

@@ -1,0 +1,481 @@
+class_name ItemCard
+extends RefCounted
+## Everything the card of an item says, as seen by a player: what it is, what it gives, and what would
+## change if it was worn. Only reads. [ItemCardView] draws it.
+
+
+## One value.
+class Row extends RefCounted:
+	var icon: StringName = &""
+	var label: String = ""
+	var value: String = ""
+	## How the value came about, e.g. "14 + 8".
+	var note: String = ""
+	## Difference to what is worn now, without a sign. Empty for none.
+	var change: String = ""
+	## 1 if the change is for the better, -1 for the worse.
+	var direction: int = 0
+
+
+## What a button does.
+class Move extends RefCounted:
+	var buttons: Array[StringName] = []
+	var title: String = ""
+	var icon: StringName = &""
+	var value: String = ""
+	var gloop: float = 0.0
+	## Tier of the scroll it comes from. Null if it is the item's own.
+	var tier: ItemQuality
+
+
+## A part of the card with a title of its own, like one attack of a pet.
+class Section extends RefCounted:
+	var title: String = ""
+	var rows: Array[Row] = []
+
+
+## One bonus of a set.
+class SetLine extends RefCounted:
+	var pieces: int = 0
+	var text: String = ""
+	var is_active: bool = false
+
+
+const KIND_NAMES: Dictionary[ItemData.Kind, String] = {
+	ItemData.Kind.ACCESSORY: "Accessory",
+	ItemData.Kind.HAT: "Hat",
+	ItemData.Kind.ARMOR: "Armor",
+	ItemData.Kind.WEAPON: "Weapon",
+	ItemData.Kind.SPECIAL: "Special",
+	ItemData.Kind.HANDS: "Hands",
+	ItemData.Kind.CONSUMABLE: "Consumable",
+	ItemData.Kind.PET: "Pet",
+}
+
+var item: ItemInstance
+## E.g. "Two-handed weapon, artifact".
+var kind_text: String = ""
+var skin_text: String = ""
+var is_rare_skin: bool = false
+var rows: Array[Row] = []
+var moves: Array[Move] = []
+## Parts with a title of their own, after the buttons.
+var sections: Array[Section] = []
+## What an artifact does.
+var effect_lines: PackedStringArray = []
+## Statuses already listed, so two moves with the same one do not list it twice.
+var _statuses_shown: Array[StatusData] = []
+## Null if it belongs to none.
+var item_set: ItemSet
+var set_worn: int = 0
+var set_lines: Array[SetLine] = []
+## What else would change: bonuses of sets.
+var other_changes: Array[Row] = []
+## Who can wear it. Empty for everyone.
+var class_text: String = ""
+var is_usable: bool = true
+var is_worn: bool = false
+## What it would replace.
+var replaced: Array[ItemInstance] = []
+
+var _player: Player
+
+
+## Collects the card of an item. It may belong to someone else.
+static func of(shown: ItemInstance, player: Player) -> ItemCard:
+	var card: ItemCard = ItemCard.new()
+	card.item = shown
+	card._player = player
+	card._collect()
+	return card
+
+
+## Returns true if wearing an item of the bag would be better than what it replaces, where nothing
+## counts as 0. Weapons by the damage per second of their normal attack, everything else by the points
+## of its lines ([ItemValues]). Never for consumables, specials, worn items or those of other classes.
+static func is_upgrade(shown: ItemInstance, player: Player) -> bool:
+	var inventory: Inventory = player.inventory
+	if shown.data is ConsumableData or shown.data is SpecialData or inventory.equipment.slot_of(shown) >= 0:
+		return false
+	if not shown.data.allows_class(inventory.character_class):
+		return false
+	var displaced: Array[ItemInstance] = inventory.replaced_by(shown)
+	if _damage_per_second(shown, player) > 0.0:
+		var best: float = 0.0
+		for other: ItemInstance in displaced:
+			best = maxf(best, _damage_per_second(other, player))
+		return _damage_per_second(shown, player) > best + 0.01
+	var values: ItemValues = ItemValues.get_values()
+	var before: float = 0.0
+	for other: ItemInstance in displaced:
+		before += values.points_of(_own_bonuses(other))
+	return values.points_of(_own_bonuses(shown)) > before + 0.01
+
+
+## Damage per second of a weapon's normal attack, before attack speed. 0 for shields and other items.
+static func _damage_per_second(instance: ItemInstance, player: Player) -> float:
+	var weapon: WeaponData = instance.data as WeaponData
+	if weapon == null or weapon.style == WeaponData.Style.SHIELD or weapon.primary == null:
+		return 0.0
+	var count: int = weapon.primary.projectile_count if weapon.primary.projectile != null else 1
+	return player.combat.total_damage(weapon.primary, instance) * count * WeaponData.PACE_RATES[weapon.pace]
+
+
+static func _own_bonuses(instance: ItemInstance) -> StatBonuses:
+	var bonuses: StatBonuses = instance.bonuses()
+	return bonuses if bonuses != null else StatBonuses.new()
+
+
+## Returns the row with a label, or null.
+func row(label: String) -> Row:
+	for found: Row in rows:
+		if found.label == label:
+			return found
+	return null
+
+
+func _collect() -> void:
+	var inventory: Inventory = _player.inventory
+	is_worn = inventory.equipment.slot_of(item) >= 0
+	is_usable = item.data.allows_class(inventory.character_class)
+	class_text = item.data.class_names()
+	kind_text = _kind_text()
+	skin_text = item.skin_title()
+	is_rare_skin = not skin_text.is_empty() and item.data.skin.is_rare(item.version)
+	if not is_worn and is_usable:
+		replaced = inventory.replaced_by(item)
+	if item.data is WeaponData:
+		_collect_weapon(item.data as WeaponData)
+	elif item.data is SpecialData:
+		_collect_special(item.data as SpecialData)
+	elif item.data is ConsumableData:
+		_collect_consumable(item.data as ConsumableData)
+	_collect_bonuses()
+	if item.data.effect is PetEffect:
+		_collect_pet(item.data.effect as PetEffect)
+	if item.data.effect != null:
+		effect_lines.append_array(item.data.effect.describe(item.quality, _player.attributes.total))
+	_collect_set()
+	_collect_other_changes()
+
+
+func _kind_text() -> String:
+	var text: String = KIND_NAMES[item.data.kind]
+	var weapon: WeaponData = item.data as WeaponData
+	if weapon != null:
+		text = "Shield" if weapon.style == WeaponData.Style.SHIELD else ("Two-handed weapon" if weapon.is_two_handed() else "One-handed weapon")
+	match item.data.category:
+		ItemData.Category.SET:
+			text += ", set piece"
+		ItemData.Category.ARTIFACT:
+			text += ", artifact"
+	return text
+
+
+# --- Values ---
+
+func _collect_bonuses() -> void:
+	var own: StatBonuses = _bonuses_of(item)
+	var before: StatBonuses = StatBonuses.new()
+	for other: ItemInstance in replaced:
+		before.add(_bonuses_of(other))
+	var is_compared: bool = not is_worn and is_usable
+	for field: StringName in StatBonuses.LABELS:
+		_add_bonus(field, StatBonuses.NAMES[field], own.value_of(field), before.value_of(field), is_compared)
+	for kind: AttributeValues.Kind in AttributeValues.NAMES:
+		_add_bonus(StatIcon.of_attribute(kind), AttributeValues.NAMES[kind], own.attribute(kind), before.attribute(kind), is_compared)
+
+
+func _bonuses_of(instance: ItemInstance) -> StatBonuses:
+	var bonuses: StatBonuses = instance.bonuses()
+	return bonuses if bonuses != null else StatBonuses.new()
+
+
+func _add_bonus(field: StringName, label: String, value: float, before: float, is_compared: bool) -> void:
+	if is_zero_approx(value) and is_zero_approx(before):
+		return
+	var new_row: Row = _make_row(field, label, "-" if is_zero_approx(value) else StatBonuses.text_of(field, value, true))
+	if is_compared:
+		_set_change(new_row, StatBonuses.text_of(field, absf(value - before), false), value - before)
+	rows.append(new_row)
+
+
+func _collect_weapon(weapon: WeaponData) -> void:
+	if weapon.style == WeaponData.Style.SHIELD:
+		rows.append(_make_row(&"shield", "Covers", "%d°" % roundi(weapon.block_arc)))
+		rows.append(_make_row(&"attack_speed", "Broken for", "%s s" % AttributeValues.number(weapon.break_cooldown, 1)))
+		rows.append(_make_row(&"damage", "Bash per gloop", AttributeValues.number(weapon.bash_ratio_for(item.quality), 2)))
+		moves.append(_make_move([InputActions.ATTACK_ALT], "Block"))
+		return
+	var combat: CombatController = _player.combat
+	var base: float = combat.base_damage(weapon.primary, item)
+	var extra: float = combat.scaling_damage(weapon.primary, item)
+	# Several shots at once, like pellets, show as "7 x 16"; comparisons count all of them.
+	var count: int = weapon.primary.projectile_count if weapon.primary.projectile != null else 1
+	var shown: String = str(roundi(base + extra)) if count == 1 else "%d x %d" % [count, roundi(base + extra)]
+	var damage: Row = _make_row(StatIcon.of_damage(weapon.primary.total_type()), "Damage", shown)
+	if not is_zero_approx(extra):
+		damage.note = "%d + %d" % [roundi(base), roundi(extra)]
+	var speed: Row = _make_row(&"attack_speed", "Attacks per second", "%.1f" % _speed_of(weapon))
+	var other: ItemInstance = _replaced_weapon()
+	if other != null:
+		var other_attack: AttackData = (other.data as WeaponData).primary
+		var other_count: int = other_attack.projectile_count if other_attack.projectile != null else 1
+		var before: int = roundi(combat.total_damage(other_attack, other)) * other_count
+		var change: int = roundi(base + extra) * count - before
+		_set_change(damage, str(absi(change)), change)
+		var faster: float = _speed_of(weapon) - _speed_of(other.data as WeaponData)
+		_set_change(speed, "%.1f" % absf(faster), faster)
+	rows.append(damage)
+	rows.append(speed)
+	rows.append(_make_row(&"attack_speed", "Pace", WeaponData.PACE_NAMES[weapon.pace]))
+	if weapon.scaling != null:
+		var mix: AttributeValues = weapon.scaling.scaled(item.quality.multiplier)
+		for kind: AttributeValues.Kind in AttributeValues.NAMES:
+			if not is_zero_approx(mix.get_value(kind)):
+				rows.append(_make_row(StatIcon.of_attribute(kind), "Per %s" % AttributeValues.NAMES[kind], AttributeValues.number(mix.get_value(kind), 2)))
+	moves.append(_attack_move(InputActions.ATTACK, weapon.primary, weapon.primary.display_name, false))
+	if weapon.fallback != null:
+		moves.append(_attack_move(InputActions.ATTACK, weapon.fallback, "%s, no gloop" % weapon.fallback.display_name, true))
+	if weapon.style == WeaponData.Style.MELEE and weapon.special != null:
+		moves.append(_attack_move(InputActions.ATTACK_ALT, weapon.special, weapon.special.display_name, true))
+	else:
+		moves.append(_make_move([InputActions.ATTACK_ALT], "Zoom"))
+
+
+func _collect_consumable(consumable: ConsumableData) -> void:
+	moves.append(_make_move([InputActions.CAST, InputActions.ATTACK], "Use it from the bag"))
+	if consumable.health > 0.0:
+		rows.append(_make_row(&"max_health", "Health", "+%d" % roundi(consumable.health * consumable.factor_of(item.quality))))
+	if consumable.gloop > 0.0:
+		rows.append(_make_row(&"max_gloop", "Gloop", "+%d" % roundi(consumable.gloop * consumable.factor_of(item.quality))))
+	_collect_status(consumable.status, consumable.factor_of(item.quality))
+	if consumable.is_ooze:
+		var kind: AttributeValues.Kind = consumable.attribute
+		var eaten: float = _player.attributes.oozes.get_value(kind)
+		var most: float = _player.character_class.max_attributes.get_value(kind)
+		rows.append(_make_row(StatIcon.of_attribute(kind), AttributeValues.NAMES[kind], "+%d for good" % ConsumableData.points_of(item.quality)))
+		rows.append(_make_row(StatIcon.of_attribute(kind), "Eaten", "%d / %d" % [roundi(eaten), roundi(most)]))
+
+
+## What a status gives, and for how long. [param duration_scale] for longer ones, e.g. of a larger jelly.
+func _collect_status(status: StatusData, duration_scale: float = 1.0) -> void:
+	if status == null or status in _statuses_shown:
+		return
+	_statuses_shown.append(status)
+	if status.bonuses != null:
+		for field: StringName in StatBonuses.LABELS:
+			if not is_zero_approx(status.bonuses.value_of(field)):
+				rows.append(_make_row(field, StatBonuses.NAMES[field], StatBonuses.text_of(field, status.bonuses.value_of(field), true)))
+		for kind: AttributeValues.Kind in AttributeValues.NAMES:
+			if not is_zero_approx(status.bonuses.attribute(kind)):
+				rows.append(_make_row(StatIcon.of_attribute(kind), AttributeValues.NAMES[kind], StatBonuses.text_of(StatIcon.of_attribute(kind), status.bonuses.attribute(kind), true)))
+	if status.damage > 0.0:
+		rows.append(_make_row(StatIcon.of_damage(status.damage_type), "Damage per second", AttributeValues.number(status.damage * item.quality.multiplier, 1)))
+	if status.healing > 0.0:
+		rows.append(_make_row(&"health_regen", "Health per second", AttributeValues.number(status.healing * item.quality.multiplier, 1)))
+	rows.append(_make_row(&"attack_speed", "%s for" % status.display_name, "%s s" % AttributeValues.number(status.duration * duration_scale, 1)))
+
+
+func _speed_of(weapon: WeaponData) -> float:
+	return _player.stats.total_attack_speed() * WeaponData.PACE_RATES[weapon.pace]
+
+
+## The weapon with the most damage of those it replaces, or null.
+func _replaced_weapon() -> ItemInstance:
+	var best: ItemInstance = null
+	var most: float = -1.0
+	for other: ItemInstance in replaced:
+		var weapon: WeaponData = other.data as WeaponData
+		if weapon != null and weapon.primary != null:
+			var damage: float = _player.combat.total_damage(weapon.primary, other)
+			if damage > most:
+				best = other
+				most = damage
+	return best
+
+
+## Each attack of a pet in a part of its own: what it deals, how often or how likely, and what of the
+## wearer it grows with.
+func _collect_pet(pet: PetEffect) -> void:
+	var attributes: AttributeValues = _player.attributes.total
+	var quality: ItemQuality = item.quality
+	var normal: Section = _make_section("Normal: %s" % pet.attack_name)
+	normal.rows.append(_damage_row(pet.damage_type, pet.damage * quality.multiplier, pet.damage_for(quality, attributes)))
+	var speed: float = _player.stats.total_attack_speed()
+	var rate: Row = _make_row(&"attack_speed", "Rate", AttributeValues.number(pet.attack_rate * speed, 2))
+	rate.note = "%s x %d%%" % [AttributeValues.number(pet.attack_rate, 1), roundi(speed * 100.0)]
+	normal.rows.append(rate)
+	normal.rows.append(_make_row(&"size", "Reach", "%s m" % AttributeValues.number(pet.reach, 1)))
+	_add_scaling(normal, pet.scaling, quality)
+	sections.append(normal)
+	var special: Section = _make_section("Special: %s" % pet.special_name)
+	special.rows.append(_damage_row(pet.special_type, pet.special_damage * quality.multiplier, pet.special_damage_for(quality, attributes)))
+	var viscosity: AttributeValues.Kind = AttributeValues.Kind.VISCOSITY
+	var chance: Row = _make_row(StatIcon.of_attribute(viscosity), "Chance", "%d%%" % roundi(pet.special_chance(attributes) * 100.0))
+	chance.note = "%d %s" % [roundi(attributes.get_value(viscosity)), AttributeValues.NAMES[viscosity]]
+	special.rows.append(chance)
+	if pet.special_radius > 0.0:
+		special.rows.append(_make_row(&"size", "Hits around", "%s m" % AttributeValues.number(pet.special_radius, 1)))
+	if pet.special_knockback > 0.0:
+		special.rows.append(_make_row(&"move_speed", "Throws", "%s m/s" % AttributeValues.number(pet.special_knockback, 1)))
+	_add_scaling(special, pet.special_scaling, quality)
+	sections.append(special)
+
+
+## Damage, and how much of it comes from attributes.
+func _damage_row(type: DamageType.Kind, base: float, total: float) -> Row:
+	var damage: Row = _make_row(StatIcon.of_damage(type), "Damage", str(roundi(total)))
+	if roundi(total) != roundi(base):
+		damage.note = "%d + %d" % [roundi(base), roundi(total) - roundi(base)]
+	return damage
+
+
+## Damage per point of each attribute, at this tier.
+func _add_scaling(section: Section, scaling: AttributeValues, quality: ItemQuality) -> void:
+	if scaling == null:
+		return
+	var mix: AttributeValues = scaling.scaled(quality.multiplier)
+	for kind: AttributeValues.Kind in AttributeValues.NAMES:
+		if not is_zero_approx(mix.get_value(kind)):
+			section.rows.append(_make_row(StatIcon.of_attribute(kind), "Per %s" % AttributeValues.NAMES[kind], AttributeValues.number(mix.get_value(kind), 2)))
+
+
+# --- Buttons ---
+
+func _attack_move(button: StringName, attack: AttackData, title: String, has_value: bool) -> Move:
+	var move: Move = _make_move([button], title)
+	move.gloop = attack.gloop_cost
+	if has_value:
+		move.icon = StatIcon.of_damage(attack.total_type())
+		move.value = str(roundi(_player.combat.total_damage(attack, item)))
+	return move
+
+
+func _collect_special(special: SpecialData) -> void:
+	var tome: TomeData = special as TomeData
+	if tome != null:
+		rows.append(_make_row(&"special", "Written pages", "%d of %d" % [item.written.size(), tome.pages]))
+	for scroll: ItemInstance in item.written:
+		for spell: Spell in (scroll.data as SpecialData).moves:
+			var move: Move = _spell_move(spell, scroll)
+			move.tier = scroll.quality
+			moves.append(move)
+	for spell: Spell in special.moves:
+		moves.append(_spell_move(spell, item))
+		if not spell.description.is_empty():
+			effect_lines.append(spell.description)
+		var gives: StatusSpell = spell as StatusSpell
+		if gives != null:
+			_collect_status(gives.status)
+			if gives.target != StatusSpell.Target.SELF:
+				rows.append(_make_row(&"size", "Reaches", "%s m" % AttributeValues.number(gives.reach, 1)))
+		var primes: PrimeAttackSpell = spell as PrimeAttackSpell
+		if primes != null:
+			_collect_status(primes.attack.status)
+			if primes.attack.projectile != null and primes.attack.projectile.zone != null:
+				_collect_status(primes.attack.projectile.zone.status)
+
+
+func _spell_move(spell: Spell, source: ItemInstance) -> Move:
+	var move: Move = _make_move(spell.command, spell.display_name)
+	move.gloop = spell.gloop_cost
+	var primes: PrimeAttackSpell = spell as PrimeAttackSpell
+	if primes != null:
+		move.icon = StatIcon.of_damage(primes.attack.total_type())
+		var amount: float = _player.combat.total_damage(primes.attack, source)
+		move.value = str(roundi(amount)) if amount >= 1.0 else ""
+	return move
+
+
+# --- Sets ---
+
+func _collect_set() -> void:
+	item_set = ItemSetRegistry.find_for(item.data.id)
+	if item_set == null:
+		return
+	var inventory: Inventory = _player.inventory
+	set_worn = inventory.worn_pieces(item_set).size()
+	var quality: ItemQuality = inventory.set_quality(item_set) if set_worn > 0 else item.quality
+	for bonus: SetBonus in item_set.bonuses:
+		for text: String in bonus.bonuses.scaled(quality.multiplier, quality.share_multiplier).describe():
+			_add_set_line(bonus.pieces, text)
+	if item_set.buff != null:
+		_add_set_line(item_set.pieces.size(), item_set.buff.display_name)
+		for text: String in item_set.buff.describe(quality, _player.attributes.total):
+			_add_set_line(0, text)
+			set_lines.back().is_active = set_worn >= item_set.pieces.size()
+	if item_set.appearance != null:
+		_add_set_line(item_set.pieces.size(), "Changes your looks")
+
+
+## Without a number of pieces it goes on with the line before.
+func _add_set_line(pieces: int, text: String) -> void:
+	var line: SetLine = SetLine.new()
+	line.pieces = pieces
+	line.text = text
+	line.is_active = pieces > 0 and set_worn >= pieces
+	set_lines.append(line)
+
+
+## What wearing it changes beyond the items themselves.
+func _collect_other_changes() -> void:
+	if is_worn or not is_usable:
+		return
+	var inventory: Inventory = _player.inventory
+	var after: Inventory.Preview = inventory.preview_wearing(item)
+	if after == null:
+		return
+	var rest: StatBonuses = after.bonuses.minus(inventory.total_bonuses())
+	rest = rest.minus(_bonuses_of(item))
+	for other: ItemInstance in replaced:
+		rest.add(_bonuses_of(other))
+	for field: StringName in StatBonuses.LABELS:
+		var value: float = rest.value_of(field)
+		if not is_zero_approx(value):
+			var changed: Row = _make_row(field, StatBonuses.NAMES[field], "")
+			_set_change(changed, StatBonuses.text_of(field, absf(value), false), value)
+			other_changes.append(changed)
+	var buff_before: ItemEffect = _buff_of(inventory.complete_set())
+	var buff_after: ItemEffect = _buff_of(after.complete_set)
+	if buff_before != buff_after:
+		for effect: ItemEffect in [buff_before, buff_after]:
+			if effect != null:
+				var changed: Row = _make_row(&"action_strength", effect.display_name, "")
+				_set_change(changed, "lost" if effect == buff_before else "gained", -1.0 if effect == buff_before else 1.0)
+				other_changes.append(changed)
+
+
+func _buff_of(worn_set: ItemSet) -> ItemEffect:
+	return worn_set.buff if worn_set != null else null
+
+
+# --- Helpers ---
+
+func _make_row(icon: StringName, label: String, value: String) -> Row:
+	var made: Row = Row.new()
+	made.icon = icon
+	made.label = label
+	made.value = value
+	return made
+
+
+func _make_section(title: String) -> Section:
+	var made: Section = Section.new()
+	made.title = title
+	return made
+
+
+func _make_move(buttons: Array[StringName], title: String) -> Move:
+	var move: Move = Move.new()
+	move.buttons = buttons
+	move.title = title
+	return move
+
+
+## Sets a change, unless it is too small to be seen.
+func _set_change(target: Row, text: String, amount: float) -> void:
+	if is_zero_approx(amount) or text in ["0", "0.0", "0%"]:
+		return
+	target.change = text
+	target.direction = 1 if amount > 0.0 else -1

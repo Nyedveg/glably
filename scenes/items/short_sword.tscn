@@ -1,0 +1,59 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="3"]
+
+[sub_resource type="BoxMesh" id="Blade"]
+material = ExtResource("1")
+size = Vector3(0.1, 0.035, 0.62)
+
+[sub_resource type="PrismMesh" id="Tip"]
+material = ExtResource("1")
+size = Vector3(0.1, 0.12, 0.035)
+
+[sub_resource type="BoxMesh" id="Guard"]
+material = ExtResource("2")
+size = Vector3(0.3, 0.06, 0.06)
+
+[sub_resource type="CylinderMesh" id="Handle"]
+material = ExtResource("3")
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.2
+radial_segments = 7
+rings = 1
+
+[sub_resource type="SphereMesh" id="Pommel"]
+material = ExtResource("2")
+radius = 0.055
+height = 0.11
+radial_segments = 8
+rings = 4
+
+[node name="ShortSword" type="Node3D"]
+
+[node name="Blade" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.45)
+cast_shadow = 0
+mesh = SubResource("Blade")
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.82)
+cast_shadow = 0
+mesh = SubResource("Tip")
+
+[node name="Guard" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.12)
+cast_shadow = 0
+mesh = SubResource("Guard")
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Handle")
+
+[node name="Pommel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.12)
+cast_shadow = 0
+mesh = SubResource("Pommel")

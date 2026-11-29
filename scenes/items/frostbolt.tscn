@@ -1,0 +1,31 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/frost.tres" id="1"]
+
+[sub_resource type="CylinderMesh" id="Shard"]
+material = ExtResource("1")
+top_radius = 0
+bottom_radius = 0.13
+height = 0.5
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Back"]
+material = ExtResource("1")
+top_radius = 0.13
+bottom_radius = 0
+height = 0.2
+radial_segments = 8
+rings = 1
+
+[node name="Frostbolt" type="Node3D"]
+
+[node name="Shard" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.12)
+cast_shadow = 0
+mesh = SubResource("Shard")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.22)
+cast_shadow = 0
+mesh = SubResource("Back")

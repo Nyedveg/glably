@@ -1,0 +1,42 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/leaf.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/cloth.tres" id="2"]
+
+[sub_resource type="BoxMesh" id="Drape"]
+material = ExtResource("1")
+size = Vector3(0.56, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="Collar"]
+material = ExtResource("2")
+size = Vector3(0.4, 0.08, 0.16)
+
+[sub_resource type="PrismMesh" id="TuftA"]
+material = ExtResource("1")
+size = Vector3(0.12, 0.14, 0.08)
+
+[sub_resource type="PrismMesh" id="TuftB"]
+material = ExtResource("1")
+size = Vector3(0.12, 0.14, 0.08)
+
+[node name="MossShawl" type="Node3D"]
+
+[node name="Drape" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+cast_shadow = 0
+mesh = SubResource("Drape")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
+cast_shadow = 0
+mesh = SubResource("Collar")
+
+[node name="TuftA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -0.16, -0.02, 0)
+cast_shadow = 0
+mesh = SubResource("TuftA")
+
+[node name="TuftB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0.14, -0.02, 0)
+cast_shadow = 0
+mesh = SubResource("TuftB")

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StatusSpell" format=3]
+
+[ext_resource type="Script" path="res://scripts/casting/status_spell.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/statuses/taunted.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Taunt"
+description = "Enemies within 10 m go after you for 6 s."
+icon = &"horn"
+gloop_cost = 20.0
+command = Array[StringName]([&"move_up", &"move_up"])
+status = ExtResource("2")
+target = 2
+reach = 10.0
+color = Color(1, 0.6, 0.35, 1)

@@ -1,0 +1,70 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="3"]
+[ext_resource type="Material" path="res://resources/materials/leaf.tres" id="4"]
+[ext_resource type="Material" path="res://resources/materials/mushroom.tres" id="5"]
+
+[sub_resource type="CylinderMesh" id="Case"]
+material = ExtResource("1")
+top_radius = 0.1
+bottom_radius = 0.08
+height = 0.36
+radial_segments = 8
+rings = 1
+
+[sub_resource type="TorusMesh" id="Rim"]
+material = ExtResource("2")
+inner_radius = 0.08
+outer_radius = 0.12
+rings = 10
+ring_segments = 5
+
+[sub_resource type="BoxMesh" id="ArrowA"]
+material = ExtResource("3")
+size = Vector3(0.02, 0.24, 0.02)
+
+[sub_resource type="BoxMesh" id="ArrowB"]
+material = ExtResource("3")
+size = Vector3(0.02, 0.26, 0.02)
+
+[sub_resource type="BoxMesh" id="FeatherA"]
+material = ExtResource("4")
+size = Vector3(0.06, 0.09, 0.01)
+
+[sub_resource type="BoxMesh" id="FeatherB"]
+material = ExtResource("5")
+size = Vector3(0.06, 0.09, 0.01)
+
+[node name="Quiver" type="Node3D"]
+
+[node name="Case" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.96593, -0.25882, 0, 0.25882, 0.96593, 0, 0, 0, 1, 0, -0.05, 0)
+cast_shadow = 0
+mesh = SubResource("Case")
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.96593, -0.25882, 0, 0.25882, 0.96593, 0, 0, 0, 1, -0.045, 0.12, 0)
+cast_shadow = 0
+mesh = SubResource("Rim")
+
+[node name="ArrowA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.96593, -0.25882, 0, 0.25882, 0.96593, 0, 0, 0, 1, -0.1, 0.22, 0.03)
+cast_shadow = 0
+mesh = SubResource("ArrowA")
+
+[node name="ArrowB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.98481, -0.17365, 0, 0.17365, 0.98481, 0, 0, 0, 1, -0.05, 0.24, -0.03)
+cast_shadow = 0
+mesh = SubResource("ArrowB")
+
+[node name="FeatherA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.96593, -0.25882, 0, 0.25882, 0.96593, 0, 0, 0, 1, -0.12, 0.31, 0.03)
+cast_shadow = 0
+mesh = SubResource("FeatherA")
+
+[node name="FeatherB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.98481, -0.17365, 0, 0.17365, 0.98481, 0, 0, 0, 1, -0.06, 0.34, -0.03)
+cast_shadow = 0
+mesh = SubResource("FeatherB")

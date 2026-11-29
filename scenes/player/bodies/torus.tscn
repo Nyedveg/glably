@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/slime.tres" id="1"]
+
+[sub_resource type="TorusMesh" id="body"]
+material = ExtResource("1")
+inner_radius = 0.2
+outer_radius = 0.64
+rings = 18
+ring_segments = 10
+
+[node name="Torus" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.64, 0)
+cast_shadow = 0
+mesh = SubResource("body")

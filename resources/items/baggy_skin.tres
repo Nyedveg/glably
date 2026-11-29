@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/baggy_skin.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
+[ext_resource type="Script" path="res://scripts/items/effects/loose_effect.gd" id="effect"]
+[ext_resource type="Resource" path="res://resources/skins/baggy_skin.tres" id="skin"]
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("effect")
+description = "Every push throws you twice as far"
+factor = 2.0
+
+[sub_resource type="Resource" id="line_bonuses"]
+script = ExtResource("b")
+max_armor = 30.0
+
+[sub_resource type="Resource" id="line_secondary_values"]
+script = ExtResource("values")
+elasticity = 6.0
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("b")
+attributes = SubResource("line_secondary_values")
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("b")
+damage_reduction = 0.03
+
+[resource]
+script = ExtResource("1")
+id = &"baggy_skin"
+display_name = "Baggy Skin"
+description = "Two sizes too large."
+kind = 2
+category = 2
+grid_size = Vector2i(2, 2)
+effect = SubResource("effect")
+model = ExtResource("2")
+icon_rotation = Vector3(0, 0, 0)
+skin = ExtResource("skin")
+bonuses = SubResource("line_bonuses")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")

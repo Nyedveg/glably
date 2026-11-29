@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/downhill_stone.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
+[ext_resource type="Script" path="res://scripts/items/effects/momentum_effect.gd" id="effect"]
+[ext_resource type="Resource" path="res://resources/skins/downhill_stone.tres" id="skin"]
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("effect")
+description = "Melee hits follow your speed:
+weak standing, double in a long slide"
+
+[sub_resource type="Resource" id="line_bonuses"]
+script = ExtResource("b")
+move_speed = 0.088
+
+[sub_resource type="Resource" id="line_secondary_values"]
+script = ExtResource("values")
+dexterity = 4.4
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("b")
+attributes = SubResource("line_secondary_values")
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("b")
+jump_height = 0.11
+
+[resource]
+script = ExtResource("1")
+id = &"downhill_stone"
+display_name = "Downhill Stone"
+description = "It wants to go down."
+kind = 0
+category = 2
+grid_size = Vector2i(1, 1)
+effect = SubResource("effect")
+model = ExtResource("2")
+icon_rotation = Vector3(0, 0, 0)
+skin = ExtResource("skin")
+bonuses = SubResource("line_bonuses")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")

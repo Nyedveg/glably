@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="ItemSet" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_set.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/set_bonus.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/items/set_appearance.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/player/trails/rain_trail.tscn" id="look"]
+[ext_resource type="Script" path="res://scripts/items/effects/minion_effect.gd" id="minions"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="PackedScene" path="res://scenes/player/effects/rain_clouds.tscn" id="clouds"]
+
+[sub_resource type="Resource" id="stats2"]
+script = ExtResource("3")
+max_gloop = 15.0
+
+[sub_resource type="Resource" id="bonus2"]
+script = ExtResource("2")
+pieces = 2
+bonuses = SubResource("stats2")
+
+[sub_resource type="Resource" id="stats3"]
+script = ExtResource("3")
+gloop_regen = 2.0
+
+[sub_resource type="Resource" id="bonus3"]
+script = ExtResource("2")
+pieces = 3
+bonuses = SubResource("stats3")
+
+[sub_resource type="Resource" id="rainman_scaling"]
+script = ExtResource("values")
+viscosity = 0.04
+
+[sub_resource type="Resource" id="rainman"]
+script = ExtResource("minions")
+scaling = SubResource("rainman_scaling")
+display_name = "Rainman"
+description = "Three small rain clouds follow you and zap enemies that come near."
+visual = ExtResource("clouds")
+
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("4")
+trail = ExtResource("look")
+
+[resource]
+script = ExtResource("1")
+id = &"rain"
+display_name = "Rain"
+pieces = Array[StringName]([&"rain_hood", &"rain_coat", &"rain_glove", &"rain_drop"])
+bonuses = Array[ExtResource("2")]([SubResource("bonus2"), SubResource("bonus3")])
+buff = SubResource("rainman")
+appearance = SubResource("appearance")

@@ -1,0 +1,59 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="3"]
+
+[sub_resource type="CylinderMesh" id="Barrel"]
+material = ExtResource("1")
+top_radius = 0.035
+bottom_radius = 0.04
+height = 0.38
+radial_segments = 8
+rings = 1
+
+[sub_resource type="TorusMesh" id="Muzzle"]
+material = ExtResource("2")
+inner_radius = 0.03
+outer_radius = 0.06
+rings = 10
+ring_segments = 5
+
+[sub_resource type="BoxMesh" id="Stock"]
+material = ExtResource("3")
+size = Vector3(0.08, 0.08, 0.24)
+
+[sub_resource type="BoxMesh" id="Grip"]
+material = ExtResource("3")
+size = Vector3(0.07, 0.2, 0.08)
+
+[sub_resource type="BoxMesh" id="Lock"]
+material = ExtResource("2")
+size = Vector3(0.035, 0.08, 0.05)
+
+[node name="Flintlock" type="Node3D"]
+
+[node name="Barrel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.04, -0.2)
+cast_shadow = 0
+mesh = SubResource("Barrel")
+
+[node name="Muzzle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.04, -0.39)
+cast_shadow = 0
+mesh = SubResource("Muzzle")
+
+[node name="Stock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, -0.06)
+cast_shadow = 0
+mesh = SubResource("Stock")
+
+[node name="Grip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.90631, 0.42262, 0, -0.42262, 0.90631, 0, -0.09, 0.07)
+cast_shadow = 0
+mesh = SubResource("Grip")
+
+[node name="Lock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.90631, -0.42262, 0, 0.42262, 0.90631, 0.045, 0.06, -0.02)
+cast_shadow = 0
+mesh = SubResource("Lock")

@@ -1,0 +1,42 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/gold.tres" id="2"]
+
+[sub_resource type="BoxMesh" id="Board"]
+material = ExtResource("1")
+size = Vector3(0.58, 0.66, 0.1)
+
+[sub_resource type="BoxMesh" id="Plate"]
+material = ExtResource("2")
+size = Vector3(0.44, 0.34, 0.06)
+
+[sub_resource type="PrismMesh" id="Star"]
+material = ExtResource("2")
+size = Vector3(0.2, 0.2, 0.06)
+
+[sub_resource type="PrismMesh" id="StarDown"]
+material = ExtResource("2")
+size = Vector3(0.2, 0.2, 0.05)
+
+[node name="TrophyPlaque" type="Node3D"]
+
+[node name="Board" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)
+cast_shadow = 0
+mesh = SubResource("Board")
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0.06)
+cast_shadow = 0
+mesh = SubResource("Plate")
+
+[node name="Star" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0.06)
+cast_shadow = 0
+mesh = SubResource("Star")
+
+[node name="StarDown" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0.1, 0.06)
+cast_shadow = 0
+mesh = SubResource("StarDown")

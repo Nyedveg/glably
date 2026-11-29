@@ -1,0 +1,52 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="2"]
+
+[sub_resource type="CylinderMesh" id="Wall"]
+material = ExtResource("1")
+top_radius = 0.34
+bottom_radius = 0.44
+height = 0.46
+radial_segments = 10
+rings = 1
+
+[sub_resource type="TorusMesh" id="Rim"]
+material = ExtResource("1")
+inner_radius = 0.4
+outer_radius = 0.48
+rings = 12
+ring_segments = 5
+
+[sub_resource type="BoxMesh" id="Dent"]
+material = ExtResource("2")
+size = Vector3(0.16, 0.14, 0.08)
+
+[sub_resource type="TorusMesh" id="Handle"]
+material = ExtResource("2")
+inner_radius = 0.4
+outer_radius = 0.44
+rings = 14
+ring_segments = 4
+
+[node name="DentedBucket" type="Node3D"]
+
+[node name="Wall" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99027, 0.13917, 0, -0.13917, 0.99027, 0, 0, 0, 1, 0.03, 0.24, 0)
+cast_shadow = 0
+mesh = SubResource("Wall")
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99027, 0.13917, 0, -0.13917, 0.99027, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("Rim")
+
+[node name="Dent" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.93969, -0.34202, 0, 0.34202, 0.93969, 0, 0, 0, 1, 0.14, 0.26, 0.36)
+cast_shadow = 0
+mesh = SubResource("Dent")
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.88295, -0.46947, 0, 0.46947, 0.88295, 0, 0.14, 0)
+cast_shadow = 0
+mesh = SubResource("Handle")

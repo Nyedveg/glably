@@ -1,0 +1,44 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/rock.tres" id="1"]
+
+[sub_resource type="SphereMesh" id="Palm"]
+material = ExtResource("1")
+radius = 0.2
+height = 0.36
+radial_segments = 6
+rings = 3
+
+[sub_resource type="BoxMesh" id="KnuckleA"]
+material = ExtResource("1")
+size = Vector3(0.1, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="KnuckleB"]
+material = ExtResource("1")
+size = Vector3(0.1, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="KnuckleC"]
+material = ExtResource("1")
+size = Vector3(0.09, 0.1, 0.1)
+
+[node name="StoneFist" type="Node3D"]
+
+[node name="Palm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Palm")
+
+[node name="KnuckleA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.06, -0.14)
+cast_shadow = 0
+mesh = SubResource("KnuckleA")
+
+[node name="KnuckleB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 0.07, -0.16)
+cast_shadow = 0
+mesh = SubResource("KnuckleB")
+
+[node name="KnuckleC" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.04, -0.12)
+cast_shadow = 0
+mesh = SubResource("KnuckleC")

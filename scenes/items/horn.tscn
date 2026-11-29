@@ -1,0 +1,57 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/egg.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="2"]
+
+[sub_resource type="CylinderMesh" id="Bell"]
+material = ExtResource("1")
+top_radius = 0.15
+bottom_radius = 0.09
+height = 0.16
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Middle"]
+material = ExtResource("1")
+top_radius = 0.09
+bottom_radius = 0.06
+height = 0.18
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="End"]
+material = ExtResource("1")
+top_radius = 0.06
+bottom_radius = 0.03
+height = 0.18
+radial_segments = 8
+rings = 1
+
+[sub_resource type="TorusMesh" id="Rim"]
+material = ExtResource("2")
+inner_radius = 0.13
+outer_radius = 0.17
+rings = 10
+ring_segments = 5
+
+[node name="Horn" type="Node3D"]
+
+[node name="Bell" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.34202, 0.93969, 0, -0.93969, 0.34202, 0, 0, 0, 1, 0.16, 0.06, 0)
+cast_shadow = 0
+mesh = SubResource("Bell")
+
+[node name="Middle" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Middle")
+
+[node name="End" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.57358, 0.81915, 0, -0.81915, -0.57358, 0, 0, 0, 1, -0.15, 0.05, 0)
+cast_shadow = 0
+mesh = SubResource("End")
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.34202, 0.93969, 0, -0.93969, 0.34202, 0, 0, 0, 1, 0.24, 0.09, 0)
+cast_shadow = 0
+mesh = SubResource("Rim")

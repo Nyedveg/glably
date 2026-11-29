@@ -1,0 +1,53 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/rain_coat.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/rain_drop.tres" id="2"]
+
+[sub_resource type="SphereMesh" id="Dome"]
+material = ExtResource("1")
+radius = 0.46
+height = 0.46
+radial_segments = 10
+rings = 4
+is_hemisphere = true
+
+[sub_resource type="CylinderMesh" id="Brim"]
+material = ExtResource("1")
+top_radius = 0.48
+bottom_radius = 0.58
+height = 0.07
+radial_segments = 10
+rings = 1
+
+[sub_resource type="PrismMesh" id="Back"]
+material = ExtResource("1")
+size = Vector3(0.5, 0.32, 0.1)
+
+[sub_resource type="SphereMesh" id="Knob"]
+material = ExtResource("2")
+radius = 0.07
+height = 0.12
+radial_segments = 8
+rings = 4
+
+[node name="RainHood" type="Node3D"]
+
+[node name="Dome" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Dome")
+
+[node name="Brim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("Brim")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, -0.57358, 0.81915, 0, 0.81915, 0.57358, 0, -0.05, -0.5)
+cast_shadow = 0
+mesh = SubResource("Back")
+
+[node name="Knob" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
+cast_shadow = 0
+mesh = SubResource("Knob")

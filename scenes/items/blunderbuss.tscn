@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="3"]
+
+[sub_resource type="CylinderMesh" id="Barrel"]
+material = ExtResource("1")
+top_radius = 0.085
+bottom_radius = 0.035
+height = 0.62
+radial_segments = 8
+rings = 2
+
+[sub_resource type="TorusMesh" id="Muzzle"]
+material = ExtResource("2")
+inner_radius = 0.075
+outer_radius = 0.105
+rings = 10
+ring_segments = 5
+
+[sub_resource type="TorusMesh" id="Band"]
+material = ExtResource("2")
+inner_radius = 0.04
+outer_radius = 0.065
+rings = 10
+ring_segments = 4
+
+[sub_resource type="BoxMesh" id="Stock"]
+material = ExtResource("3")
+size = Vector3(0.09, 0.1, 0.46)
+
+[sub_resource type="BoxMesh" id="Butt"]
+material = ExtResource("3")
+size = Vector3(0.09, 0.2, 0.18)
+
+[sub_resource type="BoxMesh" id="Lock"]
+material = ExtResource("2")
+size = Vector3(0.04, 0.09, 0.06)
+
+[node name="Blunderbuss" type="Node3D"]
+
+[node name="Barrel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.05, -0.38)
+cast_shadow = 0
+mesh = SubResource("Barrel")
+
+[node name="Muzzle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.05, -0.69)
+cast_shadow = 0
+mesh = SubResource("Muzzle")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.05, -0.2)
+cast_shadow = 0
+mesh = SubResource("Band")
+
+[node name="Stock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0.08)
+cast_shadow = 0
+mesh = SubResource("Stock")
+
+[node name="Butt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.93969, 0.34202, 0, -0.34202, 0.93969, 0, -0.07, 0.36)
+cast_shadow = 0
+mesh = SubResource("Butt")
+
+[node name="Lock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.90631, -0.42262, 0, 0.42262, 0.90631, 0.05, 0.08, -0.04)
+cast_shadow = 0
+mesh = SubResource("Lock")

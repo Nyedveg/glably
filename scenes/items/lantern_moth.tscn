@@ -1,0 +1,69 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/cloth.tres" id="cloth"]
+[ext_resource type="Material" path="res://resources/materials/ember.tres" id="ember"]
+[ext_resource type="Material" path="res://resources/materials/paper.tres" id="paper"]
+
+[sub_resource type="CapsuleMesh" id="body"]
+material = ExtResource("cloth")
+radius = 0.08
+height = 0.44
+radial_segments = 6
+rings = 2
+
+[sub_resource type="SphereMesh" id="lantern"]
+material = ExtResource("ember")
+radius = 0.11
+height = 0.2
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="wing"]
+material = ExtResource("paper")
+size = Vector3(0.36, 0.016, 0.26)
+
+[sub_resource type="BoxMesh" id="hind"]
+material = ExtResource("paper")
+size = Vector3(0.28, 0.016, 0.18)
+
+[sub_resource type="CylinderMesh" id="feeler"]
+material = ExtResource("cloth")
+top_radius = 0.006
+bottom_radius = 0.012
+height = 0.22
+radial_segments = 4
+rings = 1
+
+[node name="LanternMoth" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 6.123e-17, -1, 0, 1, 6.123e-17, 0, 0, -0.02)
+mesh = SubResource("body")
+
+[node name="Lantern" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.24)
+mesh = SubResource("lantern")
+
+[node name="WingL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9303, 0.309, 0.1977, -0.3023, 0.9511, -0.06425, -0.2079, 0, 0.9781, -0.21, 0.04, -0.08)
+mesh = SubResource("wing")
+
+[node name="HindL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9491, 0.2079, -0.2366, -0.2017, 0.9781, 0.0503, 0.2419, 0, 0.9703, -0.17, 0.02, 0.12)
+mesh = SubResource("hind")
+
+[node name="FeelerL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9397, -0.171, -0.2962, 0.342, 0.4698, 0.8138, 0, -0.866, 0.5, -0.04, 0.08, -0.3)
+mesh = SubResource("feeler")
+
+[node name="WingR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9303, -0.309, -0.1977, 0.3023, 0.9511, -0.06425, 0.2079, 0, 0.9781, 0.21, 0.04, -0.08)
+mesh = SubResource("wing")
+
+[node name="HindR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9491, -0.2079, 0.2366, 0.2017, 0.9781, 0.0503, -0.2419, 0, 0.9703, 0.17, 0.02, 0.12)
+mesh = SubResource("hind")
+
+[node name="FeelerR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9397, 0.171, 0.2962, -0.342, 0.4698, 0.8138, 0, -0.866, 0.5, 0.04, 0.08, -0.3)
+mesh = SubResource("feeler")

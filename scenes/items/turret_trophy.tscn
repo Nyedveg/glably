@@ -1,0 +1,42 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="3"]
+
+[sub_resource type="CylinderMesh" id="Plaque"]
+material = ExtResource("1")
+top_radius = 0.2
+bottom_radius = 0.2
+height = 0.05
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="Head"]
+material = ExtResource("2")
+size = Vector3(0.2, 0.16, 0.14)
+
+[sub_resource type="CylinderMesh" id="Barrel"]
+material = ExtResource("3")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.22
+radial_segments = 8
+rings = 1
+
+[node name="TurretTrophy" type="Node3D"]
+
+[node name="Plaque" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.06)
+cast_shadow = 0
+mesh = SubResource("Plaque")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03)
+cast_shadow = 0
+mesh = SubResource("Head")
+
+[node name="Barrel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.18)
+cast_shadow = 0
+mesh = SubResource("Barrel")

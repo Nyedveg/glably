@@ -1,0 +1,106 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/rock.tres" id="rock"]
+[ext_resource type="Material" path="res://resources/materials/egg.tres" id="egg"]
+[ext_resource type="Material" path="res://resources/materials/cloth.tres" id="cloth"]
+
+[sub_resource type="SphereMesh" id="plate0"]
+material = ExtResource("rock")
+radius = 0.22
+height = 0.35200000000000004
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="plate1"]
+material = ExtResource("egg")
+radius = 0.27
+height = 0.43200000000000005
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="plate2"]
+material = ExtResource("rock")
+radius = 0.28
+height = 0.44800000000000006
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="plate3"]
+material = ExtResource("egg")
+radius = 0.25
+height = 0.4
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="head"]
+material = ExtResource("cloth")
+radius = 0.13
+height = 0.2
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="feeler"]
+material = ExtResource("cloth")
+top_radius = 0.008
+bottom_radius = 0.016
+height = 0.26
+radial_segments = 4
+rings = 1
+
+[sub_resource type="BoxMesh" id="leg"]
+material = ExtResource("cloth")
+size = Vector3(0.04, 0.09, 0.04)
+
+[node name="PillBug" type="Node3D"]
+
+[node name="Plate0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.15, 0, 0, 0, 1, 0, 0, 0, 0.75, 0, 0.1716, 0.32)
+mesh = SubResource("plate0")
+
+[node name="Plate1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.15, 0, 0, 0, 1, 0, 0, 0, 0.75, 0, 0.2106, 0.14)
+mesh = SubResource("plate1")
+
+[node name="Plate2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.15, 0, 0, 0, 1, 0, 0, 0, 0.75, 0, 0.2184, -0.06)
+mesh = SubResource("plate2")
+
+[node name="Plate3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.15, 0, 0, 0, 1, 0, 0, 0, 0.75, 0, 0.195, -0.26)
+mesh = SubResource("plate3")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, -0.46)
+mesh = SubResource("head")
+
+[node name="FeelerL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9272, -0.2149, -0.3069, 0.3746, 0.5318, 0.7595, 0, -0.8192, 0.5736, -0.06, 0.22, -0.58)
+mesh = SubResource("feeler")
+
+[node name="LegL0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9063, 0.4226, 0, -0.4226, 0.9063, 0, 0, 0, 1, -0.24, 0.04, 0.18)
+mesh = SubResource("leg")
+
+[node name="LegL1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9063, 0.4226, 0, -0.4226, 0.9063, 0, 0, 0, 1, -0.24, 0.04, -0.02)
+mesh = SubResource("leg")
+
+[node name="LegL2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9063, 0.4226, 0, -0.4226, 0.9063, 0, 0, 0, 1, -0.24, 0.04, -0.22)
+mesh = SubResource("leg")
+
+[node name="FeelerR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9272, 0.2149, 0.3069, -0.3746, 0.5318, 0.7595, 0, -0.8192, 0.5736, 0.06, 0.22, -0.58)
+mesh = SubResource("feeler")
+
+[node name="LegR0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9063, -0.4226, 0, 0.4226, 0.9063, 0, 0, 0, 1, 0.24, 0.04, 0.18)
+mesh = SubResource("leg")
+
+[node name="LegR1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9063, -0.4226, 0, 0.4226, 0.9063, 0, 0, 0, 1, 0.24, 0.04, -0.02)
+mesh = SubResource("leg")
+
+[node name="LegR2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9063, -0.4226, 0, 0.4226, 0.9063, 0, 0, 0, 1, 0.24, 0.04, -0.22)
+mesh = SubResource("leg")

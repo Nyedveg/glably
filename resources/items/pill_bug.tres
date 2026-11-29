@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/pill_bug.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Script" path="res://scripts/items/effects/pet_effect.gd" id="pet"]
+[ext_resource type="PackedScene" path="res://scenes/player/effects/pet_pill_bug.tscn" id="visual"]
+
+[sub_resource type="Resource" id="nip_scaling"]
+script = ExtResource("values")
+might = 0.25
+dexterity = 0.1
+
+[sub_resource type="Resource" id="roll_scaling"]
+script = ExtResource("values")
+might = 0.6
+
+[sub_resource type="Resource" id="line_bonuses_values"]
+script = ExtResource("values")
+might = 4.0
+
+[sub_resource type="Resource" id="line_bonuses"]
+script = ExtResource("b")
+physical_damage = 0.066667
+attributes = SubResource("line_bonuses_values")
+
+[sub_resource type="Resource" id="line_secondary_values"]
+script = ExtResource("values")
+hardness = 6.0
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("b")
+attributes = SubResource("line_secondary_values")
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("b")
+armor_strength = 0.15
+attack_speed = 0.075
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("pet")
+visual = ExtResource("visual")
+description = "Follows you and nips at what comes near."
+count = 1
+height = 0.0
+follow_smoothing = 7.0
+reach = 3.5
+damage = 4.0
+damage_type = 0
+scaling = SubResource("nip_scaling")
+attack_rate = 1.0
+follow_offset = Vector2(0.8, -0.9)
+attack_name = "Nip"
+special_name = "Roll"
+special_damage = 12.0
+special_type = 0
+special_scaling = SubResource("roll_scaling")
+special_knockback = 9.0
+
+[resource]
+script = ExtResource("1")
+id = &"pill_bug"
+display_name = "Pill Bug"
+description = "Rolls up when it is worried, and rolls into whatever worried it."
+kind = 7
+grid_size = Vector2i(3, 3)
+effect = SubResource("effect")
+model = ExtResource("2")
+icon_rotation = Vector3(20, 140, 0)
+bonuses = SubResource("line_bonuses")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")

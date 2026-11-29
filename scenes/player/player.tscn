@@ -1,0 +1,198 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scripts/attributes/records.gd" id="records"]
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/player/movement/movement_machine.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/components/input_buffer.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/input/local_input_source.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/components/stats.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/player/visuals/blob_visual.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/player/visuals/blob_shadow.gd" id="7"]
+[ext_resource type="Resource" path="res://resources/movement_config_default.tres" id="8"]
+
+[ext_resource type="Script" path="res://scripts/casting/cast_controller.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/actions/class_action_runner.gd" id="17"]
+[ext_resource type="Resource" path="res://resources/attribute_config.tres" id="18"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="19"]
+[ext_resource type="Script" path="res://scripts/combat/combat_controller.gd" id="20"]
+[ext_resource type="Resource" path="res://resources/attacks/unarmed.tres" id="21"]
+[ext_resource type="Script" path="res://scripts/interaction/interactor.gd" id="22"]
+
+[ext_resource type="Script" path="res://scripts/player/visuals/floating_hand.gd" id="23"]
+[ext_resource type="Script" path="res://scripts/player/visuals/equipment_visual.gd" id="24"]
+
+[ext_resource type="Resource" path="res://resources/classes/rogue.tres" id="25"]
+[ext_resource type="Script" path="res://scripts/combat/block_controller.gd" id="26"]
+
+[ext_resource type="Script" path="res://scripts/player/visuals/slide_effects.gd" id="27"]
+[ext_resource type="Script" path="res://scripts/items/effect_runner.gd" id="30"]
+[ext_resource type="Script" path="res://scripts/trading/trading.gd" id="31"]
+[ext_resource type="Script" path="res://scripts/status/statuses.gd" id="32"]
+[ext_resource type="Script" path="res://scripts/inventory/hotbar.gd" id="33"]
+[ext_resource type="Script" path="res://scripts/attributes/attributes.gd" id="28"]
+[ext_resource type="Script" path="res://scripts/attributes/progression.gd" id="29"]
+[ext_resource type="Script" path="res://scripts/player/visuals/throw_arc.gd" id="throw_arc"]
+[ext_resource type="Script" path="res://scripts/audio/player_sounds.gd" id="player_sounds"]
+[ext_resource type="Script" path="res://scripts/audio/hit_sounds.gd" id="hit_sounds"]
+[ext_resource type="Resource" path="res://resources/sounds/hurt.tres" id="hurt"]
+[ext_resource type="Script" path="res://scripts/player/visuals/swing_trail.gd" id="swing_trail"]
+[ext_resource type="Script" path="res://scripts/player/visuals/action_trail.gd" id="action_trail"]
+
+[sub_resource type="CapsuleShape3D" id="capsule"]
+radius = 0.4
+height = 1.2
+
+[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("input_source")]
+collision_layer = 2
+script = ExtResource("1")
+input_source = NodePath("LocalInputSource")
+character_class = ExtResource("25")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("capsule")
+
+[node name="LocalInputSource" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="InputBuffer" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="Casting" type="Node" parent="." node_paths=PackedStringArray("input_buffer", "stats")]
+script = ExtResource("12")
+input_buffer = NodePath("../InputBuffer")
+stats = NodePath("../Stats")
+
+[node name="Inventory" type="Node" parent="."]
+script = ExtResource("19")
+
+[node name="Interactor" type="Node" parent="." node_paths=PackedStringArray("inventory", "body")]
+script = ExtResource("22")
+inventory = NodePath("../Inventory")
+body = NodePath("..")
+
+[node name="Trading" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("31")
+player = NodePath("..")
+
+[node name="Hotbar" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("33")
+player = NodePath("..")
+
+[node name="Action" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("17")
+player = NodePath("..")
+
+[node name="Effects" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("30")
+player = NodePath("..")
+
+[node name="Block" type="Node" parent="." node_paths=PackedStringArray("body", "stats", "inventory", "combat", "movement")]
+script = ExtResource("26")
+body = NodePath("..")
+stats = NodePath("../Stats")
+inventory = NodePath("../Inventory")
+combat = NodePath("../Combat")
+movement = NodePath("../Movement")
+
+[node name="Combat" type="Node" parent="." node_paths=PackedStringArray("input_buffer", "movement", "inventory", "block", "stats", "attributes", "effects", "statuses")]
+script = ExtResource("20")
+input_buffer = NodePath("../InputBuffer")
+movement = NodePath("../Movement")
+inventory = NodePath("../Inventory")
+block = NodePath("../Block")
+stats = NodePath("../Stats")
+attributes = NodePath("../Attributes")
+effects = NodePath("../Effects")
+statuses = NodePath("../Statuses")
+unarmed = ExtResource("21")
+
+[node name="Movement" type="Node" parent="." node_paths=PackedStringArray("input_buffer", "collider", "stats")]
+script = ExtResource("2")
+config = ExtResource("8")
+input_buffer = NodePath("../InputBuffer")
+collider = NodePath("../CollisionShape3D")
+stats = NodePath("../Stats")
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("5")
+team = &"players"
+
+[node name="Statuses" type="Node" parent="." node_paths=PackedStringArray("stats")]
+script = ExtResource("32")
+stats = NodePath("../Stats")
+
+[node name="Attributes" type="Node" parent="."]
+script = ExtResource("28")
+config = ExtResource("18")
+
+[node name="Records" type="Node" parent="." node_paths=PackedStringArray("body")]
+script = ExtResource("records")
+body = NodePath("..")
+
+[node name="Progression" type="Node" parent="."]
+script = ExtResource("29")
+config = ExtResource("18")
+
+[node name="BlobVisual" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("6")
+player = NodePath("..")
+
+[node name="Lean" type="Node3D" parent="BlobVisual"]
+
+[node name="Squash" type="Node3D" parent="BlobVisual/Lean"]
+
+[node name="Facing" type="Node3D" parent="BlobVisual/Lean/Squash"]
+
+[node name="HandRight" type="Node3D" parent="." node_paths=PackedStringArray("player", "visual", "partner")]
+script = ExtResource("23")
+player = NodePath("..")
+visual = NodePath("../BlobVisual")
+partner = NodePath("../HandLeft")
+
+[node name="HandLeft" type="Node3D" parent="." node_paths=PackedStringArray("player", "visual", "partner")]
+script = ExtResource("23")
+player = NodePath("..")
+visual = NodePath("../BlobVisual")
+hand = 1
+partner = NodePath("../HandRight")
+
+[node name="EquipmentVisual" type="Node3D" parent="." node_paths=PackedStringArray("player", "visual", "hand_right", "hand_left")]
+script = ExtResource("24")
+player = NodePath("..")
+visual = NodePath("../BlobVisual")
+hand_right = NodePath("../HandRight")
+hand_left = NodePath("../HandLeft")
+
+[node name="ThrowArc" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("throw_arc")
+player = NodePath("..")
+
+[node name="SwingTrail" type="Node3D" parent="." node_paths=PackedStringArray("player", "hand_right", "hand_left")]
+script = ExtResource("swing_trail")
+player = NodePath("..")
+hand_right = NodePath("../HandRight")
+hand_left = NodePath("../HandLeft")
+
+[node name="ActionTrail" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("action_trail")
+player = NodePath("..")
+
+[node name="SlideEffects" type="Node3D" parent="." node_paths=PackedStringArray("player", "hand_right", "hand_left")]
+script = ExtResource("27")
+player = NodePath("..")
+hand_right = NodePath("../HandRight")
+hand_left = NodePath("../HandLeft")
+
+[node name="BlobShadow" type="Decal" parent="." node_paths=PackedStringArray("player", "visual")]
+script = ExtResource("7")
+player = NodePath("..")
+visual = NodePath("../BlobVisual")
+
+[node name="Sounds" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("player_sounds")
+player = NodePath("..")
+
+[node name="HitSounds" type="Node" parent="."]
+script = ExtResource("hit_sounds")
+hit = ExtResource("hurt")

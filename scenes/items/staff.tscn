@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/ember.tres" id="3"]
+
+[sub_resource type="CylinderMesh" id="Pole"]
+material = ExtResource("1")
+top_radius = 0.045
+bottom_radius = 0.05
+height = 1.5
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Collar"]
+material = ExtResource("2")
+top_radius = 0.09
+bottom_radius = 0.06
+height = 0.14
+radial_segments = 7
+rings = 1
+
+[sub_resource type="SphereMesh" id="Gem"]
+material = ExtResource("3")
+radius = 0.13
+height = 0.3
+radial_segments = 4
+rings = 1
+
+[node name="Staff" type="Node3D"]
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.3)
+cast_shadow = 0
+mesh = SubResource("Pole")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1.03)
+cast_shadow = 0
+mesh = SubResource("Collar")
+
+[node name="Gem" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1.2)
+cast_shadow = 0
+mesh = SubResource("Gem")

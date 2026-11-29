@@ -1,0 +1,54 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="3"]
+
+[sub_resource type="CylinderMesh" id="Pan"]
+material = ExtResource("1")
+top_radius = 0.4
+bottom_radius = 0.46
+height = 0.12
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Base"]
+material = ExtResource("2")
+top_radius = 0.36
+bottom_radius = 0.36
+height = 0.02
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="Handle"]
+material = ExtResource("3")
+size = Vector3(0.1, 0.06, 0.5)
+
+[sub_resource type="TorusMesh" id="Ring"]
+material = ExtResource("1")
+inner_radius = 0.03
+outer_radius = 0.07
+rings = 8
+ring_segments = 4
+
+[node name="FryingPan" type="Node3D"]
+
+[node name="Pan" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+cast_shadow = 0
+mesh = SubResource("Pan")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+cast_shadow = 0
+mesh = SubResource("Base")
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.97815, -0.20791, 0, 0.20791, 0.97815, 0, 0.1, -0.66)
+cast_shadow = 0
+mesh = SubResource("Handle")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, -0.92)
+cast_shadow = 0
+mesh = SubResource("Ring")

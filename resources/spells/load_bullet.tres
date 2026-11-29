@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusSpell" format=3]
+
+[ext_resource type="Script" path="res://scripts/casting/status_spell.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/statuses/piercing_bullet.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Piercing bullet"
+description = "Your next bullet makes vulnerable: 25% more damage taken for 5 s."
+icon = &"bullet"
+gloop_cost = 12.0
+command = Array[StringName]([&"move_right", &"move_right"])
+status = ExtResource("2")

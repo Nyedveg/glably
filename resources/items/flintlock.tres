@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/weapon_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/flintlock.tscn" id="2"]
+[ext_resource type="Resource" path="res://resources/attacks/flintlock_shot.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="bonus_script"]
+
+[sub_resource type="Resource" id="sub1"]
+script = ExtResource("4")
+dexterity = 0.495
+luck = 0.198
+
+[sub_resource type="Resource" id="line_secondary_values"]
+script = ExtResource("4")
+luck = 6.0
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("bonus_script")
+attributes = SubResource("line_secondary_values")
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("bonus_script")
+critical_chance = 0.05
+
+[resource]
+script = ExtResource("1")
+id = &"flintlock"
+display_name = "Flintlock"
+description = "One thought, one shot."
+kind = 3
+grid_size = Vector2i(1, 2)
+model = ExtResource("2")
+icon_rotation = Vector3(90, 90, 0)
+style = 1
+ammo = 2
+pace = 1
+primary = ExtResource("3")
+scaling = SubResource("sub1")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")

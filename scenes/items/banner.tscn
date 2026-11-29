@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/mushroom.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="3"]
+
+[sub_resource type="CylinderMesh" id="pole"]
+material = ExtResource("1")
+top_radius = 0.015
+bottom_radius = 0.015
+height = 0.38
+radial_segments = 6
+rings = 1
+
+[sub_resource type="BoxMesh" id="cloth"]
+material = ExtResource("2")
+size = Vector3(0.16, 0.2, 0.01)
+
+[sub_resource type="SphereMesh" id="knob"]
+material = ExtResource("3")
+radius = 0.03
+height = 0.06
+radial_segments = 6
+rings = 3
+
+[node name="Banner" type="Node3D"]
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("pole")
+
+[node name="Cloth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.08, 0)
+cast_shadow = 0
+mesh = SubResource("cloth")
+
+[node name="Knob" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+cast_shadow = 0
+mesh = SubResource("knob")

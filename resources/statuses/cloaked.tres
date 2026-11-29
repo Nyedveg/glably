@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://scripts/status/status_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"cloaked"
+display_name = "Cloaked"
+icon = &"cloak"
+duration = 4.0
+is_good = true
+is_invisible = true
+sure_critical = true

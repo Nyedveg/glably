@@ -1,0 +1,89 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="2"]
+
+[sub_resource type="SphereMesh" id="Foot"]
+material = ExtResource("1")
+radius = 0.16
+height = 0.14
+radial_segments = 8
+rings = 3
+is_hemisphere = true
+
+[sub_resource type="CylinderMesh" id="Pole"]
+material = ExtResource("1")
+top_radius = 0.025
+bottom_radius = 0.035
+height = 0.6
+radial_segments = 6
+rings = 1
+
+[sub_resource type="BoxMesh" id="Arrow"]
+material = ExtResource("2")
+size = Vector3(0.04, 0.05, 0.7)
+
+[sub_resource type="PrismMesh" id="Head"]
+material = ExtResource("2")
+size = Vector3(0.2, 0.2, 0.04)
+
+[sub_resource type="BoxMesh" id="Fin"]
+material = ExtResource("2")
+size = Vector3(0.03, 0.2, 0.18)
+
+[sub_resource type="BoxMesh" id="Cross"]
+material = ExtResource("1")
+size = Vector3(0.4, 0.03, 0.03)
+
+[sub_resource type="BoxMesh" id="CrossB"]
+material = ExtResource("1")
+size = Vector3(0.03, 0.03, 0.4)
+
+[sub_resource type="SphereMesh" id="Ball"]
+material = ExtResource("2")
+radius = 0.05
+height = 0.1
+radial_segments = 8
+rings = 4
+
+[node name="WeatherVane" type="Node3D"]
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Foot")
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+mesh = SubResource("Pole")
+
+[node name="Arrow" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 0, 0.58, 0)
+cast_shadow = 0
+mesh = SubResource("Arrow")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.90631, 0.42262, 0, 0, 0, -1, -0.42262, 0.90631, 0, 0.15, 0.58, 0.33)
+cast_shadow = 0
+mesh = SubResource("Head")
+
+[node name="Fin" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -0.13, 0.6, -0.28)
+cast_shadow = 0
+mesh = SubResource("Fin")
+
+[node name="Cross" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+cast_shadow = 0
+mesh = SubResource("Cross")
+
+[node name="CrossB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+cast_shadow = 0
+mesh = SubResource("CrossB")
+
+[node name="Ball" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, 0)
+cast_shadow = 0
+mesh = SubResource("Ball")

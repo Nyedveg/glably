@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/mushroom.tres" id="2"]
+
+[sub_resource type="CylinderMesh" id="cup"]
+material = ExtResource("1")
+top_radius = 0.12
+bottom_radius = 0.05
+height = 0.14
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="stem"]
+material = ExtResource("1")
+top_radius = 0.025
+bottom_radius = 0.025
+height = 0.12
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="foot"]
+material = ExtResource("1")
+top_radius = 0.05
+bottom_radius = 0.09
+height = 0.03
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereMesh" id="gem"]
+material = ExtResource("2")
+radius = 0.03
+height = 0.06
+radial_segments = 6
+rings = 3
+
+[node name="Chalice" type="Node3D"]
+
+[node name="Cup" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("cup")
+
+[node name="Stem" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0)
+cast_shadow = 0
+mesh = SubResource("stem")
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0)
+cast_shadow = 0
+mesh = SubResource("foot")
+
+[node name="Gem" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0.03)
+cast_shadow = 0
+mesh = SubResource("gem")

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ArtifactSkin" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/artifact_skin.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/skin_version.gd" id="2"]
+
+[sub_resource type="Resource" id="v0"]
+script = ExtResource("2")
+title = "Hand-me-down"
+weight = 92.0
+style = 0
+color_a = Color(0.24, 0.42, 0.3, 1)
+color_b = Color(0.42, 0.62, 0.36, 1)
+color_c = Color(0.76, 0.82, 0.48, 1)
+density = 4.0
+
+[sub_resource type="Resource" id="v1"]
+script = ExtResource("2")
+title = "Koi"
+weight = 7.0
+style = 0
+color_a = Color(0.96, 0.36, 0.12, 1)
+color_b = Color(0.98, 0.96, 0.92, 1)
+color_c = Color(0.98, 0.96, 0.92, 1)
+density = 4.5
+
+[sub_resource type="Resource" id="v2"]
+script = ExtResource("2")
+title = "Northern Lights"
+weight = 1.0
+style = 1
+color_a = Color(0.06, 0.08, 0.22, 1)
+color_b = Color(0.1, 0.62, 0.52, 1)
+color_c = Color(0.62, 1, 0.62, 1)
+density = 3.0
+glow = 0.5
+flow = 0.6
+
+[resource]
+script = ExtResource("1")
+versions = Array[ExtResource("2")]([SubResource("v0"), SubResource("v1"), SubResource("v2")])

@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/lantern_moth.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Script" path="res://scripts/items/effects/pet_effect.gd" id="pet"]
+[ext_resource type="PackedScene" path="res://scenes/player/effects/pet_lantern_moth.tscn" id="visual"]
+
+[sub_resource type="Resource" id="glimmer_scaling"]
+script = ExtResource("values")
+viscosity = 0.3
+
+[sub_resource type="Resource" id="burst_scaling"]
+script = ExtResource("values")
+viscosity = 0.5
+
+[sub_resource type="Resource" id="line_bonuses_values"]
+script = ExtResource("values")
+viscosity = 4.0
+
+[sub_resource type="Resource" id="line_bonuses"]
+script = ExtResource("b")
+magic_damage = 0.066667
+attributes = SubResource("line_bonuses_values")
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("b")
+max_gloop = 30.0
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("b")
+gloop_regen = 1.2
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("pet")
+visual = ExtResource("visual")
+description = "Hovers by you and shoots glimmers at what comes near."
+count = 1
+height = 1.35
+follow_smoothing = 5.0
+reach = 8.0
+damage = 4.0
+damage_type = 4
+scaling = SubResource("glimmer_scaling")
+attack_rate = 0.8
+follow_offset = Vector2(-0.7, -0.6)
+attack_name = "Glimmer"
+special_name = "Dust Burst"
+special_damage = 8.0
+special_type = 4
+special_scaling = SubResource("burst_scaling")
+special_radius = 2.5
+
+[resource]
+script = ExtResource("1")
+id = &"lantern_moth"
+display_name = "Lantern Moth"
+description = "Follows the brightest thing around, which is usually you."
+kind = 7
+grid_size = Vector2i(3, 3)
+effect = SubResource("effect")
+model = ExtResource("2")
+icon_rotation = Vector3(20, 140, 0)
+bonuses = SubResource("line_bonuses")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")

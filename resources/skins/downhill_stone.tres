@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ArtifactSkin" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/artifact_skin.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/skin_version.gd" id="2"]
+
+[sub_resource type="Resource" id="v0"]
+script = ExtResource("2")
+title = "Riverbed"
+weight = 92.0
+style = 1
+color_a = Color(0.28, 0.31, 0.34, 1)
+color_b = Color(0.46, 0.5, 0.52, 1)
+color_c = Color(0.74, 0.76, 0.72, 1)
+density = 12.0
+
+[sub_resource type="Resource" id="v1"]
+script = ExtResource("2")
+title = "Agate"
+weight = 7.0
+style = 1
+color_a = Color(0.44, 0.1, 0.2, 1)
+color_b = Color(0.88, 0.42, 0.3, 1)
+color_c = Color(1, 0.9, 0.78, 1)
+density = 20.0
+
+[sub_resource type="Resource" id="v2"]
+script = ExtResource("2")
+title = "Landslide"
+weight = 1.0
+style = 2
+color_a = Color(1, 0.45, 0.08, 1)
+color_b = Color(0.16, 0.12, 0.13, 1)
+color_c = Color(0.3, 0.22, 0.2, 1)
+density = 16.0
+flow = 0.4
+
+[resource]
+script = ExtResource("1")
+versions = Array[ExtResource("2")]([SubResource("v0"), SubResource("v1"), SubResource("v2")])

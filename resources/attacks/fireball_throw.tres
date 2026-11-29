@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/projectiles/fireball.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Resource" path="res://resources/sounds/magic.tres" id="sound"]
+
+[sub_resource type="Resource" id="scaling"]
+script = ExtResource("values")
+viscosity = 0.9
+
+[resource]
+script = ExtResource("1")
+display_name = "Fireball"
+windup = 0.15
+active = 0.0
+recovery = 0.3
+projectile = ExtResource("2")
+motion = &"throw"
+scaling = SubResource("scaling")
+sound = ExtResource("sound")

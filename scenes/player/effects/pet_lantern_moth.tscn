@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/visuals/pet_visual.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/lantern_moth.tscn" id="2"]
+
+[node name="PetLanternMoth" type="Node3D"]
+script = ExtResource("1")
+model = ExtResource("2")
+on_ground = false
+lunges = false
+burst_color = Color(1, 0.72, 0.42, 1)

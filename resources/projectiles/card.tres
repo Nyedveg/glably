@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/projectile_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/card.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+model = ExtResource("2")
+damage = 10.0
+damage_type = 4
+speed = 67.5
+radius = 0.12
+lifetime = 1.2

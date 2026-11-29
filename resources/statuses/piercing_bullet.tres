@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://scripts/status/status_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/statuses/vulnerable.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/items/effects/ammo_effect.gd" id="3"]
+
+[sub_resource type="Resource" id="sub1"]
+script = ExtResource("3")
+ammo = 2
+loaded_by = &"piercing_bullet"
+status = ExtResource("2")
+
+[resource]
+script = ExtResource("1")
+id = &"piercing_bullet"
+display_name = "Piercing bullet"
+icon = &"bullet"
+duration = 20.0
+is_good = true
+effect = SubResource("sub1")

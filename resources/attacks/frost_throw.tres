@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/projectiles/frostbolt.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/statuses/slowed.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="4"]
+[ext_resource type="Resource" path="res://resources/sounds/magic.tres" id="sound"]
+
+[sub_resource type="Resource" id="sub1"]
+script = ExtResource("4")
+viscosity = 0.5
+
+[resource]
+script = ExtResource("1")
+display_name = "Frostbolt"
+windup = 0.12
+active = 0.0
+recovery = 0.28
+motion = &"throw"
+projectile = ExtResource("2")
+status = ExtResource("3")
+scaling = SubResource("sub1")
+sound = ExtResource("sound")

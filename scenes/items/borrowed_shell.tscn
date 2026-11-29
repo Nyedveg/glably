@@ -1,0 +1,54 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/shell.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/spot.tres" id="2"]
+
+[sub_resource type="SphereMesh" id="Whorl"]
+material = ExtResource("1")
+radius = 0.4
+height = 0.68
+radial_segments = 9
+rings = 5
+
+[sub_resource type="SphereMesh" id="Second"]
+material = ExtResource("1")
+radius = 0.27
+height = 0.5
+radial_segments = 8
+rings = 5
+
+[sub_resource type="SphereMesh" id="Tip"]
+material = ExtResource("1")
+radius = 0.14
+height = 0.28
+radial_segments = 8
+rings = 4
+
+[sub_resource type="TorusMesh" id="Lip"]
+material = ExtResource("2")
+inner_radius = 0.2
+outer_radius = 0.32
+rings = 12
+ring_segments = 5
+
+[node name="BorrowedShell" type="Node3D"]
+
+[node name="Whorl" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, -0.04)
+cast_shadow = 0
+mesh = SubResource("Whorl")
+
+[node name="Second" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.46, -0.12)
+cast_shadow = 0
+mesh = SubResource("Second")
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.64, -0.16)
+cast_shadow = 0
+mesh = SubResource("Tip")
+
+[node name="Lip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.34202, -0.93969, 0, 0.93969, 0.34202, -0.02, 0.1, 0.28)
+cast_shadow = 0
+mesh = SubResource("Lip")

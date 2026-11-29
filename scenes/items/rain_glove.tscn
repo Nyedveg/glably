@@ -1,0 +1,43 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/rain_coat.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/rain_drop.tres" id="2"]
+
+[sub_resource type="SphereMesh" id="Palm"]
+material = ExtResource("1")
+radius = 0.19
+height = 0.34
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="Thumb"]
+material = ExtResource("1")
+radius = 0.08
+height = 0.14
+radial_segments = 6
+rings = 3
+
+[sub_resource type="CylinderMesh" id="Cuff"]
+material = ExtResource("2")
+top_radius = 0.15
+bottom_radius = 0.2
+height = 0.12
+radial_segments = 8
+rings = 1
+
+[node name="RainGlove" type="Node3D"]
+
+[node name="Palm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Palm")
+
+[node name="Thumb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.02, -0.08)
+cast_shadow = 0
+mesh = SubResource("Thumb")
+
+[node name="Cuff" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.17)
+cast_shadow = 0
+mesh = SubResource("Cuff")

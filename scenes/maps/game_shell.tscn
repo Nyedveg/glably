@@ -1,0 +1,96 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/start_menu.gd" id="start_menu"]
+[ext_resource type="Script" path="res://scripts/ui/escape_menu.gd" id="escape_menu"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://scenes/camera/follow_camera.tscn" id="camera"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/debug_overlay.tscn" id="overlay"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory_screen.tscn" id="inventory"]
+[ext_resource type="PackedScene" path="res://scenes/ui/class_select.tscn" id="class_select"]
+[ext_resource type="PackedScene" path="res://scenes/ui/character_slots.tscn" id="character_slots"]
+[ext_resource type="PackedScene" path="res://scenes/ui/map_display.tscn" id="map_display"]
+[ext_resource type="Script" path="res://scripts/debug/debug_controls.gd" id="debug"]
+[ext_resource type="PackedScene" path="res://scenes/maps/ps1_style.tscn" id="ps1"]
+[ext_resource type="Script" path="res://scripts/ui/world_prompts.gd" id="world_prompts"]
+[ext_resource type="PackedScene" path="res://scenes/ui/creative_menu.tscn" id="creative"]
+[ext_resource type="Script" path="res://scripts/maps/game_shell.gd" id="game_shell"]
+[ext_resource type="Script" path="res://scripts/ui/game_over_screen.gd" id="game_over"]
+
+[node name="Shell" type="Node3D"]
+script = ExtResource("game_shell")
+
+[node name="Ps1Style" parent="." instance=ExtResource("ps1")]
+
+[node name="Player" parent="." instance=ExtResource("player")]
+
+[node name="FollowCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("camera")]
+target = NodePath("../Player")
+
+[node name="WorldPrompts" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("world_prompts")
+player = NodePath("../Player")
+
+[node name="Hud" parent="." node_paths=PackedStringArray("player") instance=ExtResource("hud")]
+player = NodePath("../Player")
+
+[node name="MapDisplay" parent="." node_paths=PackedStringArray("player", "camera") instance=ExtResource("map_display")]
+player = NodePath("../Player")
+camera = NodePath("../FollowCamera")
+
+[node name="InventoryScreen" parent="." node_paths=PackedStringArray("player", "camera", "slot_bar") instance=ExtResource("inventory")]
+player = NodePath("../Player")
+camera = NodePath("../FollowCamera")
+slot_bar = NodePath("../Hud/SlotBar")
+
+[node name="DebugOverlay" parent="." node_paths=PackedStringArray("player") instance=ExtResource("overlay")]
+player = NodePath("../Player")
+
+[node name="DebugControls" type="Node" parent="." node_paths=PackedStringArray("player", "creative")]
+script = ExtResource("debug")
+player = NodePath("../Player")
+creative = NodePath("../CreativeLayer/CreativeMenu")
+
+[node name="ClassSelect" parent="." node_paths=PackedStringArray("player", "camera") instance=ExtResource("class_select")]
+player = NodePath("../Player")
+camera = NodePath("../FollowCamera")
+
+[node name="EscapeMenu" type="CanvasLayer" parent="." node_paths=PackedStringArray("player", "camera", "start_menu", "class_select", "character_slots", "inventory_screen", "game_over")]
+layer = 7
+script = ExtResource("escape_menu")
+player = NodePath("../Player")
+camera = NodePath("../FollowCamera")
+start_menu = NodePath("../StartMenu")
+class_select = NodePath("../ClassSelect")
+character_slots = NodePath("../CharacterSlots")
+inventory_screen = NodePath("../InventoryScreen")
+game_over = NodePath("../GameOver")
+
+[node name="GameOver" type="CanvasLayer" parent="." node_paths=PackedStringArray("player", "camera", "start_menu", "character_slots")]
+layer = 7
+script = ExtResource("game_over")
+player = NodePath("../Player")
+camera = NodePath("../FollowCamera")
+start_menu = NodePath("../StartMenu")
+character_slots = NodePath("../CharacterSlots")
+
+[node name="StartMenu" type="CanvasLayer" parent="." node_paths=PackedStringArray("player", "camera", "character_slots")]
+layer = 8
+script = ExtResource("start_menu")
+player = NodePath("../Player")
+camera = NodePath("../FollowCamera")
+character_slots = NodePath("../CharacterSlots")
+
+[node name="CharacterSlots" parent="." node_paths=PackedStringArray("player", "camera", "class_select", "start_menu", "game_over") instance=ExtResource("character_slots")]
+player = NodePath("../Player")
+camera = NodePath("../FollowCamera")
+class_select = NodePath("../ClassSelect")
+start_menu = NodePath("../StartMenu")
+game_over = NodePath("../GameOver")
+
+[node name="CreativeLayer" parent="." instance=ExtResource("creative")]
+
+[node name="CreativeMenu" parent="CreativeLayer" index="1" node_paths=PackedStringArray("player", "camera", "inventory_screen")]
+player = NodePath("../../Player")
+camera = NodePath("../../FollowCamera")
+inventory_screen = NodePath("../../InventoryScreen")

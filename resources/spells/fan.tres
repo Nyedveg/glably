@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PrimeAttackSpell" format=3]
+
+[ext_resource type="Script" path="res://scripts/casting/prime_attack_spell.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/attacks/fan_throw.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Fan"
+description = "The next attack throws three cards that mark."
+icon = &"card"
+gloop_cost = 12.0
+command = Array[StringName]([&"move_left", &"move_up", &"move_right"])
+attack = ExtResource("2")

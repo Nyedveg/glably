@@ -1,0 +1,53 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/skin.tres" id="1"]
+
+[sub_resource type="SphereMesh" id="Sack"]
+material = ExtResource("1")
+radius = 0.34
+height = 0.6
+radial_segments = 8
+rings = 5
+
+[sub_resource type="TorusMesh" id="FoldA"]
+material = ExtResource("1")
+inner_radius = 0.26
+outer_radius = 0.38
+rings = 10
+ring_segments = 5
+
+[sub_resource type="TorusMesh" id="FoldB"]
+material = ExtResource("1")
+inner_radius = 0.2
+outer_radius = 0.32
+rings = 10
+ring_segments = 5
+
+[sub_resource type="TorusMesh" id="Neck"]
+material = ExtResource("1")
+inner_radius = 0.1
+outer_radius = 0.2
+rings = 10
+ring_segments = 5
+
+[node name="BaggySkin" type="Node3D"]
+
+[node name="Sack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+mesh = SubResource("Sack")
+
+[node name="FoldA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+cast_shadow = 0
+mesh = SubResource("FoldA")
+
+[node name="FoldB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99452, -0.10453, 0, 0.10351, 0.98484, -0.13917, 0.01455, 0.13841, 0.99027, 0.02, 0.36, 0)
+cast_shadow = 0
+mesh = SubResource("FoldB")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+cast_shadow = 0
+mesh = SubResource("Neck")

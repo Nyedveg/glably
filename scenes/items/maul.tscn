@@ -1,0 +1,57 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/rock.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="3"]
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="4"]
+
+[sub_resource type="CylinderMesh" id="Handle"]
+material = ExtResource("1")
+top_radius = 0.045
+bottom_radius = 0.055
+height = 1.15
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Grip"]
+material = ExtResource("4")
+top_radius = 0.065
+bottom_radius = 0.065
+height = 0.26
+radial_segments = 7
+rings = 1
+
+[sub_resource type="BoxMesh" id="Head"]
+material = ExtResource("2")
+size = Vector3(0.34, 0.62, 0.36)
+
+[sub_resource type="BoxMesh" id="Band"]
+material = ExtResource("3")
+size = Vector3(0.38, 0.1, 0.4)
+
+[node name="Maul" type="Node3D"]
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.32)
+cast_shadow = 0
+mesh = SubResource("Handle")
+
+[node name="Grip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Grip")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.86)
+cast_shadow = 0
+mesh = SubResource("Head")
+
+[node name="BandA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, -0.86)
+cast_shadow = 0
+mesh = SubResource("Band")
+
+[node name="BandB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, -0.86)
+cast_shadow = 0
+mesh = SubResource("Band")

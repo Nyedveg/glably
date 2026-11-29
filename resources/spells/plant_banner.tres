@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BuildSpell" format=3]
+
+[ext_resource type="Script" path="res://scripts/casting/build_spell.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/builds/banner.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Plant banner"
+description = "Allies within 6 m attack 25% faster, for 45 s. Two builds at a time."
+icon = &"banner"
+gloop_cost = 30.0
+command = Array[StringName]([&"move_up", &"move_down", &"move_down"])
+scene = ExtResource("2")

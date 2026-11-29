@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemQuality" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_quality.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+label = "C"
+symbol = 0
+has_plus = false
+color = Color(0.45, 0.88, 0.42, 1)
+rank = 3
+multiplier = 1.48
+value = 1.616
+secondary = 0.136
+share_multiplier = 1.17
+weight = 1024.0
+luck_factor = 0.75

@@ -1,0 +1,68 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/mushroom.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/spot.tres" id="2"]
+
+[sub_resource type="SphereMesh" id="Cap"]
+material = ExtResource("1")
+radius = 0.46
+height = 0.4
+radial_segments = 10
+rings = 3
+is_hemisphere = true
+
+[sub_resource type="CylinderMesh" id="Brim"]
+material = ExtResource("2")
+top_radius = 0.46
+bottom_radius = 0.34
+height = 0.08
+radial_segments = 10
+rings = 1
+
+[sub_resource type="SphereMesh" id="SpotA"]
+material = ExtResource("2")
+radius = 0.09
+height = 0.1
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SpotB"]
+material = ExtResource("2")
+radius = 0.07
+height = 0.08
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SpotC"]
+material = ExtResource("2")
+radius = 0.08
+height = 0.09
+radial_segments = 8
+rings = 4
+
+[node name="MushroomCap" type="Node3D"]
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+cast_shadow = 0
+mesh = SubResource("Cap")
+
+[node name="Brim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("Brim")
+
+[node name="SpotA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.36, 0.14)
+cast_shadow = 0
+mesh = SubResource("SpotA")
+
+[node name="SpotB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0.32, 0.1)
+cast_shadow = 0
+mesh = SubResource("SpotB")
+
+[node name="SpotC" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, -0.26)
+cast_shadow = 0
+mesh = SubResource("SpotC")

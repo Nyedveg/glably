@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/skin.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="2"]
+
+[sub_resource type="SphereMesh" id="Stone"]
+material = ExtResource("1")
+radius = 0.13
+height = 0.22
+radial_segments = 7
+rings = 4
+
+[sub_resource type="TorusMesh" id="Band"]
+material = ExtResource("2")
+inner_radius = 0.1
+outer_radius = 0.145
+rings = 10
+ring_segments = 5
+
+[node name="DownhillStone" type="Node3D"]
+
+[node name="Stone" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Stone")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.91355, -0.40674, 0, 0.40674, 0.91355, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Band")

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemQuality" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_quality.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+label = "Triangle+"
+symbol = 1
+has_plus = true
+color = Color(0.16, 0.95, 0.86, 1)
+rank = 9
+multiplier = 2.5
+value = 4.218
+secondary = 1.0
+tertiary = 0.718
+share_multiplier = 1.62
+weight = 16.0
+luck_factor = 2.25

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/projectiles/card.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="3"]
+[ext_resource type="Resource" path="res://resources/statuses/marked.tres" id="4"]
+[ext_resource type="Resource" path="res://resources/sounds/swing.tres" id="sound"]
+
+[sub_resource type="Resource" id="sub1"]
+script = ExtResource("3")
+viscosity = 0.2
+luck = 0.2
+
+[resource]
+script = ExtResource("1")
+display_name = "Card"
+active = 0.0
+projectile = ExtResource("2")
+windup = 0.08
+recovery = 0.18
+motion = &"throw"
+scaling = SubResource("sub1")
+status = ExtResource("4")
+sound = ExtResource("sound")

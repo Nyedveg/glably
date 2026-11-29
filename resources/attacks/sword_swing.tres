@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Swing"
+damage = 7.9546
+windup = 0.12
+active = 0.12
+recovery = 0.2
+reach = 1.1
+radius = 1.0
+motion = &"swing"

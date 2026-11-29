@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/sounds/slam.tres" id="sound"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Ground slam"
+damage = 15.5556
+gloop_cost = 24.0
+knockback = 13.0
+scaling_share = 1.1
+windup = 0.5
+active = 0.1
+recovery = 0.6
+shape = 1
+radius = 2.8
+motion = &"slam"
+sound = ExtResource("sound")
+sound_on_strike = true

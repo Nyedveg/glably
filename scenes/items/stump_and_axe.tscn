@@ -1,0 +1,64 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/trunk.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="3"]
+
+[sub_resource type="CylinderMesh" id="Stump"]
+material = ExtResource("1")
+top_radius = 0.36
+bottom_radius = 0.44
+height = 0.3
+radial_segments = 9
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Top"]
+material = ExtResource("2")
+top_radius = 0.34
+bottom_radius = 0.34
+height = 0.03
+radial_segments = 9
+rings = 1
+
+[sub_resource type="BoxMesh" id="Root"]
+material = ExtResource("1")
+size = Vector3(0.24, 0.1, 0.16)
+
+[sub_resource type="PrismMesh" id="Blade"]
+material = ExtResource("3")
+size = Vector3(0.26, 0.24, 0.05)
+
+[sub_resource type="CylinderMesh" id="Handle"]
+material = ExtResource("2")
+top_radius = 0.03
+bottom_radius = 0.035
+height = 0.6
+radial_segments = 6
+rings = 1
+
+[node name="StumpAndAxe" type="Node3D"]
+
+[node name="Stump" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+cast_shadow = 0
+mesh = SubResource("Stump")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+mesh = SubResource("Top")
+
+[node name="Root" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.91916, 0.19537, -0.34202, -0.20791, 0.97815, 0, 0.33455, 0.07111, 0.93969, 0.38, 0.04, 0.1)
+cast_shadow = 0
+mesh = SubResource("Root")
+
+[node name="Blade" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, -0.04, 0.4, 0)
+cast_shadow = 0
+mesh = SubResource("Blade")
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.74314, 0.66913, 0, -0.66913, 0.74314, 0, 0, 0, 1, 0.2, 0.62, 0)
+cast_shadow = 0
+mesh = SubResource("Handle")

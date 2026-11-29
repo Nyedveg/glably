@@ -1,0 +1,38 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="3"]
+
+[sub_resource type="PrismMesh" id="Blade"]
+material = ExtResource("1")
+size = Vector3(0.1, 0.36, 0.03)
+
+[sub_resource type="BoxMesh" id="Guard"]
+material = ExtResource("2")
+size = Vector3(0.16, 0.05, 0.05)
+
+[sub_resource type="CylinderMesh" id="Handle"]
+material = ExtResource("3")
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.15
+radial_segments = 7
+rings = 1
+
+[node name="Dagger" type="Node3D"]
+
+[node name="Blade" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.26)
+cast_shadow = 0
+mesh = SubResource("Blade")
+
+[node name="Guard" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.07)
+cast_shadow = 0
+mesh = SubResource("Guard")
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.02)
+cast_shadow = 0
+mesh = SubResource("Handle")

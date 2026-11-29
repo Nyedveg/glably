@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://baerlpgu3p3c"]
+
+[ext_resource type="Shader" uid="uid://hwig2o1tt5gq" path="res://shaders/toon.gdshader" id="1"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/base_color = Color(0.58, 0.42, 0.36, 1)
+shader_parameter/faceted = true
+shader_parameter/pattern = 1

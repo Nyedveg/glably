@@ -1,0 +1,44 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/gloop.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="2"]
+
+[sub_resource type="SphereMesh" id="Bulb"]
+material = ExtResource("1")
+radius = 0.17
+height = 0.3
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Neck"]
+material = ExtResource("1")
+top_radius = 0.05
+bottom_radius = 0.07
+height = 0.14
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Cork"]
+material = ExtResource("2")
+top_radius = 0.06
+bottom_radius = 0.05
+height = 0.07
+radial_segments = 8
+rings = 1
+
+[node name="PoisonFlask" type="Node3D"]
+
+[node name="Bulb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
+cast_shadow = 0
+mesh = SubResource("Bulb")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+cast_shadow = 0
+mesh = SubResource("Neck")
+
+[node name="Cork" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+cast_shadow = 0
+mesh = SubResource("Cork")

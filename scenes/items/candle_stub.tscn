@@ -1,0 +1,82 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/wax.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/flame.tres" id="3"]
+
+[sub_resource type="CylinderMesh" id="Pool"]
+material = ExtResource("1")
+top_radius = 0.34
+bottom_radius = 0.44
+height = 0.08
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Wax"]
+material = ExtResource("1")
+top_radius = 0.2
+bottom_radius = 0.24
+height = 0.4
+radial_segments = 9
+rings = 1
+
+[sub_resource type="SphereMesh" id="DripA"]
+material = ExtResource("1")
+radius = 0.07
+height = 0.26
+radial_segments = 6
+rings = 4
+
+[sub_resource type="SphereMesh" id="DripB"]
+material = ExtResource("1")
+radius = 0.06
+height = 0.2
+radial_segments = 6
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Wick"]
+material = ExtResource("2")
+top_radius = 0.015
+bottom_radius = 0.015
+height = 0.1
+radial_segments = 5
+rings = 1
+
+[sub_resource type="SphereMesh" id="Flame"]
+material = ExtResource("3")
+radius = 0.07
+height = 0.22
+radial_segments = 6
+rings = 4
+
+[node name="CandleStub" type="Node3D"]
+
+[node name="Pool" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("Pool")
+
+[node name="Wax" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+cast_shadow = 0
+mesh = SubResource("Wax")
+
+[node name="DripA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.26, 0.08)
+cast_shadow = 0
+mesh = SubResource("DripA")
+
+[node name="DripB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 0.22, 0.16)
+cast_shadow = 0
+mesh = SubResource("DripB")
+
+[node name="Wick" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+cast_shadow = 0
+mesh = SubResource("Wick")
+
+[node name="Flame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+cast_shadow = 0
+mesh = SubResource("Flame")

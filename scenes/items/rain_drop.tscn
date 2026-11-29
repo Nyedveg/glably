@@ -1,0 +1,30 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/rain_drop.tres" id="1"]
+
+[sub_resource type="SphereMesh" id="Drop"]
+material = ExtResource("1")
+radius = 0.1
+height = 0.2
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Tip"]
+material = ExtResource("1")
+top_radius = 0
+bottom_radius = 0.085
+height = 0.16
+radial_segments = 8
+rings = 1
+
+[node name="RainDrop" type="Node3D"]
+
+[node name="Drop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
+cast_shadow = 0
+mesh = SubResource("Drop")
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("Tip")

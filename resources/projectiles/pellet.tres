@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/projectile_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+damage = 5.0724
+radius = 0.05
+hitscan = true
+reach = 22.0

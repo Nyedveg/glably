@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusSpell" format=3]
+
+[ext_resource type="Script" path="res://scripts/casting/status_spell.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/statuses/strawman_spirit.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Call strawman"
+description = "Its spirit hits enemies that are close to you."
+icon = &"spirit"
+gloop_cost = 30.0
+command = Array[StringName]([&"move_left", &"move_left", &"move_up"])
+status = ExtResource("2")

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PrimeAttackSpell" format=3]
+
+[ext_resource type="Script" path="res://scripts/casting/prime_attack_spell.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/attacks/grapple_shot.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Grapple"
+description = "The next shot is a hook. You are pulled where it lands within 16 m, then fall slowly for 3 s."
+icon = &"hook"
+gloop_cost = 15.0
+command = Array[StringName]([&"move_up", &"move_up"])
+attack = ExtResource("2")

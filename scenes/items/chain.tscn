@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="1"]
+
+[sub_resource type="TorusMesh" id="link"]
+material = ExtResource("1")
+inner_radius = 0.025
+outer_radius = 0.06
+rings = 8
+ring_segments = 4
+
+[sub_resource type="PrismMesh" id="hook"]
+material = ExtResource("1")
+size = Vector3(0.12, 0.12, 0.04)
+
+[node name="Chain" type="Node3D"]
+
+[node name="Link0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, -0.0)
+cast_shadow = 0
+mesh = SubResource("link")
+
+[node name="Link1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.09)
+cast_shadow = 0
+mesh = SubResource("link")
+
+[node name="Link2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, -0.18)
+cast_shadow = 0
+mesh = SubResource("link")
+
+[node name="Link3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.27)
+cast_shadow = 0
+mesh = SubResource("link")
+
+[node name="Link4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, -0.36)
+cast_shadow = 0
+mesh = SubResource("link")
+
+[node name="Hook" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.46)
+cast_shadow = 0
+mesh = SubResource("hook")

@@ -1,0 +1,333 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_table.gd" id="table"]
+[ext_resource type="Script" path="res://scripts/loot/loot_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://resources/items/leaf_pin.tres" id="leaf_pin"]
+[ext_resource type="Resource" path="res://resources/items/tin_barrel.tres" id="tin_barrel"]
+[ext_resource type="Resource" path="res://resources/items/moss_shawl.tres" id="moss_shawl"]
+[ext_resource type="Resource" path="res://resources/items/spiked_mitts.tres" id="spiked_mitts"]
+[ext_resource type="Resource" path="res://resources/items/oven_mitts.tres" id="oven_mitts"]
+[ext_resource type="Resource" path="res://resources/items/rubber_band.tres" id="rubber_band"]
+[ext_resource type="Resource" path="res://resources/items/brass_bell.tres" id="brass_bell"]
+[ext_resource type="Resource" path="res://resources/items/glow_bead.tres" id="glow_bead"]
+[ext_resource type="Resource" path="res://resources/items/lantern_moth.tres" id="lantern_moth"]
+[ext_resource type="Resource" path="res://resources/items/pill_bug.tres" id="pill_bug"]
+[ext_resource type="Resource" path="res://resources/items/mushroom_cap.tres" id="mushroom_cap"]
+[ext_resource type="Resource" path="res://resources/items/bark_vest.tres" id="bark_vest"]
+[ext_resource type="Resource" path="res://resources/items/stone_fists.tres" id="stone_fists"]
+[ext_resource type="Resource" path="res://resources/items/dagger.tres" id="dagger"]
+[ext_resource type="Resource" path="res://resources/items/short_sword.tres" id="short_sword"]
+[ext_resource type="Resource" path="res://resources/items/shield.tres" id="shield"]
+[ext_resource type="Resource" path="res://resources/items/crossbow.tres" id="crossbow"]
+[ext_resource type="Resource" path="res://resources/items/staff.tres" id="staff"]
+[ext_resource type="Resource" path="res://resources/items/maul.tres" id="maul"]
+[ext_resource type="Resource" path="res://resources/items/scroll_of_fireball.tres" id="scroll_of_fireball"]
+[ext_resource type="Resource" path="res://resources/items/dented_bucket.tres" id="dented_bucket"]
+[ext_resource type="Resource" path="res://resources/items/flower_pot.tres" id="flower_pot"]
+[ext_resource type="Resource" path="res://resources/items/borrowed_shell.tres" id="borrowed_shell"]
+[ext_resource type="Resource" path="res://resources/items/birds_nest.tres" id="birds_nest"]
+[ext_resource type="Resource" path="res://resources/items/frying_pan.tres" id="frying_pan"]
+[ext_resource type="Resource" path="res://resources/items/candle_stub.tres" id="candle_stub"]
+[ext_resource type="Resource" path="res://resources/items/weather_vane.tres" id="weather_vane"]
+[ext_resource type="Resource" path="res://resources/items/paper_boat.tres" id="paper_boat"]
+[ext_resource type="Resource" path="res://resources/items/bed_spring.tres" id="bed_spring"]
+[ext_resource type="Resource" path="res://resources/items/stump_and_axe.tres" id="stump_and_axe"]
+[ext_resource type="Resource" path="res://resources/items/wizards_tome.tres" id="wizards_tome"]
+[ext_resource type="Resource" path="res://resources/items/pact.tres" id="pact"]
+[ext_resource type="Resource" path="res://resources/items/scroll_of_frost.tres" id="scroll_of_frost"]
+[ext_resource type="Resource" path="res://resources/items/scroll_of_sparks.tres" id="scroll_of_sparks"]
+[ext_resource type="Resource" path="res://resources/items/cloak.tres" id="cloak"]
+[ext_resource type="Resource" path="res://resources/items/poison_flask.tres" id="poison_flask"]
+[ext_resource type="Resource" path="res://resources/items/horn.tres" id="horn"]
+[ext_resource type="Resource" path="res://resources/items/chalice.tres" id="chalice"]
+[ext_resource type="Resource" path="res://resources/items/marked_deck.tres" id="marked_deck"]
+[ext_resource type="Resource" path="res://resources/items/banner.tres" id="banner"]
+[ext_resource type="Resource" path="res://resources/items/chain.tres" id="chain"]
+[ext_resource type="Resource" path="res://resources/items/grapnel.tres" id="grapnel"]
+[ext_resource type="Resource" path="res://resources/items/reliquary.tres" id="reliquary"]
+[ext_resource type="Resource" path="res://resources/items/totem_of_giants.tres" id="totem_of_giants"]
+[ext_resource type="Resource" path="res://resources/items/quiver.tres" id="quiver"]
+[ext_resource type="Resource" path="res://resources/items/ammo_pouch.tres" id="ammo_pouch"]
+[ext_resource type="Resource" path="res://resources/items/manual_of_bolts.tres" id="manual_of_bolts"]
+[ext_resource type="Resource" path="res://resources/items/manual_of_mending.tres" id="manual_of_mending"]
+[ext_resource type="Resource" path="res://resources/items/twig_bow.tres" id="twig_bow"]
+[ext_resource type="Resource" path="res://resources/items/flintlock.tres" id="flintlock"]
+[ext_resource type="Resource" path="res://resources/items/blunderbuss.tres" id="blunderbuss"]
+[ext_resource type="Resource" path="res://resources/items/red_jelly.tres" id="red_jelly"]
+[ext_resource type="Resource" path="res://resources/items/green_jelly.tres" id="green_jelly"]
+[ext_resource type="Resource" path="res://resources/items/fizzy_jelly.tres" id="fizzy_jelly"]
+
+[sub_resource type="Resource" id="entry_leaf_pin"]
+script = ExtResource("entry")
+item = ExtResource("leaf_pin")
+weight = 3.0
+
+[sub_resource type="Resource" id="entry_brass_bell"]
+script = ExtResource("entry")
+item = ExtResource("brass_bell")
+weight = 3.0
+
+[sub_resource type="Resource" id="entry_glow_bead"]
+script = ExtResource("entry")
+item = ExtResource("glow_bead")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_mushroom_cap"]
+script = ExtResource("entry")
+item = ExtResource("mushroom_cap")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_bark_vest"]
+script = ExtResource("entry")
+item = ExtResource("bark_vest")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_tin_barrel"]
+script = ExtResource("entry")
+item = ExtResource("tin_barrel")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_moss_shawl"]
+script = ExtResource("entry")
+item = ExtResource("moss_shawl")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_spiked_mitts"]
+script = ExtResource("entry")
+item = ExtResource("spiked_mitts")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_oven_mitts"]
+script = ExtResource("entry")
+item = ExtResource("oven_mitts")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_rubber_band"]
+script = ExtResource("entry")
+item = ExtResource("rubber_band")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_stone_fists"]
+script = ExtResource("entry")
+item = ExtResource("stone_fists")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_dagger"]
+script = ExtResource("entry")
+item = ExtResource("dagger")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_short_sword"]
+script = ExtResource("entry")
+item = ExtResource("short_sword")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_shield"]
+script = ExtResource("entry")
+item = ExtResource("shield")
+weight = 2.0
+
+[sub_resource type="Resource" id="entry_crossbow"]
+script = ExtResource("entry")
+item = ExtResource("crossbow")
+weight = 1.5
+
+[sub_resource type="Resource" id="entry_staff"]
+script = ExtResource("entry")
+item = ExtResource("staff")
+weight = 1.5
+
+[sub_resource type="Resource" id="entry_maul"]
+script = ExtResource("entry")
+item = ExtResource("maul")
+weight = 1.5
+
+[sub_resource type="Resource" id="entry_scroll_of_fireball"]
+script = ExtResource("entry")
+item = ExtResource("scroll_of_fireball")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_dented_bucket"]
+script = ExtResource("entry")
+item = ExtResource("dented_bucket")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_flower_pot"]
+script = ExtResource("entry")
+item = ExtResource("flower_pot")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_borrowed_shell"]
+script = ExtResource("entry")
+item = ExtResource("borrowed_shell")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_birds_nest"]
+script = ExtResource("entry")
+item = ExtResource("birds_nest")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_frying_pan"]
+script = ExtResource("entry")
+item = ExtResource("frying_pan")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_candle_stub"]
+script = ExtResource("entry")
+item = ExtResource("candle_stub")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_weather_vane"]
+script = ExtResource("entry")
+item = ExtResource("weather_vane")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_paper_boat"]
+script = ExtResource("entry")
+item = ExtResource("paper_boat")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_bed_spring"]
+script = ExtResource("entry")
+item = ExtResource("bed_spring")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_stump_and_axe"]
+script = ExtResource("entry")
+item = ExtResource("stump_and_axe")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_wizards_tome"]
+script = ExtResource("entry")
+item = ExtResource("wizards_tome")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_pact"]
+script = ExtResource("entry")
+item = ExtResource("pact")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_scroll_of_frost"]
+script = ExtResource("entry")
+item = ExtResource("scroll_of_frost")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_scroll_of_sparks"]
+script = ExtResource("entry")
+item = ExtResource("scroll_of_sparks")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_cloak"]
+script = ExtResource("entry")
+item = ExtResource("cloak")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_poison_flask"]
+script = ExtResource("entry")
+item = ExtResource("poison_flask")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_chalice"]
+script = ExtResource("entry")
+item = ExtResource("chalice")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_marked_deck"]
+script = ExtResource("entry")
+item = ExtResource("marked_deck")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_banner"]
+script = ExtResource("entry")
+item = ExtResource("banner")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_chain"]
+script = ExtResource("entry")
+item = ExtResource("chain")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_grapnel"]
+script = ExtResource("entry")
+item = ExtResource("grapnel")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_horn"]
+script = ExtResource("entry")
+item = ExtResource("horn")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_reliquary"]
+script = ExtResource("entry")
+item = ExtResource("reliquary")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_totem_of_giants"]
+script = ExtResource("entry")
+item = ExtResource("totem_of_giants")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_quiver"]
+script = ExtResource("entry")
+item = ExtResource("quiver")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_ammo_pouch"]
+script = ExtResource("entry")
+item = ExtResource("ammo_pouch")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_manual_of_bolts"]
+script = ExtResource("entry")
+item = ExtResource("manual_of_bolts")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_manual_of_mending"]
+script = ExtResource("entry")
+item = ExtResource("manual_of_mending")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_twig_bow"]
+script = ExtResource("entry")
+item = ExtResource("twig_bow")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_flintlock"]
+script = ExtResource("entry")
+item = ExtResource("flintlock")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_blunderbuss"]
+script = ExtResource("entry")
+item = ExtResource("blunderbuss")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_red_jelly"]
+script = ExtResource("entry")
+item = ExtResource("red_jelly")
+weight = 5.0
+
+[sub_resource type="Resource" id="entry_green_jelly"]
+script = ExtResource("entry")
+item = ExtResource("green_jelly")
+weight = 5.0
+
+[sub_resource type="Resource" id="entry_fizzy_jelly"]
+script = ExtResource("entry")
+item = ExtResource("fizzy_jelly")
+weight = 3.0
+
+[sub_resource type="Resource" id="entry_pill_bug"]
+script = ExtResource("entry")
+item = ExtResource("pill_bug")
+weight = 0.2
+
+[sub_resource type="Resource" id="entry_lantern_moth"]
+script = ExtResource("entry")
+item = ExtResource("lantern_moth")
+weight = 0.2
+
+[resource]
+script = ExtResource("table")
+entries = Array[ExtResource("entry")]([SubResource("entry_leaf_pin"), SubResource("entry_brass_bell"), SubResource("entry_glow_bead"), SubResource("entry_mushroom_cap"), SubResource("entry_bark_vest"), SubResource("entry_stone_fists"), SubResource("entry_dagger"), SubResource("entry_short_sword"), SubResource("entry_shield"), SubResource("entry_crossbow"), SubResource("entry_staff"), SubResource("entry_maul"), SubResource("entry_scroll_of_fireball"), SubResource("entry_dented_bucket"), SubResource("entry_flower_pot"), SubResource("entry_borrowed_shell"), SubResource("entry_birds_nest"), SubResource("entry_frying_pan"), SubResource("entry_candle_stub"), SubResource("entry_weather_vane"), SubResource("entry_paper_boat"), SubResource("entry_bed_spring"), SubResource("entry_stump_and_axe"), SubResource("entry_wizards_tome"), SubResource("entry_pact"), SubResource("entry_scroll_of_frost"), SubResource("entry_scroll_of_sparks"), SubResource("entry_cloak"), SubResource("entry_poison_flask"), SubResource("entry_horn"), SubResource("entry_reliquary"), SubResource("entry_totem_of_giants"), SubResource("entry_quiver"), SubResource("entry_ammo_pouch"), SubResource("entry_manual_of_bolts"), SubResource("entry_manual_of_mending"), SubResource("entry_twig_bow"), SubResource("entry_flintlock"), SubResource("entry_blunderbuss"), SubResource("entry_red_jelly"), SubResource("entry_green_jelly"), SubResource("entry_fizzy_jelly"), SubResource("entry_chalice"), SubResource("entry_marked_deck"), SubResource("entry_banner"), SubResource("entry_chain"), SubResource("entry_grapnel"), SubResource("entry_tin_barrel"), SubResource("entry_moss_shawl"), SubResource("entry_spiked_mitts"), SubResource("entry_oven_mitts"), SubResource("entry_rubber_band"), SubResource("entry_pill_bug"), SubResource("entry_lantern_moth")])
+amount = 0.5

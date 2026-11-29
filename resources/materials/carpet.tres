@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" uid="uid://hwig2o1tt5gq" path="res://shaders/toon.gdshader" id="1"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/base_color = Color(0.62, 0.16, 0.2, 1)
+shader_parameter/pattern = 1
+shader_parameter/rim_strength = 0.0

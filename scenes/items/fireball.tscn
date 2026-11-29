@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/ember.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/damage.tres" id="2"]
+
+[sub_resource type="SphereMesh" id="Core"]
+material = ExtResource("1")
+radius = 0.26
+height = 0.52
+radial_segments = 10
+rings = 5
+
+[sub_resource type="CylinderMesh" id="Tail"]
+material = ExtResource("2")
+top_radius = 0.0
+bottom_radius = 0.2
+height = 0.5
+radial_segments = 7
+rings = 1
+
+[node name="Fireball" type="Node3D"]
+
+[node name="Core" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Core")
+
+[node name="Tail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.32)
+cast_shadow = 0
+mesh = SubResource("Tail")

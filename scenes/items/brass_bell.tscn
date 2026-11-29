@@ -1,0 +1,43 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="2"]
+
+[sub_resource type="CylinderMesh" id="Bell"]
+material = ExtResource("1")
+top_radius = 0.05
+bottom_radius = 0.12
+height = 0.16
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereMesh" id="Ring"]
+material = ExtResource("1")
+radius = 0.04
+height = 0.08
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="Clapper"]
+material = ExtResource("2")
+radius = 0.04
+height = 0.08
+radial_segments = 8
+rings = 4
+
+[node name="BrassBell" type="Node3D"]
+
+[node name="Bell" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Bell")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("Ring")
+
+[node name="Clapper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+cast_shadow = 0
+mesh = SubResource("Clapper")

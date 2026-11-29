@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/slime_faceted.tres" id="1"]
+
+[sub_resource type="BoxMesh" id="body"]
+material = ExtResource("1")
+size = Vector3(0.94, 0.94, 0.94)
+subdivide_width = 3
+subdivide_height = 3
+subdivide_depth = 3
+
+[node name="Cube" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+cast_shadow = 0
+mesh = SubResource("body")

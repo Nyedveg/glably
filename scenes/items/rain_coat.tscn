@@ -1,0 +1,67 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/rain_coat.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/rain_drop.tres" id="2"]
+
+[sub_resource type="CylinderMesh" id="Front"]
+material = ExtResource("1")
+top_radius = 0.24
+bottom_radius = 0.38
+height = 0.62
+radial_segments = 8
+rings = 1
+
+[sub_resource type="TorusMesh" id="Collar"]
+material = ExtResource("1")
+inner_radius = 0.14
+outer_radius = 0.26
+rings = 10
+ring_segments = 5
+
+[sub_resource type="SphereMesh" id="ButtonA"]
+material = ExtResource("2")
+radius = 0.04
+height = 0.08
+radial_segments = 6
+rings = 3
+
+[sub_resource type="SphereMesh" id="ButtonB"]
+material = ExtResource("2")
+radius = 0.04
+height = 0.08
+radial_segments = 6
+rings = 3
+
+[sub_resource type="SphereMesh" id="ButtonC"]
+material = ExtResource("2")
+radius = 0.04
+height = 0.08
+radial_segments = 6
+rings = 3
+
+[node name="RainCoat" type="Node3D"]
+
+[node name="Front" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+mesh = SubResource("Front")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+cast_shadow = 0
+mesh = SubResource("Collar")
+
+[node name="ButtonA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0.29)
+cast_shadow = 0
+mesh = SubResource("ButtonA")
+
+[node name="ButtonB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0.34)
+cast_shadow = 0
+mesh = SubResource("ButtonB")
+
+[node name="ButtonC" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.38)
+cast_shadow = 0
+mesh = SubResource("ButtonC")

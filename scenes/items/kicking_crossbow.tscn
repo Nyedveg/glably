@@ -1,0 +1,83 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/skin.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/spot.tres" id="3"]
+
+[sub_resource type="BoxMesh" id="Stock"]
+material = ExtResource("1")
+size = Vector3(0.13, 0.14, 0.72)
+
+[sub_resource type="BoxMesh" id="Butt"]
+material = ExtResource("1")
+size = Vector3(0.16, 0.26, 0.12)
+
+[sub_resource type="BoxMesh" id="LimbLeft"]
+material = ExtResource("1")
+size = Vector3(0.4, 0.09, 0.1)
+
+[sub_resource type="BoxMesh" id="LimbRight"]
+material = ExtResource("1")
+size = Vector3(0.4, 0.09, 0.1)
+
+[sub_resource type="BoxMesh" id="HoofLeft"]
+material = ExtResource("2")
+size = Vector3(0.1, 0.16, 0.14)
+
+[sub_resource type="BoxMesh" id="HoofRight"]
+material = ExtResource("2")
+size = Vector3(0.1, 0.16, 0.14)
+
+[sub_resource type="BoxMesh" id="String"]
+material = ExtResource("3")
+size = Vector3(0.76, 0.015, 0.015)
+
+[sub_resource type="CylinderMesh" id="Muzzle"]
+material = ExtResource("2")
+top_radius = 0.1
+bottom_radius = 0.07
+height = 0.16
+radial_segments = 8
+rings = 1
+
+[node name="KickingCrossbow" type="Node3D"]
+
+[node name="Stock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.18)
+cast_shadow = 0
+mesh = SubResource("Stock")
+
+[node name="Butt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0.24)
+cast_shadow = 0
+mesh = SubResource("Butt")
+
+[node name="LimbLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.92718, 0, -0.37461, 0, 1, 0, 0.37461, 0, 0.92718, -0.2, 0.02, -0.5)
+cast_shadow = 0
+mesh = SubResource("LimbLeft")
+
+[node name="LimbRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.92718, 0, 0.37461, 0, 1, 0, -0.37461, 0, 0.92718, 0.2, 0.02, -0.5)
+cast_shadow = 0
+mesh = SubResource("LimbRight")
+
+[node name="HoofLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.02, -0.42)
+cast_shadow = 0
+mesh = SubResource("HoofLeft")
+
+[node name="HoofRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.02, -0.42)
+cast_shadow = 0
+mesh = SubResource("HoofRight")
+
+[node name="String" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.38)
+cast_shadow = 0
+mesh = SubResource("String")
+
+[node name="Muzzle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.03, -0.6)
+cast_shadow = 0
+mesh = SubResource("Muzzle")

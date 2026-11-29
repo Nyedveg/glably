@@ -1,0 +1,71 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/paper.tres" id="3"]
+[ext_resource type="Material" path="res://resources/materials/leaf.tres" id="4"]
+
+[sub_resource type="BoxMesh" id="Grip"]
+material = ExtResource("1")
+size = Vector3(0.06, 0.06, 0.2)
+
+[sub_resource type="BoxMesh" id="UpperA"]
+material = ExtResource("2")
+size = Vector3(0.05, 0.28, 0.05)
+
+[sub_resource type="BoxMesh" id="UpperB"]
+material = ExtResource("2")
+size = Vector3(0.04, 0.24, 0.04)
+
+[sub_resource type="BoxMesh" id="LowerA"]
+material = ExtResource("2")
+size = Vector3(0.05, 0.28, 0.05)
+
+[sub_resource type="BoxMesh" id="LowerB"]
+material = ExtResource("2")
+size = Vector3(0.04, 0.24, 0.04)
+
+[sub_resource type="BoxMesh" id="String"]
+material = ExtResource("3")
+size = Vector3(0.012, 1.02, 0.012)
+
+[sub_resource type="BoxMesh" id="Leaf"]
+material = ExtResource("4")
+size = Vector3(0.1, 0.06, 0.02)
+
+[node name="TwigBow" type="Node3D"]
+
+[node name="Grip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Grip")
+
+[node name="UpperA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.95106, -0.30902, 0, 0.30902, 0.95106, 0, 0.22, 0.05)
+cast_shadow = 0
+mesh = SubResource("UpperA")
+
+[node name="UpperB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.74314, -0.66913, 0, 0.66913, 0.74314, 0, 0.44, 0.18)
+cast_shadow = 0
+mesh = SubResource("UpperB")
+
+[node name="LowerA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.95106, 0.30902, 0, -0.30902, 0.95106, 0, -0.22, 0.05)
+cast_shadow = 0
+mesh = SubResource("LowerA")
+
+[node name="LowerB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.74314, 0.66913, 0, -0.66913, 0.74314, 0, -0.44, 0.18)
+cast_shadow = 0
+mesh = SubResource("LowerB")
+
+[node name="String" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.26)
+cast_shadow = 0
+mesh = SubResource("String")
+
+[node name="Leaf" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.86603, -0.5, 0, 0.5, 0.86603, 0, 0, 0, 1, 0.04, 0.36, 0.08)
+cast_shadow = 0
+mesh = SubResource("Leaf")

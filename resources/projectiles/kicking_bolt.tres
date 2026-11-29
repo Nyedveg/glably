@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ProjectileData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/projectile_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/crossbow_bolt.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+damage = 11.4285
+speed = 60.0
+gravity = 9.0
+radius = 0.08
+model = ExtResource("2")

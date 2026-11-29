@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="CharacterClass" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/classes/character_class.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player/bodies/octahedron.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/classes/starting_item.gd" id="3"]
+[ext_resource type="Resource" path="res://resources/items/staff.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Resource" path="res://resources/actions/double_jump.tres" id="action"]
+[ext_resource type="Resource" path="res://resources/items/wizards_tome.tres" id="tome"]
+[ext_resource type="Resource" path="res://resources/items/scroll_of_fireball.tres" id="scroll"]
+
+[sub_resource type="Resource" id="item0"]
+script = ExtResource("3")
+item = ExtResource("4")
+slot = 5
+
+[sub_resource type="Resource" id="item1"]
+script = ExtResource("3")
+item = ExtResource("tome")
+slot = 7
+
+[sub_resource type="Resource" id="item2"]
+script = ExtResource("3")
+item = ExtResource("scroll")
+in_bag = true
+
+[sub_resource type="Resource" id="max_attributes"]
+script = ExtResource("values")
+hardness = 16.0
+viscosity = 50.0
+dexterity = 38.0
+might = 10.0
+luck = 18.0
+elasticity = 28.0
+
+[resource]
+script = ExtResource("1")
+id = &"wizard"
+display_name = "Wizard"
+description = "Throws fire from afar."
+starting_items = Array[ExtResource("3")]([SubResource("item0"), SubResource("item1"), SubResource("item2")])
+body = ExtResource("2")
+hat_height = 1
+accessory_points = Array[Vector3]([Vector3(-0.15, 0.5, 0.1), Vector3(0.15, 0.75, 0.02), Vector3(0.04, 0.5, -0.17)])
+accessory_room = 0.06
+accessory_scale = 0.9
+max_attributes = SubResource("max_attributes")
+action = ExtResource("action")

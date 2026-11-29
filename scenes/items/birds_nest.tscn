@@ -1,0 +1,86 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/straw.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/egg.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/trunk.tres" id="3"]
+
+[sub_resource type="TorusMesh" id="Bowl"]
+material = ExtResource("1")
+inner_radius = 0.18
+outer_radius = 0.46
+rings = 12
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="Bottom"]
+material = ExtResource("1")
+top_radius = 0.3
+bottom_radius = 0.24
+height = 0.08
+radial_segments = 10
+rings = 1
+
+[sub_resource type="SphereMesh" id="EggA"]
+material = ExtResource("2")
+radius = 0.1
+height = 0.24
+radial_segments = 8
+rings = 5
+
+[sub_resource type="SphereMesh" id="EggB"]
+material = ExtResource("2")
+radius = 0.1
+height = 0.24
+radial_segments = 8
+rings = 5
+
+[sub_resource type="SphereMesh" id="EggC"]
+material = ExtResource("2")
+radius = 0.1
+height = 0.24
+radial_segments = 8
+rings = 5
+
+[sub_resource type="BoxMesh" id="TwigA"]
+material = ExtResource("3")
+size = Vector3(0.5, 0.03, 0.03)
+
+[sub_resource type="BoxMesh" id="TwigB"]
+material = ExtResource("3")
+size = Vector3(0.44, 0.03, 0.03)
+
+[node name="BirdsNest" type="Node3D"]
+
+[node name="Bowl" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.2, 0, 0, 0, 1, 0, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("Bowl")
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("Bottom")
+
+[node name="EggA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.93969, -0.34202, 0, 0.34202, 0.93969, 0, 0, 0, 1, 0.09, 0.2, 0.04)
+cast_shadow = 0
+mesh = SubResource("EggA")
+
+[node name="EggB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.96126, 0.27564, 0, -0.26745, 0.93271, -0.24192, -0.06668, 0.23255, 0.9703, -0.1, 0.2, 0.06)
+cast_shadow = 0
+mesh = SubResource("EggB")
+
+[node name="EggC" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.93969, 0.34202, 0, -0.34202, 0.93969, 0, 0.2, -0.12)
+cast_shadow = 0
+mesh = SubResource("EggC")
+
+[node name="TwigA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.69982, -0.31158, 0.64279, 0.40674, 0.91355, 0, -0.58722, 0.26145, 0.76604, 0.24, 0.2, 0.2)
+cast_shadow = 0
+mesh = SubResource("TwigA")
+
+[node name="TwigB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.80296, 0.32442, -0.5, -0.37461, 0.92718, 0, 0.46359, 0.1873, 0.86603, -0.26, 0.18, -0.2)
+cast_shadow = 0
+mesh = SubResource("TwigB")

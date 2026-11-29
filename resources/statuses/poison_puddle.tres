@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ZoneData" format=3]
+
+[ext_resource type="Script" path="res://scripts/status/zone_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/statuses/poisoned.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+status = ExtResource("2")

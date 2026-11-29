@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/bead.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="2"]
+
+[sub_resource type="SphereMesh" id="Bead"]
+material = ExtResource("1")
+radius = 0.1
+height = 0.2
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Cap"]
+material = ExtResource("2")
+top_radius = 0.04
+bottom_radius = 0.06
+height = 0.05
+radial_segments = 7
+rings = 1
+
+[node name="GlowBead" type="Node3D"]
+
+[node name="Bead" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Bead")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("Cap")

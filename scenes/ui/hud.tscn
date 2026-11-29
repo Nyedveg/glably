@@ -1,0 +1,122 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/downed_display.gd" id="downed"]
+[ext_resource type="Script" path="res://scripts/ui/buff_list.gd" id="buffs"]
+[ext_resource type="Script" path="res://scripts/ui/slot_bar.gd" id="slots"]
+[ext_resource type="Script" path="res://scripts/ui/item_icons.gd" id="icons"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/vitals_bar.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/cast_display.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/crosshair.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/notice_label.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/ui/block_indicator.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/ui/level_bar.gd" id="7"]
+
+[node name="Hud" type="CanvasLayer"]
+script = ExtResource("1")
+
+[node name="Vitals" type="Control" parent="." node_paths=PackedStringArray("slot_bar")]
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2")
+slot_bar = NodePath("../SlotBar")
+
+[node name="LevelBar" type="Control" parent="." node_paths=PackedStringArray("slot_bar")]
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7")
+slot_bar = NodePath("../SlotBar")
+
+[node name="Buffs" type="Control" parent="."]
+texture_filter = 1
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 160.0
+offset_bottom = 120.0
+mouse_filter = 2
+script = ExtResource("buffs")
+
+[node name="BlockIndicator" type="Control" parent="."]
+visible = false
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -84.0
+offset_right = 130.0
+offset_bottom = -64.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("6")
+
+[node name="ItemIcons" type="Node" parent="."]
+script = ExtResource("icons")
+
+[node name="SlotBar" type="Control" parent="." node_paths=PackedStringArray("icons", "cast_display")]
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("slots")
+icons = NodePath("../ItemIcons")
+cast_display = NodePath("../CastDisplay")
+
+[node name="CastDisplay" type="Control" parent="."]
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3")
+
+[node name="Crosshair" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4")
+
+[node name="Downed" type="Control" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -110.0
+offset_top = 96.0
+offset_right = 110.0
+offset_bottom = 156.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("downed")
+
+[node name="Notice" type="Label" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -120.0
+offset_top = 60.0
+offset_right = 120.0
+offset_bottom = 76.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0.1, 0.09, 0.2, 0.85)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+script = ExtResource("5")

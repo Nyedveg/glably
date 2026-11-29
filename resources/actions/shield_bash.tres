@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ShieldBashAction" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/actions/shield_bash_action.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Shield bash"
+description = "Attacks while blocking."
+command = Array[StringName]([&"attack_alt", &"attack"])
+gloop_cost = 10.0

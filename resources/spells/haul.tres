@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PrimeAttackSpell" format=3]
+
+[ext_resource type="Script" path="res://scripts/casting/prime_attack_spell.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/attacks/chain_lash.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Haul"
+description = "The next attack throws the chain 7 m. What it hits is pulled to your feet."
+icon = &"chain"
+gloop_cost = 18.0
+command = Array[StringName]([&"move_right", &"move_right", &"move_down"])
+attack = ExtResource("2")

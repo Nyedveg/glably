@@ -1,0 +1,151 @@
+class_name Statuses
+extends Node
+## The buffs and debuffs of one actor. Put it next to its [Stats]. Players add the bonuses themselves,
+## see [method Player.refresh_stats].
+
+signal started(status: StatusData)
+signal ended(status: StatusData)
+
+## Seconds between two portions of damage over time.
+const DAMAGE_INTERVAL: float = 0.5
+
+
+## One running status.
+class Running extends RefCounted:
+	var status: StatusData
+	var time_left: float = 0.0
+	## Who caused it, and factor for its damage. May be freed by now.
+	var attacker: Node3D
+	var power: float = 1.0
+	var quality: ItemQuality
+	var until_damage: float = DAMAGE_INTERVAL
+	## Its whole time, for showing how much is left.
+	var duration: float = 0.0
+
+
+@export var stats: Stats
+
+## By id.
+var _running: Dictionary[StringName, Running] = {}
+
+
+func _ready() -> void:
+	stats.died.connect(clear)
+
+
+func _physics_process(delta: float) -> void:
+	for id: StringName in _running.keys():
+		# Damage may end everything.
+		if _running.has(id):
+			_advance(_running[id], delta)
+
+
+## Starts a status or starts its time anew. [param attacker] and [param quality] may be null.
+## [param duration_scale] makes it last longer, e.g. for a larger jelly.
+func apply(status: StatusData, attacker: Node3D = null, power: float = 1.0, quality: ItemQuality = null, duration_scale: float = 1.0) -> void:
+	if stats.is_dead():
+		return
+	var is_new: bool = not _running.has(status.id)
+	var entry: Running = Running.new() if is_new else _running[status.id]
+	entry.status = status
+	entry.duration = status.duration * duration_scale
+	entry.time_left = entry.duration
+	entry.attacker = attacker
+	entry.power = power
+	entry.quality = quality if quality != null else ItemQuality.lowest()
+	_running[status.id] = entry
+	if is_new:
+		_update_bonuses()
+		started.emit(status)
+
+
+## Ends a status early.
+func remove(id: StringName) -> void:
+	if _running.has(id):
+		var status: StatusData = _running[id].status
+		_running.erase(id)
+		_update_bonuses()
+		ended.emit(status)
+
+
+## Ends all of them, e.g. on death.
+func clear() -> void:
+	for id: StringName in _running.keys():
+		remove(id)
+
+
+func has(id: StringName) -> bool:
+	return _running.has(id)
+
+
+## Returns the running ones.
+func all() -> Array[Running]:
+	return _running.values()
+
+
+## Returns everything they add together.
+func bonuses() -> StatBonuses:
+	var total: StatBonuses = StatBonuses.new()
+	for entry: Running in _running.values():
+		if entry.status.bonuses != null:
+			total.add(entry.status.bonuses)
+	return total
+
+
+## Returns true while enemies cannot see the actor.
+func is_invisible() -> bool:
+	return all().any(func(entry: Running) -> bool: return entry.status.is_invisible)
+
+
+## Returns whoever taunted this, or null.
+func taunter() -> Node3D:
+	for entry: Running in all():
+		var by: Node3D = entry.attacker if is_instance_valid(entry.attacker) else null
+		if entry.status.is_taunt and by != null and not Stats.find_in(by).is_dead():
+			return by
+	return null
+
+
+## Returns the lowest fall scale of all of them.
+func fall_scale() -> float:
+	var lowest: float = 1.0
+	for entry: Running in all():
+		lowest = minf(lowest, entry.status.fall_scale)
+	return lowest
+
+
+## Called when an attack starts: ends hiding. Returns true if the attack is a critical hit for sure.
+func note_attack() -> bool:
+	var is_critical: bool = false
+	for entry: Running in all():
+		is_critical = is_critical or entry.status.sure_critical
+		if entry.status.is_invisible or entry.status.sure_critical:
+			remove(entry.status.id)
+	return is_critical
+
+
+## Returns the Statuses that are a direct child of [param node], or null.
+static func find_in(node: Node) -> Statuses:
+	for child: Node in node.get_children():
+		if child is Statuses:
+			return child as Statuses
+	return null
+
+
+func _advance(entry: Running, delta: float) -> void:
+	entry.time_left -= delta
+	if entry.status.healing > 0.0:
+		stats.heal(entry.status.healing * entry.power * delta)
+	if entry.status.damage > 0.0:
+		entry.until_damage -= delta
+		if entry.until_damage <= 0.0:
+			entry.until_damage += DAMAGE_INTERVAL
+			var by: Node3D = entry.attacker if is_instance_valid(entry.attacker) else null
+			stats.take_hit(Hit.make(entry.status.damage * entry.power * DAMAGE_INTERVAL, entry.status.damage_type, Stats.NO_SOURCE, by))
+	if entry.time_left <= 0.0:
+		remove(entry.status.id)
+
+
+func _update_bonuses() -> void:
+	if not get_parent() is Player:
+		stats.set_bonuses(bonuses())

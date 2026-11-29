@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/rock.tres" id="1"]
+
+[sub_resource type="SphereMesh" id="mesh"]
+material = ExtResource("1")
+radius = 0.8
+height = 1.2
+radial_segments = 6
+rings = 3
+
+[sub_resource type="SphereShape3D" id="shape"]
+radius = 0.65
+
+[node name="Rock" type="StaticBody3D"]
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("mesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("shape")

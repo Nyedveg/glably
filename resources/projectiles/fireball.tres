@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ProjectileData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/projectile_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/fireball.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+damage_type = 1
+damage = 35.0
+speed = 33.0
+radius = 0.25
+lifetime = 3.0
+model = ExtResource("2")
+explosion_radius = 3.0
+knockback = 18.0

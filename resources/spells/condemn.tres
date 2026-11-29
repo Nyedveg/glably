@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StatusSpell" format=3]
+
+[ext_resource type="Script" path="res://scripts/casting/status_spell.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/statuses/sealed.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Condemn"
+description = "Enemies around you deal less damage."
+icon = &"reliquary"
+gloop_cost = 25.0
+command = Array[StringName]([&"move_down", &"move_right", &"move_down"])
+status = ExtResource("2")
+target = 2
+reach = 8.0
+color = Color(1, 0.5, 0.42, 1)

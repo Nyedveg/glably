@@ -1,0 +1,55 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/paper.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="3"]
+
+[sub_resource type="BoxMesh" id="Back"]
+material = ExtResource("1")
+size = Vector3(0.3, 0.38, 0.03)
+
+[sub_resource type="BoxMesh" id="Front"]
+material = ExtResource("1")
+size = Vector3(0.3, 0.38, 0.03)
+
+[sub_resource type="BoxMesh" id="Spine"]
+material = ExtResource("1")
+size = Vector3(0.03, 0.38, 0.13)
+
+[sub_resource type="BoxMesh" id="Pages"]
+material = ExtResource("2")
+size = Vector3(0.26, 0.34, 0.08)
+
+[sub_resource type="SphereMesh" id="Mark"]
+material = ExtResource("3")
+radius = 0.09
+height = 0.07
+radial_segments = 8
+rings = 4
+
+[node name="ManualOfBolts" type="Node3D"]
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.05)
+cast_shadow = 0
+mesh = SubResource("Back")
+
+[node name="Front" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.05)
+cast_shadow = 0
+mesh = SubResource("Front")
+
+[node name="Spine" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Spine")
+
+[node name="Pages" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Pages")
+
+[node name="Mark" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.07)
+cast_shadow = 0
+mesh = SubResource("Mark")

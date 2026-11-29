@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ConsumableData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/consumable_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/ooze_viscosity.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"ooze_of_viscosity"
+display_name = "Ooze of Viscosity"
+description = "Thick, warm, and it moves when nobody looks."
+kind = 6
+grid_size = Vector2i(1, 1)
+model = ExtResource("2")
+icon_rotation = Vector3(20, 20, 0)
+is_ooze = true
+attribute = 1

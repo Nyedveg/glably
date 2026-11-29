@@ -1,0 +1,72 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/trunk.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/flame.tres" id="3"]
+[ext_resource type="Material" path="res://resources/materials/egg.tres" id="4"]
+
+[sub_resource type="BoxMesh" id="Lower"]
+material = ExtResource("1")
+size = Vector3(0.22, 0.2, 0.2)
+
+[sub_resource type="BoxMesh" id="Upper"]
+material = ExtResource("2")
+size = Vector3(0.28, 0.22, 0.24)
+
+[sub_resource type="BoxMesh" id="Brow"]
+material = ExtResource("1")
+size = Vector3(0.3, 0.05, 0.26)
+
+[sub_resource type="SphereMesh" id="EyeLeft"]
+material = ExtResource("3")
+radius = 0.04
+height = 0.08
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="EyeRight"]
+material = ExtResource("3")
+radius = 0.04
+height = 0.08
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Horns"]
+material = ExtResource("4")
+top_radius = 0
+bottom_radius = 0.05
+height = 0.16
+radial_segments = 8
+rings = 1
+
+[node name="TotemOfGiants" type="Node3D"]
+
+[node name="Lower" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+cast_shadow = 0
+mesh = SubResource("Lower")
+
+[node name="Upper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+cast_shadow = 0
+mesh = SubResource("Upper")
+
+[node name="Brow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0.01)
+cast_shadow = 0
+mesh = SubResource("Brow")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0.07, 0.12)
+cast_shadow = 0
+mesh = SubResource("EyeLeft")
+
+[node name="EyeRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0.07, 0.12)
+cast_shadow = 0
+mesh = SubResource("EyeRight")
+
+[node name="Horns" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+cast_shadow = 0
+mesh = SubResource("Horns")

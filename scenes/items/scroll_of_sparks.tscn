@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/paper.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/mushroom.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/flame.tres" id="3"]
+
+[sub_resource type="CylinderMesh" id="Roll"]
+material = ExtResource("1")
+top_radius = 0.1
+bottom_radius = 0.1
+height = 0.5
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Band"]
+material = ExtResource("2")
+top_radius = 0.11
+bottom_radius = 0.11
+height = 0.1
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereMesh" id="Seal"]
+material = ExtResource("3")
+radius = 0.06
+height = 0.12
+radial_segments = 8
+rings = 4
+
+[node name="ScrollOfSparks" type="Node3D"]
+
+[node name="Roll" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5, -0.86603, 0, 0.86603, 0.5, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Roll")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5, -0.86603, 0, 0.86603, 0.5, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Band")
+
+[node name="Seal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.11)
+cast_shadow = 0
+mesh = SubResource("Seal")

@@ -1,0 +1,58 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="2"]
+
+[sub_resource type="CylinderMesh" id="Staves"]
+material = ExtResource("1")
+top_radius = 0.26
+bottom_radius = 0.26
+height = 0.7
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Belly"]
+material = ExtResource("1")
+top_radius = 0.29
+bottom_radius = 0.29
+height = 0.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="BandTop"]
+material = ExtResource("2")
+top_radius = 0.275
+bottom_radius = 0.275
+height = 0.06
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="BandBottom"]
+material = ExtResource("2")
+top_radius = 0.275
+bottom_radius = 0.275
+height = 0.06
+radial_segments = 8
+rings = 1
+
+[node name="TinBarrel" type="Node3D"]
+
+[node name="Staves" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+cast_shadow = 0
+mesh = SubResource("Staves")
+
+[node name="Belly" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+cast_shadow = 0
+mesh = SubResource("Belly")
+
+[node name="BandTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+cast_shadow = 0
+mesh = SubResource("BandTop")
+
+[node name="BandBottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("BandBottom")

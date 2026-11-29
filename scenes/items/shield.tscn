@@ -1,0 +1,43 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="2"]
+
+[sub_resource type="CylinderMesh" id="Plate"]
+material = ExtResource("1")
+top_radius = 0.42
+bottom_radius = 0.42
+height = 0.07
+radial_segments = 10
+rings = 1
+
+[sub_resource type="TorusMesh" id="Rim"]
+material = ExtResource("2")
+inner_radius = 0.38
+outer_radius = 0.46
+rings = 10
+ring_segments = 5
+
+[sub_resource type="SphereMesh" id="Boss"]
+material = ExtResource("2")
+radius = 0.14
+height = 0.2
+radial_segments = 8
+rings = 4
+
+[node name="Shield" type="Node3D"]
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.16)
+cast_shadow = 0
+mesh = SubResource("Plate")
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.16)
+cast_shadow = 0
+mesh = SubResource("Rim")
+
+[node name="Boss" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.21)
+cast_shadow = 0
+mesh = SubResource("Boss")

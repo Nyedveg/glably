@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/weapon_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/maul.tscn" id="2"]
+[ext_resource type="Resource" path="res://resources/attacks/maul_swing.tres" id="3"]
+[ext_resource type="Resource" path="res://resources/attacks/maul_slam.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="bonus_script"]
+
+[sub_resource type="Resource" id="scaling"]
+script = ExtResource("values")
+might = 0.6667
+luck = 0.1667
+
+[sub_resource type="Resource" id="line_secondary_values"]
+script = ExtResource("values")
+might = 9.0
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("bonus_script")
+attributes = SubResource("line_secondary_values")
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("bonus_script")
+max_health = 45.0
+
+[resource]
+script = ExtResource("1")
+id = &"maul"
+display_name = "Maul"
+description = "Slow, but nobody asks twice."
+kind = 3
+grid_size = Vector2i(1, 3)
+model = ExtResource("2")
+icon_rotation = Vector3(90, 0, 90)
+grip = 1
+off_hand_point = Vector3(0, 0, -0.24)
+pace = 1
+primary = ExtResource("3")
+special = ExtResource("4")
+scaling = SubResource("scaling")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")

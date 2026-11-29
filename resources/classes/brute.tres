@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CharacterClass" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/classes/character_class.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player/bodies/torus.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/classes/starting_item.gd" id="3"]
+[ext_resource type="Resource" path="res://resources/items/maul.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Resource" path="res://resources/actions/charged_jump.tres" id="action"]
+
+[sub_resource type="Resource" id="item0"]
+script = ExtResource("3")
+item = ExtResource("4")
+slot = 5
+
+[sub_resource type="Resource" id="max_attributes"]
+script = ExtResource("values")
+hardness = 28.0
+viscosity = 14.0
+dexterity = 14.0
+might = 50.0
+luck = 30.0
+elasticity = 24.0
+
+[resource]
+script = ExtResource("1")
+id = &"brute"
+display_name = "Brute"
+description = "Grows big, hits hard."
+starting_items = Array[ExtResource("3")]([SubResource("item0")])
+body = ExtResource("2")
+hat_height = 1.26
+accessory_points = Array[Vector3]([Vector3(-0.36, 0.43, 0), Vector3(0.36, 0.43, 0), Vector3(0, 1.06, 0)])
+accessory_room = 0.03
+accessory_scale = 0.85
+max_attributes = SubResource("max_attributes")
+action = ExtResource("action")

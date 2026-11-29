@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/projectile_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/bullet.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+damage = 14.8515
+speed = 112.5
+gravity = 2.25
+radius = 0.06
+model = ExtResource("2")
+hitscan = true
+reach = 60.0

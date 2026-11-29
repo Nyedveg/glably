@@ -1,0 +1,78 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/mushroom.tres" id="2"]
+
+[sub_resource type="TorusMesh" id="CoilA"]
+material = ExtResource("1")
+inner_radius = 0.24
+outer_radius = 0.3
+rings = 14
+ring_segments = 5
+
+[sub_resource type="TorusMesh" id="CoilB"]
+material = ExtResource("1")
+inner_radius = 0.2
+outer_radius = 0.26
+rings = 14
+ring_segments = 5
+
+[sub_resource type="TorusMesh" id="CoilC"]
+material = ExtResource("1")
+inner_radius = 0.17
+outer_radius = 0.23
+rings = 14
+ring_segments = 5
+
+[sub_resource type="TorusMesh" id="CoilD"]
+material = ExtResource("1")
+inner_radius = 0.14
+outer_radius = 0.2
+rings = 14
+ring_segments = 5
+
+[sub_resource type="TorusMesh" id="CoilE"]
+material = ExtResource("1")
+inner_radius = 0.11
+outer_radius = 0.17
+rings = 14
+ring_segments = 5
+
+[sub_resource type="SphereMesh" id="Button"]
+material = ExtResource("2")
+radius = 0.1
+height = 0.12
+radial_segments = 8
+rings = 4
+
+[node name="BedSpring" type="Node3D"]
+
+[node name="CoilA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99756, -0.06976, 0, 0.06937, 0.9921, -0.10453, 0.00729, 0.10427, 0.99452, 0, 0.04, 0)
+cast_shadow = 0
+mesh = SubResource("CoilA")
+
+[node name="CoilB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99619, -0.08716, 0, 0.08668, 0.99074, 0.10453, -0.00911, -0.10413, 0.99452, 0, 0.16, 0)
+cast_shadow = 0
+mesh = SubResource("CoilB")
+
+[node name="CoilC" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99619, 0.08716, 0, -0.08668, 0.99074, -0.10453, -0.00911, 0.10413, 0.99452, 0, 0.28, 0)
+cast_shadow = 0
+mesh = SubResource("CoilC")
+
+[node name="CoilD" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99756, 0.06976, 0, -0.06937, 0.9921, 0.10453, 0.00729, -0.10427, 0.99452, 0, 0.4, 0)
+cast_shadow = 0
+mesh = SubResource("CoilD")
+
+[node name="CoilE" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99027, -0.13917, 0, 0.13917, 0.99027, 0, 0.52, 0)
+cast_shadow = 0
+mesh = SubResource("CoilE")
+
+[node name="Button" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+cast_shadow = 0
+mesh = SubResource("Button")

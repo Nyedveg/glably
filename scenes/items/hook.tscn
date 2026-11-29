@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="1"]
+
+[sub_resource type="CylinderMesh" id="shaft"]
+material = ExtResource("1")
+top_radius = 0.02
+bottom_radius = 0.02
+height = 0.28
+radial_segments = 6
+rings = 1
+
+[sub_resource type="BoxMesh" id="tooth"]
+material = ExtResource("1")
+size = Vector3(0.025, 0.025, 0.12)
+
+[sub_resource type="TorusMesh" id="ring"]
+material = ExtResource("1")
+inner_radius = 0.02
+outer_radius = 0.045
+rings = 8
+ring_segments = 4
+
+[node name="Hook" type="Node3D"]
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("shaft")
+
+[node name="ToothA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.71, 0.71, 0, -0.71, 0.71, 0, 0.06, -0.12)
+cast_shadow = 0
+mesh = SubResource("tooth")
+
+[node name="ToothB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5, 0.61, 0.61, 0, 0.71, -0.71, -0.87, 0.35, 0.35, 0.052, -0.03, -0.12)
+cast_shadow = 0
+mesh = SubResource("tooth")
+
+[node name="ToothC" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5, -0.61, -0.61, 0, 0.71, -0.71, 0.87, 0.35, 0.35, -0.052, -0.03, -0.12)
+cast_shadow = 0
+mesh = SubResource("tooth")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.14)
+cast_shadow = 0
+mesh = SubResource("ring")

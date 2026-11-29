@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/paper.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/mushroom.tres" id="2"]
+
+[sub_resource type="BoxMesh" id="card"]
+material = ExtResource("1")
+size = Vector3(0.14, 0.01, 0.2)
+
+[sub_resource type="BoxMesh" id="mark"]
+material = ExtResource("2")
+size = Vector3(0.05, 0.006, 0.05)
+
+[node name="Card" type="Node3D"]
+
+[node name="Card" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("card")
+
+[node name="Mark" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.007, 0)
+cast_shadow = 0
+mesh = SubResource("mark")

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://scripts/status/status_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player/effects/strawman_spirit.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/items/effects/minion_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="sub1"]
+script = ExtResource("3")
+might = 0.12
+
+[sub_resource type="Resource" id="sub2"]
+script = ExtResource("4")
+count = 1
+orbit_radius = 1.4
+height = 0.2
+orbit_speed = 0.4
+reach = 3.0
+interval = 0.9
+damage = 9.0
+damage_type = 0
+visual = ExtResource("2")
+scaling = SubResource("sub1")
+
+[resource]
+script = ExtResource("1")
+id = &"strawman_spirit"
+display_name = "Straw spirit"
+icon = &"spirit"
+duration = 20.0
+is_good = true
+effect = SubResource("sub2")

@@ -1,0 +1,62 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/spot.tres" id="3"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="4"]
+
+[sub_resource type="BoxMesh" id="Stock"]
+material = ExtResource("1")
+size = Vector3(0.1, 0.1, 0.75)
+
+[sub_resource type="BoxMesh" id="Butt"]
+material = ExtResource("1")
+size = Vector3(0.1, 0.18, 0.16)
+
+[sub_resource type="BoxMesh" id="LimbLeft"]
+material = ExtResource("2")
+size = Vector3(0.42, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="LimbRight"]
+material = ExtResource("2")
+size = Vector3(0.42, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="String"]
+material = ExtResource("3")
+size = Vector3(0.74, 0.015, 0.015)
+
+[sub_resource type="BoxMesh" id="Bolt"]
+material = ExtResource("4")
+size = Vector3(0.03, 0.03, 0.5)
+
+[node name="Crossbow" type="Node3D"]
+
+[node name="Stock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.2)
+cast_shadow = 0
+mesh = SubResource("Stock")
+
+[node name="Butt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0.22)
+cast_shadow = 0
+mesh = SubResource("Butt")
+
+[node name="LimbLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.92718, 0, -0.37461, 0, 1, 0, 0.37461, 0, 0.92718, -0.2, 0.02, -0.5)
+cast_shadow = 0
+mesh = SubResource("LimbLeft")
+
+[node name="LimbRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.92718, 0, 0.37461, 0, 1, 0, -0.37461, 0, 0.92718, 0.2, 0.02, -0.5)
+cast_shadow = 0
+mesh = SubResource("LimbRight")
+
+[node name="String" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.4)
+cast_shadow = 0
+mesh = SubResource("String")
+
+[node name="Bolt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.4)
+cast_shadow = 0
+mesh = SubResource("Bolt")

@@ -1,0 +1,43 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/cloth.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="2"]
+
+[sub_resource type="CylinderMesh" id="Cloth"]
+material = ExtResource("1")
+top_radius = 0.08
+bottom_radius = 0.24
+height = 0.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereMesh" id="Hood"]
+material = ExtResource("1")
+radius = 0.13
+height = 0.24
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="Pin"]
+material = ExtResource("2")
+radius = 0.04
+height = 0.08
+radial_segments = 8
+rings = 4
+
+[node name="Cloak" type="Node3D"]
+
+[node name="Cloth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
+cast_shadow = 0
+mesh = SubResource("Cloth")
+
+[node name="Hood" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+cast_shadow = 0
+mesh = SubResource("Hood")
+
+[node name="Pin" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.11)
+cast_shadow = 0
+mesh = SubResource("Pin")
