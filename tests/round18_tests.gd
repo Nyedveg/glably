@@ -198,7 +198,7 @@ func _test_interface() -> void:
 	var worn: Rect2 = cards.worn_rect()
 	Input.action_release(InputActions.CAST)
 	var screen_rect: Rect2 = Rect2(Vector2.ZERO, cards.size)
-	t.check("in the same place for a bag item, the worn one beside it with Shift", is_equal_approx(at_bag.position.x, at_hat.position.x) and worn.position.x >= at_bag.end.x and worn.size.x > 0.0, [at_bag, worn])
+	t.check("in the same place for a bag item, the worn one beside it with Shift", is_equal_approx(at_bag.position.x, at_hat.position.x) and worn.end.x <= at_bag.position.x and worn.size.x > 0.0, [at_bag, worn])
 	t.check("with their tops level", is_equal_approx(at_bag.position.y, worn.position.y), [at_bag.position.y, worn.position.y])
 	t.check("both inside the screen", screen_rect.encloses(at_bag) and screen_rect.encloses(worn), "")
 	t.check("the pet has a slot of its own around the character", InventoryPanel.RING_RECTS.has(Equipment.Slot.PET), "")

@@ -31,7 +31,7 @@ merchant = NodePath("../Merchant")
 view = NodePath("View")
 
 [node name="View" type="SubViewport" parent="Panel"]
-size = Vector2i(96, 160)
+size = Vector2i(64, 72)
 script = ExtResource("8")
 
 [node name="Trade" type="Control" parent="." node_paths=PackedStringArray("panel", "icons")]

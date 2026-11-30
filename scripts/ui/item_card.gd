@@ -15,6 +15,11 @@ class Row extends RefCounted:
 	var change: String = ""
 	## 1 if the change is for the better, -1 for the worse.
 	var direction: int = 0
+	## Drawn large, with [member parts] beside it, like the damage of a weapon.
+	var is_large: bool = false
+	## Lines beside a large value: per attribute, the damage a point adds ("×0.45") and what the
+	## wearer's points add now ("(+9)").
+	var parts: Array[Row] = []
 
 
 ## What a button does.
@@ -208,32 +213,27 @@ func _collect_weapon(weapon: WeaponData) -> void:
 		moves.append(_make_move([InputActions.ATTACK_ALT], "Block"))
 		return
 	var combat: CombatController = _player.combat
-	var base: float = combat.base_damage(weapon.primary, item)
-	var extra: float = combat.scaling_damage(weapon.primary, item)
-	# Several shots at once, like pellets, show as "7 x 16"; comparisons count all of them.
+	var total: float = combat.total_damage(weapon.primary, item)
+	# Several shots at once, like pellets, show one shot and "x7"; comparisons count all of them.
 	var count: int = weapon.primary.projectile_count if weapon.primary.projectile != null else 1
-	var shown: String = str(roundi(base + extra)) if count == 1 else "%d x %d" % [count, roundi(base + extra)]
-	var damage: Row = _make_row(StatIcon.of_damage(weapon.primary.total_type()), "Damage", shown)
-	if not is_zero_approx(extra):
-		damage.note = "%d + %d" % [roundi(base), roundi(extra)]
+	var damage: Row = _make_row(StatIcon.of_damage(weapon.primary.total_type()), "Damage", str(roundi(total)))
+	damage.is_large = true
+	if count > 1:
+		damage.note = "x%d" % count
+	damage.parts = _scaling_parts(weapon.primary, weapon.scaling, combat.scaling_damage(weapon.primary, item))
 	var speed: Row = _make_row(&"attack_speed", "Attacks per second", "%.1f" % _speed_of(weapon))
 	var other: ItemInstance = _replaced_weapon()
 	if other != null:
 		var other_attack: AttackData = (other.data as WeaponData).primary
 		var other_count: int = other_attack.projectile_count if other_attack.projectile != null else 1
 		var before: int = roundi(combat.total_damage(other_attack, other)) * other_count
-		var change: int = roundi(base + extra) * count - before
+		var change: int = roundi(total) * count - before
 		_set_change(damage, str(absi(change)), change)
 		var faster: float = _speed_of(weapon) - _speed_of(other.data as WeaponData)
 		_set_change(speed, "%.1f" % absf(faster), faster)
 	rows.append(damage)
 	rows.append(speed)
 	rows.append(_make_row(&"attack_speed", "Pace", WeaponData.PACE_NAMES[weapon.pace]))
-	if weapon.scaling != null:
-		var mix: AttributeValues = weapon.scaling.scaled(item.quality.multiplier)
-		for kind: AttributeValues.Kind in AttributeValues.NAMES:
-			if not is_zero_approx(mix.get_value(kind)):
-				rows.append(_make_row(StatIcon.of_attribute(kind), "Per %s" % AttributeValues.NAMES[kind], AttributeValues.number(mix.get_value(kind), 2)))
 	moves.append(_attack_move(InputActions.ATTACK, weapon.primary, weapon.primary.display_name, false))
 	if weapon.fallback != null:
 		moves.append(_attack_move(InputActions.ATTACK, weapon.fallback, "%s, no gloop" % weapon.fallback.display_name, true))
@@ -279,6 +279,24 @@ func _collect_status(status: StatusData, duration_scale: float = 1.0) -> void:
 
 func _speed_of(weapon: WeaponData) -> float:
 	return _player.stats.total_attack_speed() * WeaponData.PACE_RATES[weapon.pace]
+
+
+## One line per attribute an attack grows with: the damage a point adds at this tier and what the
+## wearer's points add now. [param extra] is what combat adds in all, so card and hit agree.
+func _scaling_parts(attack: AttackData, weapon_scaling: AttributeValues, extra: float) -> Array[Row]:
+	var attributes: AttributeValues = _player.attributes.total
+	var raw: float = attack.scaling_damage(weapon_scaling, attributes)
+	# What combat puts on top of the attack's own scaling (the tier), read from its own sum.
+	# shortcut: without points to read it from, the tier alone; upgrade if combat ever adds more.
+	var factor: float = extra / raw if not is_zero_approx(raw) else item.quality.multiplier
+	var parts: Array[Row] = []
+	for kind: AttributeValues.Kind in AttributeValues.NAMES:
+		var per_point: float = attack.scaling_per_point(weapon_scaling, kind) * factor
+		if not is_zero_approx(per_point):
+			var part: Row = _make_row(StatIcon.of_attribute(kind), AttributeValues.NAMES[kind], "×%s" % AttributeValues.number(per_point, 2))
+			part.note = "(+%d)" % roundi(per_point * attributes.get_value(kind))
+			parts.append(part)
+	return parts
 
 
 ## The weapon with the most damage of those it replaces, or null.

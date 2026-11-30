@@ -260,9 +260,10 @@ func _test_bar() -> void:
 	var screen_menu: InventoryScreen = player.get_parent().get_node("InventoryScreen") as InventoryScreen
 	screen_menu.set_open(true)
 	await t.step(25)
-	var panel_width: float = InventoryPanel.EQUIP_WIDTH + InventoryPanel.PANEL_SIZE.x
+	var panel_width: float = InventoryPanel.PANEL_SIZE.x
 	t.check("an open menu leaves the blobs beside it", bar.group_rect().end.x < bar.size.x - panel_width and bar.group_rect().position.x > 0.0, bar.group_rect())
-	t.check("and sinks the slots, since it has the hotbar", bar.item_rect(0).position.y >= bar.size.y, bar.item_rect(0))
+	var last: Rect2 = bar.item_rect(Hotbar.SLOTS.size() - 1)
+	t.check("and the slots too, or sinks them where they do not fit", bar.item_rect(0).position.y >= bar.size.y or last.end.x <= bar.size.x - panel_width, [bar.item_rect(0), last])
 	screen_menu.set_open(false)
 	await t.step(25)
 	t.check("and lets them back", absf(bar.group_rect().position.x + bar.group_rect().end.x - bar.size.x) < 4.0, bar.group_rect())

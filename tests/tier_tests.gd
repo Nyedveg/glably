@@ -149,7 +149,8 @@ func _test_weapon_numbers() -> void:
 	t.check("scaling times 4 as well", is_equal_approx(combat.scaling_damage(attack, dagger), scaling), combat.scaling_damage(attack, dagger))
 	var card: ItemCard = ItemCard.of(dagger, t.player)
 	var per_dexterity: String = AttributeValues.number(dagger_data.scaling.dexterity * 4.0, 2)
-	t.check("the card says the same", card.row("Damage").value == str(roundi(base + scaling)) and card.row("Damage").note == "%d + %d" % [roundi(base), roundi(scaling)] and card.row("Per Dexterity").value == per_dexterity, [card.row("Damage").value, card.row("Damage").note, card.row("Per Dexterity").value])
+	var dexterity: String = "Dexterity ×%s (+%d)" % [per_dexterity, roundi(4.0 * (46.0 + 6.0 * 2.2) * dagger_data.scaling.dexterity)]
+	t.check("the card says the same", card.row("Damage").value == str(roundi(base + scaling)) and dexterity in Round22InventoryTests.parts_of(card), [card.row("Damage").value, Round22InventoryTests.parts_of(card)])
 	var dummy: Node3D = CombatTests.DUMMY_SCENE.instantiate() as Node3D
 	dummy.position = ARENA + Vector3(0.0, 0.0, -1.2)
 	t.player.get_parent().add_child(dummy)
