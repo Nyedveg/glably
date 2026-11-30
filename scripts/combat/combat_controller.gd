@@ -54,6 +54,8 @@ var _frame: InputFrame = InputFrame.new()
 var _has_fired: bool = false
 ## Targets of the current attack, and the last strike of a flurry that hit each.
 var _hit: Dictionary[Node3D, int] = {}
+## The strike of a flurry the last tick of the current attack was in, -1 before the first.
+var _strike_seen: int = -1
 ## Seconds until an attack can start again, by attack.
 var _cooldowns: Dictionary[AttackData, float] = {}
 var _next_hand: Hand = Hand.RIGHT
@@ -285,6 +287,7 @@ func _start(hand: Hand, attack: AttackData, weapon: ItemInstance) -> void:
 	_age = 0.0
 	_has_fired = false
 	_hit = {}
+	_strike_seen = -1
 	_is_sure_critical = statuses.note_attack()
 	if attack.cooldown > 0.0:
 		_cooldowns[attack] = attack.cooldown
@@ -356,16 +359,18 @@ func _hit_around(attack: AttackData) -> void:
 	if attack.shape == AttackData.Shape.FRONT:
 		center += Vector3(_frame.aim.x, 0.0, _frame.aim.y) * attack.reach * size
 	var exclude: Array[RID] = [body.get_rid()]
-	# A flurry splits its active time into strikes; each target is hit once per strike. Strikes a slow
-	# tick skipped are made up for targets already being hit.
+	# A flurry splits its active time into strikes, and each target is hit once per strike. What is in
+	# reach now also gets the strikes that began since the last tick, however short they were.
 	var strike: int = clampi(floori((elapsed - attack.windup) / maxf(attack.active, 0.0001) * attack.hits), 0, attack.hits - 1)
 	var fresh: Array[Node3D] = []
 	for victim: Node3D in HitQuery.find(body.get_world_3d(), center, attack.radius * size, origin, exclude):
 		var last: int = _hit.get(victim, -1)
-		if last < strike:
-			for i: int in (1 if last < 0 else strike - last):
-				fresh.append(victim)
+		var times: int = strike - maxi(last, _strike_seen) if strike > _strike_seen else (1 if last < strike else 0)
+		for i: int in times:
+			fresh.append(victim)
+		if times > 0:
 			_hit[victim] = strike
+	_strike_seen = strike
 	if fresh.is_empty():
 		return
 	var damage: float = total_damage(attack, current_weapon) * effects.damage_factor(attack)
