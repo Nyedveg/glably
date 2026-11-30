@@ -186,8 +186,8 @@ func _update_lean(delta: float) -> void:
 	_poke = _poke.lerp(Vector2.ZERO, 1.0 - exp(-lean_smoothing * delta))
 	var lean: Vector2 = (motor.horizontal_velocity() + _poke) / motor.config.walk_speed
 	lean = lean.limit_length(1.5) * tan(deg_to_rad(lean_angle))
-	var base: Vector3 = motor.floor_normal if motor.on_floor else Vector3.UP
-	var target: Vector3 = (base + Vector3(lean.x, 0.0, lean.y)).normalized()
+	# Around world up, not the floor: edges, step lips and ramps give floor normals that tilt it at random.
+	var target: Vector3 = (Vector3.UP + Vector3(lean.x, 0.0, lean.y)).normalized()
 	_up = _up.lerp(target, 1.0 - exp(-lean_smoothing * delta)).normalized()
 	_lean.quaternion = Quaternion(Vector3.UP, _up)
 
