@@ -20,6 +20,10 @@ extends Resource
 @export var health_regen_per_point: float = 0.04
 ## Share added to the damage one point of armor takes.
 @export var armor_strength_per_point: float = 0.02
+## Added before the curve, like dodge: 200 points give 50%.
+@export var physical_resistance_per_point: float = 0.005
+## Share before the curve that gives 50% physical resistance, gear included.
+@export_range(0.0, 10.0, 0.01) var physical_resistance_half: float = 1.0
 
 @export_group("Viscosity")
 @export var base_gloop: float = 50.0
@@ -104,6 +108,7 @@ func bonuses_for(values: AttributeValues) -> StatBonuses:
 	bonuses.max_health = values.hardness * health_per_point
 	bonuses.health_regen = values.hardness * health_regen_per_point
 	bonuses.armor_strength = values.hardness * armor_strength_per_point
+	bonuses.physical_resistance = values.hardness * physical_resistance_per_point
 	bonuses.max_gloop = values.viscosity * gloop_per_point
 	bonuses.gloop_regen = values.viscosity * gloop_regen_per_point
 	bonuses.move_speed = values.dexterity * move_speed_per_point
@@ -132,3 +137,4 @@ func apply_base(stats: Stats) -> void:
 	stats.dodge_half = dodge_half
 	stats.min_hit_share = min_hit_share
 	stats.magic_resistance_half = magic_resistance_half
+	stats.physical_resistance_half = physical_resistance_half

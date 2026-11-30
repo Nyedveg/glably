@@ -13,6 +13,7 @@ const LABELS: Dictionary[StringName, String] = {
 	&"gloop_regen": "%+.1f gloop per second",
 	&"damage_reduction": "%+d%% damage reduction",
 	&"flat_reduction": "%+.1f flat damage reduction",
+	&"physical_resistance": "%+d%% physical resistance",
 	&"magic_resistance": "%+d%% magic resistance",
 	&"dodge_chance": "%+d%% dodge chance",
 	&"move_speed": "%+d%% move speed",
@@ -41,6 +42,7 @@ const NAMES: Dictionary[StringName, String] = {
 	&"gloop_regen": "Gloop per second",
 	&"damage_reduction": "Damage reduction",
 	&"flat_reduction": "Flat reduction",
+	&"physical_resistance": "Physical resistance",
 	&"magic_resistance": "Magic resistance",
 	&"dodge_chance": "Dodge chance",
 	&"move_speed": "Move speed",
@@ -60,7 +62,7 @@ const NAMES: Dictionary[StringName, String] = {
 	&"drop_quality": "Better drops",
 }
 const PERCENT: Array[StringName] = [
-	&"armor_strength", &"damage_reduction", &"magic_resistance", &"dodge_chance", &"move_speed", &"attack_speed", &"jump_height",
+	&"armor_strength", &"damage_reduction", &"physical_resistance", &"magic_resistance", &"dodge_chance", &"move_speed", &"attack_speed", &"jump_height",
 	&"wall_jump_discount", &"action_strength", &"size", &"critical_chance", &"critical_damage", &"physical_damage", &"magic_damage", &"damage_dealt", &"damage_taken",
 	&"drop_amount", &"drop_quality",
 ]
@@ -84,6 +86,8 @@ const RESERVED: Array[StringName] = [&"damage_reduction", &"flat_reduction", &"d
 @export_range(0.0, 1.0, 0.01) var damage_reduction: float = 0.0
 ## Damage taken off every hit. Reserved.
 @export var flat_reduction: float = 0.0
+## Share of physical damage ignored.
+@export_range(0.0, 1.0, 0.01) var physical_resistance: float = 0.0
 ## Share of magic damage ignored.
 @export_range(0.0, 1.0, 0.01) var magic_resistance: float = 0.0
 @export_range(0.0, 1.0, 0.01) var dodge_chance: float = 0.0

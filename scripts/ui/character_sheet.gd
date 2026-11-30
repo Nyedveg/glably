@@ -133,6 +133,7 @@ static func _defence_rows(player: Player) -> Array[Row]:
 	return [
 		_bonus_row(&"damage_reduction", _percent(stats.total_damage_reduction()), gear),
 		_bonus_row(&"flat_reduction", "%.1f" % stats.total_flat_reduction(), gear),
+		_bonus_row(&"physical_resistance", _percent(stats.total_physical_resistance()), gear),
 		_bonus_row(&"magic_resistance", _percent(stats.total_magic_resistance()), gear),
 		_bonus_row(&"dodge_chance", _percent(stats.total_dodge_chance()), gear),
 	]
@@ -324,6 +325,8 @@ static func _half_of(stats: Stats, field: StringName) -> float:
 			return stats.damage_reduction_half
 		&"dodge_chance":
 			return stats.dodge_half
+		&"physical_resistance":
+			return stats.physical_resistance_half
 		&"magic_resistance":
 			return stats.magic_resistance_half
 	return NAN
@@ -424,6 +427,8 @@ static func _attribute_tip(player: Player, kind: AttributeValues.Kind) -> Tip:
 				result.add(item.title(), "+%d damage" % roundi(extra), extra)
 	result.text = AttributeValues.DESCRIPTIONS[kind]
 	match kind:
+		AttributeValues.Kind.HARDNESS:
+			result.text += " 200 points give 50% physical resistance, each further one less."
 		AttributeValues.Kind.DEXTERITY:
 			result.text += " 200 points give 50% dodge, each further one less."
 		AttributeValues.Kind.MIGHT:

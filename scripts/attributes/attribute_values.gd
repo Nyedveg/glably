@@ -15,7 +15,7 @@ const NAMES: Dictionary[Kind, String] = {
 }
 ## What each one is about, roughly. The numbers come from [AttributeConfig].
 const DESCRIPTIONS: Dictionary[Kind, String] = {
-	Kind.HARDNESS: "How tough the slime is: more health, faster healing, and armor that holds more.",
+	Kind.HARDNESS: "How tough the slime is: more health, faster healing, armor that holds more, and less physical damage.",
 	Kind.VISCOSITY: "How much gloop it holds and how fast it comes back. Magic weapons and spells grow with it.",
 	Kind.DEXTERITY: "Quickness: walking, attacking and dodging. Light weapons, bows and guns grow with it.",
 	Kind.MIGHT: "Size and weight: a bigger body and longer reach, and every hit hurts a little less. Heavy weapons grow with it.",

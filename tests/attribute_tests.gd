@@ -126,9 +126,9 @@ func _test_formulas() -> void:
 	var nothing: StatBonuses = config.bonuses_for(AttributeValues.new())
 	t.check("no attributes, no bonuses", nothing.max_health == 0.0 and nothing.attack_speed == 0.0 and is_equal_approx(nothing.size, -0.1), nothing.size)
 	var expected: Dictionary[StringName, Dictionary] = {
-		&"hardness": {&"max_health": 150.0, &"health_regen": 2.0, &"armor_strength": 1.0},
+		&"hardness": {&"max_health": 150.0, &"health_regen": 2.0, &"armor_strength": 1.0, &"physical_resistance": 0.25},
 		&"viscosity": {&"max_gloop": 100.0, &"gloop_regen": 6.0},
-		# Dodge and magic resistance before their curve; size along its own.
+		# Dodge and both resistances before their curve; size along its own.
 		&"dexterity": {&"move_speed": 0.3, &"attack_speed": 0.5, &"dodge_chance": 0.25},
 		&"might": {&"size": config.base_size - 1.0 + config.size_of(50.0), &"flat_reduction": 2.5},
 		&"luck": {&"critical_chance": 0.2, &"drop_amount": 0.25, &"drop_quality": 0.25},
@@ -351,9 +351,10 @@ func _test_reductions() -> void:
 	lone.queue_free()
 	await _as(&"brute", 20)
 	stats.take_hit(Hit.make(20.0, DamageType.Kind.PHYSICAL, Stats.NO_SOURCE, null))
-	# A brute dodges now and then; what matters is the size of the loss.
+	# A brute dodges now and then; what matters is the size of the loss. Its Hardness resists the hit too.
 	var lost: float = stats.total_max_health() - stats.health
-	t.check("might protects the player", lost == 0.0 or absf(lost - 17.5) < 0.01, lost)
+	var expected: float = 20.0 * (1.0 - stats.total_physical_resistance()) - 2.5
+	t.check("might protects the player", stats.total_physical_resistance() > 0.1 and (lost == 0.0 or absf(lost - expected) < 0.01), [lost, expected])
 
 
 func _test_dodge() -> void:
