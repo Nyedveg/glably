@@ -63,7 +63,6 @@ func learn(equipment: Equipment) -> void:
 				_sources[spell] = source
 
 
-
 ## Returns the spell that letting go would perform now, or null. The longest command wins.
 func current_match() -> Spell:
 	var best: Spell = null

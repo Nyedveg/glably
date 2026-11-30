@@ -204,6 +204,11 @@ func _test_key_notice() -> void:
 	player.queue_command(InventoryCommand.use(scroll))
 	await t.step(2)
 	t.check("so does using it from the menu", notices.size() == 2 and inventory.find(scroll.uid) == scroll, notices)
+	player.hotbar.wait_left = 0.5
+	player.queue_command(InventoryCommand.use(scroll))
+	await t.step(2)
+	t.check("also while the hotbar waits after a jelly", notices.size() == 3 and inventory.find(scroll.uid) == scroll, notices)
+	player.hotbar.reset()
 	inventory.message.disconnect(listen)
 	notice.notify("Bag is full")
 	t.check("plain notices stay plain text", notice.text == "Bag is full" and notice._key.is_empty(), notice.text)

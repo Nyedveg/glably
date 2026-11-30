@@ -57,11 +57,13 @@ func _use(index: int) -> void:
 
 
 func _use_item(item: ItemInstance, index: int) -> bool:
-	if wait_left > 0.0 or player.stats.is_dead():
-		return false
 	var consumable: ConsumableData = item.data as ConsumableData
+	if player.stats.is_dead():
+		return false
 	if consumable.spell != null:
 		player.inventory.message.emit(CAST_HINT)
+		return false
+	if wait_left > 0.0:
 		return false
 	if not consumable.is_useful(player):
 		player.inventory.message.emit("Not needed now")
