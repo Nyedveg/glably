@@ -52,7 +52,10 @@ var elapsed: float = 0.0
 var _age: float = 0.0
 var _frame: InputFrame = InputFrame.new()
 var _has_fired: bool = false
-var _hit: Array[Node3D] = []
+## Targets of the current attack, and the last strike of a flurry that hit each.
+var _hit: Dictionary[Node3D, int] = {}
+## Seconds until an attack can start again, by attack.
+var _cooldowns: Dictionary[AttackData, float] = {}
 var _next_hand: Hand = Hand.RIGHT
 ## Set by a press that started an attack, until the button is let go. Presses that belong to
 ## something else (casting, bashing, menus) never set it.
@@ -80,6 +83,10 @@ func step(frame: InputFrame, delta: float) -> void:
 	_repeats = _repeats and frame.is_held(InputActions.ATTACK)
 	_age += delta
 	is_zooming = frame.is_held(InputActions.ATTACK_ALT) and can_zoom()
+	for attack: AttackData in _cooldowns.keys():
+		_cooldowns[attack] -= delta
+		if _cooldowns[attack] <= 0.0:
+			_cooldowns.erase(attack)
 	if current != null:
 		_advance(delta)
 	if current == null:
@@ -105,6 +112,7 @@ func reset() -> void:
 	is_zooming = false
 	_repeats = false
 	_next_hand = Hand.RIGHT
+	_cooldowns = {}
 	clear_primed()
 
 
@@ -123,8 +131,10 @@ func weapon_in(hand: Hand) -> WeaponData:
 ## Returns the damage of an attack before attributes. [param weapon] is what it is made with, see
 ## [member current_weapon].
 func base_damage(attack: AttackData, weapon: ItemInstance) -> float:
-	var damage: float = attack.total_damage() * (weapon.quality.multiplier if weapon != null else 1.0)
-	return damage + stats.total_unarmed_damage() if attack == unarmed else damage
+	var damage: float = attack.total_damage() * (weapon.quality.multiplier if weapon != null else 1.0) * damage_factor_of(weapon)
+	var weapon_data: WeaponData = weapon.data as WeaponData if weapon != null else null
+	var is_unarmed: bool = attack == unarmed or (weapon_data != null and weapon_data.is_unarmed())
+	return damage + stats.total_unarmed_damage() if is_unarmed else damage
 
 
 ## Returns the damage attributes add to an attack.
@@ -133,7 +143,7 @@ func scaling_damage(attack: AttackData, weapon: ItemInstance) -> float:
 		return attack.scaling_damage(null, attributes.total)
 	var weapon_data: WeaponData = weapon.data as WeaponData
 	var mix: AttributeValues = weapon_data.scaling if weapon_data != null else null
-	return attack.scaling_damage(mix, attributes.total) * weapon.quality.multiplier
+	return attack.scaling_damage(mix, attributes.total) * weapon.quality.multiplier * damage_factor_of(weapon)
 
 
 ## Returns the damage of a normal direct hit.
@@ -152,6 +162,24 @@ func roll_critical() -> float:
 static func pace_of(item: ItemInstance) -> float:
 	var weapon: WeaponData = item.data as WeaponData if item != null else null
 	return weapon.pace_factor() if weapon != null else 1.0
+
+
+## Returns the damage factor of what an attack is made with, see [member WeaponData.damage_factor]. 1
+## for punches and specials.
+static func damage_factor_of(item: ItemInstance) -> float:
+	var weapon: WeaponData = item.data as WeaponData if item != null else null
+	return weapon.damage_factor if weapon != null else 1.0
+
+
+## Returns the reach factor of what an attack is made with, see [member WeaponData.reach_factor].
+static func reach_factor_of(item: ItemInstance) -> float:
+	var weapon: WeaponData = item.data as WeaponData if item != null else null
+	return weapon.reach_factor if weapon != null else 1.0
+
+
+## Returns the seconds until an attack can start again, 0 if it can.
+func cooldown_left(attack: AttackData) -> float:
+	return _cooldowns.get(attack, 0.0)
 
 
 ## Returns true if a hand holds something to attack with. Shields do not count.
@@ -224,6 +252,8 @@ func _start_unarmed(hand: Hand) -> void:
 ## Starts an attack of a weapon if there is enough gloop for it, otherwise [param fallback], which
 ## may be null.
 func _start_weapon(hand: Hand, attack: AttackData, fallback: AttackData) -> void:
+	if attack != null and cooldown_left(attack) > 0.0:
+		return
 	if attack != null and not stats.spend_gloop(attack.gloop_cost):
 		attack = fallback
 		starved.emit()
@@ -254,12 +284,17 @@ func _start(hand: Hand, attack: AttackData, weapon: ItemInstance) -> void:
 	elapsed = 0.0
 	_age = 0.0
 	_has_fired = false
-	_hit = []
+	_hit = {}
 	_is_sure_critical = statuses.note_attack()
+	if attack.cooldown > 0.0:
+		_cooldowns[attack] = attack.cooldown
+	if attack.projectile == null:
+		movement.motor.note_air_attack()
 	attack_started.emit(hand, attack)
 
 
 func _advance(delta: float) -> void:
+	var before: float = elapsed
 	elapsed += delta * stats.total_attack_speed() * pace_of(current_weapon)
 	var attack: AttackData = current
 	if elapsed >= attack.windup:
@@ -268,8 +303,10 @@ func _advance(delta: float) -> void:
 			_has_fired = true
 			_fire(attack)
 			attack_struck.emit(current_hand, attack)
-		# However fast the attack is, it hits at least once.
-		if attack.projectile == null and (is_first or elapsed <= attack.windup + attack.active):
+		# However fast the attack is, it hits at least once, and a flurry reaches its last strike.
+		var window_end: float = attack.windup + attack.active
+		var is_open: bool = elapsed <= window_end or (attack.hits > 1 and before <= window_end)
+		if attack.projectile == null and (is_first or is_open):
 			_hit_around(attack)
 	if elapsed >= attack.duration():
 		current = null
@@ -292,7 +329,8 @@ func _fire(attack: AttackData) -> void:
 			projectile_launched.emit(projectile)
 		effects.fired(attack, current_weapon, _frame.look)
 	elif attack.knockback > 0.0:
-		Knockback.explode(body.get_world_3d(), body.global_position + Vector3.UP * CENTER_HEIGHT, attack.radius * stats.total_size(), attack.knockback, [body.get_rid()])
+		var radius: float = attack.radius * stats.total_size() * reach_factor_of(current_weapon)
+		Knockback.explode(body.get_world_3d(), body.global_position + Vector3.UP * CENTER_HEIGHT, radius, attack.knockback, [body.get_rid()])
 
 
 ## Direction of shot [param index] of an attack that shoots several at once.
@@ -314,27 +352,46 @@ func _hit_around(attack: AttackData) -> void:
 	var body: CharacterBody3D = movement.motor.body
 	var origin: Vector3 = body.global_position + Vector3.UP * CENTER_HEIGHT
 	var center: Vector3 = origin
-	var size: float = stats.total_size()
+	var size: float = stats.total_size() * reach_factor_of(current_weapon)
 	if attack.shape == AttackData.Shape.FRONT:
 		center += Vector3(_frame.aim.x, 0.0, _frame.aim.y) * attack.reach * size
 	var exclude: Array[RID] = [body.get_rid()]
+	# A flurry splits its active time into strikes; each target is hit once per strike. Strikes a slow
+	# tick skipped are made up for targets already being hit.
+	var strike: int = clampi(floori((elapsed - attack.windup) / maxf(attack.active, 0.0001) * attack.hits), 0, attack.hits - 1)
 	var fresh: Array[Node3D] = []
 	for victim: Node3D in HitQuery.find(body.get_world_3d(), center, attack.radius * size, origin, exclude):
-		# Every target is hit once per attack.
-		if victim not in _hit:
-			_hit.append(victim)
-			fresh.append(victim)
+		var last: int = _hit.get(victim, -1)
+		if last < strike:
+			for i: int in (1 if last < 0 else strike - last):
+				fresh.append(victim)
+			_hit[victim] = strike
 	if fresh.is_empty():
 		return
 	var damage: float = total_damage(attack, current_weapon) * effects.damage_factor(attack)
+	var landed: bool = false
 	for victim: Node3D in fresh:
 		var critical: float = roll_critical()
 		var hit: Hit = Hit.make(damage * critical, attack.damage_type, origin, body, critical > 1.0)
 		_add_status(hit, attack)
-		Stats.find_in(victim).take_hit(hit)
+		var target: Stats = Stats.find_in(victim)
+		landed = landed or (not target.is_dead() and not target.is_ally(hit.team))
+		target.take_hit(hit)
+	if landed:
+		movement.motor.note_air_hit()
 	attack_hit.emit(fresh, damage)
 
 
+## Gives a hit what its attack adds: the status and the chain, with the attack's chance of them,
+## rolled with the generator of critical hits. Every way an attack hits must make its hits here.
 func _add_status(hit: Hit, attack: AttackData) -> void:
-	hit.status = attack.status
 	hit.status_power = current_weapon.quality.multiplier if current_weapon != null else 1.0
+	if attack.status == null and attack.chain_count <= 0:
+		return
+	# A sure chance rolls nothing, so the critical hits of other attacks stay as they were.
+	if attack.status_chance < 1.0 and _random.randf() >= attack.status_chance:
+		return
+	hit.status = attack.status
+	hit.chain_count = attack.chain_count
+	hit.chain_radius = attack.chain_radius
+	hit.chain_share = attack.chain_share

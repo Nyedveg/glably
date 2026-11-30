@@ -27,6 +27,9 @@ extends Resource
 @export var is_taunt: bool = false
 ## Gravity while falling, and the highest fall speed, relative to normal.
 @export_range(0.05, 1.0, 0.05) var fall_scale: float = 1.0
+## Stunned: no walking, jumping or attacking, and enemies and turrets stand still. It can still be
+## thrown, as hard as ever.
+@export var is_stun: bool = false
 
 @export_group("Hiding")
 ## Enemies do not see it. Ends with the next attack.

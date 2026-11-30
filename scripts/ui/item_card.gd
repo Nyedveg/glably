@@ -235,10 +235,13 @@ func _collect_weapon(weapon: WeaponData) -> void:
 			if not is_zero_approx(mix.get_value(kind)):
 				rows.append(_make_row(StatIcon.of_attribute(kind), "Per %s" % AttributeValues.NAMES[kind], AttributeValues.number(mix.get_value(kind), 2)))
 	moves.append(_attack_move(InputActions.ATTACK, weapon.primary, weapon.primary.display_name, false))
+	_add_traits(weapon.primary)
 	if weapon.fallback != null:
 		moves.append(_attack_move(InputActions.ATTACK, weapon.fallback, "%s, no gloop" % weapon.fallback.display_name, true))
+		_add_traits(weapon.fallback)
 	if weapon.style == WeaponData.Style.MELEE and weapon.special != null:
 		moves.append(_attack_move(InputActions.ATTACK_ALT, weapon.special, weapon.special.display_name, true))
+		_add_traits(weapon.special)
 	else:
 		moves.append(_make_move([InputActions.ATTACK_ALT], "Zoom"))
 
@@ -350,6 +353,25 @@ func _attack_move(button: StringName, attack: AttackData, title: String, has_val
 		move.icon = StatIcon.of_damage(attack.total_type())
 		move.value = str(roundi(_player.combat.total_damage(attack, item)))
 	return move
+
+
+## Short lines without a button under an attack, for what else it does: hits several times, gives a
+## status or chains (perhaps by chance), or must wait before the next. What the status gives is listed
+## with the values.
+func _add_traits(attack: AttackData) -> void:
+	var chance: String = "" if attack.status_chance >= 1.0 else "%d%% chance: " % roundi(attack.status_chance * 100.0)
+	var lines: PackedStringArray = []
+	if attack.hits > 1:
+		lines.append("Hits %d times" % attack.hits)
+	if attack.status != null:
+		lines.append(chance + attack.status.display_name)
+	if attack.chain_count > 0:
+		lines.append(chance + "chains to %d" % attack.chain_count)
+	if attack.cooldown > 0.0:
+		lines.append("Cooldown %s s" % AttributeValues.number(attack.cooldown, 1))
+	for line: String in lines:
+		moves.append(_make_move([], "  " + line))
+	_collect_status(attack.status)
 
 
 func _collect_special(special: SpecialData) -> void:

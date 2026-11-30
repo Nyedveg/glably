@@ -20,6 +20,18 @@ enum Shape {
 
 ## Optional. What whoever is hit gets.
 @export var status: StatusData
+## Chance of [member status], and of the chain, on each hit. Rolled with the seeded generator of
+## critical hits.
+@export_range(0.0, 1.0, 0.01) var status_chance: float = 1.0
+
+@export_group("Chain")
+## On a hit, also hits up to this many other enemies near the target, in its sight. 0 for none.
+## Chained hits jump no further and give no status.
+@export var chain_count: int = 0
+## Metres from the target.
+@export var chain_radius: float = 4.0
+## Share of the hit's damage each chained hit deals, of the same type.
+@export var chain_share: float = 0.5
 
 @export_group("Scaling")
 ## Damage added per point of each attribute, instead of the weapon's.
@@ -34,12 +46,16 @@ enum Shape {
 @export var active: float = 0.1
 ## Seconds before the next attack.
 @export var recovery: float = 0.2
+## Seconds after it starts before it can start again, whatever the attack speed. 0 for none.
+@export var cooldown: float = 0.0
 
 @export_group("Melee")
 @export var shape: Shape = Shape.FRONT
 ## Distance of the hit sphere in front of the body.
 @export var reach: float = 1.1
 @export var radius: float = 0.8
+## Flurry: the active time hits each target up to this many times, evenly spaced.
+@export_range(1, 12) var hits: int = 1
 ## Speed of a step forward when the attack hits. 0 for none.
 @export var lunge_speed: float = 0.0
 @export var lunge_time: float = 0.12

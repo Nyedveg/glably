@@ -106,6 +106,11 @@ func taunter() -> Node3D:
 	return null
 
 
+## Returns true while it can neither move nor attack. Being thrown still works.
+func is_stunned() -> bool:
+	return all().any(func(entry: Running) -> bool: return entry.status.is_stun)
+
+
 ## Returns the lowest fall scale of all of them.
 func fall_scale() -> float:
 	var lowest: float = 1.0
@@ -141,7 +146,9 @@ func _advance(entry: Running, delta: float) -> void:
 		if entry.until_damage <= 0.0:
 			entry.until_damage += DAMAGE_INTERVAL
 			var by: Node3D = entry.attacker if is_instance_valid(entry.attacker) else null
-			stats.take_hit(Hit.make(entry.status.damage * entry.power * DAMAGE_INTERVAL, entry.status.damage_type, Stats.NO_SOURCE, by))
+			var portion: Hit = Hit.make(entry.status.damage * entry.power * DAMAGE_INTERVAL, entry.status.damage_type, Stats.NO_SOURCE, by)
+			portion.over_time = true
+			stats.take_hit(portion)
 	if entry.time_left <= 0.0:
 		remove(entry.status.id)
 

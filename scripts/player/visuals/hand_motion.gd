@@ -33,16 +33,31 @@ static func attack(data: AttackData, elapsed: float, side: float, look_pitch: fl
 	# Attacks without an active time still need a visible movement.
 	var strike_time: float = maxf(data.active, 0.1)
 	if since < strike_time:
-		return _strike_pose(data.motion, _ease(since / strike_time), side, look_pitch, start)
-	var end: HandPose = _strike_pose(data.motion, 1.0, side, look_pitch, start)
+		# A flurry's stabs keep time with its strikes, so it is not eased.
+		var progress: float = since / strike_time
+		return _strike_pose(data, progress if data.motion == &"flurry" else _ease(progress), side, look_pitch, start)
+	var end: HandPose = _strike_pose(data, 1.0, side, look_pitch, start)
 	var recover_time: float = maxf(data.duration() - data.windup - strike_time, 0.01)
 	return end.blend(rest, _ease(clampf((since - strike_time) / recover_time, 0.0, 1.0)))
 
 
+## Returns true for movements made with both hands, so the other hand moves too, mirrored.
+static func uses_both_hands(motion: StringName) -> bool:
+	return motion in [&"claw", &"channel"]
+
+
 static func _windup_pose(motion: StringName, side: float, look_pitch: float) -> HandPose:
 	match motion:
-		&"stab":
+		&"stab", &"flurry":
 			return HandPose.make(_mirrored(Vector3(0.6, 0.05, -0.35), side), Vector3.ZERO)
+		&"thrust":
+			return HandPose.make(_mirrored(Vector3(0.3, 0.0, -0.55), side), Vector3.ZERO)
+		&"claw":
+			return HandPose.make(_mirrored(Vector3(0.85, 0.6, 0.05), side), Vector3(-30.0, -50.0 * side, 40.0 * side))
+		&"channel":
+			return HandPose.make(_mirrored(Vector3(0.3, 0.2, 0.7), side), Vector3(look_pitch, 0.0, 0.0))
+		&"flick":
+			return HandPose.make(_mirrored(Vector3(0.55, 0.35, 0.05), side), Vector3(-35.0, 0.0, 0.0))
 		&"shoot":
 			return HandPose.make(_mirrored(Vector3(0.36, 0.22, 0.55), side), Vector3(look_pitch, 0.0, 0.0))
 		&"throw":
@@ -52,10 +67,26 @@ static func _windup_pose(motion: StringName, side: float, look_pitch: float) -> 
 	return HandPose.make(_mirrored(Vector3(0.95, 0.35, -0.15), side), Vector3(35.0, -80.0 * side, 0.0))
 
 
-static func _strike_pose(motion: StringName, progress: float, side: float, look_pitch: float, start: HandPose) -> HandPose:
-	match motion:
+static func _strike_pose(data: AttackData, progress: float, side: float, look_pitch: float, start: HandPose) -> HandPose:
+	match data.motion:
 		&"stab":
 			return start.blend(HandPose.make(_mirrored(Vector3(0.18, 0.08, 1.3), side), Vector3.ZERO), progress)
+		&"thrust":
+			# Long and fast, the other hand on the shaft.
+			return start.blend(HandPose.make(_mirrored(Vector3(0.08, 0.05, 1.6), side), Vector3.ZERO), minf(progress * 1.3, 1.0))
+		&"flurry":
+			# One stab out and back per strike, a little to either side in turn.
+			var stab: int = floori(progress * data.hits)
+			var reach: float = sin(fmod(progress * data.hits, 1.0) * PI)
+			var aside: float = 0.12 if stab % 2 == 0 else -0.12
+			return start.blend(HandPose.make(_mirrored(Vector3(0.18 + aside, 0.08, 1.25), side), Vector3.ZERO), reach)
+		&"claw":
+			return start.blend(HandPose.make(_mirrored(Vector3(-0.3, -0.25, 0.85), side), Vector3(20.0, 60.0 * side, -30.0 * side)), progress)
+		&"channel":
+			# Held out, with a slight pulse.
+			return HandPose.make(start.offset + Vector3(0.0, 0.0, 0.04 * sin(progress * TAU * 3.0)), start.angles)
+		&"flick":
+			return start.blend(HandPose.make(_mirrored(Vector3(0.35, 0.05, 0.75), side), Vector3(look_pitch + 30.0, 0.0, 0.0)), minf(progress * 1.6, 1.0))
 		&"shoot":
 			# Recoil, quickly back.
 			return HandPose.make(start.offset - Vector3(0.0, -0.05, 0.28) * (1.0 - progress), Vector3(look_pitch + 18.0 * (1.0 - progress), 0.0, 0.0))

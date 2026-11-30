@@ -29,6 +29,9 @@ func _physics_process(delta: float) -> void:
 		_repair(delta)
 		return
 	_wait = maxf(_wait - delta, 0.0)
+	var own: Statuses = Statuses.find_in(self)
+	if own != null and own.is_stunned():
+		return
 	var target: Node3D = _find_target()
 	if target == null:
 		return
