@@ -71,7 +71,7 @@ func _test_numbers() -> void:
 	_dummy_stats().take_damage(10.0, Stats.NO_SOURCE, DamageType.Kind.FIRE, true)
 	numbers = _numbers()
 	t.check("a critical hit stands out", numbers.size() == 1 and _same_hue(numbers[0].outline_modulate, DamageType.CRITICAL_OUTLINE) and numbers[0].font_size > DamageNumber.NORMAL_SIZE, "")
-	t.check("but keeps the colour of its type", numbers.size() == 1 and _same_hue(numbers[0].modulate, DamageType.COLORS[DamageType.Kind.FIRE]), "")
+	t.check("but keeps the colour of magic damage", numbers.size() == 1 and _same_hue(numbers[0].modulate, DamageNumber.MAGIC_COLOR), "")
 
 
 func _test_collected_numbers() -> void:

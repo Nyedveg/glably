@@ -17,7 +17,7 @@ static var _loaded: ItemValues
 	&"health_regen": 25.0, &"gloop_regen": 25.0,
 	&"unarmed_damage": 3.0, &"flat_reduction": 20.0,
 	&"critical_chance": 600.0, &"critical_damage": 100.0,
-	&"move_speed": 250.0, &"dodge_chance": 250.0, &"magic_resistance": 250.0,
+	&"move_speed": 250.0, &"dodge_chance": 250.0, &"magic_resistance": 250.0, &"physical_resistance": 250.0,
 	&"attack_speed": 200.0, &"jump_height": 200.0, &"action_strength": 200.0, &"size": 200.0,
 	&"armor_strength": 100.0, &"wall_jump_discount": 100.0, &"damage_dealt": 500.0,
 	&"physical_damage": 150.0, &"magic_damage": 150.0,

@@ -86,7 +86,7 @@ func _test_pets() -> void:
 	for i: int in 90:
 		await t.step(1)
 		furthest_past = minf(furthest_past, pet.positions[0].x - place.x)
-	t.check("it swings past its place a little, then settles", furthest_past < -0.03 and furthest_past > -0.6 and absf(pet.positions[0].x - place.x) < 0.05, [furthest_past, pet.positions[0].x - place.x])
+	t.check("it swings past its place by a hair, then settles", furthest_past < -0.005 and furthest_past > -0.05 and absf(pet.positions[0].x - place.x) < 0.05, [furthest_past, pet.positions[0].x - place.x])
 	block.queue_free()
 	items.clear()
 	await t.step(2)

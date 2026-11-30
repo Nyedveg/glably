@@ -9,19 +9,28 @@ const RISE_SPEED: float = 1.7
 const DRIFT_SPEED: float = 0.5
 const NORMAL_SIZE: int = 16
 const CRITICAL_SIZE: int = 22
+## Every magic type (fire, frost, lightning, arcane) is shown in this, so physical (white) and magic
+## damage are told apart at a glance.
+const MAGIC_COLOR: Color = Color(0.72, 0.84, 1.0)
 
 var _age: float = 0.0
 var _drift: Vector3 = Vector3.ZERO
 
 
-## Shows a number. The colour tells the damage type, the outline a critical hit.
+## Shows a number. The colour tells physical, magic, poison or environment damage, the outline a
+## critical hit.
 static func spawn(parent: Node, where: Vector3, amount: float, type: DamageType.Kind, is_critical: bool) -> DamageNumber:
-	var number: DamageNumber = spawn_text(parent, where, str(roundi(amount)) + ("!" if is_critical else ""), DamageType.COLORS[type])
+	var number: DamageNumber = spawn_text(parent, where, str(roundi(amount)) + ("!" if is_critical else ""), color_of(type))
 	if is_critical:
 		number.outline_modulate = DamageType.CRITICAL_OUTLINE
 		number.font_size = CRITICAL_SIZE
 		number.outline_size = 9
 	return number
+
+
+## Colour of a number of a damage type.
+static func color_of(type: DamageType.Kind) -> Color:
+	return MAGIC_COLOR if DamageType.is_magic(type) else DamageType.COLORS[type]
 
 
 ## Shows a word in the same way.

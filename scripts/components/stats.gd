@@ -40,10 +40,11 @@ const NO_SOURCE: Vector3 = Vector3.INF
 @export var random_seed: int = 1
 
 @export_group("Limits")
-## Damage reduction, dodge and magic resistance have no hard limit: each gives less the more there is
+## Damage reduction, dodge and the resistances have no hard limit: each gives less the more there is
 ## of it (see [method soft]). These are the totals of bonuses that give 50%. 0 for no curve.
 @export_range(0.0, 10.0, 0.01) var damage_reduction_half: float = 1.0
 @export_range(0.0, 10.0, 0.01) var dodge_half: float = 1.0
+@export_range(0.0, 10.0, 0.01) var physical_resistance_half: float = 1.0
 @export_range(0.0, 10.0, 0.01) var magic_resistance_half: float = 1.0
 ## Share of a hit that flat reduction always leaves.
 @export_range(0.0, 1.0, 0.01) var min_hit_share: float = 0.2
@@ -121,6 +122,11 @@ func total_damage_reduction() -> float:
 ## Returns the damage taken off every hit.
 func total_flat_reduction() -> float:
 	return maxf(_bonuses.flat_reduction, 0.0)
+
+
+## Returns the share of physical damage that is ignored.
+func total_physical_resistance() -> float:
+	return soft(_bonuses.physical_resistance, physical_resistance_half)
 
 
 ## Returns the share of magic damage that is ignored.
@@ -381,6 +387,8 @@ func _after_resistances(hit: Hit) -> float:
 	var remaining: float = hit.amount * (1.0 - total_damage_reduction())
 	if DamageType.is_magic(hit.type):
 		remaining *= 1.0 - total_magic_resistance()
+	elif hit.type == DamageType.Kind.PHYSICAL:
+		remaining *= 1.0 - total_physical_resistance()
 	if DamageType.is_hit(hit.type):
 		remaining = maxf(remaining - total_flat_reduction(), remaining * min_hit_share)
 	return remaining * total_damage_taken()
