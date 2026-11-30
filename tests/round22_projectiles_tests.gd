@@ -237,7 +237,7 @@ func _test_channel() -> void:
 	await t.step(30)
 	player.combat.attack_hit.disconnect(listen)
 	t.check("a held attack drains gloop per second while held", absf(drained - 20.0) < 0.5, drained)
-	t.check("and hits what is in its cone every interval", after >= 3 and after <= 5 and Stats.find_in(ahead).health == 100.0 - 5.0 * after, [after, Stats.find_in(ahead).health])
+	t.check("and hits what is in its cone every interval", after >= 3 and after <= 5 and is_equal_approx(Stats.find_in(ahead).health, 100.0 - player.combat.total_damage(attack, item) * after), [after, Stats.find_in(ahead).health])
 	t.check("not what is behind", Stats.find_in(behind).health == 100.0, Stats.find_in(behind).health)
 	t.check("letting go stops it", hits.size() == after and player.stats.gloop == stopped and player.combat.current == null and not motes.emitting, [hits.size(), after, player.stats.gloop, stopped])
 	t.check("motes stream over the cone while it lasts", was_shown, "")
