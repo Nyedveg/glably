@@ -1,12 +1,12 @@
 class_name SpecialTests
 extends RefCounted
-## Special items of all classes, the tome, what is built, and the Marksman.
+## Special items of all classes, scrolls in the hotbar, what is built, and the Marksman.
 
 const SPOT: Vector3 = Vector3(-8.0, 0.05, 40.0)
 const DUMMY: PackedScene = preload("res://scenes/maps/training_dummy.tscn")
 ## Specials by class.
 const OF_CLASS: Dictionary[StringName, Array] = {
-	&"wizard": ["wizards_tome", "pact", "scroll_of_fireball", "scroll_of_frost", "scroll_of_sparks", "chalice"],
+	&"wizard": ["arcane_focus", "pact", "chalice"],
 	&"rogue": ["cloak", "poison_flask", "marked_deck"],
 	&"knight": ["horn", "reliquary", "banner"],
 	&"brute": ["totem_of_giants", "strawman_trophy", "turret_trophy", "chain"],
@@ -32,11 +32,8 @@ func _init(runner: TestRunner) -> void:
 func run() -> void:
 	t.use_config(TestRunner.neutral_config())
 	_test_definitions()
-	await _test_tome()
-	_test_tome_rules()
-	await _test_tome_moves_on()
-	await _test_tome_drag()
-	await _test_spells_of_tome()
+	await _test_wizard_start()
+	await _test_spells_of_scrolls()
 	await _test_pact()
 	await _test_cloak_and_flask()
 	await _test_reliquary()
@@ -70,161 +67,53 @@ func _test_definitions() -> void:
 		for starting: StartingItem in definition.starting_items:
 			if starting.item is SpecialData:
 				starts[definition.id].append([starting.item.id, starting.in_bag])
-	t.check("wizards start with an empty tome and a loose scroll, marksmen with a quiver", starts == {&"wizard": [[&"wizards_tome", false], [&"scroll_of_fireball", true]], &"rogue": [], &"knight": [], &"brute": [], &"marksman": [[&"quiver", false]]}, starts)
+	t.check("wizards start with Arcane Focus, marksmen with a quiver", starts == {&"wizard": [[&"arcane_focus", false]], &"rogue": [], &"knight": [], &"brute": [], &"marksman": [[&"quiver", false]]}, starts)
 
 
-# --- Tome ---
+# --- Scrolls ---
 
-func _test_tome() -> void:
+func _test_wizard_start() -> void:
 	player.queue_class(&"wizard")
 	await t.place(SPOT)
-	var tome: ItemInstance = inventory.equipment.get_item(Equipment.Slot.SPECIAL)
-	var scroll: ItemInstance = inventory.bag.items()[0]
-	t.check("a fresh wizard can cast nothing yet", tome.data is TomeData and tome.written.is_empty() and player.casting.spells.is_empty(), player.casting.spells.size())
-	player.queue_command(InventoryCommand.inscribe(scroll, tome))
-	await t.step(2)
-	t.check("a scroll put on it is written in", tome.written == [scroll] and inventory.find(scroll.uid) == null, tome.written.size())
-	t.check("and can be cast at once", player.casting.spells.size() == 1 and player.casting.spells[0].display_name == "Fireball", player.casting.spells.size())
-	inventory.apply(InventoryCommand.to_bag(tome))
-	t.check("not with the tome in the bag", player.casting.spells.is_empty(), "")
-	inventory.apply(InventoryCommand.inscribe(items.give("scroll_of_frost", 5), tome))
-	t.check("but it can be written into there", tome.written.size() == 2 and player.casting.spells.is_empty(), tome.written.size())
-	inventory.apply(InventoryCommand.to_slot(tome))
-	t.check("putting it on brings them all", player.casting.spells.size() == 2, player.casting.spells.size())
-	t.check("each keeps its tier", tome.written[0].quality == tiers[0] and tome.written[1].quality == tiers[5], "")
-	t.check("the tome's bonuses are its own", inventory.total_bonuses().describe().is_empty(), inventory.total_bonuses().describe())
-	var copy: InventoryCommand = InventoryCommand.from_dict(InventoryCommand.inscribe(scroll, tome).to_dict())
-	t.check("the command can be sent", copy.type == InventoryCommand.Type.INSCRIBE and copy.uid == scroll.uid and copy.target == tome.uid, copy.target)
-	t.check("nonsense cannot", InventoryCommand.from_dict({"type": 3, "uid": 1, "target": "x"}) == null and InventoryCommand.from_dict({"type": 9, "uid": 1}) == null, "")
+	var focus: ItemInstance = inventory.equipment.get_item(Equipment.Slot.SPECIAL)
+	var scroll: ItemInstance = inventory.equipment.get_item(Equipment.Slot.CONSUMABLE_1)
+	t.check("a fresh wizard wears Arcane Focus, with the Scroll of Fireball in the first hotbar slot", focus.data.id == &"arcane_focus" and scroll.data.id == &"scroll_of_fireball" and inventory.bag.items().is_empty(), "")
+	t.check("and can cast it at once", player.casting.spells.size() == 1 and player.casting.spells[0].display_name == "Fireball", player.casting.spells.size())
+	await _cast(player.casting.spells[0].command)
+	t.check("without using it up", player.combat.primed != null and inventory.equipment.get_item(Equipment.Slot.CONSUMABLE_1) == scroll, "")
+	player.combat.clear_primed()
+	var old: InventoryCommand = InventoryCommand.from_dict({"type": InventoryCommand.Type.INSCRIBE, "uid": scroll.uid})
+	t.check("inscribing is gone: read, but refused, and nothing changes", old != null and not inventory.apply(old) and inventory.equipment.get_item(Equipment.Slot.CONSUMABLE_1) == scroll, "")
+	t.check("nonsense commands are still refused", InventoryCommand.from_dict({"type": 9, "uid": 1}) == null, "")
+	player.stats.reset()
 	items.clear()
 
 
-func _test_tome_rules() -> void:
-	items.clear()
-	var tome: ItemInstance = items.wear("wizards_tome", InventoryCommand.ANY_SLOT, 6)
-	var notices: Array[String] = []
-	var listen: Callable = func(text: String) -> void: notices.append(text)
-	inventory.message.connect(listen)
-	var first: ItemInstance = items.give("scroll_of_fireball", 2)
-	t.check("looking writes nothing", inventory.can_apply(InventoryCommand.inscribe(first, tome)) and tome.written.is_empty() and inventory.bag.find(first.uid) == first, tome.written.size())
-	inventory.apply(InventoryCommand.inscribe(first, tome))
-	var better: ItemInstance = items.give("scroll_of_fireball", 13)
-	t.check("no spell twice, not even a better one", not inventory.apply(InventoryCommand.inscribe(better, tome)) and tome.written == [first] and inventory.bag.find(better.uid) == better, notices)
-	t.check("only scrolls", not inventory.apply(InventoryCommand.inscribe(items.give("cloak"), tome)) and not inventory.apply(InventoryCommand.inscribe(items.give("leaf_pin"), tome)), notices)
-	t.check("only into tomes", not inventory.apply(InventoryCommand.inscribe(better, items.give("pact"))) and not inventory.apply(InventoryCommand.inscribe(better, better)), "")
-	var foreign: ItemInstance = ItemInstance.create(ItemTests.load_item("wizards_tome"))
-	t.check("not into those of others", not inventory.apply(InventoryCommand.inscribe(better, foreign)) and foreign.written.is_empty(), "")
-	t.check("nor scrolls of others", not inventory.apply(InventoryCommand.inscribe(ItemInstance.create(ItemTests.load_item("scroll_of_sparks")), tome)), "")
-	t.check("a tome does not go into a tome", not inventory.apply(InventoryCommand.inscribe(items.give("wizards_tome"), tome)), "")
-	var odd: ItemData = ItemTests.load_item("scroll_of_sparks").duplicate() as ItemData
-	odd.classes = [&"rogue"]
-	var rogue_scroll: ItemInstance = ItemInstance.create(odd)
-	inventory.pick_up(rogue_scroll)
-	t.check("scrolls of other classes neither", not inventory.apply(InventoryCommand.inscribe(rogue_scroll, tome)), notices)
-	for id: String in ["scroll_of_frost", "scroll_of_sparks"]:
-		inventory.apply(InventoryCommand.inscribe(items.give(id), tome))
-	t.check("three pages", tome.written.size() == 3 and player.casting.spells.size() == 3, tome.written.size())
-	var fourth: ItemData = ItemTests.load_item("scroll_of_frost").duplicate() as ItemData
-	fourth.id = &"other_scroll"
-	var full: ItemInstance = ItemInstance.create(fourth)
-	inventory.pick_up(full)
-	t.check("then it is full", not inventory.apply(InventoryCommand.inscribe(full, tome)) and notices.back() == "No page is left", notices.back())
-	t.check("and stays as it is", tome.written[0] == first and tome.written.size() == 3, "")
-	inventory.message.disconnect(listen)
-	items.clear()
-
-
-func _test_tome_moves_on() -> void:
+func _test_spells_of_scrolls() -> void:
 	items.clear()
 	await t.place(SPOT)
-	var tome: ItemInstance = items.give("wizards_tome", 3)
-	var scroll: ItemInstance = items.give("scroll_of_sparks", 8)
-	inventory.apply(InventoryCommand.inscribe(scroll, tome))
-	player.queue_command(InventoryCommand.drop(tome))
-	await t.step(3)
-	var found: WorldItem = player.interactor.candidate as WorldItem
-	t.check("a dropped tome keeps its pages", found != null and found.item == tome and tome.written == [scroll], "")
-	t.input.equip = true
-	await t.step(3)
-	t.input.equip = false
-	t.check("and gives them again", player.casting.spells.size() == 1, player.casting.spells.size())
-	items.clear()
-	var social: SocialTests = SocialTests.new(t)
-	social.other = t.map.get_node("TestPlayer") as Player
-	social.auto = social.other.get_node("AutoTrader") as AutoTrader
-	social.auto.set_physics_process(false)
-	var session: TradeSession = await social._begin()
-	var traded: ItemInstance = items.give("wizards_tome", 3)
-	player.queue_trade(TradeCommand.offer(traded))
-	await t.step(70)
-	social.other.queue_trade(TradeCommand.accept(session.revision))
-	await t.step(3)
-	inventory.apply(InventoryCommand.inscribe(items.give("scroll_of_frost"), traded))
-	player.queue_trade(TradeCommand.accept(session.revision))
-	await t.step(3)
-	t.check("writing into an offered tome takes acceptances back", not session.is_over and session.accepted == [false, false], session.accepted)
-	await social._accept_both(session)
-	t.check("pages are traded with it", session.is_over and social.other.inventory.bag.find(traded.uid) == traded and traded.written.size() == 1, "")
-	social.auto.set_physics_process(true)
-	social._restock()
-	items.clear()
-	(player.get_parent().get_node("InventoryScreen") as InventoryScreen).set_open(false)
-	await t.step(25)
-
-
-func _test_tome_drag() -> void:
-	items.clear()
-	var screen: InventoryScreen = player.get_parent().get_node("InventoryScreen") as InventoryScreen
-	var panel: InventoryPanel = screen.get_node("Panel") as InventoryPanel
-	var tome: ItemInstance = items.wear("wizards_tome")
-	var scroll: ItemInstance = items.give("scroll_of_frost")
-	var second: ItemInstance = items.give("wizards_tome")
-	var other: ItemInstance = items.give("scroll_of_sparks")
-	screen.set_open(true)
-	await t.step(25)
-	var social: SocialTests = SocialTests.new(t)
-	social._press(panel, panel._rect_of(scroll).get_center(), true)
-	panel._mouse = panel.slot_rect(Equipment.Slot.SPECIAL).get_center()
-	t.check("dragged over a worn tome it would be written in", panel._drop_command().type == InventoryCommand.Type.INSCRIBE, panel._drop_command().type)
-	social._press(panel, panel.slot_rect(Equipment.Slot.SPECIAL).get_center(), false)
-	await t.step(2)
-	t.check("letting go does it", tome.written == [scroll], tome.written.size())
-	social._press(panel, panel._rect_of(other).get_center(), true)
-	social._press(panel, panel._rect_of(second).get_center(), false)
-	await t.step(2)
-	t.check("also in the bag", second.written == [other] and inventory.bag.find(other.uid) == null, second.written.size())
-	var pin: ItemInstance = items.give("leaf_pin")
-	social._press(panel, panel._rect_of(pin).get_center(), true)
-	social._press(panel, panel._rect_of(second).get_center(), false)
-	await t.step(2)
-	t.check("other items are just moved", second.written.size() == 1 and inventory.bag.find(pin.uid) == pin, "")
-	screen.set_open(false)
-	await t.step(25)
-	items.clear()
-
-
-func _test_spells_of_tome() -> void:
-	items.clear()
-	await t.place(SPOT)
-	var tome: ItemInstance = items.wear("wizards_tome")
+	items.wear("arcane_focus")
+	var scrolls: Array[ItemInstance] = []
 	for i: int in SCROLLS.size():
-		inventory.apply(InventoryCommand.inscribe(items.give(SCROLLS[i], i * 4), tome))
+		scrolls.append(items.wear(SCROLLS[i], InventoryCommand.ANY_SLOT, i * 4))
 	player.stats.gloop_regen = 0.0
 	for i: int in SCROLLS.size():
 		player.stats.gloop = 100.0
 		var spell: Spell = player.casting.spells[i]
 		await _cast(spell.command)
 		t.check("%s is cast by its command" % spell.display_name, player.combat.primed == (spell as PrimeAttackSpell).attack and player.stats.gloop == 100.0 - spell.gloop_cost, player.stats.gloop)
-		t.check("%s has the tier of its scroll" % spell.display_name, player.combat.primed_source == tome.written[i] and player.combat.primed_source.quality.rank == i * 4, "")
+		t.check("%s has the tier of its scroll" % spell.display_name, player.combat.primed_source == scrolls[i] and player.combat.primed_source.quality.rank == i * 4, "")
 		player.combat.clear_primed()
-	var many: ItemData = ItemTests.load_item("wizards_tome").duplicate() as ItemData
-	(many as TomeData).moves = player.casting.spells + player.casting.spells
-	player.casting.learn(ItemInstance.create(many))
-	t.check("never more than five", player.casting.spells.size() == CastController.MAX_SPELLS and CastController.MAX_SPELLS == 5, player.casting.spells.size())
+	var many: SpecialData = ItemTests.load_item("chalice").duplicate() as SpecialData
+	many.moves = []
+	for file: String in DirAccess.get_files_at("res://resources/spells/"):
+		many.moves.append(load("res://resources/spells/" + file) as Spell)
+	var equipment: Equipment = Equipment.new()
+	equipment.put(Equipment.Slot.SPECIAL, ItemInstance.create(many))
+	player.casting.learn(equipment)
+	t.check("never more than twelve", many.moves.size() > 12 and player.casting.spells.size() == CastController.MAX_SPELLS and CastController.MAX_SPELLS == 12, player.casting.spells.size())
+	player.casting.learn(inventory.equipment)
 	player.refresh_stats()
-	items.clear()
-	items.wear("scroll_of_frost", InventoryCommand.ANY_SLOT, 2)
-	t.check("a scroll alone still works", player.casting.spells.size() == 1, player.casting.spells.size())
 	items.clear()
 
 
@@ -567,10 +456,10 @@ func _test_slide_jumps() -> void:
 # --- Cards ---
 
 func _test_cards() -> void:
-	var tome: ItemInstance = ItemInstance.create(ItemTests.load_item("wizards_tome"))
-	tome.written.append(ItemInstance.create(ItemTests.load_item("scroll_of_frost"), tiers[5]))
-	var card: ItemCard = ItemCard.of(tome, player)
-	t.check("the card of a tome lists its pages", card.row("Written pages").value == "1 of 3" and card.moves.size() == 1 and card.moves[0].title == "Frostbolt" and card.moves[0].tier == tiers[5] and card.moves[0].gloop == 16.0, card.moves.size())
+	var scroll: ItemCard = ItemCard.of(ItemInstance.create(ItemTests.load_item("scroll_of_frost"), tiers[5]), player)
+	t.check("the card of a scroll shows its spell", scroll.moves.size() == 1 and scroll.moves[0].title == "Frostbolt" and scroll.moves[0].gloop == 16.0 and scroll.kind_text == "Scroll" and scroll.effect_lines.has("Cast from the hotbar, then it is gone"), scroll.moves.size())
+	var focus: ItemCard = ItemCard.of(ItemInstance.create(ItemTests.load_item("arcane_focus")), player)
+	t.check("that of Arcane Focus says scrolls are not used up", focus.item.data.description.contains("without consuming them") and focus.moves.is_empty(), focus.item.data.description)
 	var horn: ItemCard = ItemCard.of(ItemInstance.create(ItemTests.load_item("horn")), player)
 	t.check("that of a taunt how far and how long", horn.row("Taunted for").value == "6 s" and horn.row("Reaches").value == "10 m" and horn.moves[0].gloop == 20.0 and horn.effect_lines.size() == 1, horn.rows.size())
 	var chalice: ItemCard = ItemCard.of(ItemInstance.create(ItemTests.load_item("chalice"), tiers[13]), player)

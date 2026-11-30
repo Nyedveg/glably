@@ -9,8 +9,6 @@ var data: ItemData
 var quality: ItemQuality
 ## How many lie on top of each other. Only consumables do.
 var count: int = 1
-## Scrolls written into this tome, in the order of its pages.
-var written: Array[ItemInstance] = []
 ## Which piece of the [ArtifactSkin] this copy got, and which version of it. Only looks.
 var pattern: int = 0
 var version: int = 0
@@ -31,9 +29,9 @@ func stacks_with(other: ItemInstance) -> bool:
 	return ConsumableData.MAX_STACK > 1 and other != self and data is ConsumableData and data == other.data and ConsumableData.size_of(quality) == ConsumableData.size_of(other.quality)
 
 
-## Returns false for consumables, which have a size instead.
+## Returns false for consumables with a size instead; scrolls and cantrips have a tier.
 func has_tier() -> bool:
-	return not data is ConsumableData
+	return not data is ConsumableData or not (data as ConsumableData).has_size()
 
 
 ## The colour of its frame and name: that of its tier, or of the size's tiers.

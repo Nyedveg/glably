@@ -129,8 +129,8 @@ func shows_equipment() -> bool:
 func slot_rect(slot: Equipment.Slot) -> Rect2:
 	if slot in Hotbar.SLOTS:
 		var index: int = Hotbar.SLOTS.find(slot)
-		var left: float = (PANEL_SIZE.x - (5.0 * CELL + 4.0 * 4.0)) * 0.5
-		return Rect2(origin() + Vector2(left + index * (CELL + 4.0), HOTBAR_TOP), Vector2.ONE * CELL)
+		var left: float = (PANEL_SIZE.x - (Hotbar.SLOTS.size() * (CELL + 1.0) - 1.0)) * 0.5
+		return Rect2(origin() + Vector2(left + index * (CELL + 1.0), HOTBAR_TOP), Vector2.ONE * CELL)
 	var rect: Rect2 = RING_RECTS[slot]
 	rect.position += equipment_origin() + Vector2(0.0, EQUIP_TOP)
 	return rect
@@ -256,10 +256,6 @@ func _quick_move() -> void:
 
 ## What letting go of the dragged item here would do. Null for nothing.
 func _drop_command() -> InventoryCommand:
-	var below: ItemInstance = _item_under_mouse()
-	var scroll: SpecialData = _dragged.data as SpecialData
-	if below != null and below.data is TomeData and scroll != null and scroll.is_scroll:
-		return InventoryCommand.inscribe(_dragged, below)
 	var slot: int = _slot_under_mouse()
 	if slot != NO_SLOT:
 		return InventoryCommand.to_slot(_dragged, slot)
@@ -447,9 +443,7 @@ func _draw_target() -> void:
 	if command == null or command.type == InventoryCommand.Type.DROP:
 		return
 	var color: Color = valid_color if player.inventory.can_apply(command) else invalid_color
-	if command.type == InventoryCommand.Type.INSCRIBE:
-		draw_rect(_rect_of(player.inventory.find(command.target)), color)
-	elif command.type == InventoryCommand.Type.MOVE_TO_SLOT:
+	if command.type == InventoryCommand.Type.MOVE_TO_SLOT:
 		draw_rect(slot_rect(command.slot as Equipment.Slot), color)
 	else:
 		draw_rect(Rect2(origin() + BAG_POSITION + Vector2(command.cell) * CELL, Vector2(_dragged.data.grid_size * CELL)), color)

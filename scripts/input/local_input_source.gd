@@ -6,6 +6,7 @@ extends InputSource
 const BLOCKABLE: Array[StringName] = [
 	InputActions.CAST, InputActions.ATTACK, InputActions.ATTACK_ALT, InputActions.INTERACT, InputActions.TRADE, InputActions.EQUIP,
 	InputActions.USE[0], InputActions.USE[1], InputActions.USE[2], InputActions.USE[3], InputActions.USE[4],
+	InputActions.USE[5], InputActions.USE[6], InputActions.USE[7], InputActions.USE[8],
 ]
 
 ## Off while nothing may be controlled, e.g. during class selection.

@@ -1,14 +1,19 @@
 class_name Hotbar
 extends Node
-## Uses what is in the consumable slots, and consumables in the bag that are clicked with Shift.
+## Uses what is in the consumable slots, and consumables in the bag that are clicked with Shift. Scrolls
+## and cantrips are not used here but cast with their command (see [CastController]); their key only says
+## so.
 
 ## Something was used: from this slot of the hotbar, or -1 from the bag.
 signal used(index: int)
 
 const SLOTS: Array[Equipment.Slot] = [
 	Equipment.Slot.CONSUMABLE_1, Equipment.Slot.CONSUMABLE_2, Equipment.Slot.CONSUMABLE_3,
-	Equipment.Slot.CONSUMABLE_4, Equipment.Slot.CONSUMABLE_5,
+	Equipment.Slot.CONSUMABLE_4, Equipment.Slot.CONSUMABLE_5, Equipment.Slot.CONSUMABLE_6,
+	Equipment.Slot.CONSUMABLE_7, Equipment.Slot.CONSUMABLE_8, Equipment.Slot.CONSUMABLE_9,
 ]
+## The notice for a spell's key. The action in braces is drawn as its key, see [NoticeLabel].
+const CAST_HINT: String = "Hold {cast} to cast this spell"
 
 @export var player: Player
 ## Seconds between two uses, whatever is used.
@@ -55,6 +60,9 @@ func _use_item(item: ItemInstance, index: int) -> bool:
 	if wait_left > 0.0 or player.stats.is_dead():
 		return false
 	var consumable: ConsumableData = item.data as ConsumableData
+	if consumable.spell != null:
+		player.inventory.message.emit(CAST_HINT)
+		return false
 	if not consumable.is_useful(player):
 		player.inventory.message.emit("Not needed now")
 		return false

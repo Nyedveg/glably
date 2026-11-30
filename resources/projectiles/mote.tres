@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/projectile_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/mote_bolt.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+damage = 10.0
+damage_type = 4
+speed = 70.0
+radius = 0.1
+lifetime = 1.5
+model = ExtResource("2")

@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="TomeData" format=3]
+[gd_resource type="Resource" script_class="SpecialData" format=3]
 
-[ext_resource type="Script" path="res://scripts/items/tome_data.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/items/wizards_tome.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/items/special_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/arcane_focus.tscn" id="2"]
 [ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="4"]
 
@@ -19,13 +19,14 @@ gloop_regen = 1.8
 
 [resource]
 script = ExtResource("1")
-id = &"wizards_tome"
-display_name = "Wizard's Tome"
-description = "Drop scrolls onto it. They stay forever."
+id = &"arcane_focus"
+display_name = "Arcane Focus"
+description = "Allows you to cast scrolls from the hotbar without consuming them."
 kind = 4
 grid_size = Vector2i(1, 1)
 classes = Array[StringName]([&"wizard"])
 model = ExtResource("2")
-icon_rotation = Vector3(25, -35, 0)
+icon_rotation = Vector3(0, 0, -20)
+keeps_scrolls = true
 secondary = SubResource("line_secondary")
 tertiary = SubResource("line_tertiary")

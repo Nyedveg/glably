@@ -399,6 +399,8 @@ func _test_fireball() -> void:
 
 func _test_fireball_wrong_order() -> void:
 	await _start(8.0)
+	# The cast that works uses one up.
+	items.wear("scroll_of_fireball")
 	items.wear("scroll_of_fireball")
 	await _cast([InputActions.MOVE_RIGHT, InputActions.MOVE_LEFT, InputActions.MOVE_RIGHT])
 	t.check("a wrong sequence does nothing", combat.primed == null and t.player.stats.gloop == 100.0, "")
@@ -435,12 +437,7 @@ func _test_fireball_lost() -> void:
 	await _start(8.0)
 	var scroll: ItemInstance = items.wear("scroll_of_fireball")
 	await _cast_fireball()
-	t.player.inventory.apply(InventoryCommand.to_bag(scroll))
-	t.check("unequipping the scroll drops the fireball", combat.primed == null, "")
-	t.player.inventory.apply(InventoryCommand.to_slot(scroll))
-	t.player.stats.reset()
-	await _cast_fireball()
-	t.check("primed again", combat.primed != null, "")
+	t.check("casting uses the scroll up, and its fireball stays primed", t.player.inventory.find(scroll.uid) == null and combat.primed != null and combat.primed_source == scroll, "")
 	t.player.stats.take_damage(1000.0)
 	await t.step(4)
 	t.check("so does going down", combat.primed == null, "")
@@ -449,6 +446,7 @@ func _test_fireball_lost() -> void:
 
 func _test_fireball_explosion() -> void:
 	await _start(5.0)
+	items.wear("scroll_of_fireball")
 	items.wear("scroll_of_fireball")
 	await _cast_fireball()
 	# At the ground beside the dummy.

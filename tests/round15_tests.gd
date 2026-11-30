@@ -145,8 +145,6 @@ func _test_round_trip() -> void:
 	player.records.bosses_killed = 1
 	player.records.distance_walked = 812.0
 	var inventory: Inventory = player.inventory
-	var tome: ItemInstance = inventory.equipment.get_item(Equipment.Slot.SPECIAL)
-	inventory.apply(InventoryCommand.inscribe(inventory.bag.items()[0], tome))
 	var jelly: ItemInstance = items.give("red_jelly", 2)
 	jelly.count = 4
 	inventory.apply(InventoryCommand.to_slot(jelly, Equipment.Slot.CONSUMABLE_2))
@@ -175,8 +173,9 @@ func _test_round_trip() -> void:
 	var records: Records = player.records
 	t.check("and its records", records.damage_dealt == 123.5 and records.monsters_killed == 4 and records.bosses_killed == 1 and records.distance_walked == 812.0, records.damage_dealt)
 	var worn: Equipment = player.inventory.equipment
-	var tome_back: ItemInstance = worn.get_item(Equipment.Slot.SPECIAL)
-	t.check("the tome keeps its page, and the spell is known", tome_back != null and tome_back.written.size() == 1 and tome_back.written[0].data.id == &"scroll_of_fireball" and player.casting.spells.size() == 1, tome_back.written.size() if tome_back != null else -1)
+	var focus_back: ItemInstance = worn.get_item(Equipment.Slot.SPECIAL)
+	var scroll_back: ItemInstance = worn.get_item(Equipment.Slot.CONSUMABLE_1)
+	t.check("the special and the scroll in the hotbar come back, and the spell is known", focus_back != null and focus_back.data.id == &"arcane_focus" and scroll_back != null and scroll_back.data.id == &"scroll_of_fireball" and player.casting.spells.size() == 1, player.casting.spells.size())
 	var stone_back: ItemInstance = worn.get_item(Equipment.Slot.ACCESSORY_2)
 	t.check("worn items keep slot, tier and skin", stone_back != null and stone_back.data.id == &"downhill_stone" and stone_back.quality == ItemQuality.all()[9] and stone_back.pattern == 417 and stone_back.version == 1 and worn.get_item(Equipment.Slot.WEAPON_RIGHT).data.id == &"staff", "")
 	var jelly_back: ItemInstance = worn.get_item(Equipment.Slot.CONSUMABLE_2)
@@ -206,12 +205,15 @@ func _test_hostile_save() -> void:
 	t.check("bad numbers become safe ones", save.level == 1 and save.xp == 0.0 and save.damage_dealt == 0.0 and save.monsters_killed == 1000000000, [save.level, save.xp, save.monsters_killed])
 	t.check("oozes stay within the class and whole", save.oozes.dexterity == 46.0 and save.oozes.luck == 0.0 and save.oozes.might == 2.0, [save.oozes.dexterity, save.oozes.luck, save.oozes.might])
 	var dagger: ItemInstance = save.worn.get(Equipment.Slot.WEAPON_RIGHT)
-	var spares: int = save.bag.keys().filter(func(item: ItemInstance) -> bool: return item.data is ConsumableData).size()
-	t.check("unknown items and paths are left out", not save.worn.has(Equipment.Slot.HAT) and not save.worn.has(Equipment.Slot.ARMOR) and save.bag.size() - spares == 2, [save.worn.keys(), save.bag.size()])
+	var spares: int = save.bag.keys().filter(func(item: ItemInstance) -> bool: return item.data.id == &"red_jelly").size()
+	var scrolls: Array[StringName] = []
+	for item: ItemInstance in save.bag:
+		if item.data.id.begins_with("scroll"):
+			scrolls.append(item.data.id)
+	t.check("unknown items and paths are left out", not save.worn.has(Equipment.Slot.HAT) and not save.worn.has(Equipment.Slot.ARMOR) and save.bag.size() - spares - scrolls.size() == 2, [save.worn.keys(), save.bag.size()])
 	t.check("tiers and counts are kept within bounds", dagger.quality == ItemQuality.all().back() and dagger.count == 1 and (save.worn.get(Equipment.Slot.CONSUMABLE_1) as ItemInstance).count == 1, [dagger.count])
 	t.check("a stack of 99 comes back as no more single ones than a stack held", spares == ConsumableData.OLD_STACK - 1, spares)
-	var tome: ItemInstance = save.worn.get(Equipment.Slot.SPECIAL)
-	t.check("a tome takes only what it could be written with, nothing nested", tome.written.size() == 2 and tome.written[0].data.id == &"scroll_of_frost" and tome.written[1].data.id == &"scroll_of_sparks" and tome.written[1].written.is_empty(), tome.written.size())
+	t.check("an old tome is gone, its scrolls are in the bag: only scrolls, as many as its pages, nothing nested", not save.worn.has(Equipment.Slot.SPECIAL) and scrolls == [&"scroll_of_frost", &"scroll_of_frost", &"scroll_of_sparks"], scrolls)
 	var without_cell: Array[Vector2i] = []
 	without_cell.assign(save.bag.values())
 	t.check("a bag item without a cell goes anywhere", InventoryGrid.NO_CELL in without_cell and Vector2i(1, 1) in without_cell, without_cell)

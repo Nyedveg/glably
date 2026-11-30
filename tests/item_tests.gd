@@ -75,7 +75,7 @@ func _test_definitions() -> void:
 		t.check("%s has a model" % data.id, data.model != null, "")
 		if data is SpecialData:
 			var moves: int = (data as SpecialData).moves.size()
-			t.check("%s has 1 to 3 moves, or does something else" % data.id, moves <= SpecialData.MAX_MOVES and (moves >= 1 or data is TomeData or data.effect != null), moves)
+			t.check("%s has 1 to 3 moves, or does something else" % data.id, moves <= SpecialData.MAX_MOVES and (moves >= 1 or (data as SpecialData).keeps_scrolls or data.effect != null), moves)
 		if data is WeaponData:
 			var weapon: WeaponData = data as WeaponData
 			var is_right: bool = weapon.primary != null and (weapon.style == WeaponData.Style.RANGED or weapon.special != null)
@@ -83,7 +83,7 @@ func _test_definitions() -> void:
 				is_right = weapon.primary == null and weapon.special == null
 			t.check("%s has the right attacks" % data.id, is_right, "")
 		_check_category(data)
-	t.check("73 items exist", count == 73, count)
+	t.check("76 items exist", count == 76, count)
 	var bad: ItemData = ItemData.new()
 	bad.kind = ItemData.Kind.HAT
 	bad.grid_size = Vector2i(1, 1)
@@ -190,11 +190,11 @@ func _test_two_handed_full_bag() -> void:
 func _test_class() -> void:
 	clear()
 	inventory.character_class = &"knight"
-	var scroll: ItemInstance = give("scroll_of_fireball")
+	var scroll: ItemInstance = give("chalice")
 	var notices: Array[String] = []
 	var listen: Callable = func(text: String) -> void: notices.append(text)
 	inventory.message.connect(listen)
-	t.check("other classes cannot equip the scroll", not inventory.apply(InventoryCommand.to_slot(scroll)) and inventory.bag.find(scroll.uid) != null, "")
+	t.check("other classes cannot equip the chalice", not inventory.apply(InventoryCommand.to_slot(scroll)) and inventory.bag.find(scroll.uid) != null, "")
 	t.check("and are told why", notices.size() == 1 and notices[0].contains("Wizard"), notices)
 	inventory.message.disconnect(listen)
 	var sword: ItemData = load_item("short_sword").duplicate() as ItemData
@@ -205,7 +205,7 @@ func _test_class() -> void:
 	for file: String in DirAccess.get_files_at(ITEM_FOLDER):
 		if file.ends_with(".tres") and not (load(ITEM_FOLDER + file) as ItemData).classes.is_empty():
 			limited.append((load(ITEM_FOLDER + file) as ItemData).id)
-	var specials: bool = limited.size() == 21
+	var specials: bool = limited.size() == 18
 	for id: StringName in limited:
 		specials = specials and load_item(id) is SpecialData
 	t.check("so far only specials are, and all of them", specials, limited)
@@ -318,7 +318,7 @@ func _test_wear_from_ground() -> void:
 	t.check("and can be taken again", found, "")
 	clear()
 	inventory.character_class = &"rogue"
-	var scroll: WorldItem = _on_ground("scroll_of_fireball", 0)
+	var scroll: WorldItem = _on_ground("chalice", 0)
 	await t.step(2)
 	t.input.equip = true
 	await t.step(2)

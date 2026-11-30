@@ -27,7 +27,7 @@ func get_portrait(item: ItemInstance, pixels: int) -> Texture2D:
 
 ## Returns what tells icons apart. Items without a skin share one.
 static func key_of(item: ItemInstance) -> String:
-	if item.data is ConsumableData:
+	if item.data is ConsumableData and (item.data as ConsumableData).has_size():
 		return "%s %d" % [item.data.id, ConsumableData.size_of(item.quality)]
 	if item.data.skin == null:
 		return item.data.id
@@ -66,7 +66,7 @@ func _create(item: ItemInstance, size: Vector2i) -> SubViewport:
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	var aspect: float = float(viewport.size.x) / viewport.size.y
 	camera.size = maxf(bounds.size.y, bounds.size.x / aspect) * MARGIN
-	if data is ConsumableData:
+	if data is ConsumableData and (data as ConsumableData).has_size():
 		# One scale for every size, so larger ones look larger: the largest fills the icon.
 		camera.size *= ConsumableData.SIZE_SCALES.max() / model.scale.x
 	camera.position = bounds.get_center() + Vector3(0.0, 0.0, 5.0)

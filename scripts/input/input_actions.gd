@@ -23,15 +23,15 @@ const INTERACT: StringName = &"interact"
 const TRADE: StringName = &"trade"
 ## Puts on the item in reach.
 const EQUIP: StringName = &"equip"
-## Use what is in a consumable slot.
-const USE: Array[StringName] = [&"use_1", &"use_2", &"use_3", &"use_4", &"use_5"]
+## Use what is in a hotbar slot.
+const USE: Array[StringName] = [&"use_1", &"use_2", &"use_3", &"use_4", &"use_5", &"use_6", &"use_7", &"use_8", &"use_9"]
 
 ## Pseudo action used by [InputBuffer] to log movement direction changes.
 const DIRECTION: StringName = &"direction"
 
 const BUTTONS: Array[StringName] = [
 	JUMP, CROUCH, CAST, MOVE_LEFT, MOVE_RIGHT, MOVE_UP, MOVE_DOWN, ATTACK, ATTACK_ALT, INTERACT, TRADE, EQUIP,
-	&"use_1", &"use_2", &"use_3", &"use_4", &"use_5",
+	&"use_1", &"use_2", &"use_3", &"use_4", &"use_5", &"use_6", &"use_7", &"use_8", &"use_9",
 ]
 
 ## Buttons that become part of a spell sequence in casting mode.

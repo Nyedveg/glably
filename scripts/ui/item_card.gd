@@ -164,6 +164,9 @@ func _kind_text() -> String:
 	var weapon: WeaponData = item.data as WeaponData
 	if weapon != null:
 		text = "Shield" if weapon.style == WeaponData.Style.SHIELD else ("Two-handed weapon" if weapon.is_two_handed() else "One-handed weapon")
+	var scroll: ConsumableData = item.data as ConsumableData
+	if scroll != null and scroll.spell != null:
+		text = "Cantrip" if scroll.keeps else "Scroll"
 	match item.data.category:
 		ItemData.Category.SET:
 			text += ", set piece"
@@ -244,6 +247,10 @@ func _collect_weapon(weapon: WeaponData) -> void:
 
 
 func _collect_consumable(consumable: ConsumableData) -> void:
+	if consumable.spell != null:
+		_collect_spell(consumable.spell)
+		effect_lines.append("Cast from the hotbar. Never used up" if consumable.keeps else "Cast from the hotbar, then it is gone")
+		return
 	moves.append(_make_move([InputActions.CAST, InputActions.ATTACK], "Use it from the bag"))
 	if consumable.health > 0.0:
 		rows.append(_make_row(&"max_health", "Health", "+%d" % roundi(consumable.health * consumable.factor_of(item.quality))))
@@ -353,28 +360,25 @@ func _attack_move(button: StringName, attack: AttackData, title: String, has_val
 
 
 func _collect_special(special: SpecialData) -> void:
-	var tome: TomeData = special as TomeData
-	if tome != null:
-		rows.append(_make_row(&"special", "Written pages", "%d of %d" % [item.written.size(), tome.pages]))
-	for scroll: ItemInstance in item.written:
-		for spell: Spell in (scroll.data as SpecialData).moves:
-			var move: Move = _spell_move(spell, scroll)
-			move.tier = scroll.quality
-			moves.append(move)
 	for spell: Spell in special.moves:
-		moves.append(_spell_move(spell, item))
-		if not spell.description.is_empty():
-			effect_lines.append(spell.description)
-		var gives: StatusSpell = spell as StatusSpell
-		if gives != null:
-			_collect_status(gives.status)
-			if gives.target != StatusSpell.Target.SELF:
-				rows.append(_make_row(&"size", "Reaches", "%s m" % AttributeValues.number(gives.reach, 1)))
-		var primes: PrimeAttackSpell = spell as PrimeAttackSpell
-		if primes != null:
-			_collect_status(primes.attack.status)
-			if primes.attack.projectile != null and primes.attack.projectile.zone != null:
-				_collect_status(primes.attack.projectile.zone.status)
+		_collect_spell(spell)
+
+
+## A move of the item: its command, what it says it does, and what its status and attack give.
+func _collect_spell(spell: Spell) -> void:
+	moves.append(_spell_move(spell, item))
+	if not spell.description.is_empty():
+		effect_lines.append(spell.description)
+	var gives: StatusSpell = spell as StatusSpell
+	if gives != null:
+		_collect_status(gives.status, gives.duration_scale(item.quality))
+		if gives.target != StatusSpell.Target.SELF:
+			rows.append(_make_row(&"size", "Reaches", "%s m" % AttributeValues.number(gives.reach, 1)))
+	var primes: PrimeAttackSpell = spell as PrimeAttackSpell
+	if primes != null:
+		_collect_status(primes.attack.status)
+		if primes.attack.projectile != null and primes.attack.projectile.zone != null:
+			_collect_status(primes.attack.projectile.zone.status)
 
 
 func _spell_move(spell: Spell, source: ItemInstance) -> Move:

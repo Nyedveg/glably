@@ -7,7 +7,6 @@ class State extends RefCounted:
 	var bag: Dictionary = {}
 	var worn: Dictionary[Equipment.Slot, ItemInstance] = {}
 	var counts: Dictionary[ItemInstance, int] = {}
-	var written: Dictionary[ItemInstance, Array] = {}
 
 
 ## What wearing an item would do.
@@ -163,9 +162,6 @@ func apply(command: InventoryCommand) -> bool:
 	_announce(state.worn)
 	if command.type == InventoryCommand.Type.DROP:
 		dropped.emit(item)
-	elif command.type == InventoryCommand.Type.INSCRIBE and equipment.find(command.target) != null:
-		# The same item, but it can do more now.
-		equipment_changed.emit(Equipment.Slot.SPECIAL, equipment.find(command.target))
 	return true
 
 
@@ -254,7 +250,6 @@ func _save() -> State:
 	state.worn = equipment.snapshot()
 	for item: ItemInstance in bag.items() + equipment.items():
 		state.counts[item] = item.count
-		state.written[item] = item.written.duplicate()
 	return state
 
 
@@ -263,7 +258,6 @@ func _restore(state: State) -> void:
 	equipment.restore(state.worn)
 	for item: ItemInstance in state.counts:
 		item.count = state.counts[item]
-		item.written.assign(state.written[item])
 
 
 ## Moves as much as possible of an item onto equal ones, first in the consumable slots.
@@ -302,8 +296,8 @@ func _announce(worn_before: Dictionary[Equipment.Slot, ItemInstance]) -> void:
 func _try(command: InventoryCommand) -> bool:
 	_reason = ""
 	var item: ItemInstance = find(command.uid)
-	# Using is the hotbar's work; here it would only take the item away.
-	if item == null or command.type == InventoryCommand.Type.USE:
+	# Using is the hotbar's work; here it would only take the item away. Tomes are gone.
+	if item == null or command.type in [InventoryCommand.Type.USE, InventoryCommand.Type.INSCRIBE]:
 		return false
 	var from_cell: Vector2i = bag.cell_of(item)
 	var from_slot: int = equipment.slot_of(item)
@@ -314,18 +308,6 @@ func _try(command: InventoryCommand) -> bool:
 			return _try_bag(item, command.cell, from_cell, from_slot)
 		InventoryCommand.Type.MOVE_TO_SLOT:
 			return _try_slot(item, command.slot, from_cell, from_slot)
-		InventoryCommand.Type.INSCRIBE:
-			return _try_inscribe(item, find(command.target))
-	return true
-
-
-func _try_inscribe(scroll: ItemInstance, tome: ItemInstance) -> bool:
-	if tome == null or not tome.data is TomeData:
-		return false
-	var reason: String = (tome.data as TomeData).reason_against(tome, scroll)
-	if not reason.is_empty():
-		return _fail(reason)
-	tome.written.append(scroll)
 	return true
 
 

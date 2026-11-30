@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/charm_mote.tres" id="1"]
+
+[sub_resource type="SphereMesh" id="Core"]
+material = ExtResource("1")
+radius = 0.08
+height = 0.16
+radial_segments = 6
+rings = 3
+
+[node name="MoteBolt" type="Node3D"]
+
+[node name="Core" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Core")

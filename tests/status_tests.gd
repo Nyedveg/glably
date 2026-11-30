@@ -53,7 +53,7 @@ func _test_definitions() -> void:
 			continue
 		t.check("%s: a status has an own id, a name and a time" % file, found.id not in seen and String(found.id) == file.get_basename() and not found.display_name.is_empty() and found.duration > 0.0, found.id)
 		seen.append(found.id)
-	t.check("sixteen statuses", seen.size() == 16, seen.size())
+	t.check("eighteen statuses", seen.size() == 18, seen.size())
 
 
 func _test_running() -> void:

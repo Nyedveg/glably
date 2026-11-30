@@ -153,7 +153,7 @@ func _test_size_loot() -> void:
 	var seen: int = 0
 	for i: int in 400:
 		for item: ItemInstance in table.roll(random, 1.0, 50.0):
-			if item.data is ConsumableData:
+			if item.data is ConsumableData and (item.data as ConsumableData).has_size():
 				seen += 1
 				if item.quality.rank % 2 == 1:
 					odd.append(item.title())

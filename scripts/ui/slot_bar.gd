@@ -1,8 +1,8 @@
 class_name SlotBar
 extends Control
-## At the bottom of the screen: the consumable slots, and beside them the specials. Those only appear if
-## there are any. Slides away while casting, because nothing here can be used then. Also decides where
-## the health blob (left) and the gloop blob (right) of [VitalsBar] stand, which stay while casting.
+## At the bottom of the screen: the hotbar slots, and beside them the moves of the worn special. Those only
+## appear if there are any. Slides away while casting, because nothing here can be used then. Also decides
+## where the health blob (left) and the gloop blob (right) of [VitalsBar] stand, which stay while casting.
 
 const SLOT: float = 24.0
 const GAP: float = 3.0
@@ -55,7 +55,13 @@ func special_rect(index: int) -> Rect2:
 
 ## Returns true if the specials are shown.
 func has_specials() -> bool:
-	return _player != null and not _player.casting.spells.is_empty()
+	return _player != null and not _special_moves().is_empty()
+
+
+## The moves of the worn special. Scrolls and cantrips show in the hotbar already.
+func _special_moves() -> Array[Spell]:
+	var special: ItemInstance = _player.inventory.equipment.get_item(Equipment.Slot.SPECIAL)
+	return (special.data as SpecialData).moves if special != null else ([] as Array[Spell])
 
 
 func _process(_delta: float) -> void:
@@ -95,8 +101,9 @@ func group_rect() -> Rect2:
 
 
 func _place() -> void:
-	var bar: float = 5.0 * SLOT + 4.0 * GAP
-	var slots: float = bar * 2.0 + SPACE if has_specials() else bar
+	var bar: float = Hotbar.SLOTS.size() * (SLOT + GAP) - GAP
+	var specials: float = SpecialData.MAX_MOVES * (SLOT + GAP) - GAP
+	var slots: float = bar + SPACE + specials if has_specials() else bar
 	var total: float = slots + BLOB_GAP * 2.0 + (HEALTH_RADIUS + GLOOP_RADIUS) * 2.0
 	var sunk: float = (SLOT + MARGIN + 2.0) * cast_display.openness if cast_display != null else 0.0
 	# Beside an open menu too narrow for them, the slots sink (the menu has the hotbar) and the blobs
@@ -114,10 +121,10 @@ func _place() -> void:
 ## Everything the picture depends on. Drawing it anew each frame would cost a tenth of the frame.
 func _state() -> Array:
 	var state: Array = [_items_from, roundi(_player.hotbar.wait_left / maxf(_player.hotbar.interval, 0.01) * SLOT)]
-	for i: int in 5:
+	for i: int in Hotbar.SLOTS.size():
 		var item: ItemInstance = _player.hotbar.item_in(i)
 		state.append_array([item.uid, item.count] if item != null else [0, 0])
-	for spell: Spell in _player.casting.spells:
+	for spell: Spell in _special_moves():
 		state.append_array([spell, _player.stats.gloop >= spell.gloop_cost])
 	return state
 
@@ -125,10 +132,10 @@ func _state() -> Array:
 func _draw() -> void:
 	if _player == null:
 		return
-	for i: int in 5:
+	for i: int in Hotbar.SLOTS.size():
 		_draw_item(i)
 	if has_specials():
-		for i: int in CastController.MAX_SPELLS:
+		for i: int in SpecialData.MAX_MOVES:
 			_draw_special(i)
 
 
@@ -142,16 +149,23 @@ func _draw_item(index: int) -> void:
 		var waits: float = _player.hotbar.wait_left / maxf(_player.hotbar.interval, 0.01)
 		if waits > 0.0:
 			draw_rect(Rect2(rect.position + Vector2(0.0, SLOT * (1.0 - waits)), Vector2(SLOT, SLOT * waits)), Color(back_color, 0.7))
-		PixelFont.draw_outlined(self, rect.end - Vector2(PixelFont.width_of(str(item.count)) + 1.0, 2.0), str(item.count), text_color, back_color)
+		var count: String = count_text(item)
+		PixelFont.draw_outlined(self, rect.end - Vector2(PixelFont.width_of(count) + 1.0, 2.0), count, text_color, back_color)
 	PixelFont.draw_outlined(self, rect.position + Vector2(2.0, 8.0), CommandArrows.key_name(InputActions.USE[index]), faint_color, back_color)
+
+
+## The number drawn on a slot: none for a single item.
+static func count_text(item: ItemInstance) -> String:
+	return str(item.count) if item.count > 1 else ""
 
 
 func _draw_special(index: int) -> void:
 	var rect: Rect2 = special_rect(index)
 	_draw_box(rect)
-	if index >= _player.casting.spells.size():
+	var moves: Array[Spell] = _special_moves()
+	if index >= moves.size():
 		return
-	var spell: Spell = _player.casting.spells[index]
+	var spell: Spell = moves[index]
 	var is_payable: bool = _player.stats.gloop >= spell.gloop_cost
 	StatIcon.draw_in(self, spell.icon, rect.position + Vector2(5.0, 2.0), text_color if is_payable else empty_color, 2.0)
 	var cost: String = str(roundi(spell.gloop_cost))
