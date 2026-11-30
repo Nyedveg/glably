@@ -13,10 +13,13 @@ extends MinionEffect
 ## Names of its two attacks, for the card.
 @export var attack_name: String = ""
 @export var special_name: String = ""
-## Pull towards its place, and how fast its swing dies down. Below twice the root of the pull it swings
-## past its place a little before it settles.
+## Pull towards its place, and how fast its swing dies down. Twice the root of the pull stops it dead;
+## a little below that it swings past its place by a hair before it settles.
 @export var spring: float = 100.0
-@export var damping: float = 12.0
+@export var damping: float = 15.0
+## Faster than this, in metres per second, the wearer counts as moving: it waits behind where the wearer
+## goes, not where the camera looks.
+@export var moving_speed: float = 0.5
 ## Ground beside the wearer counts if it is at most this far above or below the wearer's feet.
 @export var step_height: float = 0.7
 ## While the wearer is in the air, it floats beside the wearer at least this high above the feet.
@@ -42,6 +45,9 @@ var last_was_special: bool = false
 ## How fast it moves now, in metres per second.
 var velocity: Vector3 = Vector3.ZERO
 
+## Where the wearer last went on the ground, length 1.
+var _heading: Vector2 = InputFrame.DEFAULT_AIM
+
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -54,11 +60,16 @@ func enter(new_player: Player, new_item: ItemInstance, new_quality: ItemQuality)
 
 func reset() -> void:
 	velocity = Vector3.ZERO
+	var facing: Vector2 = player.movement.motor.facing
+	_heading = InputFrame.DEFAULT_AIM if facing.is_zero_approx() else facing.normalized()
 	super()
 
 
 func step(frame: InputFrame, delta: float) -> void:
 	interval = 1.0 / maxf(attack_rate * player.stats.total_attack_speed(), 0.01)
+	var moving: Vector2 = player.movement.motor.horizontal_velocity()
+	if moving.length() > moving_speed:
+		_heading = moving.normalized()
 	super(frame, delta)
 
 
@@ -84,7 +95,7 @@ func special_damage_for(for_quality: ItemQuality, attributes: AttributeValues) -
 	return (special_damage + extra) * for_quality.multiplier
 
 
-## Pulled towards its place like on a spring, so it swings past a little when the wearer stops.
+## Pulled towards its place like on a spring, so it swings past by a hair when the wearer stops.
 func _follow(index: int, delta: float) -> void:
 	var place: Vector3 = _place_of(index)
 	if positions[index].distance_to(place) > MAX_DISTANCE:
@@ -93,13 +104,25 @@ func _follow(index: int, delta: float) -> void:
 		return
 	velocity += ((place - positions[index]) * spring - velocity * damping) * delta
 	positions[index] += velocity * delta
+	_stay_on_ground(index, place)
+
+
+## Never sinks into the ground under it, so a landing it swings past, or a step or crest it cuts over,
+## leaves it on top. Rays against the world only, so it is the same everywhere.
+func _stay_on_ground(index: int, place: Vector3) -> void:
+	var at: Vector3 = positions[index]
+	var above: Vector3 = Vector3(at.x, maxf(at.y, place.y) + step_height, at.z)
+	var hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(above, at, HitQuery.WORLD_MASK))
+	if not hit.is_empty():
+		positions[index].y = (hit["position"] as Vector3).y
+		velocity.y = maxf(velocity.y, 0.0)
 
 
 ## On the ground: on the first ground beside or behind the wearer that can be stood on, else at the
-## wearer's feet. In the air: floating beside the wearer.
+## wearer's feet. In the air: floating beside the wearer. Behind is behind where the wearer goes.
 func _place_of(_index: int) -> Vector3:
 	var feet: Vector3 = player.global_position
-	var ahead: Vector3 = Vector3(player.movement.motor.facing.x, 0.0, player.movement.motor.facing.y)
+	var ahead: Vector3 = Vector3(_heading.x, 0.0, _heading.y)
 	var right: Vector3 = ahead.cross(Vector3.UP)
 	var side: Vector3 = right * follow_offset.x + ahead * follow_offset.y
 	if not player.movement.motor.on_floor:
