@@ -13,13 +13,13 @@ signal spell_cast(spell: Spell)
 ## Emitted when a sequence was right but there was not enough gloop.
 signal cast_failed(spell: Spell)
 
-## More specials than this are never known at once.
-const MAX_SPELLS: int = 5
+## More spells than this are never known at once.
+const MAX_SPELLS: int = 12
 
 @export var input_buffer: InputBuffer
 @export var stats: Stats
 
-## Moves of the equipped special, or of the scrolls in an equipped tome.
+## Moves of the worn special, then the spells of the hotbar in slot order.
 var spells: Array[Spell] = []
 var is_casting: bool = false
 var tokens: Array[InputRecord] = []
@@ -48,13 +48,17 @@ func step(frame: InputFrame) -> InputFrame:
 	return _filtered_frame(frame)
 
 
-## Replaces all spells by those of a special, which may be null.
-func learn(special: ItemInstance) -> void:
+## Replaces all spells by the moves of the worn special and then the spells of the hotbar, in slot
+## order. A spell held twice is listed once, from its first slot.
+func learn(equipment: Equipment) -> void:
 	spells = []
 	_sources = {}
-	for source: ItemInstance in special.written + [special] if special != null else ([] as Array[ItemInstance]):
-		for spell: Spell in (source.data as SpecialData).moves:
-			if spells.size() < MAX_SPELLS:
+	var sources: Array[ItemInstance] = [equipment.get_item(Equipment.Slot.SPECIAL)]
+	for slot: Equipment.Slot in Hotbar.SLOTS:
+		sources.append(equipment.get_item(slot))
+	for source: ItemInstance in sources:
+		for spell: Spell in _spells_of(source):
+			if spells.size() < MAX_SPELLS and spell not in spells:
 				spells.append(spell)
 				_sources[spell] = source
 
@@ -80,10 +84,32 @@ func _release() -> void:
 	if spell == null:
 		return
 	if stats.spend_gloop(spell.gloop_cost):
-		spell.cast(get_parent() as Player, _sources.get(spell))
+		var player: Player = get_parent() as Player
+		var source: ItemInstance = _sources.get(spell)
+		spell.cast(player, source)
+		if _is_used_up(source, player):
+			player.inventory.use_one(source)
 		spell_cast.emit(spell)
 	else:
 		cast_failed.emit(spell)
+
+
+## A scroll goes with its cast, unless it is a cantrip or the worn special keeps scrolls.
+static func _is_used_up(source: ItemInstance, player: Player) -> bool:
+	var scroll: ConsumableData = source.data as ConsumableData if source != null else null
+	if scroll == null or scroll.keeps or player.inventory.find(source.uid) != source:
+		return false
+	var special: ItemInstance = player.inventory.equipment.get_item(Equipment.Slot.SPECIAL)
+	return special == null or not (special.data as SpecialData).keeps_scrolls
+
+
+static func _spells_of(source: ItemInstance) -> Array[Spell]:
+	var result: Array[Spell] = []
+	if source != null and source.data is SpecialData:
+		result = (source.data as SpecialData).moves
+	elif source != null and source.data is ConsumableData and (source.data as ConsumableData).spell != null:
+		result.append((source.data as ConsumableData).spell)
+	return result
 
 
 func _set_casting(value: bool) -> void:

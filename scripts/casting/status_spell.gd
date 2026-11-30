@@ -9,17 +9,24 @@ enum Target { SELF, ALLIES, ENEMIES }
 ## Not for [constant Target.SELF].
 @export var reach: float = 8.0
 @export var color: Color = Color(1.0, 0.95, 0.75)
+## Lasts longer with the tier of its item, for statuses whose strength does not grow with it (a slow fall).
+@export var lasts_by_tier: bool = false
 
 
 func cast(player: Player, source: ItemInstance) -> void:
 	var quality: ItemQuality = source.quality if source != null else ItemQuality.lowest()
 	for statuses: Statuses in _targets(player):
-		statuses.apply(status, player, quality.multiplier, quality)
+		statuses.apply(status, player, quality.multiplier, quality, duration_scale(quality))
 		if target == Target.ENEMIES:
 			statuses.stats.enter_combat()
 			player.stats.enter_combat()
 	if target != Target.SELF:
 		Pulse.spawn(player.get_parent(), player.global_position, reach, color)
+
+
+## How much longer than its own time the status lasts when given from an item of this tier.
+func duration_scale(quality: ItemQuality) -> float:
+	return quality.share_multiplier if lasts_by_tier else 1.0
 
 
 func _targets(player: Player) -> Array[Statuses]:

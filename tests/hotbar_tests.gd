@@ -146,7 +146,7 @@ func _test_rules() -> void:
 	var keys: Array[String] = []
 	for action: StringName in InputActions.USE:
 		keys.append(CommandArrows.key_name(action))
-	t.check("they are 1 to 5", keys == ["1", "2", "3", "4", "5"], keys)
+	t.check("they are 1 to 9", keys == ["1", "2", "3", "4", "5", "6", "7", "8", "9"], keys)
 	player.refresh_stats()
 	player.stats.reset()
 	items.clear()
@@ -246,11 +246,12 @@ func _test_bar() -> void:
 	t.check("without a special there are only these", not bar.has_specials(), "")
 	items.wear("cloak")
 	await t.step(2)
-	t.check("with one the specials stand beside them", bar.has_specials() and bar.special_rect(0).position.x > bar.item_rect(4).end.x and screen.encloses(bar.special_rect(4)), bar.special_rect(0))
+	var last: int = SpecialData.MAX_MOVES - 1
+	t.check("with one the specials stand beside them", bar.has_specials() and bar.special_rect(0).position.x > bar.item_rect(Hotbar.SLOTS.size() - 1).end.x and screen.encloses(bar.special_rect(last)), bar.special_rect(0))
 	t.check("all of it in the middle", absf(bar.group_rect().position.x + bar.group_rect().end.x - bar.size.x) < 4.0 and screen.encloses(bar.group_rect()), bar.group_rect())
 	var vitals: VitalsBar = player.get_parent().get_node("Hud/Vitals") as VitalsBar
 	await t.step(1)
-	t.check("between the health and the gloop", bar.item_rect(0).position.x > vitals.shape.center.x + vitals.shape.radius and bar.special_rect(4).end.x < vitals.gloop_shape.center.x - vitals.gloop_shape.radius, bar.item_rect(0))
+	t.check("between the health and the gloop", bar.item_rect(0).position.x > vitals.shape.center.x + vitals.shape.radius and bar.special_rect(last).end.x < vitals.gloop_shape.center.x - vitals.gloop_shape.radius, bar.item_rect(0))
 	var missing: Array[String] = []
 	for file: String in DirAccess.get_files_at("res://resources/spells/"):
 		var spell: Spell = load("res://resources/spells/" + file) as Spell
@@ -300,9 +301,8 @@ func _test_casting_panel() -> void:
 	player.queue_class(&"wizard")
 	await t.place(SPOT)
 	items.clear()
-	var tome: ItemInstance = items.wear("wizards_tome")
 	for id: String in ["scroll_of_fireball", "scroll_of_frost", "scroll_of_sparks"]:
-		inventory.apply(InventoryCommand.inscribe(items.give(id), tome))
+		items.wear(id)
 	await t.step(2)
 	t.check("the panel is hidden at first", display.openness == 0.0, display.openness)
 	t.input.cast = true

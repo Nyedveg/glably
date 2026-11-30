@@ -5,6 +5,8 @@ extends RefCounted
 enum Slot {
 	ACCESSORY_1, ACCESSORY_2, ACCESSORY_3, HAT, ARMOR, WEAPON_RIGHT, WEAPON_LEFT, SPECIAL, HANDS,
 	CONSUMABLE_1, CONSUMABLE_2, CONSUMABLE_3, CONSUMABLE_4, CONSUMABLE_5, PET,
+	# Appended: saves and commands carry slot numbers.
+	CONSUMABLE_6, CONSUMABLE_7, CONSUMABLE_8, CONSUMABLE_9,
 }
 
 const KIND_OF: Dictionary[Slot, ItemData.Kind] = {
@@ -23,6 +25,10 @@ const KIND_OF: Dictionary[Slot, ItemData.Kind] = {
 	Slot.CONSUMABLE_4: ItemData.Kind.CONSUMABLE,
 	Slot.CONSUMABLE_5: ItemData.Kind.CONSUMABLE,
 	Slot.PET: ItemData.Kind.PET,
+	Slot.CONSUMABLE_6: ItemData.Kind.CONSUMABLE,
+	Slot.CONSUMABLE_7: ItemData.Kind.CONSUMABLE,
+	Slot.CONSUMABLE_8: ItemData.Kind.CONSUMABLE,
+	Slot.CONSUMABLE_9: ItemData.Kind.CONSUMABLE,
 }
 
 var _items: Dictionary[Slot, ItemInstance] = {}

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusSpell" format=3]
+
+[ext_resource type="Script" path="res://scripts/casting/status_spell.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/statuses/salved.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Salve"
+description = "You heal a little for a few seconds."
+icon = &"health_regen"
+gloop_cost = 8.0
+command = Array[StringName]([&"move_down", &"move_down", &"move_up"])
+status = ExtResource("2")

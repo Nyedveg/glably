@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusSpell" format=3]
+
+[ext_resource type="Script" path="res://scripts/casting/status_spell.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/statuses/feathered.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Feather"
+description = "You fall slowly for a moment, longer at higher tiers."
+icon = &"jump_height"
+gloop_cost = 6.0
+command = Array[StringName]([&"move_up", &"move_up", &"move_down"])
+status = ExtResource("2")
+lasts_by_tier = true

@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/charm.tscn" id="1"]
+[ext_resource type="Material" path="res://resources/materials/charm_mote.tres" id="2"]
+
+[node name="Mote" instance=ExtResource("1")]
+
+[node name="Stone" parent="." index="2"]
+material_override = ExtResource("2")

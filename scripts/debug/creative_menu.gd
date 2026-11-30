@@ -116,7 +116,7 @@ func shown_items() -> Array[ItemData]:
 ## Puts one of an item of the chosen tier into the bag, or on at once, in the next tick.
 func give(data: ItemData, wear: bool) -> void:
 	var tier: ItemQuality = ItemQuality.all()[rank]
-	if data is ConsumableData:
+	if data is ConsumableData and (data as ConsumableData).has_size():
 		# Equal sizes always stack.
 		tier = ConsumableData.tier_of_size(ConsumableData.size_of(tier))
 	var item: ItemInstance = ItemInstance.create(data, tier)
@@ -201,7 +201,8 @@ func _origin() -> Vector2:
 func _copy_of(data: ItemData) -> ItemInstance:
 	if not _copies.has(data):
 		var tier: ItemQuality = ItemQuality.all()[rank]
-		_copies[data] = ItemInstance.create(data, ConsumableData.tier_of_size(ConsumableData.size_of(tier)) if data is ConsumableData else tier)
+		var sized: bool = data is ConsumableData and (data as ConsumableData).has_size()
+		_copies[data] = ItemInstance.create(data, ConsumableData.tier_of_size(ConsumableData.size_of(tier)) if sized else tier)
 	return _copies[data]
 
 

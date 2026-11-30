@@ -39,7 +39,7 @@ func run() -> void:
 # --- Loot ---
 
 func _test_table() -> void:
-	t.check("the table has every regular item and the pets", table.entries.size() == 54, table.entries.size())
+	t.check("the table has every regular item and the pets", table.entries.size() == 57, table.entries.size())
 	for entry: LootEntry in table.entries:
 		if entry.item == null or entry.weight <= 0.0 or entry.item.category != ItemData.Category.REGULAR:
 			t.check("every entry has a regular item and a weight", false, entry)
@@ -63,7 +63,7 @@ func _test_luck() -> void:
 	var kinds: Dictionary[StringName, bool] = {}
 	for item: ItemInstance in plain:
 		kinds[item.data.id] = true
-	t.check("everything in the table can drop", kinds.size() == 54, kinds.size())
+	t.check("everything in the table can drop", kinds.size() == 57, kinds.size())
 	var golden: int = plain.filter(func(item: ItemInstance) -> bool: return item.quality.rank >= 6).size()
 	t.check("S and above is rare", golden > 0 and golden < 35, golden)
 	var several: LootTable = table.duplicate() as LootTable

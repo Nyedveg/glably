@@ -10,6 +10,8 @@ extends RefCounted
 ## Raised when the format changes, so that older files can still be read.
 const VERSION: int = 1
 const ITEM_FOLDER: String = "res://resources/items/"
+## How many scrolls an old tome could hold. Its pages come back as scrolls in the bag.
+const OLD_PAGES: int = 3
 
 var character_class: CharacterClass
 var level: int = 1
@@ -80,25 +82,36 @@ static func from_dict(data: Dictionary) -> CharacterSave:
 	save.distance_walked = maxf(_number(records.get("distance_walked")), 0.0)
 	var worn_items: Dictionary = _dict(data.get("worn"))
 	for slot: Equipment.Slot in Equipment.KIND_OF:
-		var item: ItemInstance = _item_from(worn_items.get(_slot_key(slot)), true)
-		if item != null:
+		var item: ItemInstance = _item_from(worn_items.get(_slot_key(slot)))
+		# What no longer belongs in its slot, like a scroll once worn as a special, goes into the bag.
+		if item != null and item.data.kind == Equipment.KIND_OF[slot]:
 			save.worn[slot] = item
-			save._add_spares(item, worn_items.get(_slot_key(slot)))
+		elif item != null:
+			save.bag[item] = InventoryGrid.NO_CELL
+		save._add_spares(item, worn_items.get(_slot_key(slot)))
 	var bag_items: Array = data.get("bag") as Array if data.get("bag") is Array else []
 	for entry: Variant in bag_items:
-		var item: ItemInstance = _item_from(_dict(entry).get("item"), true)
+		var item: ItemInstance = _item_from(_dict(entry).get("item"))
 		var cell: Array = _dict(entry).get("cell") as Array if _dict(entry).get("cell") is Array else []
 		if item != null:
 			# The inventory puts an item without a valid cell anywhere.
 			save.bag[item] = Vector2i(_int(cell[0], -1), _int(cell[1], -1)) if cell.size() == 2 else InventoryGrid.NO_CELL
-			save._add_spares(item, _dict(entry).get("item"))
+		save._add_spares(item, _dict(entry).get("item"))
 	return save
 
 
-## A stack of an older file comes back as single consumables, the rest anywhere in the bag (or on the
-## ground, if it is full), at most as many as a stack held then.
+## What an older file held more of comes back anywhere in the bag (or on the ground, if it is full): a
+## stack as single consumables, at most as many as a stack held then, and the scrolls written into a
+## tome, which itself is gone, at most as many as it had pages. [param item] is null for an unknown one.
 func _add_spares(item: ItemInstance, value: Variant) -> void:
-	if not item.data is ConsumableData:
+	var written: Array = _dict(value).get("written") as Array if _dict(value).get("written") is Array else []
+	var pages: int = 0
+	for entry: Variant in written:
+		var scroll: ItemInstance = _item_from(entry)
+		if pages < OLD_PAGES and scroll != null and scroll.data is ConsumableData and (scroll.data as ConsumableData).spell != null:
+			bag[scroll] = InventoryGrid.NO_CELL
+			pages += 1
+	if item == null or not item.data is ConsumableData:
 		return
 	var count: int = clampi(_int(_dict(value).get("count"), 1), 1, ConsumableData.OLD_STACK)
 	for i: int in count - item.count:
@@ -119,22 +132,18 @@ func items() -> Array[ItemInstance]:
 
 
 static func _item_dict(item: ItemInstance) -> Dictionary:
-	var written: Array = []
-	for scroll: ItemInstance in item.written:
-		written.append(_item_dict(scroll))
 	return {
 		"id": String(item.data.id),
 		"tier": ItemQuality.all().find(item.quality),
 		"count": item.count,
 		"pattern": item.pattern,
 		"version": item.version,
-		"written": written,
 	}
 
 
-## Returns the item, or null if it is unknown. Scrolls in a tome are read only at the top, so that
-## a file cannot nest them.
-static func _item_from(value: Variant, may_hold_scrolls: bool) -> ItemInstance:
+## Returns the item, or null if it is unknown. Scrolls of old tomes are read by [method _add_spares],
+## only at the top, so that a file cannot nest them.
+static func _item_from(value: Variant) -> ItemInstance:
 	var data: Dictionary = _dict(value)
 	var id: String = str(data.get("id", ""))
 	var path: String = ITEM_FOLDER + id + ".tres"
@@ -150,12 +159,6 @@ static func _item_from(value: Variant, may_hold_scrolls: bool) -> ItemInstance:
 	if item_data.skin != null:
 		item.pattern = clampi(_int(data.get("pattern"), 0), 0, ArtifactSkin.PATTERNS - 1)
 		item.version = clampi(_int(data.get("version"), 0), 0, maxi(item_data.skin.versions.size() - 1, 0))
-	var tome: TomeData = item_data as TomeData
-	if tome != null and may_hold_scrolls and data.get("written") is Array:
-		for entry: Variant in data.get("written") as Array:
-			var scroll: ItemInstance = _item_from(entry, false)
-			if scroll != null and tome.reason_against(item, scroll).is_empty():
-				item.written.append(scroll)
 	return item
 
 

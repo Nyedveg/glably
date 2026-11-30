@@ -6,7 +6,7 @@
 [ext_resource type="Resource" path="res://resources/items/staff.tres" id="4"]
 [ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
 [ext_resource type="Resource" path="res://resources/actions/double_jump.tres" id="action"]
-[ext_resource type="Resource" path="res://resources/items/wizards_tome.tres" id="tome"]
+[ext_resource type="Resource" path="res://resources/items/arcane_focus.tres" id="focus"]
 [ext_resource type="Resource" path="res://resources/items/scroll_of_fireball.tres" id="scroll"]
 
 [sub_resource type="Resource" id="item0"]
@@ -16,13 +16,13 @@ slot = 5
 
 [sub_resource type="Resource" id="item1"]
 script = ExtResource("3")
-item = ExtResource("tome")
+item = ExtResource("focus")
 slot = 7
 
 [sub_resource type="Resource" id="item2"]
 script = ExtResource("3")
 item = ExtResource("scroll")
-in_bag = true
+slot = 9
 
 [sub_resource type="Resource" id="max_attributes"]
 script = ExtResource("values")

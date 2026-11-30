@@ -153,8 +153,8 @@ func _is_complete(card: ItemCard) -> bool:
 	var has_moves: bool = not (card.item.data is WeaponData or card.item.data is SpecialData) or not card.moves.is_empty()
 	# Buffs of specials and consumables are lines with a plus as well.
 	var gives_more: bool = card.item.data is SpecialData or card.item.data is ConsumableData
-	has_effect = has_effect or card.item.data is SpecialData
-	has_moves = has_moves or card.item.data is TomeData or card.item.data.effect != null
+	has_effect = has_effect or card.item.data is SpecialData or (card.item.data is ConsumableData and (card.item.data as ConsumableData).spell != null)
+	has_moves = has_moves or (card.item.data is SpecialData and (card.item.data as SpecialData).keeps_scrolls) or card.item.data.effect != null
 	return (shown == wanted or (gives_more and shown >= wanted)) and has_effect and has_moves and not card.kind_text.is_empty()
 
 
@@ -220,10 +220,12 @@ func _test_special_card() -> void:
 	var scroll: ItemInstance = ItemInstance.create(ItemTests.load_item("scroll_of_fireball"), tiers[6])
 	var card: ItemCard = ItemCard.of(scroll, t.player)
 	var spell: ItemCard.Move = card.moves[0]
-	t.check("spells show their command, damage and cost", spell.buttons == (ItemTests.load_item("scroll_of_fireball") as SpecialData).moves[0].command and spell.title == "Fireball" and spell.gloop == 25.0 and spell.icon == &"fire" and spell.value == str(roundi(35.0 * tiers[6].multiplier)), [spell.title, spell.value, spell.gloop])
-	t.check("and who can use them", card.class_text == "Wizard" and card.is_usable, card.class_text)
+	t.check("spells show their command, damage and cost", spell.buttons == (ItemTests.load_item("scroll_of_fireball") as ConsumableData).spell.command and spell.title == "Fireball" and spell.gloop == 25.0 and spell.icon == &"fire" and spell.value == str(roundi(35.0 * tiers[6].multiplier)), [spell.title, spell.value, spell.gloop])
+	t.check("scrolls are for everyone", card.class_text.is_empty() and card.is_usable and card.kind_text == "Scroll", card.class_text)
+	card = ItemCard.of(ItemInstance.create(ItemTests.load_item("chalice")), t.player)
+	t.check("and who can use the others", card.class_text == "Wizard" and card.is_usable, card.class_text)
 	inventory.character_class = &"rogue"
-	card = ItemCard.of(scroll, t.player)
+	card = ItemCard.of(card.item, t.player)
 	t.check("others see that they cannot", not card.is_usable and card.class_text == "Wizard" and card.replaced.is_empty(), card.is_usable)
 	t.check("most items are for everyone", ItemCard.of(ItemInstance.create(ItemTests.load_item("maul")), t.player).class_text.is_empty(), "")
 
@@ -257,14 +259,14 @@ func _test_any_level() -> void:
 	for file: String in DirAccess.get_files_at(ItemTests.ITEM_FOLDER):
 		if file.ends_with(".tres") and not (load(ItemTests.ITEM_FOLDER + file) as ItemData).allows_class(&"rogue"):
 			for_others.append((load(ItemTests.ITEM_FOLDER + file) as ItemData).id)
-	t.check("at level 1 everything can be worn, unless it is for another class", refused == for_others and refused.size() == 18, refused)
+	t.check("at level 1 everything can be worn, unless it is for another class", refused == for_others and refused.size() == 15, refused)
 	items.clear()
 
 
 func _test_tiles() -> void:
-	var scroll: ItemInstance = ItemInstance.create(ItemTests.load_item("scroll_of_fireball"), tiers[10])
+	var chalice: ItemInstance = ItemInstance.create(ItemTests.load_item("chalice"), tiers[10])
 	var sword: ItemInstance = ItemInstance.create(ItemTests.load_item("short_sword"), tiers[10])
-	t.check("items for other classes are red", ItemTile.back_of(scroll, t.player, false) == ItemTile.BACK_UNUSABLE and ItemTile.back_of(scroll, t.player, true) == ItemTile.BACK_UNUSABLE, "")
+	t.check("items for other classes are red", ItemTile.back_of(chalice, t.player, false) == ItemTile.BACK_UNUSABLE and ItemTile.back_of(chalice, t.player, true) == ItemTile.BACK_UNUSABLE, "")
 	t.check("no others, whatever their tier", ItemTile.back_of(sword, t.player, false) == ItemTile.BACK and ItemTile.back_of(sword, t.player, true) == ItemTile.BACK_LIT, "")
 	var screen: InventoryScreen = t.player.get_parent().get_node("InventoryScreen") as InventoryScreen
 	var panel: InventoryPanel = screen.get_node("Panel") as InventoryPanel
@@ -413,7 +415,7 @@ func _test_item_panel() -> void:
 	t.check("drawn on the screen, over the dithered picture, so nothing in the world hides it", panel.on_screen and layer != null and layer.layer > (t.player.get_parent().get_node("Ps1Style") as CanvasLayer).layer and prompt.visible, "")
 	sword.queue_free()
 	sword.remove_from_group(WorldItem.GROUP)
-	var scroll: WorldItem = WorldItem.spawn(t.player.get_parent(), ItemInstance.create(ItemTests.load_item("scroll_of_fireball"), tiers[7]), SPOT + Vector3(1.0, 0.0, 0.0))
+	var scroll: WorldItem = WorldItem.spawn(t.player.get_parent(), ItemInstance.create(ItemTests.load_item("chalice"), tiers[7]), SPOT + Vector3(1.0, 0.0, 0.0))
 	await t.step(4)
 	t.check("red for items of other classes", prompt.item == scroll.item and prompt.plate_color() == prompt.unusable_color and not prompt.card().is_usable and not prompt.entries().has(InputActions.EQUIP), prompt.entries())
 	t.player.queue_class(&"wizard")

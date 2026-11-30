@@ -7,8 +7,8 @@ extends ItemData
 const MAX_MOVES: int = 3
 
 @export_group("Special")
-## One to three moves. None for tomes and for things that only have an effect.
+## One to three moves. None for things that only have an effect.
 @export var moves: Array[Spell] = []
-## Can be written into a [TomeData].
-@export var is_scroll: bool = false
+## While worn, scrolls cast from the hotbar are not used up (Arcane Focus).
+@export var keeps_scrolls: bool = false
 

@@ -23,8 +23,8 @@ var lock_left: float = 0.0
 var revision: int = 0
 var is_over: bool = false
 
-## Amount and written pages of each offered item when it was last looked at, by its id.
-var _contents: Dictionary[int, Vector2i] = {}
+## Amount of each offered item when it was last looked at, by its id.
+var _contents: Dictionary[int, int] = {}
 
 
 func _init(first: Player, second: Player) -> void:
@@ -101,11 +101,11 @@ func _accept(side: int, seen_revision: int) -> void:
 	changed.emit()
 
 
-func _contents_of(item: ItemInstance) -> Vector2i:
-	return Vector2i(item.count, item.written.size())
+func _contents_of(item: ItemInstance) -> int:
+	return item.count
 
 
-## Whatever has left its owner's bag is no longer offered, and stacks and tomes must not change unseen.
+## Whatever has left its owner's bag is no longer offered, and stacks must not change unseen.
 func _check_items() -> void:
 	for side: int in 2:
 		for item: ItemInstance in offers[side].items():

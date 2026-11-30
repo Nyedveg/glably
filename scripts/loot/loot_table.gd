@@ -19,7 +19,7 @@ func roll(random: RandomNumberGenerator, drop_amount: float, drop_quality: float
 		var entry: LootEntry = _roll_entry(random)
 		if entry != null:
 			var tier: ItemQuality = entry.quality if entry.quality != null else roll_quality(random, drop_quality)
-			if entry.item is ConsumableData:
+			if entry.item is ConsumableData and (entry.item as ConsumableData).has_size():
 				# Equal sizes always stack.
 				tier = ConsumableData.tier_of_size(ConsumableData.size_of(tier))
 			var item: ItemInstance = ItemInstance.create(entry.item, tier)

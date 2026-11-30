@@ -1,0 +1,42 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="1"]
+[ext_resource type="Material" path="res://resources/materials/charm_mote.tres" id="2"]
+
+[sub_resource type="TorusMesh" id="Ring"]
+material = ExtResource("1")
+inner_radius = 0.1
+outer_radius = 0.14
+rings = 10
+ring_segments = 4
+
+[sub_resource type="TorusMesh" id="Loop"]
+material = ExtResource("1")
+inner_radius = 0.025
+outer_radius = 0.045
+rings = 6
+ring_segments = 3
+
+[sub_resource type="SphereMesh" id="Stone"]
+material = ExtResource("2")
+radius = 0.09
+height = 0.12
+radial_segments = 6
+rings = 3
+
+[node name="Charm" type="Node3D"]
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Ring")
+
+[node name="Loop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.16, 0)
+cast_shadow = 0
+mesh = SubResource("Loop")
+
+[node name="Stone" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Stone")

@@ -131,6 +131,7 @@ func _run_all() -> void:
 	await Round20Tests.new(self).run()
 	await Round22FixesTests.new(self).run()
 	await Round22WeaponsTests.new(self).run()
+	await Round22SpellsTests.new(self).run()
 
 
 ## Attributes that give nothing: 100 health and gloop, normal size, speed and damage.

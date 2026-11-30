@@ -371,11 +371,13 @@ func _start_character(new_class: CharacterClass) -> void:
 	class_changed.emit(new_class)
 
 
-func _on_equipment_changed(slot: Equipment.Slot, item: ItemInstance) -> void:
+func _on_equipment_changed(slot: Equipment.Slot, _item: ItemInstance) -> void:
 	refresh_stats()
 	effects.refresh(inventory, statuses)
+	if slot == Equipment.Slot.SPECIAL or slot in Hotbar.SLOTS:
+		casting.learn(inventory.equipment)
+	# A scroll used up by its own cast keeps what it primed.
 	if slot == Equipment.Slot.SPECIAL:
-		casting.learn(item)
 		combat.clear_primed()
 
 

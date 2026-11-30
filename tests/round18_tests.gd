@@ -232,7 +232,7 @@ func _test_hotbar_pickup() -> void:
 	t.check("and is gone from the ground", not is_instance_valid(jelly) or not jelly.is_in_group(WorldItem.GROUP), "")
 	for slot: Equipment.Slot in Hotbar.SLOTS:
 		if player.inventory.equipment.get_item(slot) == null:
-			items.wear("fizzy_jelly", slot, (slot - Equipment.Slot.CONSUMABLE_1) * 2)
+			items.wear("fizzy_jelly", slot, mini(Hotbar.SLOTS.find(slot) * 2, 13))
 	var extra: WorldItem = WorldItem.spawn(player.get_parent(), ItemInstance.create(ItemTests.load_item("green_jelly")), SPOT + Vector3(0.5, 0.0, 0.0))
 	var green: ItemInstance = extra.item
 	await t.step(2)

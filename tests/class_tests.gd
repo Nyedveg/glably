@@ -75,7 +75,7 @@ func _test_becoming() -> void:
 		await t.step(2)
 		t.check("becomes %s" % id, t.player.character_class.id == id and t.player.inventory.character_class == id, t.player.character_class.id)
 		t.check("%s starts with the right weapons" % id, [_id_in(Equipment.Slot.WEAPON_RIGHT), _id_in(Equipment.Slot.WEAPON_LEFT)] == expected[id], [_id_in(Equipment.Slot.WEAPON_RIGHT), _id_in(Equipment.Slot.WEAPON_LEFT)])
-		t.check("%s starts with nothing else" % id, t.player.inventory.bag.items().size() == (1 if id == &"wizard" else 0), "")
+		t.check("%s starts with nothing else" % id, t.player.inventory.bag.items().is_empty(), "")
 		t.check("%s starts healthy" % id, stats.health == 100.0, stats.health)
 		t.check("%s has the same collider" % id, is_equal_approx(capsule.height, t.config.stand_height) and is_equal_approx(capsule.radius, t.config.collider_radius), capsule.height)
 		var visual: BlobVisual = t.player.get_node("BlobVisual") as BlobVisual

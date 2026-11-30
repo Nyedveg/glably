@@ -9,14 +9,15 @@ const REBINDABLE: Array[StringName] = [
 	InputActions.MOVE_UP, InputActions.MOVE_DOWN, InputActions.MOVE_LEFT, InputActions.MOVE_RIGHT,
 	InputActions.JUMP, InputActions.CROUCH, InputActions.CAST, InputActions.ATTACK, InputActions.ATTACK_ALT,
 	InputActions.INTERACT, InputActions.EQUIP, InputActions.TRADE,
-	&"use_1", &"use_2", &"use_3", &"use_4", &"use_5", &"inventory",
+	&"use_1", &"use_2", &"use_3", &"use_4", &"use_5", &"use_6", &"use_7", &"use_8", &"use_9", &"inventory",
 ]
 const ACTION_NAMES: Dictionary[StringName, String] = {
 	&"move_up": "Forward", &"move_down": "Back", &"move_left": "Left", &"move_right": "Right",
 	&"jump": "Jump", &"crouch": "Crouch, slide", &"cast": "Cast (hold)", &"attack": "Attack",
 	&"attack_alt": "Block, special, zoom", &"interact": "Pick up, revive", &"equip": "Equip from ground",
 	&"trade": "Trade", &"use_1": "Hotbar 1", &"use_2": "Hotbar 2", &"use_3": "Hotbar 3", &"use_4": "Hotbar 4",
-	&"use_5": "Hotbar 5", &"inventory": "Menu",
+	&"use_5": "Hotbar 5", &"use_6": "Hotbar 6", &"use_7": "Hotbar 7", &"use_8": "Hotbar 8", &"use_9": "Hotbar 9",
+	&"inventory": "Menu",
 }
 ## Audio buses by setting; see default_bus_layout.tres.
 const BUSES: Dictionary[StringName, String] = {&"master_volume": "Master", &"music_volume": "Music", &"effects_volume": "Effects"}

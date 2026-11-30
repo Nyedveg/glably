@@ -2,7 +2,8 @@ class_name ConsumableData
 extends ItemData
 ## Something that is used up. Consumables have no tier but a size: two tiers make one size, whose
 ## colours already come in pairs. Each takes a cell of its own; they do not stack. A larger jelly
-## gives more, a larger ooze more points.
+## gives more, a larger ooze more points. Scrolls and cantrips are the exception: they hold a
+## [member spell], keep their tier, which scales it, and have no size.
 
 ## How many lie on top of each other: one, so every consumable carried takes room (stacks made them
 ## hard to balance). Above one, equal ones of the same size would stack again.
@@ -22,6 +23,13 @@ const GLOW: Material = preload("res://resources/materials/bead.tres")
 @export var gloop: float = 0.0
 ## Optional.
 @export var status: StatusData
+
+@export_group("Spell")
+## Cast with its command while it is in the hotbar, by any class; its key does not use it. One copy is
+## used up per cast, unless [member keeps] or the worn special [member SpecialData.keeps_scrolls].
+@export var spell: Spell
+## A cantrip: never used up, it only costs gloop.
+@export var keeps: bool = false
 
 @export_group("Ooze")
 ## Raises an attribute for good (until the character is gone), up to what the class reaches at the
@@ -75,14 +83,23 @@ static func tier_of_points(points: int) -> ItemQuality:
 	return tier_of_size(points - 1)
 
 
+## Returns false for scrolls and cantrips, which keep their tier instead.
+func has_size() -> bool:
+	return spell == null
+
+
 ## Returns the name of a copy, e.g. "XL Red Jelly".
 func name_of(quality: ItemQuality) -> String:
+	if not has_size():
+		return display_name
 	var size: String = SIZE_NAMES[size_of(quality)]
 	return display_name if size.is_empty() else "%s %s" % [size, display_name]
 
 
 ## Gives a model the look of a size: larger, and a band for Refined and Pure, a glowing bead for Pure.
 func dress(built: Node3D, quality: ItemQuality) -> void:
+	if not has_size():
+		return
 	var size: int = size_of(quality)
 	built.scale = Vector3.ONE * SIZE_SCALES[size]
 	if size >= 5:
