@@ -17,16 +17,18 @@ static func idle(weapon: WeaponData, side: float, look_pitch: float, is_zooming:
 		var guard: Vector3 = Vector3(0.12, 0.08, 0.85) if is_blocking else Vector3(0.72, -0.02, 0.32)
 		return HandPose.make(_mirrored(guard, side), Vector3(0.0, 0.0 if is_blocking else 35.0 * -side, 0.0))
 	if weapon.style == WeaponData.Style.RANGED:
-		var raised: Vector3 = Vector3(0.36, 0.28, 0.55) if is_zooming else Vector3(0.55, 0.08, 0.4)
+		# Where the simulation lets shots leave.
+		var raised: Vector3 = CombatController.HOLD_ZOOMED if is_zooming else CombatController.HOLD
 		return HandPose.make(_mirrored(raised, side), Vector3(look_pitch, 0.0, 0.0))
 	if weapon.is_two_handed():
 		return HandPose.make(_mirrored(IN_FRONT, side), Vector3(70.0, -8.0 * side, 0.0))
 	return HandPose.make(_mirrored(REST, side), Vector3(55.0, -12.0 * side, 0.0))
 
 
-## Pose at [param elapsed] seconds into an attack.
-static func attack(data: AttackData, elapsed: float, side: float, look_pitch: float, rest: HandPose) -> HandPose:
-	var start: HandPose = _windup_pose(data.motion, side, look_pitch)
+## Pose at [param elapsed] seconds into an attack. With [param from_rest] it winds up from where it rests:
+## a gun shoots from where it is held, which is where its shots leave.
+static func attack(data: AttackData, elapsed: float, side: float, look_pitch: float, rest: HandPose, from_rest: bool = false) -> HandPose:
+	var start: HandPose = rest if from_rest else _windup_pose(data.motion, side, look_pitch)
 	if elapsed < data.windup:
 		return rest.blend(start, _ease(elapsed / data.windup))
 	var since: float = elapsed - data.windup

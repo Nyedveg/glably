@@ -7,6 +7,6 @@
 script = ExtResource("1")
 damage = 11.4285
 speed = 60.0
-gravity = 9.0
 radius = 0.08
 model = ExtResource("2")
+trail_color = Color(0.92, 0.95, 1, 1)

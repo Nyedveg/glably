@@ -40,8 +40,8 @@ func run() -> void:
 func _test_speeds() -> void:
 	var arrow: ProjectileData = load("res://resources/projectiles/arrow.tres") as ProjectileData
 	t.check("arrows fly half again as fast", is_equal_approx(arrow.speed, 63.0), arrow.speed)
-	# The same arc: how far it drops over a distance stays the same.
-	t.check("and fall along the same arc", is_equal_approx(arrow.gravity / (arrow.speed * arrow.speed), 9.0 / (42.0 * 42.0)), arrow.gravity)
+	# Round 22: weapon shots fly straight to the crosshair.
+	t.check("and fly straight", arrow.gravity == 0.0, arrow.gravity)
 	var hook: ProjectileData = load("res://resources/projectiles/grapnel_hook.tres") as ProjectileData
 	var chain: ProjectileData = load("res://resources/projectiles/chain_hook.tres") as ProjectileData
 	t.check("hooks reach as far as before", absf(hook.speed * hook.lifetime - 16.0) < 1.0 and absf(chain.speed * chain.lifetime - 7.0) < 0.5, [hook.speed * hook.lifetime, chain.speed * chain.lifetime])
@@ -91,7 +91,7 @@ func _test_hitscan() -> void:
 	player.combat.projectile_launched.disconnect(listen)
 	t.check("a bullet hits 40 m away in the tick it is fired", taken.size() == 1 and fired.size() == 1 and taken[0] == fired[0], [taken, fired])
 	var streaks: Array[Node] = player.get_parent().find_children("*", "Tracer", false, false)
-	t.check("leaving a streak that fades", streaks.is_empty(), streaks.size())
+	t.check("with no streak behind it", streaks.is_empty(), streaks.size())
 	dummy.queue_free()
 	var far: Node3D = _add(DUMMY, Vector3(0.0, 0.0, -66.0))
 	await t.step(80)
@@ -119,23 +119,18 @@ func _test_hitscan_wall() -> void:
 	wall.position = SPOT + Vector3(0.0, 0.0, -6.0)
 	player.get_parent().add_child(wall)
 	await t.step(3)
-	var streak: Array[Tracer] = []
-	var listen: Callable = func(node: Node) -> void:
-		if node is Tracer:
-			streak.append(node as Tracer)
-	player.get_parent().child_entered_tree.connect(listen)
 	_aim_at(dummy)
 	t.input.attack = true
 	await t.step(2)
 	t.input.attack = false
-	var tip: Vector3 = Vector3.INF
-	for i: int in 10:
-		await t.step(1)
-		if not streak.is_empty() and is_instance_valid(streak[0]) and tip == Vector3.INF:
-			tip = streak[0].global_transform * Vector3(0.0, 0.0, -0.5)
-	player.get_parent().child_entered_tree.disconnect(listen)
+	await t.step(6)
+	var impacts: Array[Vector3] = []
+	for node: Node in player.get_parent().get_children():
+		if node is Impact:
+			impacts.append((node as Impact).global_position)
 	t.check("walls stop bullets", Stats.find_in(dummy).health == 100.0, Stats.find_in(dummy).health)
-	t.check("and the streak ends at the wall", streak.size() == 1 and absf(tip.z - (SPOT.z - 5.75)) < 0.3, tip)
+	# Round 22: an impact where it stops, instead of a streak.
+	t.check("and an impact shows at the wall", impacts.size() == 1 and absf(impacts[0].z - (SPOT.z - 5.75)) < 0.3, impacts)
 	wall.queue_free()
 	dummy.queue_free()
 	items.clear()

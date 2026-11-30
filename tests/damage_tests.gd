@@ -165,7 +165,7 @@ func _dealt() -> float:
 
 
 func _aim_at_dummy() -> void:
-	t.input.look = (dummy.global_position + Vector3.UP * 0.7 - CombatController.muzzle_position(t.player.position, t.input.aim)).normalized()
+	t.input.look = (dummy.global_position + Vector3.UP * 0.7 - t.player.combat.muzzle_at(t.player.position, t.input.aim)).normalized()
 
 
 func _click(wait: int = 50) -> void:

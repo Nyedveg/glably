@@ -19,6 +19,10 @@ enum Hand { RIGHT, LEFT }
 
 ## Height of the body centre above the feet.
 const CENTER_HEIGHT: float = 0.6
+## Where the right hand holds a ranged weapon, from the body centre (right, up, forward), at normal
+## size; the left hand mirrors it. Shots leave there, see [method muzzle_position].
+const HOLD: Vector3 = Vector3(0.55, 0.08, 0.4)
+const HOLD_ZOOMED: Vector3 = Vector3(0.36, 0.28, 0.55)
 
 @export var input_buffer: InputBuffer
 @export var movement: MovementMachine
@@ -64,6 +68,12 @@ var _next_hand: Hand = Hand.RIGHT
 var _repeats: bool = false
 ## The current attack is a critical hit for sure.
 var _is_sure_critical: bool = false
+## The current attack is held and still going, see [member AttackData.channel_interval].
+var _is_channelling: bool = false
+## Attack time until everyone in reach of a held attack can be hit again.
+var _channel_wait: float = 0.0
+## The current attack started zoomed, so its shots leave from the zoomed hand.
+var _is_zoomed_attack: bool = false
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -71,12 +81,31 @@ func _ready() -> void:
 	_random.seed = random_seed
 
 
-## Where shots leave the body. Also used by the input source, so that the look direction is
-## measured from the same point.
-static func muzzle_position(feet: Vector3, aim: Vector2) -> Vector3:
+## Where shots leave the body: at the hand of [param hand], where it holds a ranged weapon, for a body
+## of [param size]. [HandMotion] draws the hand there.
+static func muzzle_position(feet: Vector3, aim: Vector2, size: float = 1.0, hand: Hand = Hand.RIGHT, is_zoomed: bool = false) -> Vector3:
+	var hold: Vector3 = HOLD_ZOOMED if is_zoomed else HOLD
+	var side: float = 1.0 if hand == Hand.RIGHT else -1.0
 	var forward: Vector3 = Vector3(aim.x, 0.0, aim.y)
 	var right: Vector3 = Vector3(-aim.y, 0.0, aim.x)
-	return feet + Vector3.UP * 0.7 + forward * 0.5 + right * 0.3
+	return feet + (Vector3.UP * (CENTER_HEIGHT + hold.y) + right * hold.x * side + forward * hold.z) * size
+
+
+## Where the next shot of this character leaves: from the hand of the current attack, zoomed if it
+## started so, else from the hand of the next one. The input source measures the look direction from
+## here too, so shots go to the crosshair.
+func muzzle_at(feet: Vector3, aim: Vector2) -> Vector3:
+	var hand: Hand = current_hand if current != null else next_hand()
+	var is_zoomed: bool = _is_zoomed_attack if current != null else is_zooming
+	return muzzle_position(feet, aim, stats.total_size(), hand, is_zoomed)
+
+
+## Returns the hand the next attack is made with, without taking a turn.
+func next_hand() -> Hand:
+	var turn: Hand = _next_hand
+	var hand: Hand = _choose_hand()
+	_next_hand = turn
+	return hand
 
 
 ## Processes one tick. Call before movement.
@@ -256,7 +285,7 @@ func _start_unarmed(hand: Hand) -> void:
 func _start_weapon(hand: Hand, attack: AttackData, fallback: AttackData) -> void:
 	if attack != null and cooldown_left(attack) > 0.0:
 		return
-	if attack != null and not stats.spend_gloop(attack.gloop_cost):
+	if attack != null and ((attack.gloop_per_second > 0.0 and stats.gloop <= 0.0) or not stats.spend_gloop(attack.gloop_cost)):
 		attack = fallback
 		starved.emit()
 	_start(hand, attack, item_in(hand))
@@ -288,6 +317,9 @@ func _start(hand: Hand, attack: AttackData, weapon: ItemInstance) -> void:
 	_has_fired = false
 	_hit = {}
 	_strike_seen = -1
+	_is_channelling = attack.channel_interval > 0.0
+	_channel_wait = attack.channel_interval
+	_is_zoomed_attack = is_zooming
 	_is_sure_critical = statuses.note_attack()
 	if attack.cooldown > 0.0:
 		_cooldowns[attack] = attack.cooldown
@@ -300,6 +332,10 @@ func _advance(delta: float) -> void:
 	var before: float = elapsed
 	elapsed += delta * stats.total_attack_speed() * pace_of(current_weapon)
 	var attack: AttackData = current
+	if _is_channelling:
+		_channel(attack, delta)
+		if current == null:
+			return
 	if elapsed >= attack.windup:
 		var is_first: bool = not _has_fired
 		if is_first:
@@ -315,13 +351,46 @@ func _advance(delta: float) -> void:
 		current = null
 
 
+## A held attack drains gloop from its start. While the button is held and the gloop lasts, it stays at
+## the end of its active time, and everyone in reach can be hit again every interval. Let go (or out of
+## gloop) in the windup, it ends without a hit; after the windup, it recovers.
+func _channel(attack: AttackData, delta: float) -> void:
+	var is_held: bool = _frame.is_held(InputActions.ATTACK)
+	if not is_held or not stats.spend_gloop(attack.gloop_per_second * delta):
+		_is_channelling = false
+		if is_held:
+			# Out of gloop: holding on does not start it again.
+			_repeats = false
+			starved.emit()
+		if not _has_fired:
+			current = null
+		return
+	if not _has_fired:
+		return
+	elapsed = minf(elapsed, attack.windup + attack.active)
+	_channel_wait -= delta * stats.total_attack_speed() * pace_of(current_weapon)
+	if _channel_wait <= 0.0:
+		_channel_wait += attack.channel_interval
+		_hit.clear()
+
+
+## Returns true while a held attack hits, after its windup.
+func is_channelling() -> bool:
+	return current != null and _is_channelling and _has_fired
+
+
+## Returns true if [param victim] is within the cone of an attack, or the attack has none.
+func _in_cone(attack: AttackData, origin: Vector3, victim: Node3D) -> bool:
+	return attack.cone_angle <= 0.0 or (HitQuery.center_of(victim) - origin).angle_to(_frame.look) <= deg_to_rad(attack.cone_angle) * 0.5
+
+
 func _fire(attack: AttackData) -> void:
 	var body: CharacterBody3D = movement.motor.body
 	if attack.lunge_speed > 0.0:
 		movement.motor.request_dash(_frame.aim, attack.lunge_speed, attack.lunge_time, 0.0)
 	if attack.projectile != null:
 		var start: Vector3 = body.global_position + Vector3.UP * CENTER_HEIGHT
-		var muzzle: Vector3 = muzzle_position(body.global_position, _frame.aim)
+		var muzzle: Vector3 = muzzle_at(body.global_position, _frame.aim)
 		var damage: float = total_damage(attack, current_weapon) * effects.damage_factor(attack)
 		for i: int in attack.projectile_count:
 			var critical: float = roll_critical()
@@ -364,6 +433,8 @@ func _hit_around(attack: AttackData) -> void:
 	var strike: int = clampi(floori((elapsed - attack.windup) / maxf(attack.active, 0.0001) * attack.hits), 0, attack.hits - 1)
 	var fresh: Array[Node3D] = []
 	for victim: Node3D in HitQuery.find(body.get_world_3d(), center, attack.radius * size, origin, exclude):
+		if not _in_cone(attack, origin, victim):
+			continue
 		var last: int = _hit.get(victim, -1)
 		var times: int = strike - maxi(last, _strike_seen) if strike > _strike_seen else (1 if last < strike else 0)
 		for i: int in times:

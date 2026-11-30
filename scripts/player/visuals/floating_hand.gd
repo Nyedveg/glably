@@ -63,6 +63,8 @@ func _ready() -> void:
 	player.block.broken.connect(_on_block_broken)
 	player.action.used.connect(_on_action_used)
 	player.interactor.poked.connect(_on_poked)
+	player.combat.attack_struck.connect(_on_attack_struck)
+	add_child(ChannelMotes.new())
 	_snap()
 
 
@@ -193,7 +195,9 @@ func _current_pose() -> HandPose:
 	var pitch: float = rad_to_deg(asin(clampf(player.look.y, -1.0, 1.0)))
 	var rest: HandPose = HandMotion.idle(combat.weapon_in(hand), _side(), pitch, combat.is_zooming, player.block.is_blocking)
 	if _is_attacking():
-		return HandMotion.attack(combat.current, combat.elapsed, _side(), pitch, rest)
+		var weapon: WeaponData = combat.weapon_in(hand)
+		var is_held_shot: bool = combat.current.motion == &"shoot" and weapon != null and weapon.style == WeaponData.Style.RANGED
+		return HandMotion.attack(combat.current, combat.elapsed, _side(), pitch, rest, is_held_shot)
 	return rest
 
 
@@ -213,6 +217,11 @@ func _bob() -> float:
 
 func _turn(pose: HandPose, is_attacking: bool, delta: float) -> void:
 	var aim: Vector2 = player.movement.motor.facing
+	var weapon: WeaponData = player.combat.weapon_in(hand)
+	var flat_look: Vector2 = Vector2(player.look.x, player.look.z)
+	if weapon != null and weapon.style == WeaponData.Style.RANGED and flat_look.length() > 0.01:
+		# Pointed where its shots go: the look runs from the muzzle to the crosshair.
+		aim = flat_look.normalized()
 	var view: Basis = Basis.looking_at(Vector3(aim.x, 0.0, aim.y))
 	var turned: Basis = view * Basis.from_euler(Vector3(deg_to_rad(pose.angles.x), deg_to_rad(pose.angles.y), deg_to_rad(pose.angles.z)))
 	var weight: float = 1.0 - exp(-turn_smoothing * (2.5 if is_attacking else 1.0) * delta)
@@ -263,6 +272,12 @@ func _on_action_used() -> void:
 	var weapon: WeaponData = player.combat.weapon_in(hand)
 	if player.block.is_blocking and weapon != null and weapon.style == WeaponData.Style.SHIELD:
 		velocity += _to_world(Vector3(0.0, 0.1, 1.0)) * bash_kick
+
+
+## A gun flashes at its barrel when it fires.
+func _on_attack_struck(which: CombatController.Hand, attack: AttackData) -> void:
+	if which == hand and _held != null and attack.projectile != null and attack.projectile.hitscan:
+		MuzzleFlash.spawn(_held, player)
 
 
 ## With the right hand.
