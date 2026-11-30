@@ -5,10 +5,10 @@ extends SubViewport
 ## items and the level stay out. It shares the world, so it shows exactly what the game shows. Looks
 ## only: it reads where the character is and changes nothing. Renders only while shown.
 
-## From the body's middle, in body sizes.
-@export var distance: float = 4.6
-## Height above the feet that the camera looks at, in body sizes.
-@export var focus_height: float = 0.55
+## From the body's middle, in body sizes. Framed for a view of 64 x 72, hands and weapons included.
+@export var distance: float = 3.8
+## Height above the feet that the camera looks at, in body sizes. Above the middle, for the hat.
+@export var focus_height: float = 0.7
 ## Degrees the camera looks down.
 @export_range(-45.0, 60.0, 0.5) var pitch: float = 12.0
 @export_range(10.0, 90.0, 0.5) var field_of_view: float = 40.0

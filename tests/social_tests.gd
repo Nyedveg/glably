@@ -512,8 +512,8 @@ func _test_screen() -> void:
 	var mine: ItemInstance = items.give("short_sword", 4)
 	var session: TradeSession = await _begin()
 	await t.step(25)
-	t.check("a trade opens the inventory", screen.is_open and trade.visible and not panel.shows_equipment(), "")
-	t.check("the offers stand where the equipment was", trade.rect().end.x < panel.origin().x and trade.rect().position.x >= panel.free_width() and Rect2(Vector2.ZERO, trade.size).encloses(trade.rect()), trade.rect())
+	t.check("a trade opens the inventory", screen.is_open and trade.visible, "")
+	t.check("the offers stand left of it, and the cards left of them", trade.rect().end.x < panel.origin().x and trade.rect().position.x >= panel.free_width() and Rect2(Vector2.ZERO, trade.size).encloses(trade.rect()), trade.rect())
 	t.check("theirs above, the own below", trade.offer_rect(session.side_of(other)).end.y < trade.offer_rect(session.side_of(me)).position.y, "")
 	var cards: ItemCards = screen.get_node("Cards") as ItemCards
 	t.check("with room for a card beside it", panel.free_width() - ItemCards.GAP - ItemCardView.WIDTH > 0.0 and cards != null, trade.rect())

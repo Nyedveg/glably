@@ -1,9 +1,10 @@
 class_name InventoryScreen
 extends CanvasLayer
-## Opens and closes the inventory: the equipment column with its view of the character and the menu
-## slide in from the right. The camera stays where it is. While open the mouse is free, and looking,
-## attacking, casting and picking up are off. Moving and jumping still work. Opens by itself for a
-## trade, and with a merchant's offers when one is talked to; closing it ends the trade.
+## Opens and closes the inventory: its panel, with the equipment around a view of the character,
+## slides in from the right. The camera stays where it is. While open the mouse is free, and looking,
+## attacking, casting and picking up are off. Moving and jumping still work, and the equip button (Q)
+## drops the item under the mouse. Opens by itself for a trade, and with a merchant's offers when one
+## is talked to; closing it ends the trade.
 
 @export var player: Player
 @export var camera: FollowCamera
@@ -42,7 +43,7 @@ func _process(delta: float) -> void:
 	_progress = move_toward(_progress, 1.0 if is_open else 0.0, delta / slide_time)
 	_panel.openness = 1.0 - pow(1.0 - _progress, 3.0)
 	if slot_bar != null:
-		slot_bar.covered = (InventoryPanel.EQUIP_WIDTH + InventoryPanel.PANEL_SIZE.x) * _panel.openness
+		slot_bar.covered = InventoryPanel.PANEL_SIZE.x * _panel.openness
 	if not is_open and is_zero_approx(_progress):
 		visible = false
 		_panel.view.set_shown(false)
@@ -57,6 +58,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif is_open and event is InputEventKey and event.is_pressed() and (event as InputEventKey).keycode == KEY_ESCAPE:
 		set_open(false)
+		get_viewport().set_input_as_handled()
+	elif is_open and event.is_action_pressed(InputActions.EQUIP) and _panel.drop_hovered():
 		get_viewport().set_input_as_handled()
 
 

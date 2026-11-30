@@ -190,10 +190,11 @@ func _test_weapon_cards() -> void:
 	t.player.attributes.total = AttributeValues.new()
 	t.player.attributes.total.might = 20.0
 	var sword: ItemCard = ItemCard.of(ItemInstance.create(ItemTests.load_item("short_sword")), t.player)
-	t.check("damage with its parts", sword.row("Damage").value == "17" and sword.row("Damage").note == "8 + 9" and sword.row("Damage").icon == &"physical", [sword.row("Damage").value, sword.row("Damage").note])
+	t.check("damage, large", sword.row("Damage").value == "17" and sword.row("Damage").is_large and sword.row("Damage").note.is_empty() and sword.row("Damage").icon == &"physical", [sword.row("Damage").value, sword.row("Damage").note])
 	var speed: float = t.player.stats.total_attack_speed() * WeaponData.PACE_RATES[WeaponData.Pace.NORMAL]
 	t.check("how often it hits", sword.row("Attacks per second").value == "%.1f" % speed and sword.row("Pace").value == "Normal", sword.row("Attacks per second").value)
-	t.check("what it scales with", sword.row("Per Might").value == "0.45" and sword.row("Per Hardness").value == "0.11" and sword.row("Per Luck") == null, [sword.row("Per Might").value, sword.row("Per Hardness").value])
+	var said: PackedStringArray = Round22InventoryTests.parts_of(sword)
+	t.check("what it scales with, per point and added now", said == PackedStringArray(["Hardness ×0.11 (+0)", "Might ×0.45 (+9)"]) and sword.row("Per Might") == null, said)
 	t.check("what the buttons do", sword.moves.size() == 2 and sword.moves[0].buttons == [InputActions.ATTACK] and sword.moves[0].title == "Swing" and sword.moves[0].gloop == 0.0, sword.moves.size())
 	var special: ItemCard.Move = sword.moves[1]
 	t.check("the special with its damage and cost", special.buttons == [InputActions.ATTACK_ALT] and special.title == "Spin slash" and special.value == "24" and special.gloop == 16.0, [special.title, special.value, special.gloop])
@@ -273,15 +274,16 @@ func _test_tiles() -> void:
 	screen.set_open(true)
 	await t.step(40)
 	var menu: Rect2 = Rect2(panel.origin(), InventoryPanel.PANEL_SIZE)
-	var column: Rect2 = Rect2(panel.equipment_origin(), Vector2(InventoryPanel.EQUIP_WIDTH, InventoryPanel.PANEL_SIZE.y))
-	t.check("the equipment stands left of the menu, at the right edge", is_equal_approx(column.end.x, menu.position.x) and is_equal_approx(menu.end.x, panel.size.x), [column, menu])
-	t.check("the view of the character is in it", column.encloses(panel.view_rect()), panel.view_rect())
+	t.check("one panel at the right edge", is_equal_approx(menu.end.x, panel.size.x) and is_equal_approx(menu.size.x, 236.0), menu)
+	t.check("the view of the character is in it", menu.encloses(panel.view_rect()), panel.view_rect())
 	for slot: Equipment.Slot in Equipment.KIND_OF:
 		var rect: Rect2 = panel.slot_rect(slot)
 		if not Rect2(Vector2.ZERO, panel.size).encloses(rect):
 			t.check("%s is on the screen" % slot, false, rect)
-		if (slot in Hotbar.SLOTS) != menu.encloses(rect) or (slot not in Hotbar.SLOTS) != column.encloses(rect):
-			t.check("the hotbar is in the menu, the rest in the equipment column", false, slot)
+		if not menu.encloses(rect):
+			t.check("every slot is in the panel", false, slot)
+		if slot not in Hotbar.SLOTS and rect.end.y > AttributeGrid.TOP + menu.position.y:
+			t.check("the equipment is above the attributes", false, slot)
 		for other: Equipment.Slot in Equipment.KIND_OF:
 			if other != slot and rect.intersects(panel.slot_rect(other)):
 				t.check("slots do not overlap", false, [slot, other])
@@ -337,7 +339,7 @@ func _test_cards_on_screen() -> void:
 	Input.action_press(InputActions.CAST)
 	await t.step(2)
 	var worn: Rect2 = cards.worn_rect()
-	t.check("then beside it, with the same top, on the screen", worn.size.x > 0.0 and worn.position.x >= cards.card_rect().end.x and is_equal_approx(worn.position.y, cards.card_rect().position.y) and screen_rect.encloses(worn), [worn, cards.card_rect()])
+	t.check("then beside it on the left, with the same top, on the screen", worn.size.x > 0.0 and worn.end.x <= cards.card_rect().position.x and is_equal_approx(worn.position.y, cards.card_rect().position.y) and screen_rect.encloses(worn), [worn, cards.card_rect()])
 	t.check("never over the bag", not worn.intersects(Rect2(panel.origin(), InventoryPanel.PANEL_SIZE)), worn)
 	Input.action_release(InputActions.CAST)
 	await t.step(2)

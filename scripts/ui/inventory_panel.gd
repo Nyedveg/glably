@@ -1,39 +1,41 @@
 class_name InventoryPanel
 extends Control
-## The open inventory at the right edge: a column with the equipment slots around a view of the
-## character ([CharacterView]), and beside it the menu with the attributes, the hotbar and the bag.
-## While trading or talking to a merchant, their panel stands where the equipment is. Turns drags and
-## clicks into [InventoryCommand]s and, while trading, [TradeCommand]s; a merchant's panel makes
+## The open inventory: one panel at the right edge with, from the top, the equipment slots around a
+## view of the character ([CharacterView]), the attributes, the hotbar, the bag and the hints. While
+## trading or talking to a merchant, their panel stands left of it. Turns drags and clicks into
+## [InventoryCommand]s and, while trading, [TradeCommand]s; a merchant's panel makes
 ## [MerchantCommand]s. Never changes the inventory itself. Details of items are shown by
 ## [ItemCards], in the free screen left of it. Covers the whole screen, so items can be dragged
 ## between slots and bag.
 
 const CELL: int = 24
 const PANEL_SIZE: Vector2 = Vector2(236.0, 360.0)
-const BAG_POSITION: Vector2 = Vector2(22.0, 160.0)
-const HOTBAR_TOP: float = 114.0
-const HINTS_TOP: float = 343.0
+## Baseline of the header: class, experience, level, renown.
+const HEADER_LINE: float = 10.0
+## Below the attributes ([AttributeGrid]), with room for the keys above the slots.
+const HOTBAR_TOP: float = 197.0
+## Between two hotbar slots. Nine fill the panel: 9 x 24 + 8 x 2 = 232.
+const HOTBAR_GAP: float = 2.0
+const BAG_POSITION: Vector2 = Vector2(22.0, 224.0)
+const HINTS_TOP: float = 346.0
 const NO_SLOT: int = -1
-## The column of the equipment, left of the menu.
-const EQUIP_WIDTH: float = 204.0
-## Top of the slots and the view in that column.
-const EQUIP_TOP: float = 56.0
-## The view of the character, in the column.
-const VIEW_RECT: Rect2 = Rect2(54, 54, 96, 160)
+## The view of the character, under the weapons.
+const VIEW_RECT: Rect2 = Rect2(8, 88, 64, 72)
 
-## Slots around the view, in the column. The view shows the front, so the right hand and its weapon
-## are on the left.
+## Equipment slots in the panel, under the header: weapons, armor and hat in a row, then beside the
+## view the hands and special, and under them the pet and the accessories. The view shows the front,
+## so the right hand's weapon is on the left.
 const RING_RECTS: Dictionary[Equipment.Slot, Rect2] = {
-	Equipment.Slot.HAT: Rect2(78, 0, 48, 48),
-	Equipment.Slot.WEAPON_RIGHT: Rect2(4, 54, 48, 72),
-	Equipment.Slot.HANDS: Rect2(4, 132, 24, 24),
-	Equipment.Slot.SPECIAL: Rect2(28, 132, 24, 24),
-	Equipment.Slot.PET: Rect2(4, 162, 48, 48),
-	Equipment.Slot.WEAPON_LEFT: Rect2(152, 54, 48, 72),
-	Equipment.Slot.ARMOR: Rect2(152, 132, 48, 72),
-	Equipment.Slot.ACCESSORY_1: Rect2(64, 220, 24, 24),
-	Equipment.Slot.ACCESSORY_2: Rect2(90, 220, 24, 24),
-	Equipment.Slot.ACCESSORY_3: Rect2(116, 220, 24, 24),
+	Equipment.Slot.WEAPON_RIGHT: Rect2(8, 14, 48, 72),
+	Equipment.Slot.WEAPON_LEFT: Rect2(60, 14, 48, 72),
+	Equipment.Slot.ARMOR: Rect2(112, 14, 48, 72),
+	Equipment.Slot.HAT: Rect2(180, 14, 48, 48),
+	Equipment.Slot.HANDS: Rect2(76, 88, 24, 24),
+	Equipment.Slot.SPECIAL: Rect2(102, 88, 24, 24),
+	Equipment.Slot.PET: Rect2(76, 114, 48, 48),
+	Equipment.Slot.ACCESSORY_1: Rect2(128, 114, 24, 24),
+	Equipment.Slot.ACCESSORY_2: Rect2(154, 114, 24, 24),
+	Equipment.Slot.ACCESSORY_3: Rect2(180, 114, 24, 24),
 }
 @export var panel_color: Color = Color(0.12, 0.10, 0.21, 0.97)
 ## Behind the view of the character.
@@ -52,7 +54,7 @@ const RING_RECTS: Dictionary[Equipment.Slot, Rect2] = {
 @export var trade: TradePanel
 ## Offers of a merchant being talked to.
 @export var merchant: MerchantPanel
-## The character, drawn in the equipment column.
+## The character, drawn among the equipment slots.
 @export var view: CharacterView
 
 var player: Player
@@ -95,44 +97,37 @@ func mouse_position() -> Vector2:
 	return _mouse
 
 
-## Top left corner of the menu on the screen. The equipment column stands left of it, and both slide
-## in together.
+## Top left corner of the panel on the screen.
 func origin() -> Vector2:
-	var left: float = size.x - (EQUIP_WIDTH + PANEL_SIZE.x) * openness + EQUIP_WIDTH
-	return Vector2(left, (size.y - PANEL_SIZE.y) * 0.5).floor()
+	return Vector2(size.x - PANEL_SIZE.x * openness, (size.y - PANEL_SIZE.y) * 0.5).floor()
 
 
-## Top left corner of the equipment column on the screen.
-func equipment_origin() -> Vector2:
-	return origin() - Vector2(EQUIP_WIDTH, 0.0)
-
-
-## How much of the screen is left of the whole panel, where the cards go.
+## How much of the screen is left of the panel, and of a trade's or merchant's panel beside it, where
+## the cards go.
 func free_width() -> float:
-	return equipment_origin().x
+	var left: float = origin().x
+	if trade != null and player != null and player.trading.session != null:
+		left = minf(left, trade.rect().position.x)
+	if merchant != null and merchant.is_shown():
+		left = minf(left, merchant.rect().position.x)
+	return left
 
 
 ## Where the view of the character is drawn on the screen.
 func view_rect() -> Rect2:
 	var rect: Rect2 = VIEW_RECT
-	rect.position += equipment_origin() + Vector2(0.0, EQUIP_TOP)
+	rect.position += origin()
 	return rect
 
 
-## Returns true while the equipment column is shown. Not while trading or talking to a merchant:
-## worn items cannot be offered, and their panel needs the room.
-func shows_equipment() -> bool:
-	return player != null and not _is_dealing()
-
-
-## Where a slot is drawn on the screen.
+## Where a slot is drawn on the screen. The hotbar is centred, however many slots it has.
 func slot_rect(slot: Equipment.Slot) -> Rect2:
+	var rect: Rect2 = RING_RECTS.get(slot, Rect2())
 	if slot in Hotbar.SLOTS:
-		var index: int = Hotbar.SLOTS.find(slot)
-		var left: float = (PANEL_SIZE.x - (Hotbar.SLOTS.size() * (CELL + 1.0) - 1.0)) * 0.5
-		return Rect2(origin() + Vector2(left + index * (CELL + 1.0), HOTBAR_TOP), Vector2.ONE * CELL)
-	var rect: Rect2 = RING_RECTS[slot]
-	rect.position += equipment_origin() + Vector2(0.0, EQUIP_TOP)
+		var count: int = Hotbar.SLOTS.size()
+		var left: float = floorf((PANEL_SIZE.x - (count * CELL + (count - 1) * HOTBAR_GAP)) * 0.5)
+		rect = Rect2(left + Hotbar.SLOTS.find(slot) * (CELL + HOTBAR_GAP), HOTBAR_TOP, CELL, CELL)
+	rect.position += origin()
 	return rect
 
 
@@ -163,6 +158,16 @@ func hovered_item() -> ItemInstance:
 ## Returns true while an item is dragged.
 func is_dragging() -> bool:
 	return _dragged != null
+
+
+## Drops the bag or worn item under the mouse, as dragging it out would. Not while dragging, trading or
+## talking to a merchant. Returns true if a drop was queued.
+func drop_hovered() -> bool:
+	var item: ItemInstance = _item_under_mouse() if player != null and _dragged == null else null
+	if item == null or _is_dealing():
+		return false
+	player.queue_command(InventoryCommand.drop(item))
+	return true
 
 
 func _process(_delta: float) -> void:
@@ -261,7 +266,7 @@ func _drop_command() -> InventoryCommand:
 		return InventoryCommand.to_slot(_dragged, slot)
 	if _bag_rect().has_point(_mouse):
 		return InventoryCommand.to_bag(_dragged, _target_cell())
-	if Rect2(equipment_origin(), Vector2(EQUIP_WIDTH + PANEL_SIZE.x, PANEL_SIZE.y)).has_point(_mouse):
+	if Rect2(origin(), PANEL_SIZE).has_point(_mouse):
 		return null
 	# Nothing is thrown away by accident while trading.
 	return InventoryCommand.drop(_dragged) if not _is_dealing() else null
@@ -287,15 +292,8 @@ func _target_cell() -> Vector2i:
 	return (_cell_under_mouse() - _grab_cell).clamp(Vector2i.ZERO, last)
 
 
-func _shown_slots() -> Array[Equipment.Slot]:
-	var shown: Array[Equipment.Slot] = Hotbar.SLOTS.duplicate()
-	if shows_equipment():
-		shown.append_array(RING_RECTS.keys())
-	return shown
-
-
 func _slot_under_mouse() -> int:
-	for slot: Equipment.Slot in _shown_slots():
+	for slot: Equipment.Slot in Hotbar.SLOTS + RING_RECTS.keys():
 		if slot_rect(slot).has_point(_mouse):
 			return slot
 	return NO_SLOT
@@ -328,19 +326,16 @@ func _draw() -> void:
 	if player == null:
 		return
 	_hovered = hovered_item()
-	if shows_equipment():
-		_draw_equipment()
 	draw_set_transform(origin())
 	draw_rect(Rect2(Vector2.ZERO, PANEL_SIZE), panel_color)
 	draw_rect(Rect2(Vector2.ZERO, Vector2(2.0, PANEL_SIZE.y)), line_color)
 	_draw_header()
 	AttributeGrid.draw(self, player, _mouse - origin())
-	PixelFont.draw(self, Vector2(10.0, HOTBAR_TOP - 6.0), "Hotbar", faint_color)
-	PixelFont.draw(self, BAG_POSITION + Vector2(0.0, -5.0), "Bag", faint_color)
 	_draw_bag()
 	_draw_hints()
 	draw_set_transform(Vector2.ZERO)
-	for slot: Equipment.Slot in Hotbar.SLOTS:
+	_draw_view()
+	for slot: Equipment.Slot in Hotbar.SLOTS + RING_RECTS.keys():
 		_draw_slot(slot)
 	_draw_target()
 	var row: CharacterSheet.Row = hovered_row()
@@ -354,19 +349,19 @@ func _draw() -> void:
 
 ## Class, experience, level and renown.
 func _draw_header() -> void:
-	PixelFont.draw(self, Vector2(10.0, 15.0), player.character_class.display_name, text_color)
+	PixelFont.draw(self, Vector2(8.0, HEADER_LINE), player.character_class.display_name, text_color)
 	var progression: Progression = player.progression
 	var level: String = "Level %d" % progression.level
-	var right: float = PANEL_SIZE.x - 10.0
+	var right: float = PANEL_SIZE.x - 8.0
 	if progression.renown > 0:
 		var renown: String = str(progression.renown)
-		PixelFont.draw_right(self, Vector2(right, 15.0), renown, StatIcon.ATTRIBUTE)
+		PixelFont.draw_right(self, Vector2(right, HEADER_LINE), renown, StatIcon.ATTRIBUTE)
 		right -= PixelFont.width_of(renown) + 1.0
-		StatIcon.draw(self, &"renown", Vector2(right - 7.0, 8.0))
+		StatIcon.draw(self, &"renown", Vector2(right - 7.0, HEADER_LINE - 7.0))
 		right -= 12.0
-	PixelFont.draw_right(self, Vector2(right, 15.0), level, faint_color)
+	PixelFont.draw_right(self, Vector2(right, HEADER_LINE), level, faint_color)
 	right -= PixelFont.width_of(level) + 8.0
-	PixelFont.draw_right(self, Vector2(right, 15.0), xp_text(progression), line_color.lightened(0.25))
+	PixelFont.draw_right(self, Vector2(right, HEADER_LINE), xp_text(progression), line_color.lightened(0.25))
 
 
 ## Experience so far and what the next level needs, or the next point of renown at the highest.
@@ -374,18 +369,13 @@ static func xp_text(progression: Progression) -> String:
 	return "XP %d / %d" % [floori(progression.xp), ceili(progression.needed())]
 
 
-## The column with the view of the character and the slots around it.
-func _draw_equipment() -> void:
-	var column: Rect2 = Rect2(equipment_origin(), Vector2(EQUIP_WIDTH, PANEL_SIZE.y))
-	draw_rect(column, panel_color)
-	draw_rect(Rect2(column.position, Vector2(2.0, column.size.y)), line_color)
+## The view of the character, among the slots.
+func _draw_view() -> void:
 	var shown: Rect2 = view_rect()
 	draw_rect(shown, view_color)
 	if view != null:
 		draw_texture_rect(view.get_texture(), shown, false)
 	draw_rect(shown, line_color, false, 1.0)
-	for slot: Equipment.Slot in RING_RECTS:
-		_draw_slot(slot)
 
 
 func _draw_slot(slot: Equipment.Slot) -> void:
@@ -393,8 +383,9 @@ func _draw_slot(slot: Equipment.Slot) -> void:
 	var rect: Rect2 = slot_rect(slot)
 	var item: ItemInstance = equipment.get_item(slot)
 	ItemTile.draw_slot(self, rect, StatIcon.OF_KIND[Equipment.KIND_OF[slot]])
-	if slot in Hotbar.SLOTS:
-		PixelFont.draw(self, rect.position + Vector2(9.0, -2.0), CommandArrows.key_name(InputActions.USE[Hotbar.SLOTS.find(slot)]), faint_color)
+	var index: int = Hotbar.SLOTS.find(slot)
+	if index >= 0 and index < InputActions.USE.size():
+		PixelFont.draw(self, rect.position + Vector2(9.0, -2.0), CommandArrows.key_name(InputActions.USE[index]), faint_color)
 	if item != null and item != _dragged:
 		ItemTile.draw(self, item, rect, player, icons, CELL, item == _hovered)
 	elif slot == Equipment.Slot.WEAPON_LEFT and equipment.is_two_handed():
@@ -457,12 +448,15 @@ func _rect_of(item: ItemInstance) -> Rect2:
 	return Rect2(origin() + BAG_POSITION + Vector2(player.inventory.bag.cell_of(item)) * CELL, Vector2(item.data.grid_size * CELL))
 
 
+## What the buttons do here. Dropping is left out while dealing, where it does nothing.
 func _draw_hints() -> void:
-	var is_trading: bool = _is_dealing()
-	var left: float = 12.0
-	for hint: Array in [[InputActions.ATTACK_ALT, "offer" if is_trading else "wear, take off"], [InputActions.ATTACK, "drag to move" if is_trading else "drag out: drop"]]:
+	var hints: Array = [[InputActions.ATTACK_ALT, "offer"], [InputActions.ATTACK, "drag to move"]]
+	if not _is_dealing():
+		hints = [[InputActions.ATTACK_ALT, "wear, take off"], [InputActions.ATTACK, "drag out: drop"], [InputActions.EQUIP, "drop"]]
+	var left: float = 8.0
+	for hint: Array in hints:
 		var button: StringName = hint[0]
 		var text: String = hint[1]
-		CommandArrows.draw_token(self, button, Vector2(left + 5.0, HINTS_TOP + 6.0), 10.0, arrow_color)
-		PixelFont.draw(self, Vector2(left + 14.0, HINTS_TOP + 10.0), text, faint_color)
-		left += 108.0
+		left += CommandArrows.draw_command(self, [button], Vector2(left, HINTS_TOP + 6.0), 10.0, 0.0, arrow_color) + 4.0
+		PixelFont.draw(self, Vector2(left, HINTS_TOP + 10.0), text, faint_color)
+		left += PixelFont.width_of(text) + 10.0

@@ -3,8 +3,8 @@ extends Control
 ## The card of the item under the mouse. It stands in the free screen left of the inventory, its top
 ## level with the item, and stays there until another item is hovered, so it never covers the menu.
 ## Its rows show what would change. Holding the cast button (Shift) adds the cards of what it would
-## replace beside it, over the equipment column, with the same top; a line under the card says so.
-## Nothing shows while an item is dragged.
+## replace beside it on the left, with the same top (on the right, over a trade or merchant, where the
+## left has no room); a line under the card says so. Nothing shows while an item is dragged.
 
 const GAP: float = 5.0
 ## The line under the card that says how to compare.
@@ -91,7 +91,9 @@ func card_rect() -> Rect2:
 func worn_rect() -> Rect2:
 	if not can_compare() or not is_comparing():
 		return Rect2()
-	var corner: Vector2 = _corner() + Vector2(ItemCardView.WIDTH + GAP, 0.0)
+	var corner: Vector2 = _corner() - Vector2(ItemCardView.WIDTH + GAP, 0.0)
+	if corner.x < 2.0:
+		corner.x += (ItemCardView.WIDTH + GAP) * 2.0
 	return Rect2(corner, Vector2(ItemCardView.WIDTH, ItemCardView.height_of(_worn[0])))
 
 

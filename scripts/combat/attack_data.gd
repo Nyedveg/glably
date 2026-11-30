@@ -103,3 +103,9 @@ func scaling_damage(weapon_scaling: AttributeValues, attributes: AttributeValues
 	if mix == null or attributes == null:
 		return 0.0
 	return mix.dot(attributes) * scaling_share
+
+
+## Damage one point of an attribute adds, before the tier: its part of [method scaling_damage].
+func scaling_per_point(weapon_scaling: AttributeValues, kind: AttributeValues.Kind) -> float:
+	var mix: AttributeValues = scaling if scaling != null else weapon_scaling
+	return mix.get_value(kind) * scaling_share if mix != null else 0.0

@@ -184,7 +184,7 @@ func _test_blunderbuss() -> void:
 	far.queue_free()
 	var card: ItemCard = ItemCard.of(ItemInstance.create(gun, tiers[13]), player)
 	t.check("its card names its lines", card.row("Luck") != null and card.row("Critical damage") != null, card.rows.size())
-	t.check("and the pellets", ItemCard.of(ItemInstance.create(gun), player).row("Damage").value.begins_with("7 x "), ItemCard.of(ItemInstance.create(gun), player).row("Damage").value)
+	t.check("and the pellets", ItemCard.of(ItemInstance.create(gun), player).row("Damage").note == "x7", ItemCard.of(ItemInstance.create(gun), player).row("Damage").note)
 	player.stats.critical_chance = 0.0
 	player.refresh_stats()
 	items.clear()
@@ -244,7 +244,7 @@ func _test_menu_gaps() -> void:
 	t.check("not with the inventory open", not crosshair.visible, "")
 	var lens: Camera3D = panel.view.camera()
 	var near: float = lens.global_position.distance_to(player.global_position)
-	t.check("the free screen is left of the whole panel", panel.free_width() == panel.size.x - InventoryPanel.EQUIP_WIDTH - InventoryPanel.PANEL_SIZE.x, panel.free_width())
+	t.check("the free screen is left of the whole panel", panel.free_width() == panel.size.x - InventoryPanel.PANEL_SIZE.x, panel.free_width())
 	screen.set_open(false)
 	await t.step(60)
 	player.statuses.apply(load("res://resources/statuses/giant.tres") as StatusData, player)
@@ -258,8 +258,8 @@ func _test_menu_gaps() -> void:
 	panel._dragged = thing
 	panel._mouse = panel.origin() + Vector2(20.0, 320.0)
 	t.check("letting go on the menu drops nothing", panel._drop_command() == null, panel._drop_command())
-	panel._mouse = panel.equipment_origin() + Vector2(20.0, 320.0)
-	t.check("nor on the equipment column", panel._drop_command() == null, panel._drop_command())
+	panel._mouse = panel.view_rect().get_center()
+	t.check("nor on the view of the character", panel._drop_command() == null, panel._drop_command())
 	panel._dragged = null
 	screen.set_open(false)
 	t.use_config(TestRunner.neutral_config())

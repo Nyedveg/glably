@@ -1,6 +1,7 @@
 class_name ItemCardView
 extends RefCounted
-## Draws an [ItemCard]: what it is at the top, then one line per value with its change beside it, then
+## Draws an [ItemCard]: what it is at the top, then one line per value with its change beside it (a
+## weapon's damage large, with what each attribute adds beside it), then
 ## buttons, parts with titles (attacks of pets), effects, the set, who can wear it, and last the
 ## description. The same order on every card: numbers first, words last.
 
@@ -8,6 +9,10 @@ const WIDTH: float = 158.0
 const PADDING: float = 7.0
 const PORTRAIT: int = 36
 const LINE: float = 11.0
+## A large value, like a weapon's damage, takes at least this much.
+const LARGE_LINE: float = 20.0
+## Where the parts beside a large value start.
+const PARTS_LEFT: float = 62.0
 const TEXT_LINE: float = 10.0
 const GAP: float = 5.0
 const TAB_HEIGHT: float = 12.0
@@ -144,6 +149,8 @@ static func _compact_header(canvas: CanvasItem, card: ItemCard, corner: Vector2)
 
 
 static func _row(canvas: CanvasItem, row: ItemCard.Row, corner: Vector2, y: float) -> float:
+	if row.is_large:
+		return _large_row(canvas, row, corner, y)
 	if canvas != null:
 		var baseline: float = y + 8.0
 		StatIcon.draw(canvas, row.icon, corner + Vector2(PADDING, y + 1.0))
@@ -152,12 +159,41 @@ static func _row(canvas: CanvasItem, row: ItemCard.Row, corner: Vector2, y: floa
 		PixelFont.draw_right(canvas, corner + Vector2(right, baseline), row.value, TEXT)
 		if not row.note.is_empty():
 			PixelFont.draw_right(canvas, corner + Vector2(right - PixelFont.width_of(row.value) - 5.0, baseline), row.note, FAINT)
-		if not row.change.is_empty():
-			var color: Color = BETTER if row.direction > 0 else WORSE
-			var end: Vector2 = corner + Vector2(WIDTH - PADDING, baseline)
-			PixelFont.draw_right(canvas, end, row.change, color)
-			arrow(canvas, end - Vector2(PixelFont.width_of(row.change) + 5.0, 3.5), row.direction, color)
+		_change(canvas, row, corner, baseline)
 	return y + LINE
+
+
+## A value drawn large, like a weapon's damage: its icon, the number at 16 px with its note ("x7")
+## after it, beside it one line per part (icon, "×0.45", "(+9)"), and the change at the right.
+static func _large_row(canvas: CanvasItem, row: ItemCard.Row, corner: Vector2, y: float) -> float:
+	if canvas != null:
+		StatIcon.draw(canvas, row.icon, corner + Vector2(PADDING, y + 5.0))
+		var left: float = PADDING + 10.0
+		PixelFont.draw(canvas, corner + Vector2(left, y + 15.0), row.value, TEXT, PixelFont.SIZE * 2)
+		left += PixelFont.width_of(row.value, PixelFont.SIZE * 2) + 2.0
+		if not row.note.is_empty():
+			PixelFont.draw(canvas, corner + Vector2(left, y + 15.0), row.note, LABEL)
+			left += PixelFont.width_of(row.note)
+		# Parts start in one column on every card, unless the number is very long.
+		var parts_left: float = maxf(PARTS_LEFT, left + 6.0)
+		for i: int in row.parts.size():
+			var part: ItemCard.Row = row.parts[i]
+			var baseline: float = y + 8.0 + i * LINE
+			StatIcon.draw(canvas, part.icon, corner + Vector2(parts_left, baseline - 7.0))
+			PixelFont.draw(canvas, corner + Vector2(parts_left + 10.0, baseline), part.value, LABEL)
+			PixelFont.draw_right(canvas, corner + Vector2(WIDTH - PADDING - CHANGE_WIDTH, baseline), part.note, TEXT)
+		_change(canvas, row, corner, y + 8.0)
+	return y + maxf(LARGE_LINE, row.parts.size() * LINE)
+
+
+## The change of a row at the right, with its arrow.
+static func _change(canvas: CanvasItem, row: ItemCard.Row, corner: Vector2, baseline: float) -> void:
+	if row.change.is_empty():
+		return
+	var color: Color = BETTER if row.direction > 0 else WORSE
+	var end: Vector2 = corner + Vector2(WIDTH - PADDING, baseline)
+	PixelFont.draw_right(canvas, end, row.change, color)
+	arrow(canvas, end - Vector2(PixelFont.width_of(row.change) + 5.0, 3.5), row.direction, color)
 
 
 ## What a button does: the button, its name, the damage, the gloop it costs.
