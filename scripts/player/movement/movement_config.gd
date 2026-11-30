@@ -27,6 +27,16 @@ extends Resource
 ## Braking without input. 0 keeps all momentum.
 @export var air_drag: float = 0.0
 
+@export_group("Air attacks")
+## Seconds the first melee attack of each airtime holds the body up. 0 for none.
+@export var air_attack_float: float = 0.0
+## Seconds every melee hit that lands in the air holds the body up again. 0 for none.
+@export var air_hit_float: float = 0.0
+## Gravity while falling and held up, relative to normal. Rising is not slowed.
+@export_range(0.0, 1.0, 0.05) var float_gravity_scale: float = 1.0
+## Fastest fall while held up.
+@export var float_max_fall_speed: float = 35.0
+
 @export_group("Jump")
 @export var jump_height: float = 2.2
 ## Remaining share of upward speed when jump is released early.

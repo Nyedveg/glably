@@ -61,6 +61,13 @@ func get_history(max_age: float) -> Array[InputRecord]:
 	return result
 
 
+## Uses up every press for movement, e.g. while stunned, so none of them becomes a jump, an attack or
+## a dash later. They stay in the history.
+func consume_all() -> void:
+	for record: InputRecord in _records:
+		record.consumed = true
+
+
 ## Forgets everything, e.g. on respawn.
 func clear() -> void:
 	_records.clear()

@@ -61,8 +61,12 @@ var dash_time_left: float = 0.0
 var vault: Ledge
 ## 0 at the start of a vault, 1 at the end.
 var vault_progress: float = 0.0
+## Seconds the body is still held up in the air by melee attacks, see [method note_air_attack].
+var air_float_left: float = 0.0
 
 var _vault_start: Vector3 = Vector3.ZERO
+## The first melee attack of this airtime, or an impulse, used up the float of a first attack.
+var _air_attack_used: bool = false
 var _vault_exit_speed: float = 0.0
 var _impulse: Vector3 = Vector3.ZERO
 var _dash_requested: bool = false
@@ -103,6 +107,8 @@ func reset() -> void:
 	_control_lock_left = 0.0
 	_jump_cut_available = false
 	_steep_push = Vector2.ZERO
+	air_float_left = 0.0
+	_air_attack_used = false
 
 
 ## Prepares a tick. Must run before any state logic.
@@ -111,6 +117,7 @@ func begin_tick(p_frame: InputFrame, p_delta: float) -> void:
 	delta = p_delta
 	facing = frame.aim
 	_control_lock_left = maxf(_control_lock_left - delta, 0.0)
+	air_float_left = maxf(air_float_left - delta, 0.0)
 	time_since_slide += delta
 	body.floor_max_angle = deg_to_rad(config.floor_max_angle)
 	body.floor_snap_length = config.floor_snap_length
@@ -290,6 +297,28 @@ func end_dash() -> void:
 		_set_horizontal(_dash_direction * _dash_exit_speed)
 
 
+# --- Floating on attacks ---
+
+## A melee attack starts. The first of each airtime holds the body up for
+## [member MovementConfig.air_attack_float]. Landing gives it back.
+func note_air_attack() -> void:
+	if on_floor or _air_attack_used:
+		return
+	_air_attack_used = true
+	air_float_left = maxf(air_float_left, config.air_attack_float)
+
+
+## A melee hit landed: in the air, it holds the body up for [member MovementConfig.air_hit_float].
+func note_air_hit() -> void:
+	if not on_floor:
+		air_float_left = maxf(air_float_left, config.air_hit_float)
+
+
+## Returns true while attacks hold the body up.
+func is_floating() -> bool:
+	return air_float_left > 0.0
+
+
 # --- Vaulting ---
 
 ## Starts a vault if jump is held and there is a ledge in reach, in the direction of movement
@@ -356,6 +385,9 @@ func apply_impulse() -> bool:
 	vault = null
 	_dash_requested = false
 	_jump_cut_available = false
+	# Thrown: no floating on attacks until the next hit lands, so the throw keeps all its strength.
+	air_float_left = 0.0
+	_air_attack_used = true
 	# Thrown: little control for a moment, and no grabbing the same ledge again at once.
 	_control_lock_left = maxf(_control_lock_left, config.push_lock_time)
 	return true
@@ -393,9 +425,16 @@ func accelerate_air() -> void:
 
 ## Applies gravity for [param seconds]. Call with half a tick before and after [method move]
 ## so that jump heights match the config exactly.
+## While attacks hold the body up, falling is slowed like [member fall_multiplier] does, the lower of
+## the two winning; rising is not.
 func apply_gravity(seconds: float) -> void:
-	var multiplier: float = config.fall_gravity_multiplier * fall_multiplier if body.velocity.y < 0.0 else 1.0
-	body.velocity.y = maxf(body.velocity.y - config.gravity * multiplier * seconds, -config.max_fall_speed * fall_multiplier)
+	var fall: float = fall_multiplier
+	var fastest: float = config.max_fall_speed * fall_multiplier
+	if is_floating():
+		fall = minf(fall, config.float_gravity_scale)
+		fastest = minf(fastest, config.float_max_fall_speed)
+	var multiplier: float = config.fall_gravity_multiplier * fall if body.velocity.y < 0.0 else 1.0
+	body.velocity.y = maxf(body.velocity.y - config.gravity * multiplier * seconds, -fastest)
 
 
 ## Moves the body and refreshes all sensors.
@@ -415,6 +454,8 @@ func move() -> void:
 		wall_jumps = 0
 		wall.reset()
 		_steep_push = Vector2.ZERO
+		air_float_left = 0.0
+		_air_attack_used = false
 		if not was_on_floor:
 			_jump_cut_available = false
 			landed.emit(maxf(-pre_move_velocity.y, 0.0))

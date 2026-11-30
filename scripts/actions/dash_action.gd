@@ -23,7 +23,7 @@ func step(frame: InputFrame, _delta: float) -> void:
 		reset()
 		return
 	for record: InputRecord in player.input_buffer.get_history(0.0):
-		if record.pressed and not record.casting and record.action in InputActions.DIRECTION_OF:
+		if record.pressed and not record.casting and not record.consumed and record.action in InputActions.DIRECTION_OF:
 			_on_press(record, frame)
 
 

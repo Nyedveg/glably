@@ -422,7 +422,7 @@ static func _attribute_tip(player: Player, kind: AttributeValues.Kind) -> Tip:
 		var weapon: WeaponData = player.combat.weapon_in(hand)
 		if weapon != null and weapon.primary != null:
 			var item: ItemInstance = player.combat.item_in(hand)
-			var extra: float = weapon.primary.scaling_damage(weapon.scaling, only) * item.quality.multiplier
+			var extra: float = weapon.primary.scaling_damage(weapon.scaling, only) * item.quality.multiplier * weapon.damage_factor
 			if extra > 0.0:
 				result.add(item.title(), "+%d damage" % roundi(extra), extra)
 	result.text = AttributeValues.DESCRIPTIONS[kind]
@@ -469,7 +469,7 @@ static func _unarmed_tip(player: Player, row: Row) -> Tip:
 
 ## Base, tier, gear and attributes of an attack, and the total.
 static func _add_damage_parts(player: Player, result: Tip, attack: AttackData, item: ItemInstance) -> void:
-	var base: float = attack.total_damage()
+	var base: float = attack.total_damage() * CombatController.damage_factor_of(item)
 	result.add("Base", str(roundi(base)), base)
 	if item != null and item.quality.multiplier != 1.0:
 		var tier: float = base * (item.quality.multiplier - 1.0)

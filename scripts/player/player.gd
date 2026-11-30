@@ -119,7 +119,7 @@ func simulate(frame: InputFrame, delta: float) -> void:
 		_advance_downed(frame, delta)
 		return
 	input_buffer.record_frame(frame, delta)
-	var allowed: InputFrame = casting.step(frame)
+	var allowed: InputFrame = _stunned_frame(frame) if statuses.is_stunned() else casting.step(frame)
 	interactor.step(allowed, delta)
 	trading.step(allowed, delta)
 	hotbar.step(allowed, delta)
@@ -253,6 +253,18 @@ func _on_died() -> void:
 	combat.reset()
 	block.reset()
 	downed.emit()
+
+
+## Stunned: the rest of the tick gets no direction, buttons or presses, and every press so far is used
+## up, so none becomes a jump, an attack or a dash. Casting ends without a spell. Pushes still throw.
+func _stunned_frame(frame: InputFrame) -> InputFrame:
+	casting.cancel()
+	input_buffer.consume_all()
+	var still: InputFrame = InputFrame.new()
+	still.tick = frame.tick
+	still.aim = frame.aim
+	still.look = frame.look
+	return still
 
 
 ## Down: no moving, attacking or casting, only falling and waiting. An ally holding interact on this

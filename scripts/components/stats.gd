@@ -300,6 +300,8 @@ func take_hit(hit: Hit) -> void:
 		var statuses: Statuses = Statuses.find_in(get_parent())
 		if statuses != null:
 			statuses.apply(hit.status, get_last_attacker(), hit.status_power)
+	if hit.chain_count > 0:
+		hit.chain_from(get_parent())
 
 
 ## Returns true if a team is the own one.
@@ -357,10 +359,10 @@ static func find_in(node: Node) -> Stats:
 	return null
 
 
-## Damage that comes from the ground or a fall cannot be dodged.
+## Damage that comes from the ground or a fall, or over time, cannot be dodged.
 func _dodges(hit: Hit) -> bool:
 	var chance: float = total_dodge_chance()
-	return chance > 0.0 and DamageType.is_hit(hit.type) and _random.randf() < chance
+	return chance > 0.0 and DamageType.is_hit(hit.type) and not hit.over_time and _random.randf() < chance
 
 
 ## Both sides are in combat, whatever becomes of the hit.
@@ -389,7 +391,7 @@ func _after_resistances(hit: Hit) -> float:
 		remaining *= 1.0 - total_magic_resistance()
 	elif hit.type == DamageType.Kind.PHYSICAL:
 		remaining *= 1.0 - total_physical_resistance()
-	if DamageType.is_hit(hit.type):
+	if DamageType.is_hit(hit.type) and not hit.over_time:
 		remaining = maxf(remaining - total_flat_reduction(), remaining * min_hit_share)
 	return remaining * total_damage_taken()
 

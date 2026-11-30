@@ -184,7 +184,8 @@ func _side() -> float:
 
 
 func _is_attacking() -> bool:
-	return player.combat.current != null and player.combat.current_hand == hand
+	var current: AttackData = player.combat.current
+	return current != null and (player.combat.current_hand == hand or HandMotion.uses_both_hands(current.motion))
 
 
 func _current_pose() -> HandPose:

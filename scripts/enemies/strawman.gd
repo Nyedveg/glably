@@ -41,9 +41,14 @@ func _physics_process(delta: float) -> void:
 		_recover(delta)
 		return
 	_wait = maxf(_wait - delta, 0.0)
-	var target: Player = _find_target()
+	var statuses: Statuses = Statuses.find_in(self)
+	var is_stunned: bool = statuses != null and statuses.is_stunned()
+	if is_stunned:
+		# Stands still and drops a hit it began, but can still be thrown.
+		_hit_in = -1.0
+	var target: Player = null if is_stunned else _find_target()
 	_advance_hit(delta, target)
-	var wish: Vector2 = _wish(target)
+	var wish: Vector2 = Vector2.ZERO if is_stunned else _wish(target)
 	var flat: Vector2 = Vector2(velocity.x, velocity.z)
 	if _thrown:
 		flat = flat.move_toward(Vector2.ZERO, braking * delta * (1.0 if is_on_floor() else 0.2))

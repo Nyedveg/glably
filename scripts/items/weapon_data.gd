@@ -29,6 +29,26 @@ const PACE_NAMES: Dictionary[Pace, String] = {
 }
 
 @export_group("Weapon")
+## What kind of weapon it is. Fills in [member primary], [member special], [member fallback] and
+## [member off_hand_point] where they are still empty, so the weapon's own values always win, in
+## whatever order they are loaded.
+@export var primitive: WeaponPrimitive:
+	set(value):
+		primitive = value
+		if value == null:
+			return
+		if primary == null:
+			primary = value.primary
+		if special == null:
+			special = value.special
+		if fallback == null:
+			fallback = value.fallback
+		if off_hand_point == Vector3.ZERO:
+			off_hand_point = value.off_hand_point
+## Multiplies the base damage of all its attacks, and what attributes add to them.
+@export var damage_factor: float = 1.0
+## Multiplies the reach and the radius of its melee attacks.
+@export var reach_factor: float = 1.0
 @export var grip: Grip = Grip.ONE_HANDED
 @export var style: Style = Style.MELEE
 @export var ammo: Ammo = Ammo.NONE
@@ -58,6 +78,11 @@ const PACE_NAMES: Dictionary[Pace, String] = {
 ## Returns true if the weapon needs both hands.
 func is_two_handed() -> bool:
 	return grip == Grip.TWO_HANDED
+
+
+## Returns true if it counts as unarmed, so bonuses to unarmed damage apply.
+func is_unarmed() -> bool:
+	return primitive != null and primitive.unarmed
 
 
 ## Returns how much faster than their timings its attacks run, so that the normal one lasts exactly
