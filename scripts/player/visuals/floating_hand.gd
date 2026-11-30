@@ -194,7 +194,9 @@ func _current_pose() -> HandPose:
 	var pitch: float = rad_to_deg(asin(clampf(player.look.y, -1.0, 1.0)))
 	var rest: HandPose = HandMotion.idle(combat.weapon_in(hand), _side(), pitch, combat.is_zooming, player.block.is_blocking)
 	if _is_attacking():
-		return HandMotion.attack(combat.current, combat.elapsed, _side(), pitch, rest)
+		var weapon: WeaponData = combat.weapon_in(hand)
+		var is_held_shot: bool = combat.current.motion == &"shoot" and weapon != null and weapon.style == WeaponData.Style.RANGED
+		return HandMotion.attack(combat.current, combat.elapsed, _side(), pitch, rest, is_held_shot)
 	return rest
 
 

@@ -44,7 +44,7 @@ enum Shape {
 @export var lunge_speed: float = 0.0
 @export var lunge_time: float = 0.12
 ## Only what is within this angle around the look is hit (the whole angle, in degrees); 0 for the
-## whole sphere. With [constant AROUND] a cone of [member radius] in front, as for channels.
+## whole sphere. With the shape AROUND it is a cone of [member radius] in front, as for channels.
 @export_range(0.0, 360.0, 5.0) var cone_angle: float = 0.0
 
 @export_group("Channel")

@@ -25,9 +25,10 @@ static func idle(weapon: WeaponData, side: float, look_pitch: float, is_zooming:
 	return HandPose.make(_mirrored(REST, side), Vector3(55.0, -12.0 * side, 0.0))
 
 
-## Pose at [param elapsed] seconds into an attack.
-static func attack(data: AttackData, elapsed: float, side: float, look_pitch: float, rest: HandPose) -> HandPose:
-	var start: HandPose = _windup_pose(data.motion, side, look_pitch)
+## Pose at [param elapsed] seconds into an attack. With [param from_rest] it winds up from where it rests:
+## a gun shoots from where it is held, which is where its shots leave.
+static func attack(data: AttackData, elapsed: float, side: float, look_pitch: float, rest: HandPose, from_rest: bool = false) -> HandPose:
+	var start: HandPose = rest if from_rest else _windup_pose(data.motion, side, look_pitch)
 	if elapsed < data.windup:
 		return rest.blend(start, _ease(elapsed / data.windup))
 	var since: float = elapsed - data.windup

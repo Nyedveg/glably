@@ -101,11 +101,14 @@ func _test_trail() -> void:
 	await t.place(SPOT)
 	items.wear("crossbow")
 	var wall: BlockoutBox = _wall(Vector3(0.0, 0.0, -10.0))
-	await t.step(3)
+	await t.step(30)
+	var hand: Node3D = player.get_node("HandRight") as Node3D
 	var muzzles: Array[Vector3] = []
+	var gaps: Array[float] = []
 	var trails: Array[Streak] = []
 	var listen: Callable = func(_projectile: Projectile) -> void:
 		muzzles.append(player.combat.muzzle_at(player.global_position, player.aim))
+		gaps.append(hand.global_position.distance_to(muzzles[0]))
 		for node: Node in player.get_parent().get_children():
 			if node is Streak and not node in trails:
 				trails.append(node as Streak)
@@ -117,6 +120,7 @@ func _test_trail() -> void:
 	player.combat.projectile_launched.disconnect(listen)
 	var first: Vector3 = trails[0].points[0][0] if trails.size() == 1 and not trails[0].points.is_empty() else Vector3.INF
 	t.check("a bolt is drawn from the muzzle, with a trail from there", muzzles.size() == 1 and first.distance_to(muzzles[0]) < 0.01, [first, muzzles])
+	t.check("where the hand holds the crossbow as it shoots", gaps.size() == 1 and gaps[0] < 0.06, gaps)
 	await t.step_until(func() -> bool: return _all(player.get_parent(), Projectile).is_empty(), 30)
 	t.check("the trail stays a moment after the bolt is gone", trails.size() == 1 and is_instance_valid(trails[0]), "")
 	await t.step(20)
