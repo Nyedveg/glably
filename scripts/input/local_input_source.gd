@@ -63,8 +63,8 @@ func _view_direction() -> Vector2:
 ## Direction from the muzzle to whatever is under the crosshair.
 func _look_direction(aim: Vector2) -> Vector3:
 	var camera: FollowCamera = get_viewport().get_camera_3d() as FollowCamera
-	var body: CollisionObject3D = get_parent() as CollisionObject3D
-	if camera == null or body == null:
+	var player: Player = get_parent() as Player
+	if camera == null or player == null:
 		return Vector3(aim.x, 0.0, aim.y)
-	var muzzle: Vector3 = CombatController.muzzle_position(body.global_position, aim)
-	return camera.direction_to_crosshair(muzzle, body.get_rid())
+	var muzzle: Vector3 = player.combat.muzzle_at(player.global_position, aim)
+	return camera.direction_to_crosshair(muzzle, player.get_rid())

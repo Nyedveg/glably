@@ -66,7 +66,7 @@ func trace(attack: AttackData) -> void:
 	_ring.modulate = Color(tint, 0.9)
 	var step: float = 1.0 / Engine.physics_ticks_per_second
 	var feet: Vector3 = player.get_global_transform_interpolated().origin
-	var at: Vector3 = CombatController.muzzle_position(feet, player.aim)
+	var at: Vector3 = player.combat.muzzle_at(feet, player.aim)
 	var start: Vector3 = at
 	var velocity: Vector3 = CombatController.shot_direction(attack, player.look, 0).normalized() * data.speed
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state

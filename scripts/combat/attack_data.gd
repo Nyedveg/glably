@@ -43,6 +43,17 @@ enum Shape {
 ## Speed of a step forward when the attack hits. 0 for none.
 @export var lunge_speed: float = 0.0
 @export var lunge_time: float = 0.12
+## Only what is within this angle around the look is hit (the whole angle, in degrees); 0 for the
+## whole sphere. With [constant AROUND] a cone of [member radius] in front, as for channels.
+@export_range(0.0, 360.0, 5.0) var cone_angle: float = 0.0
+
+@export_group("Channel")
+## Held attacks: after the windup they stay active while the button is held, and everyone in reach can
+## be hit again after this many seconds (at normal attack speed and pace). 0 for an attack that is not
+## held.
+@export var channel_interval: float = 0.0
+## Gloop drained per second while it is held; it stops when there is no more.
+@export var gloop_per_second: float = 0.0
 
 @export_group("Projectile")
 ## How many are shot at once, spread evenly over [member spread].

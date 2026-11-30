@@ -422,7 +422,7 @@ func _paid(cost: float) -> bool:
 
 
 func _aim_at(body: Node3D) -> void:
-	t.input.look = (HitQuery.center_of(body) - CombatController.muzzle_position(player.global_position, t.input.aim)).normalized()
+	t.input.look = (HitQuery.center_of(body) - player.combat.muzzle_at(player.global_position, t.input.aim)).normalized()
 
 
 ## Enters a command in casting mode and lets go.

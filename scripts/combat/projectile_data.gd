@@ -11,6 +11,10 @@ extends Resource
 ## Seconds until it disappears (or explodes).
 @export var lifetime: float = 4.0
 @export var model: PackedScene
+## Colour of the fading trail behind it. Transparent for none. Only looks.
+@export var trail_color: Color = Color(0.0, 0.0, 0.0, 0.0)
+## How many targets it passes through, hitting each once. The world always stops it.
+@export_range(0, 9) var pierce: int = 0
 
 ## Optional. What it leaves on the ground.
 @export var zone: ZoneData

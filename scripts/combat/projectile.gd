@@ -7,6 +7,9 @@ signal impacted(point: Vector3, victims: Array[Node3D])
 
 ## Physics layers 1 (world), 2 (players) and 4 (hittable).
 const COLLISION_MASK: int = 1 | 2 | 8
+## Seconds a piece of the trail is seen, and its width per metre of radius. Only looks.
+const TRAIL_TIME: float = 0.1
+const TRAIL_WIDTH: float = 0.6
 
 var data: ProjectileData
 var velocity: Vector3 = Vector3.ZERO
@@ -22,6 +25,10 @@ var _holding: float = 0.0
 ## What was hit and is pulled to the shooter; the line follows it. Null for a hook that pulls the
 ## shooter, whose line stays where it landed.
 var _held: Node3D
+## Targets it already passed through, see [member ProjectileData.pierce].
+var _pierced: int = 0
+## Looks only; stays behind to fade when it is gone.
+var _trail: Streak
 
 
 ## Sends a projectile from [param start] through [param muzzle] and on along
@@ -42,13 +49,15 @@ static func launch(parent: Node, projectile_data: ProjectileData, start: Vector3
 	parent.add_child(projectile)
 	projectile.global_position = start
 	projectile._face(direction)
-	projectile.reset_physics_interpolation()
-	projectile._process(0.0)
 	# The way to the muzzle counts too, so shots cannot start inside or behind a wall.
 	projectile._sweep(muzzle - start)
+	# But it is drawn from the muzzle on.
+	projectile.reset_physics_interpolation()
+	if projectile_data.trail_color.a > 0.0 and not projectile.is_queued_for_deletion():
+		projectile._add_trail()
+	projectile._process(0.0)
 	if projectile_data.hitscan and not projectile.is_queued_for_deletion():
 		projectile._sweep(direction.normalized() * projectile_data.reach)
-		Tracer.spawn(parent, muzzle, projectile.global_position)
 		if not projectile.is_queued_for_deletion():
 			projectile._impact(projectile.global_position, null, true)
 	return projectile
@@ -105,10 +114,19 @@ func _sweep(motion: Vector3) -> void:
 		var rest: Dictionary = space.get_rest_info(query)
 		if not rest.is_empty():
 			victim = instance_from_id(rest["collider_id"]) as Node3D
+	if _pierced < data.pierce and victim is CollisionObject3D and Stats.find_in(victim) != null:
+		# Through it, hitting it once, and on along the rest of the way.
+		_pierced += 1
+		_exclude.append((victim as CollisionObject3D).get_rid())
+		Stats.find_in(victim).take_hit(_hit)
+		_sweep(from + motion - global_position)
+		return
 	_impact(global_position, victim)
 
 
 func _process(_delta: float) -> void:
+	if _trail != null:
+		_trail.add_facing(get_global_transform_interpolated().origin, data.radius * TRAIL_WIDTH)
 	var shooter: Node3D = _hit.attacker if is_instance_valid(_hit.attacker) else null
 	if _tether == null or shooter == null:
 		return
@@ -135,6 +153,11 @@ func _impact(point: Vector3, direct: Node3D, is_timeout: bool = false) -> void:
 	elif direct != null and Stats.find_in(direct) != null:
 		victims.append(direct)
 		Stats.find_in(direct).take_hit(_hit)
+	elif data.hitscan and not is_timeout:
+		# A bullet in a wall or the floor. What has Stats shows its own, see HitSounds.
+		Impact.spawn(get_parent(), _surface(point), _hit.source, DamageType.COLORS[_hit.type], false)
+	if _trail != null:
+		_trail.add_facing(point, data.radius * TRAIL_WIDTH)
 	if data.zone != null:
 		GroundZone.spawn(get_parent() as Node3D, data.zone, point, _hit)
 	impacted.emit(point, victims)
@@ -144,6 +167,14 @@ func _impact(point: Vector3, direct: Node3D, is_timeout: bool = false) -> void:
 		global_position = point
 		return
 	queue_free()
+
+
+## Where a shot that stopped at [param point] touches what stopped it. The sweep of a long shot stops
+## up to a hand's width short, which an impact on a wall would show.
+func _surface(point: Vector3) -> Vector3:
+	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(point, point + velocity.normalized() * 0.6, COLLISION_MASK, _exclude)
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit["position"] if not hit.is_empty() else point
 
 
 ## Returns true while the line of a hook still holds after landing.
@@ -172,6 +203,20 @@ func _hook(point: Vector3, direct: Node3D) -> float:
 			statuses.apply(data.hook_status, shooter)
 		return time
 	return 0.0
+
+
+func _add_trail() -> void:
+	_trail = Streak.new()
+	_trail.color = data.trail_color
+	_trail.fade_time = TRAIL_TIME
+	_trail.max_points = 24
+	get_parent().add_child(_trail)
+
+
+func _exit_tree() -> void:
+	# The trail fades out after it is gone.
+	if is_instance_valid(_trail) and _trail.is_inside_tree():
+		_trail.get_tree().create_timer(TRAIL_TIME).timeout.connect(_trail.queue_free)
 
 
 func _add_tether() -> void:

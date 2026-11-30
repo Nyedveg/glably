@@ -7,7 +7,6 @@
 script = ExtResource("1")
 damage = 14.8515
 speed = 112.5
-gravity = 2.25
 radius = 0.06
 model = ExtResource("2")
 hitscan = true

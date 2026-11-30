@@ -616,9 +616,9 @@ func _attack(ticks: int) -> void:
 	await t.step(maxi(ticks - 2, 0))
 
 
-## Shoots at the dummy straight ahead.
+## Shoots at the dummy straight ahead, 5 m away.
 func _shoot() -> void:
-	t.input.look = Vector3(0.0, 0.02, -1.0).normalized()
+	t.input.look = (SPOT + Vector3(0.0, 0.7, -5.0) - player.combat.muzzle_at(player.global_position, t.input.aim)).normalized()
 	await _attack(2)
 	await t.step(90)
 
