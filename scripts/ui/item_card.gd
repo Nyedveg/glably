@@ -220,7 +220,7 @@ func _collect_weapon(weapon: WeaponData) -> void:
 	damage.is_large = true
 	if count > 1:
 		damage.note = "x%d" % count
-	damage.parts = _scaling_parts(weapon.primary, weapon.scaling, combat.scaling_damage(weapon.primary, item))
+	damage.parts = _scaling_parts(weapon.primary, weapon.scaling)
 	var speed: Row = _make_row(&"attack_speed", "Attacks per second", "%.1f" % _speed_of(weapon))
 	var other: ItemInstance = _replaced_weapon()
 	if other != null:
@@ -282,13 +282,11 @@ func _speed_of(weapon: WeaponData) -> float:
 
 
 ## One line per attribute an attack grows with: the damage a point adds at this tier and what the
-## wearer's points add now. [param extra] is what combat adds in all, so card and hit agree.
-func _scaling_parts(attack: AttackData, weapon_scaling: AttributeValues, extra: float) -> Array[Row]:
+## wearer's points add now. Together they make [method CombatController.scaling_damage].
+func _scaling_parts(attack: AttackData, weapon_scaling: AttributeValues) -> Array[Row]:
 	var attributes: AttributeValues = _player.attributes.total
-	var raw: float = attack.scaling_damage(weapon_scaling, attributes)
-	# What combat puts on top of the attack's own scaling (the tier), read from its own sum.
-	# shortcut: without points to read it from, the tier alone; upgrade if combat ever adds more.
-	var factor: float = extra / raw if not is_zero_approx(raw) else item.quality.multiplier
+	# What combat multiplies the attack's scaling by. The big number comes from combat itself.
+	var factor: float = item.quality.multiplier  # merge: damage_factor
 	var parts: Array[Row] = []
 	for kind: AttributeValues.Kind in AttributeValues.NAMES:
 		var per_point: float = attack.scaling_per_point(weapon_scaling, kind) * factor
