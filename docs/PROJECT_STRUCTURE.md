@@ -6,6 +6,7 @@ Game data (classes, items, maps) is in `docs/DESIGN.md`.
 docs/                    documentation (ignored by Godot)
 resources/
   attacks/ projectiles/ spells/   combat definitions
+  weapons/               weapon primitives (the attacks of a kind of weapon)
   actions/ classes/      class actions; wizard, rogue, knight, brute, marksman
   statuses/              buffs, debuffs, zones on the ground
   items/ qualities/ loot/   item definitions, the 14 tiers, loot tables
@@ -51,7 +52,7 @@ tests/
   - `scenes/camera/follow_camera.tscn`: third-person camera with the `SoundListener`.
   - `scenes/ui/`: `hud` (bottom bars, casting panel, down display), `map_display` (CanvasLayer 2), `inventory_screen` (5; inventory with its `View`, trade, merchant, cards), `class_select` (6), `character_slots` (6), `creative_menu` (6, F9), `debug_overlay`.
 - **Gobšas:** `scenes/npcs/gobsas.tscn`, a purple lizard of primitives with a big sack, beady yellow eyes and a forked tongue. It is a `Merchant` with four offers and idle looks.
-- **Items:** `scenes/items/*.tscn` are models of primitives. Parts with `skin.tres` take an artifact's skin. Pets (`pill_bug`, `lantern_moth`) are built as large as a new rogue and shrunk by tier.
+- **Items:** `scenes/items/*.tscn` are models of primitives. Parts with `skin.tres` take an artifact's skin. Pets (`pill_bug`, `lantern_moth`) are built as large as a new rogue and shrunk by tier. Cantrips share `charm.tscn` (`mote`, `salve` and `feather` inherit it); `arcane_focus`; `mote_bolt` is Mote's shot.
 - **Props:** `scenes/props/`: `tree`, `rock` (static), `crate`, `ball` (physics).
 - `test_scene.tscn` (root): empty and unused.
 
@@ -91,22 +92,22 @@ Player (CharacterBody3D, layer 2, mask 1)     player.gd; origin at the feet; gro
 **`loot/`**: `loot_table.gd`, `loot_entry.gd` (what can drop), `loot_dropper.gd` (drops when its sibling Stats dies).
 
 **`casting/`**
-- `cast_controller.gd`: casting mode, tokens, a spell on release; filters the frame for everything else.
+- `cast_controller.gd`: casting mode, tokens, a spell on release; learns the special's moves and the hotbar's spells, uses up scrolls; filters the frame for everything else.
 - `spell.gd`: base, with command, picture and description; `cast(player, source)` knows its item.
-- `prime_attack_spell.gd` (replaces the next attack), `status_spell.gd` (a status for self, allies or enemies around), `build_spell.gd`, `detonate_spell.gd` (hits enemies that carry a status and ends it: Call).
+- `prime_attack_spell.gd` (replaces the next attack), `status_spell.gd` (a status for self, allies or enemies around; may last longer by tier), `build_spell.gd`, `detonate_spell.gd` (hits enemies that carry a status and ends it: Call).
 
 **`classes/`**: `character_class.gd` (id, body, hat and accessory points with room and scale, starting items, attribute maximum, action), `starting_item.gd`, `class_registry.gd`.
 
 **`items/`**
 - `item_data.gd`: category, allowed sizes, classes.
 - `weapon_data.gd`: melee, ranged, shield, ammunition, pace.
-- `special_data.gd`: its effect is its primary.
-- `tome_data.gd`: written scrolls.
-- `consumable_data.gd`: one per cell, a size instead of a tier, its name and model; oozes add an attribute point.
+- `special_data.gd`: its effect is its primary; `keeps_scrolls` (Arcane Focus).
+- `weapon_primitive.gd`: what a kind of weapon does (its attacks, the off hand's grip, unarmed), shared by the weapons made from it.
+- `consumable_data.gd`: one per cell, a size instead of a tier, its name and model; oozes add an attribute point; scrolls and cantrips carry a `spell` and keep their tier (cantrips are never used up).
 - `stat_bonuses.gd`: everything that can be added to stats, names, texts, reserved.
 - `item_quality.gd`: a tier, its value and line factors.
 - `item_values.gd`: points per stat.
-- `item_instance.gd`: one concrete item (id, tier, pattern, count, written scrolls); bonuses, name, colour, model.
+- `item_instance.gd`: one concrete item (id, tier, pattern, count); bonuses, name, colour, model.
 - Sets: `item_set.gd`, `set_bonus.gd`, `set_appearance.gd`, `item_set_registry.gd`.
 - `item_effect.gd`: base, also for set buffs.
 - `effect_runner.gd`.
@@ -119,19 +120,19 @@ Player (CharacterBody3D, layer 2, mask 1)     player.gd; origin at the feet; gro
 - `artifact_skin.gd`, `skin_version.gd`: procedural artifact patterns and rare versions.
 
 **`inventory/`**
-- `inventory.gd`: applies commands completely or not at all. Stacks (dormant while stacks hold one), writes scrolls into tomes, wears from the ground, `swap`s between two bags, `exchange`s with merchants, sums item and set bonuses, previews wearing.
+- `inventory.gd`: applies commands completely or not at all. Stacks (dormant while stacks hold one), wears from the ground, `swap`s between two bags, `exchange`s with merchants, sums item and set bonuses, previews wearing.
 - `inventory_grid.gd`: bag cells.
-- `equipment.gd`: slots and their rules (five consumable slots, one pet slot).
+- `equipment.gd`: slots and their rules (nine consumable slots, one pet slot).
 - `inventory_command.gd`: serialisable requests; USE is carried out by the hotbar.
-- `hotbar.gd`: uses the consumable slots, and Shift-clicked consumables in the bag, one second apart.
+- `hotbar.gd`: uses the consumable slots, and Shift-clicked consumables in the bag, one second apart; on a scroll or cantrip it says to hold Shift.
 
 **`combat/`**
 - `combat_controller.gd`: attacks, repeating while held, gloop of magic weapons, hand choice, zoom, primed attack.
 - `block_controller.gd`: block, break, cooldown.
-- `hit.gd`: amount, type, source, attacker, team, an optional status.
+- `hit.gd`: amount, type, source, attacker, team, an optional status; over time; chains to nearby enemies.
 - `attack_data.gd`, `projectile_data.gd`: definitions.
-- `projectile.gd`: swept flight (sphere plus a ray along its middle), hitscan, impact, the line of hooks that stays while it pulls.
-- `tracer.gd`: hitscan streak.
+- `projectile.gd`: swept flight (sphere plus a ray along its middle), hitscan, impact (also on walls), piercing, a trail, the line of hooks that stays while it pulls.
+- `tracer.gd`: a short streak (pet hits).
 - `explosion.gd`: visual.
 - `damage_type.gd`: types, names, colours.
 - `hit_query.gd`: what is in a sphere and in sight.
@@ -151,14 +152,14 @@ Player (CharacterBody3D, layer 2, mask 1)     player.gd; origin at the feet; gro
 
 **`trading/`**: `trading.gd` (asking, agreeing, queued commands), `trade_session.gd` (one trade shared by both sides), `trade_command.gd`.
 
-**`status/`**: `status_data.gd` (time, picture, bonuses, damage and healing over time, taunt, slow fall, invisible, sure critical hit, effect), `statuses.gd` (next to `Stats`, runs them), `zone_data.gd`, `ground_zone.gd` (a puddle that gives a status to enemies in it).
+**`status/`**: `status_data.gd` (time, picture, bonuses, damage and healing over time, taunt, slow fall, invisible, sure critical hit, stun, effect), `statuses.gd` (next to `Stats`, runs them), `zone_data.gd`, `ground_zone.gd` (a puddle that gives a status to enemies in it).
 
 **`builds/`**: `build.gd` (makes its parent a build: owner, tier, lifetime, team), `mending_post.gd` (heals allies around and gives a status; the banner only gives the status).
 
 **`enemies/`**: `strawman.gd` (walks to whoever taunted it, else the nearest visible player who is not down; hits and may throw; goes back; can be thrown and slowed; comes back after being knocked out). The big ooze is one with other exports.
 
 **`saving/`**
-- `character_save.gd`: one character as data (class, level, oozes, records, items with cells and slots), written from a player and read back with every value checked. Old stacks come back as single items. Its standing is its level, or its renown.
+- `character_save.gd`: one character as data (class, level, oozes, records, items with cells and slots), written from a player and read back with every value checked. Old stacks come back as single items; old tome pages and items in a wrong slot go to the bag. Its standing is its level, or its renown.
 - `save_slots.gd`: `user://characters.json` with three slots and a graveyard of the last ten, written whole or not at all.
 
 **`audio/`**
@@ -186,6 +187,7 @@ Player (CharacterBody3D, layer 2, mask 1)     player.gd; origin at the feet; gro
   - `set_trail.gd`.
   - `throw_arc.gd`: arc and ring of an aimed primed throw, for the thrower.
   - `swing_trail.gd`: streak and motes of a swing.
+  - `channel_motes.gd`: motes over a held cone attack.
   - `action_trail.gd`: air sheet of a dash, ring and streak of a double jump, dust ring of a charged jump.
   - `pet_visual.gd`: model sized by tier, going for its target.
   - `floating_hand.gd`: a spring body without collision.
@@ -200,6 +202,7 @@ Player (CharacterBody3D, layer 2, mask 1)     player.gd; origin at the feet; gro
 - `ps1_style.gd`.
 - `streak.gd`: a fading ribbon through pairs of points with motes, at the world origin, or through middles that face the camera.
 - `impact.gd`: motes in the damage colour and a knock where a hit lands.
+- `muzzle_flash.gd`: a gun's flash in front of its muzzle.
 - `visual_layers.gd`: render layers.
 - `damage_number.gd`.
 - `shadow_decal.gd`: a round shadow painted onto the level, or white for puddles.
@@ -212,13 +215,13 @@ Player (CharacterBody3D, layer 2, mask 1)     player.gd; origin at the feet; gro
 - **Drawing:** `pixel_font.gd`, `stat_icon.gd`, `command_arrows.gd` (commands and key caps), `tier_mark.gd`, `item_frame.gd` (frames and names), `item_tile.gd` (items in cells and slots), `item_icons.gd` (renders items).
 - **Items:**
   - `item_card.gd`: what a card says, and whether a bag item is an upgrade.
-  - `item_card_view.gd`: draws it, description last.
-  - `item_cards.gd`: the hovered item's card left of the inventory, and with Shift those of what it replaces.
+  - `item_card_view.gd`: draws it, a weapon's damage large with what each attribute adds, description last.
+  - `item_cards.gd`: the hovered item's card left of the inventory, and with Shift those of what it replaces, left of it.
   - `inventory_screen.gd`: open, close, slide, the merchant panel beside it.
-  - `inventory_panel.gd`: at the right edge, the equipment column (slots around the character view) and the menu with attributes, hotbar and bag. Drag and drop, clicks, upgrade arrows.
+  - `inventory_panel.gd`: one panel at the right edge: equipment around the character view, attributes, hotbar and bag. Drag and drop, clicks, Q to drop, upgrade arrows.
   - `character_view.gd`: a `SubViewport` whose camera films only the own character, from the front, while the inventory is open.
   - `merchant_panel.gd`: swaps and the trade-up box.
-  - `attribute_grid.gd`: the six attributes (totals, colours, oozes eaten).
+  - `attribute_grid.gd`: the six attributes as small numbers (totals, colours, oozes eaten; names in the tooltip).
   - `records_page.gd`, `stats_page.gd` (four subtabs), `character_sheet.gd` (rows and tooltips), `stat_tooltip.gd`, `trade_panel.gd`.
 - **In the world:**
   - `world_panel.gd`: a sharp picture in the world, or drawn on the screen at its place.
@@ -236,7 +239,7 @@ Player (CharacterBody3D, layer 2, mask 1)     player.gd; origin at the feet; gro
   - `buff_list.gd`.
   - `slot_bar.gd`: consumables and specials at the bottom; places the blobs.
   - `cast_display.gd`: the casting panel.
-  - `crosshair.gd`, `block_indicator.gd`, `notice_label.gd`.
+  - `crosshair.gd`, `block_indicator.gd`, `notice_label.gd` (draws `{action}` as a key cap).
   - `downed_display.gd`: time left while down, revive bar.
 - **Characters:**
   - `class_select.gd` (a new character's class, F5), `class_cards.gd`.
@@ -280,11 +283,12 @@ Player (CharacterBody3D, layer 2, mask 1)     player.gd; origin at the feet; gro
     - Interface: menu_move, menu_click, bag.
     - Ambience: wind (a loop at 4000 Hz).
   - `item_values.tres` (points per stat), `movement_config_default.tres`, `attribute_config.tres`, `actions/*.tres`. Values equal to script defaults are not written.
-  - `statuses/*.tres` (buffs, debuffs, poison puddle), `spells/*.tres` (special moves), `offers/*.tres` (Gobšas, as `MerchantOffer`).
+  - `statuses/*.tres` (buffs, debuffs including bleeding, burning and stunned, poison puddle), `spells/*.tres` (special moves), `offers/*.tres` (Gobšas, as `MerchantOffer`).
   - `materials/*.tres`:
     - Estate: `stone_wall`, `stone_floor`, `stone_dark`, `slate`, `carpet`, `grass`, `water`, `portal` (glowing).
     - Gobšas: `scales`, `belly`, `eye`, `pupil`, `tongue`, `sack`.
     - Bodies: `slime`, `slime_faceted`.
+    - Charms: `charm_mote`, `charm_salve`, `charm_feather`.
     - `skin` is the artifact skin placeholder and `gold` the golden body; `blob.tres` is unused.
 - **Shaders:**
   - `ps1.gdshaderinc`: vertex snap, affine, procedural texels.
@@ -309,7 +313,7 @@ Player (CharacterBody3D, layer 2, mask 1)     player.gd; origin at the feet; gro
   - `class_tests` (classes, block, turret, knockback, physics objects, regen).
   - `status_tests` (statuses, poison, invisibility, sure criticals, puddles, strawman).
   - `hotbar_tests` (no stacks, jellies, bottom bars, casting panel).
-  - `special_tests` (every special, tome, builds, Marksman, slide jumps of every class), `third_special_tests` (chalice, deck, taunt, banner, chain, grapnel, slow fall).
+  - `special_tests` (every special, the wizard's start and scrolls, builds, Marksman, slide jumps of every class), `third_special_tests` (chalice, deck, taunt, banner, chain, grapnel, slow fall).
   - `sound_tests`: what the chip renders, every sound, who plays them.
 - **By round:**
   - `round11` (floors, pistol, two-handed holds, stat tooltips), `round12` (oozes, boss, records, down, revive, perish, Statistics, the inventory view, settings, menus).
@@ -319,3 +323,4 @@ Player (CharacterBody3D, layer 2, mask 1)     player.gd; origin at the feet; gro
   - `round18` (listener, slide loop, landings, loops and filters, swing trails, damage sums, level, halved weapons, hotbar on pick up, oozes by size, pets, pots, creative menu).
   - `round19` (streak at the blade, pets on ledges and in the air, pet cards, gold attributes, action particles, pot pieces, using from the bag, one air dash, Gobšas, the estate: played last, with the test map out of the tree).
   - `round20` (zoom keys, full looks, renown on cards, charge hum, slam on strike, impacts, steps, wall jump prices, rising air jumps, facing streaks, giving up, game over, graveyard).
+  - `round22_fixes` (pet ground, overshoot and heading; upright lean; physical resistance; number colours), `round22_weapons` (primitives, factors, claws, status chance, chains, flurry, reach, thrown alt and cooldown, damage over time, stun, air float, hand motions, card lines), `round22_spells` (scrolls in the hotbar, Arcane Focus, cantrips, the cast hint, old tomes in saves, keys 1 to 9), `round22_inventory` (one-panel layout, Q drop, damage block, view framing), `round22_projectiles` (muzzle, straight shots, trails, gun flash and impacts, pierce, held cone attacks).

@@ -33,7 +33,7 @@ Read when relevant:
    - `InputActions.BUTTONS` order is a wire format. Append only.
 3. **Spells and combos (fighting-game style, no ability keys).**
    - Every gameplay press goes through `InputBuffer`. Movement marks presses as consumed but never deletes them.
-   - Spells are input sequences entered while Shift is held and performed on release. They come from the equipped special (`SpecialData.moves`) or the scrolls written into a tome, at most 5. Don't add dedicated ability actions. Keys 1 to 5 use consumables, which are not spells.
+   - Spells are input sequences entered while Shift is held and performed on release. They come from the worn special (`SpecialData.moves`, at most 3) and from scrolls and cantrips in the hotbar (`ConsumableData.spell`), at most 12 in all, each listed once. Don't add dedicated ability actions. Keys 1 to 9 use consumables; on a scroll or cantrip the key only shows how to cast it.
    - Casting presses must never leak into movement or attacks.
 4. **Tuning values live in resources** (`MovementConfig`, `AttributeConfig`, `AttackData`, `ItemData`, `ClassAction`...) or exports, not in code.
 5. **Nothing may weaken knockback.** No attribute, item, armor or dodge. Being thrown around is the point of the game.
@@ -42,6 +42,7 @@ Read when relevant:
 ## Conventions
 - Static typing everywhere. `untyped_declaration` is a compile error in this project.
 - Work the ponytail way (`.claude/skills/ponytail/SKILL.md`): the smallest complete change, reuse before writing, no abstraction nobody asked for, one small test for logic that is not trivial, and end replies with what was skipped or not checked.
+- Work alone, one step at a time: no parallel agents or subagent workers in this project (the user's rule since 2026-11-30).
 - Small, single-purpose scripts; `@export` for tunables; `##` doc comments on classes and public methods.
 - Scenes and resources are text (`.tscn`, `.tres`). Keep the `.uid` files next to scripts and shaders.
 - Opaque meshes use `shaders/toon.gdshader` through a material in `resources/materials/` (exceptions: artifact skins and metal bodies). New spatial shaders include `shaders/ps1.gdshaderinc` and snap their vertices. No texture files; patterns are procedural.

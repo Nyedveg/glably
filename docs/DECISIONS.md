@@ -1,5 +1,31 @@
 # Decisions
 
+## 2026-11-30, weapon primitives, scrolls in a hotbar of nine, air attacks, one-panel inventory (round 22, first part)
+User's choices:
+- weapons are built from primitives, so a boss katana can use the Shortsword's and a log the Greathammer's; the user's full list of 30 weapons, of which the 22 new ones are still to come;
+- tomes are removed; scrolls are consumables in a shared hotbar of nine, cast with their Shift sequence, and their key only says to hold Shift; any class may cast one; it is used up unless Arcane Focus (wizard) is worn; cantrips are reusable spells for every class;
+- air attacks float while hits land; any knockback ends it;
+- physical resistance comes from Hardness, beside magic resistance from Elasticity;
+- physical damage numbers are white, magic ones pale blue;
+- shots fly straight with a trail; guns get a muzzle flash and impacts instead;
+- the inventory goes into one 236 px panel with a smaller character view; Q drops the hovered item; weapon cards show a large damage number with what each attribute adds;
+- the project moved to `D:\Glably\glably` and is a git repository on GitHub. After this part, the user ruled out parallel agents in this project.
+
+Details:
+- **The primitive fills only what the weapon leaves empty** (`WeaponData.primitive`'s setter), so the order of a file's lines does not matter, saves keep their ids and no reader of `weapon.primary` changed. The Maul keeps its id and is shown as "Greathammer".
+- **Chains start in `Stats.take_hit`,** so melee, shots, hitscan and held attacks all get them without more code. Chained hits give no status and do not jump again. A sure chance rolls nothing, so the critical-hit sequences of existing tests stay as they were.
+- **Stun uses presses up instead of deleting them** (`InputBuffer.consume_all`), since movement must never delete presses. It never touches knockback.
+- **The float only slows falling,** and a push uses up the first-attack float, so a combo cannot be restarted in the air without a hit. Its script defaults are off; the numbers are in `movement_config_default.tres`.
+- **Damage over time is never dodged and skips flat reduction** (`Hit.over_time`): otherwise every tick of a bleed would roll a dodge.
+- **The muzzle is the hand:** `CombatController.HOLD` is shared with `HandMotion`, so the drawn gun and the shot cannot drift apart. The zoom is taken when an attack starts, so the throw arc agrees with the throw. Shots wind up from rest, because a gun raised in the windup was up to 0.2 m from its muzzle. The staff's muzzle is therefore its grip, behind the gem.
+- **A held cone attack keeps `elapsed` at the end of its active time** and clears its hit list every interval, so it reuses `_hit_around` and every trait.
+- **Scrolls keep their tier,** not a size: their tier scales their spell. They lost their stat lines, or nine scrolls in the hotbar would give nine times the bonus. The healing cantrip is Salve, since a Mend spell exists (Manual of Mending).
+- **Old saves lose nothing:** a tome's written pages come back as scrolls in the bag, and a scroll worn as the special goes to the bag, by the rule for old stacks.
+- **The pet's "behind" follows where the wearer goes,** not the camera, which swung its place 1.7 m when the camera turned. Its spring is nearly critical (damping 15), and a ray keeps it on the ground: it was 27 cm under the floor after a 6 m landing.
+- **The body leans around world up,** not the floor normal: the capsule on box edges gave normals of up to 50°, which caused the random slant.
+- **The pet sits beside the character view,** not under it, so the panel fits 360 px. With Shift the worn card stands left of the hovered one, which keeps its place. The equipment stays visible while trading, as the panel has no room to free. Attribute names moved into the tooltip.
+- **How it was built:** five agents worked at once in git worktrees. They hit the usage limit together and stopped for hours, and two merges broke a test file, which hung the headless run. Since then the work is done by one agent, and tests run under a time limit.
+
 ## 2026-11-29, the character view back in the inventory, cards by best practice, compressed docs (round 21)
 User's choices:
 - the inventory goes back to a view of the character inside the panel, which the user named the big pain point;

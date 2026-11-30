@@ -6,21 +6,21 @@ Attributes are the maximum at level 20 without gear; every class has 160 points 
 
 | Class | Shape | Starts with | Action | Hard | Visc | Dex | Might | Luck | Elast |
 |---|---|---|---|---|---|---|---|---|---|
-| Wizard | octahedron | Fire Staff, empty Wizard's Tome; Scroll of Fireball in the bag | double jump, 12 gloop | 16 | 50 | 38 | 10 | 18 | 28 |
+| Wizard | octahedron | Fire Staff, Arcane Focus; Scroll of Fireball in hotbar slot 1 | double jump, 12 gloop | 16 | 50 | 38 | 10 | 18 | 28 |
 | Rogue | sphere | Dagger | dash (one in the air), 20 gloop | 16 | 18 | 46 | 12 | 38 | 30 |
 | Knight | cube | Short Sword (right), Round Shield (left) | shield bash, all gloop | 48 | 26 | 14 | 40 | 12 | 20 |
 | Brute | torus, upright | Maul | charged jump, up to 25 gloop | 28 | 14 | 14 | 50 | 30 | 24 |
 | Marksman | cone | Twig Bow, Quiver | long stride, always on: 12% faster, slides 60% longer (more with Elasticity), keeps all speed in slide jumps | 16 | 14 | 50 | 12 | 24 | 44 |
 
 Per point:
-- **Hardness:** +3 health and +0.04 health/s (base 60 and 0.4), +2% damage taken by each point of armor.
+- **Hardness:** +3 health and +0.04 health/s (base 60 and 0.4), +2% damage taken by each point of armor, +0.5% physical resistance before the curve.
 - **Viscosity:** +2 gloop and +0.12 gloop/s (base 50 and 2).
 - **Dexterity:** +0.6% move speed, +1% attack speed, +0.5% dodge before the curve.
 - **Might:** size and melee reach with diminishing returns (from 90%: 1.35 times at 50 Might, 2 at 200, never 3), and 0.05 flat reduction (a hit keeps at least 20%).
 - **Luck:** +0.4% critical chance, +0.5% more and better drops.
 - **Elasticity:** +0.8% jump and wall jump height, +1.2% class action, +0.5% magic resistance before the curve.
 
-No hard caps. Dodge, magic resistance and damage reduction follow `raw / (raw + 1)` (`Stats.soft`): 200 Dexterity give 50% dodge, 200 Elasticity 50% magic resistance (50 give 20%, 400 give 67%). Gear adds to the raw share. Critical chance stops at 100%. **200 is the magic number** for attributes: hard to reach, but possible.
+No hard caps. Dodge, magic and physical resistance and damage reduction follow `raw / (raw + 1)` (`Stats.soft`): 200 Dexterity give 50% dodge, 200 Elasticity 50% magic resistance, 200 Hardness 50% physical resistance (50 give 20%, 400 give 67%). At class maximum the Knight has 19% physical resistance, the Brute 12%, the others 7%. Gear adds to the raw share. Critical chance stops at 100%. **200 is the magic number** for attributes: hard to reach, but possible.
 
 Armor comes from gear only. It takes damage before health, and grows by 15% of its maximum per second after 5 s without taking or dealing a hit.
 
@@ -48,7 +48,7 @@ Points per stat (`resources/item_values.tres`):
 - An attribute point: 5.
 - Unarmed damage: 3.
 - Critical chance: 6 per %.
-- Move speed, dodge and magic resistance: 2.5 per %.
+- Move speed, dodge, magic and physical resistance: 2.5 per %.
 - Attack speed, jump height, class action and size: 2 per %.
 - Critical damage and armor strength: 1 per %.
 - Physical and magic damage: 1.5 per %.
@@ -79,6 +79,7 @@ History:
 - In round 18, the base damage of every weapon attack was halved. Attribute scaling, spells, pets, punches and the shield bash were not.
 - Projectiles fly 1.5 times as fast as before round 14, with gravity times 2.25, so arcs are the same. Hooks keep their reach (Grapnel 16 m, Chain 7 m).
 - Guns (`WeaponData.Ammo.BULLET`) shoot hitscan.
+- In round 22, weapon shots lost their gravity: they fly straight to the crosshair with a trail (arrows, bolts, the fireball). Guns show a muzzle flash and an impact instead of a streak.
 
 ## Items
 Lines as written (primary; secondary; tertiary). Weapons have their damage as the primary.
@@ -108,8 +109,8 @@ Lines as written (primary; secondary; tertiary). Weapons have their damage as th
 | Round Shield | one-handed 2x2 | right click blocks the front half; break cooldown 4 s; bash 1 damage per gloop. Lines: +12% magic resistance; +6 Hardness; +30 armor |
 | Crossbow | two-handed 2x2, slow | bolt 15.7; zoom. Dexterity 0.71. Lines: +9 Dexterity; +7.5% critical chance |
 | Fire Staff | two-handed 1x3, slow | fireball 10.4, 1.8 m, knockback 10, 9 gloop; zoom. Viscosity 0.52. Without gloop a hit for 3. Lines: +9 Viscosity; +1.8 gloop/s |
-| Maul | two-handed 1x3, slow | 13.3 damage; ground slam 15.6, 2.8 m, knockback 13, 24 gloop, heard when it strikes. Might 0.67, Luck 0.17. Lines: +9 Might; +45 health |
-| Twig Bow | two-handed 1x3, normal | arrow 6.5, flies 63 m/s and drops; zoom. Dexterity 0.34. Arrows. Lines: +9 Dexterity; +18% move speed |
+| Greathammer (id `maul`) | two-handed 1x3, slow | 13.3 damage; ground slam 15.6, 2.8 m, knockback 13, 24 gloop, heard when it strikes. Might 0.67, Luck 0.17. Lines: +9 Might; +45 health |
+| Twig Bow | two-handed 1x3, normal | arrow 6.5, flies 63 m/s, straight; zoom. Dexterity 0.34. Arrows. Lines: +9 Dexterity; +18% move speed |
 | Flintlock | one-handed 1x2 pistol, slow; two can be held | bullet 14.9, hitscan up to 60 m; zoom. Dexterity 0.5, Luck 0.2. Bullets. Lines: +6 Luck; +5% critical chance |
 | Blunderbuss | two-handed 1x3 shotgun, sluggish | 7 pellets of 5.1 in a 12° cone, each hitscan up to 22 m, 2 s a shot; zoom. Dexterity 0.12, Luck 0.06 per pellet. Bullets. Lines: +9 Luck; +45% critical damage |
 | Red Jelly, Green Jelly, Fizzy Jelly | consumable 1x1, one per cell (no stacks) | Small: 40 health / 40 gloop / +20% move speed for 10 s. Sizes instead of tiers: Small (F, E), regular (D, C), Large (B, A), XL (S, SS), XXL (▲), Refined (■), Pure (Void), each from the lower tier of its pair: 40, 55, 76, 104, 144, 198, 273. Fizzy lasts that many times longer. Drop only as F, D, B, S, ▲, ■ or Void |
@@ -121,7 +122,7 @@ Lines as written (primary; secondary; tertiary). Weapons have their damage as th
 ## Pets
 3x3 in the bag, one pet slot, three lines of 30 points.
 
-**Following.** A pet follows its wearer on a spring, so it swings past a little when the wearer stops. On the ground it stands on the first ground beside or behind the wearer that it could step to, never over a drop or behind a wall. In the air it floats beside the wearer.
+**Following.** A pet follows its wearer on a spring that is nearly still, so it swings past by about 2 cm when the wearer stops. On the ground it stands on the first ground beside or behind where the wearer goes (not where the camera looks) that it could step to, never over a drop or behind a wall, and it never sinks into the ground. In the air it floats beside the wearer.
 
 **Attacking.**
 - It attacks the nearest enemy in reach that the wearer sees. Pots, sentries and other helpers are not attacked.
@@ -154,10 +155,7 @@ He also trades up: three items of one tier from the bag (no consumables, nothing
 
 | Special | Class | Command, gloop | Effect | Lines from C; from S |
 |---|---|---|---|---|
-| Wizard's Tome | wizard | those of its pages | 3 pages. A scroll dropped on it is written in for good, keeps its tier, and is cast from there. No spell twice | +9 Viscosity; +1.8 gloop/s |
-| Scroll of Fireball | wizard | left, right, left, 25 | fireball 35, 3 m, knockback 18. Viscosity 0.9 | +9 Viscosity; +45 gloop |
-| Scroll of Frost | wizard | down, left, right, 16 | frostbolt 22, frost, slows by 25% for 4 s | +9 Viscosity; +45 gloop |
-| Scroll of Sparks | wizard | up, up, right, 20 | fast spark 28, lightning | +9 Viscosity; +45 gloop |
+| Arcane Focus | wizard | none | scrolls cast from the hotbar are not used up | +9 Viscosity; +1.8 gloop/s |
 | Pact | wizard | none | with both hands empty: spectral sword 18, spear 16, hammer 26 in turn, arcane, 6 gloop each, Viscosity 0.7. Without gloop a normal punch | +9 Viscosity; +9 Might |
 | Chalice | wizard | down, up, up, 25 | Mended: 6 health per second for 5 s, for you and allies within 8 m | +9 Viscosity; +9 Hardness |
 | Cloak | rogue | down, down, 20 | Cloaked 4 s: invisible, enemies lose you; the next attack ends it and is a critical hit. Being hit does not end it | +9 Luck; +9 Dexterity |
@@ -177,6 +175,50 @@ He also trades up: three items of one tier from the bag (no consumables, nothing
 | Manual of Mending | marksman | down, up, down, 30 | builds a post: heals allies within 6 m for 3 every second; 60 health, 45 s | +9 Elasticity; +9 Viscosity |
 
 **Builds:** two per player, of all kinds together (sentry, mending post, banner); a third replaces the oldest. They belong to their owner's team and vanish with the owner.
+
+## Hotbar, scrolls and cantrips
+Nine slots, keys 1 to 9 (a gamepad's d-pad has 1 to 4), for jellies, oozes, scrolls and cantrips. Items there give no stat bonuses.
+
+Scrolls and cantrips are consumables (1x1, any class) cast with their command while Shift is held; their key only says so. They keep their tier, which scales damage and healing (Feather's time grows with the percentage factor), and have no lines. A scroll is used up when cast, unless Arcane Focus is worn; a cantrip never is. The same spell twice in the hotbar is listed once.
+
+| Item | Kind | Command, gloop | Effect |
+|---|---|---|---|
+| Scroll of Fireball | scroll | left, right, left, 25 | fireball 35, 3 m, knockback 18. Viscosity 0.9 |
+| Scroll of Frost | scroll | down, left, right, 16 | frostbolt 22, frost, slows by 25% for 4 s |
+| Scroll of Sparks | scroll | up, up, right, 20 | fast spark 28, lightning |
+| Mote | cantrip | left, left, right, 6 | the next attack is an arcane bolt: 10, 70 m/s, Viscosity 0.3 |
+| Salve | cantrip | down, down, up, 8 | Salved: 3 health per second for 4 s |
+| Feather | cantrip | up, up, down, 6 | Feathered: falls with 35% of gravity for 1.5 s |
+
+## Weapon primitives
+A weapon is made from a primitive (`resources/weapons/`): its attacks, how they move and what they hit. The weapon sets its own model, grip, pace, scaling and lines, and may scale its damage (`damage_factor`) and reach (`reach_factor`) or replace an attack. A log, for example, would be the Greathammer with reach x1.4, sluggish, and its own damage.
+
+| Primitive | Attacks | Weapons |
+|---|---|---|
+| Shortsword | swing; spin slash | Short Sword |
+| Dagger | stab; lunge | Dagger |
+| Greathammer | swing; ground slam | Greathammer (Maul) |
+| Staff | fireball; a bonk without gloop | Fire Staff |
+| Bow | arrow | Twig Bow |
+| Crossbow | bolt | Crossbow; Kicking Crossbow with its own bolt |
+| Flintlock | bullet | Flintlock |
+| Blunderbuss | 7 pellets | Blunderbuss |
+
+Planned, not built yet: Greatsword, Battle-axe, Morning Star, Spear, Club (heavy: two-handed, slow, Might); Rapier, Handaxe, Mace (medium: one-handed, Might and Dexterity); Claws (counts as unarmed), Throwing Knives (light: fast, Dexterity); Tome (a held cone that drains gloop per second), Staff (slow, a burst) and Wand (fast, piercing) in Fire (burns), Frost (slows), Storm (chains) and Arcane (more damage); Musket (two-handed, hitscan, sluggish).
+
+**Traits** an attack may have: a chance to give its status, lightning that jumps to nearby enemies for a share of the damage, several strikes in one attack, a cooldown, a held cone, shots that pierce.
+
+| Status | Effect |
+|---|---|
+| Bleeding | 3 physical per second for 4 s |
+| Burning | 4 fire per second for 3 s |
+| Stunned | 1 s: no moving, jumping or attacking; still thrown as usual |
+
+Damage over time is never dodged and skips flat reduction; resistances apply.
+
+**Air attacks.** The first melee attack of each jump holds the attacker up for 0.35 s, and every hit that lands holds them 0.6 s more. Meanwhile gravity is 10% and they fall at most 1 m/s; rising is not slowed. Any push ends it at full strength, and until landing only a hit brings it back.
+
+**Damage numbers:** physical white, every magic type pale blue, poison and environment in their own colours.
 
 ## Sets
 The lowest worn piece gives the tier of the bonus.
@@ -200,7 +242,7 @@ Nothing lies in the test map; the creative menu (F9) gives any item at any tier.
 
 | Source | Drops | Rate |
 |---|---|---|
-| Dummies (`dummy_loot.tres`) | all 52 regular items and specials, and rarely the two pets | half an item per kill without luck |
+| Dummies (`dummy_loot.tres`) | all regular items, specials, scrolls and cantrips, and rarely the two pets | half an item per kill without luck |
 | Pots (`pot_loot.tres`) | mostly jellies, sometimes an accessory | 0.8 items a break |
 | Strawman, turret | their trophy, and jellies; nothing else drops trophies | 0.7 items per kill |
 | Big ooze (`ooze_drops.tres`) | 1 or 2 oozes; those of one attribute become one larger ooze | |
