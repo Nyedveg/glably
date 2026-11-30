@@ -263,8 +263,8 @@ func _test_bar() -> void:
 	await t.step(25)
 	var panel_width: float = InventoryPanel.PANEL_SIZE.x
 	t.check("an open menu leaves the blobs beside it", bar.group_rect().end.x < bar.size.x - panel_width and bar.group_rect().position.x > 0.0, bar.group_rect())
-	var last: Rect2 = bar.item_rect(Hotbar.SLOTS.size() - 1)
-	t.check("and the slots too, or sinks them where they do not fit", bar.item_rect(0).position.y >= bar.size.y or last.end.x <= bar.size.x - panel_width, [bar.item_rect(0), last])
+	var last_slot: Rect2 = bar.item_rect(Hotbar.SLOTS.size() - 1)
+	t.check("and the slots too, or sinks them where they do not fit", bar.item_rect(0).position.y >= bar.size.y or last_slot.end.x <= bar.size.x - panel_width, [bar.item_rect(0), last_slot])
 	screen_menu.set_open(false)
 	await t.step(25)
 	t.check("and lets them back", absf(bar.group_rect().position.x + bar.group_rect().end.x - bar.size.x) < 4.0, bar.group_rect())
