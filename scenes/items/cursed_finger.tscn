@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/bone.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/necro_cloak.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/soul_fire.tres" id="e3"]
+
+[sub_resource type="BoxMesh" id="s1"]
+material = ExtResource("e1")
+size = Vector3(0.035, 0.07, 0.035)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("e1")
+size = Vector3(0.03, 0.06, 0.03)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e2")
+size = Vector3(0.026, 0.02, 0.012)
+
+[sub_resource type="TorusMesh" id="s4"]
+material = ExtResource("e3")
+inner_radius = 0.026
+outer_radius = 0.036
+rings = 10
+ring_segments = 4
+
+[node name="CursedFinger" type="Node3D"]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Middle" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9553, 0.2955, 0, -0.2955, 0.9553, 0, 0, 0, 1, 0.012, 0, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7648, 0.6442, 0, -0.6442, 0.7648, 0, 0, 0, 1, 0.04, 0.06, 0)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Nail" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7648, 0.6442, 0, -0.6442, 0.7648, 0, 0, 0, 1, 0.06, 0.085, 0.016)
+cast_shadow = 0
+mesh = SubResource("s3")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+cast_shadow = 0
+mesh = SubResource("s4")

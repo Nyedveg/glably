@@ -1,7 +1,8 @@
 class_name ClassSelect
 extends CanvasLayer
-## The class of a new character, opened from an empty character slot. F5 opens it for testing: the
-## character being played becomes a new one of the chosen class. Escape goes back.
+## The class of a new character and then its special, opened from an empty character slot. F5 opens
+## it for testing: the character being played becomes a new one of the chosen class. Escape goes back
+## from the specials to the classes, and from the classes out.
 
 ## A class was chosen and asked for.
 signal picked(id: StringName)
@@ -23,6 +24,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"debug_class_select") and not visible:
 		open()
 		get_viewport().set_input_as_handled()
+	elif visible and event.is_action_pressed(&"ui_cancel") and _cards.back():
+		get_viewport().set_input_as_handled()
 	elif visible and event.is_action_pressed(&"ui_cancel"):
 		visible = false
 		set_controls(player, camera, true)
@@ -36,12 +39,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Shows the screen and takes the controls away.
 func open() -> void:
+	_cards.show_classes()
 	visible = true
 	set_controls(player, camera, false)
 
 
-func _on_chosen(id: StringName) -> void:
-	if not visible or not player.queue_class(id):
+func _on_chosen(id: StringName, special: StringName) -> void:
+	if not visible or not player.queue_class(id, special):
 		return
 	visible = false
 	set_controls(player, camera, true)

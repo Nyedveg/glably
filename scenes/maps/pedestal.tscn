@@ -19,7 +19,7 @@ prompt = "Switch character"
 
 [node name="Base" type="StaticBody3D" parent="."]
 script = ExtResource("box")
-size = Vector3(1.4, 1, 1.4)
+size = Vector3(1.4, 0.9, 1.4)
 material = ExtResource("stone")
 
 [node name="Cap" type="StaticBody3D" parent="."]

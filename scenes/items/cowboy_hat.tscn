@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/damage.tres" id="e3"]
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = ExtResource("e1")
+top_radius = 0.62
+bottom_radius = 0.62
+height = 0.04
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e1")
+top_radius = 0.25
+bottom_radius = 0.29
+height = 0.3
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e2")
+size = Vector3(0.06, 0.06, 0.4)
+
+[sub_resource type="CylinderMesh" id="s4"]
+material = ExtResource("e3")
+top_radius = 0.295
+bottom_radius = 0.295
+height = 0.06
+radial_segments = 10
+rings = 1
+
+[node name="CowboyHat" type="Node3D"]
+
+[node name="Brim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Crown" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Dent" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+cast_shadow = 0
+mesh = SubResource("s3")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
+cast_shadow = 0
+mesh = SubResource("s4")

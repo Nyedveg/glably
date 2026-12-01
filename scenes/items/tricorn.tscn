@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="e2"]
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = ExtResource("e1")
+top_radius = 0.5
+bottom_radius = 0.5
+height = 0.12
+radial_segments = 3
+rings = 1
+
+[sub_resource type="SphereMesh" id="s2"]
+material = ExtResource("e1")
+radius = 0.27
+height = 0.3
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="s3"]
+material = ExtResource("e2")
+top_radius = 0.505
+bottom_radius = 0.505
+height = 0.03
+radial_segments = 3
+rings = 1
+
+[node name="Tricorn" type="Node3D"]
+
+[node name="Brim" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 0, 0.08, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Crown" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Trim" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 0, 0.15, 0)
+cast_shadow = 0
+mesh = SubResource("s3")

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/fizzy_cork.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Script" path="res://scripts/items/effects/kill_status_effect.gd" id="effect_script"]
+[ext_resource type="Resource" path="res://resources/statuses/fizzy.tres" id="fizzy"]
+
+[sub_resource type="Resource" id="line_secondary_values"]
+script = ExtResource("values")
+dexterity = 2.2
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("b")
+move_speed = 0.044
+attributes = SubResource("line_secondary_values")
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("b")
+jump_height = 0.11
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("effect_script")
+description = "Every kill makes you Fizzy."
+status = ExtResource("fizzy")
+
+[resource]
+script = ExtResource("1")
+id = &"fizzy_cork"
+display_name = "Fizzy Cork"
+description = "Pops with every win."
+kind = 0
+grid_size = Vector2i(1, 1)
+model = ExtResource("2")
+icon_rotation = Vector3(0, 0, 0)
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")
+effect = SubResource("effect")

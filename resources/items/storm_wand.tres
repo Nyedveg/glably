@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/weapon_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/weapons/wand.tres" id="primitive"]
+[ext_resource type="PackedScene" path="res://scenes/items/storm_wand.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="bonus_script"]
+[ext_resource type="Resource" path="res://resources/attacks/wand_storm_shot.tres" id="primary"]
+
+[sub_resource type="Resource" id="scaling"]
+script = ExtResource("values")
+viscosity = 0.17
+
+[sub_resource type="Resource" id="line_secondary_values"]
+script = ExtResource("values")
+viscosity = 6.0
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("bonus_script")
+attributes = SubResource("line_secondary_values")
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("bonus_script")
+move_speed = 0.12
+
+[resource]
+script = ExtResource("1")
+id = &"storm_wand"
+display_name = "Storm Wand"
+description = "Tingles."
+kind = 3
+grid_size = Vector2i(1, 2)
+model = ExtResource("2")
+icon_rotation = Vector3(90, 0, 0)
+primitive = ExtResource("primitive")
+primary = ExtResource("primary")
+style = 1
+pace = 3
+scaling = SubResource("scaling")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")

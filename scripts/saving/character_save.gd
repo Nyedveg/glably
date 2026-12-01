@@ -7,11 +7,12 @@ extends RefCounted
 ## The file is untrusted, like commands: [method from_dict] checks every value and leaves out what
 ## does not fit. Only an unknown class makes the whole character unreadable.
 
-## Raised when the format changes, so that older files can still be read.
+## Written into every file. Older formats are not read back (no backward compatibility until release).
 const VERSION: int = 1
 const ITEM_FOLDER: String = "res://resources/items/"
-## How many scrolls an old tome could hold. Its pages come back as scrolls in the bag.
-const OLD_PAGES: int = 3
+## Kinds of kills a file may hold, and how long a kind's name may be.
+const MAX_KINDS: int = 32
+const MAX_NAME: int = 40
 
 var character_class: CharacterClass
 var level: int = 1
@@ -22,6 +23,9 @@ var damage_dealt: float = 0.0
 var monsters_killed: int = 0
 var bosses_killed: int = 0
 var distance_walked: float = 0.0
+var kills: Dictionary[String, int] = {}
+var drops: Dictionary[int, int] = {}
+var consumables_dropped: int = 0
 var worn: Dictionary[Equipment.Slot, ItemInstance] = {}
 ## Items in the bag and their top left cells.
 var bag: Dictionary[ItemInstance, Vector2i] = {}
@@ -54,6 +58,9 @@ static func dict_of(player: Player) -> Dictionary:
 			"monsters_killed": records.monsters_killed,
 			"bosses_killed": records.bosses_killed,
 			"distance_walked": records.distance_walked,
+			"kills": records.kills.duplicate(),
+			"drops": _drops_dict(records.drops),
+			"consumables_dropped": records.consumables_dropped,
 		},
 		"worn": worn_items,
 		"bag": bag_items,
@@ -80,15 +87,12 @@ static func from_dict(data: Dictionary) -> CharacterSave:
 	save.monsters_killed = maxi(_int(records.get("monsters_killed"), 0), 0)
 	save.bosses_killed = maxi(_int(records.get("bosses_killed"), 0), 0)
 	save.distance_walked = maxf(_number(records.get("distance_walked")), 0.0)
+	save._read_tallies(records)
 	var worn_items: Dictionary = _dict(data.get("worn"))
 	for slot: Equipment.Slot in Equipment.KIND_OF:
 		var item: ItemInstance = _item_from(worn_items.get(_slot_key(slot)))
-		# What no longer belongs in its slot, like a scroll once worn as a special, goes into the bag.
 		if item != null and item.data.kind == Equipment.KIND_OF[slot]:
 			save.worn[slot] = item
-		elif item != null:
-			save.bag[item] = InventoryGrid.NO_CELL
-		save._add_spares(item, worn_items.get(_slot_key(slot)))
 	var bag_items: Array = data.get("bag") as Array if data.get("bag") is Array else []
 	for entry: Variant in bag_items:
 		var item: ItemInstance = _item_from(_dict(entry).get("item"))
@@ -96,26 +100,31 @@ static func from_dict(data: Dictionary) -> CharacterSave:
 		if item != null:
 			# The inventory puts an item without a valid cell anywhere.
 			save.bag[item] = Vector2i(_int(cell[0], -1), _int(cell[1], -1)) if cell.size() == 2 else InventoryGrid.NO_CELL
-		save._add_spares(item, _dict(entry).get("item"))
 	return save
 
 
-## What an older file held more of comes back anywhere in the bag (or on the ground, if it is full): a
-## stack as single consumables, at most as many as a stack held then, and the scrolls written into a
-## tome, which itself is gone, at most as many as it had pages. [param item] is null for an unknown one.
-func _add_spares(item: ItemInstance, value: Variant) -> void:
-	var written: Array = _dict(value).get("written") as Array if _dict(value).get("written") is Array else []
-	var pages: int = 0
-	for entry: Variant in written:
-		var scroll: ItemInstance = _item_from(entry)
-		if pages < OLD_PAGES and scroll != null and scroll.data is ConsumableData and (scroll.data as ConsumableData).spell != null:
-			bag[scroll] = InventoryGrid.NO_CELL
-			pages += 1
-	if item == null or not item.data is ConsumableData:
-		return
-	var count: int = clampi(_int(_dict(value).get("count"), 1), 1, ConsumableData.OLD_STACK)
-	for i: int in count - item.count:
-		bag[ItemInstance.create(item.data, item.quality)] = InventoryGrid.NO_CELL
+## Kills by kind and drops by tier, every key and count checked: at most [constant MAX_KINDS] kinds
+## with short names, known tiers only, counts from 0.
+func _read_tallies(records: Dictionary) -> void:
+	var kill_data: Dictionary = _dict(records.get("kills"))
+	for key: Variant in kill_data:
+		var kind: String = str(key).strip_edges()
+		if key is String and not kind.is_empty() and kind.length() <= MAX_NAME and kills.size() < MAX_KINDS:
+			kills[kind] = maxi(_int(kill_data[key], 0), 0)
+	var drop_data: Dictionary = _dict(records.get("drops"))
+	for key: Variant in drop_data:
+		var text: String = str(key)
+		if text.is_valid_int() and int(text) >= 0 and int(text) < ItemQuality.all().size():
+			drops[int(text)] = maxi(_int(drop_data[key], 0), 0)
+	consumables_dropped = maxi(_int(records.get("consumables_dropped"), 0), 0)
+
+
+## Drops by tier with the ranks as text, as JSON keeps keys.
+static func _drops_dict(drops_by_rank: Dictionary[int, int]) -> Dictionary:
+	var result: Dictionary = {}
+	for rank: int in drops_by_rank:
+		result[str(rank)] = drops_by_rank[rank]
+	return result
 
 
 ## How far the character has come, in a few words: its level, or its renown once it gathers some,
@@ -141,8 +150,7 @@ static func _item_dict(item: ItemInstance) -> Dictionary:
 	}
 
 
-## Returns the item, or null if it is unknown. Scrolls of old tomes are read by [method _add_spares],
-## only at the top, so that a file cannot nest them.
+## Returns the item, or null if it is unknown.
 static func _item_from(value: Variant) -> ItemInstance:
 	var data: Dictionary = _dict(value)
 	var id: String = str(data.get("id", ""))
@@ -155,7 +163,7 @@ static func _item_from(value: Variant) -> ItemInstance:
 	var tiers: Array[ItemQuality] = ItemQuality.all()
 	var item: ItemInstance = ItemInstance.create(item_data, tiers[clampi(_int(data.get("tier"), 0), 0, tiers.size() - 1)])
 	if item_data is ConsumableData:
-		item.count = clampi(_int(data.get("count"), 1), 1, ConsumableData.MAX_STACK)
+		item.count = clampi(_int(data.get("count"), 1), 1, item.stack_limit())
 	if item_data.skin != null:
 		item.pattern = clampi(_int(data.get("pattern"), 0), 0, ArtifactSkin.PATTERNS - 1)
 		item.version = clampi(_int(data.get("version"), 0), 0, maxi(item_data.skin.versions.size() - 1, 0))

@@ -11,3 +11,4 @@ damage_type = 4
 speed = 67.5
 radius = 0.12
 lifetime = 1.0
+stick_time = 8.0

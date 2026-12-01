@@ -1,13 +1,19 @@
 class_name Breakable
 extends StaticBody3D
-## Something that breaks when hit enough, like a pot: it bursts into pieces, its [LootDropper] drops
-## what it holds, and after a while it stands there again. Solid and hittable while whole. Helpers and
-## turrets leave it alone; only those who mean to break it do.
+## Something that breaks when hit enough, like a pot: it bursts into pieces and its [LootDropper] drops
+## what it holds. It stays broken unless it has a [member respawn_time]. Solid and hittable while whole.
+## Helpers and turrets leave it alone; only those who mean to break it do.
 
 const DUST_SHADER: Shader = preload("res://shaders/dust.gdshader")
 
 ## Seconds until it stands there again. 0 for never.
-@export var respawn_time: float = 20.0
+@export var respawn_time: float = 0.0
+## What breaking it counts as, see [Records].
+@export var record_name: String = "Pot"
+## Optional: a shot that flies out when it breaks, at the nearest player it sees, like the stray
+## flaming skull of a tombstone. Made in its own name, so its [Stats] team decides whom it hurts.
+@export var stray: ProjectileData
+@export var stray_damage: float = 12.0
 ## Colour of the pieces it bursts into.
 @export var piece_color: Color = Color(0.76, 0.42, 0.28)
 @export var piece_count: int = 14
@@ -22,6 +28,8 @@ var _back_left: float = 0.0
 func _ready() -> void:
 	_layers = collision_layer
 	_stats.died.connect(_on_died)
+	# Only something broken that comes back has anything to count.
+	set_physics_process(false)
 
 
 func _physics_process(delta: float) -> void:
@@ -32,6 +40,7 @@ func _physics_process(delta: float) -> void:
 		_stats.reset()
 		collision_layer = _layers
 		_model.visible = true
+		set_physics_process(false)
 
 
 ## Returns true while it lies in pieces.
@@ -39,11 +48,31 @@ func is_broken() -> bool:
 	return _stats.is_dead()
 
 
+## Breaks it at once, like a bull charging through.
+func shatter() -> void:
+	if not is_broken():
+		_stats.take_damage(_stats.total_max_health() + _stats.total_max_armor() + 1.0)
+
+
 func _on_died() -> void:
 	collision_layer = 0
 	_model.visible = false
 	_back_left = respawn_time
+	set_physics_process(respawn_time > 0.0)
 	_burst()
+	if stray != null:
+		_release_stray()
+
+
+func _release_stray() -> void:
+	var from: Vector3 = global_position + Vector3.UP * 0.6
+	var target: Node3D = null
+	for body: Node3D in HitQuery.find(get_world_3d(), from, stray.homing_range, from, [get_rid()]):
+		if body is Player and not (body as Player).stats.is_dead():
+			if target == null or body.global_position.distance_to(from) < target.global_position.distance_to(from):
+				target = body
+	var way: Vector3 = (HitQuery.center_of(target) - from).normalized() if target != null else Vector3.UP
+	Projectile.launch(get_parent(), stray, from, from, way, self, Hit.make(stray_damage, stray.damage_type, from, self))
 
 
 ## Only looks: pieces fly off and fall.

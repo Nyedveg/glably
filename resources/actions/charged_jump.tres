@@ -4,7 +4,9 @@
 
 [resource]
 script = ExtResource("1")
-display_name = "Charged jump"
-description = "Crouch to charge, then jump."
+display_name = "High jump"
+description = "Crouch to charge, then jump high."
 command = Array[StringName]([&"crouch", &"jump"])
 gloop_cost = 25.0
+upgrade_names = Array[String](["Jump shockwave", "Landing shockwave"])
+upgrade_descriptions = Array[String](["A charged take-off hurts enemies within 3 m (10, plus 0.4 per Might) and throws them.", "A hard landing, from about a 3 m drop, hurts enemies within 3.5 m (1 per m/s, plus 0.3 per Might) and throws them."])

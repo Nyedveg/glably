@@ -35,14 +35,14 @@ func run() -> void:
 	slots.active = -1
 	slots.visible = false
 	ClassSelect.set_controls(player, null, true)
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.step(2)
 
 
 # --- Pace ---
 
 func _test_pace() -> void:
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	items.clear()
 	var speed: float = player.stats.total_attack_speed()
@@ -97,7 +97,8 @@ func _test_pace_in_pairs() -> void:
 	t.input.attack = false
 	await t.step(40)
 	player.combat.attack_started.disconnect(listen)
-	var speed: float = player.stats.total_attack_speed()
+	# Two weapons run faster, each hand starting while the other recovers (round 25).
+	var speed: float = player.stats.total_attack_speed() * player.combat.dual_wield_speed
 	var dagger: float = 60.0 / (WeaponData.PACE_RATES[WeaponData.Pace.FAST] * speed)
 	var sword: float = 60.0 / (WeaponData.PACE_RATES[WeaponData.Pace.NORMAL] * speed)
 	var each_own: bool = starts.size() >= 4
@@ -117,13 +118,13 @@ func _test_pace_card() -> void:
 # --- A new class is a new character ---
 
 func _test_new_class_forgets() -> void:
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.step(2)
 	player.attributes.eat_ooze(AttributeValues.Kind.LUCK)
 	player.records.dealt(30.0)
 	player.refresh_stats()
 	t.check("an ooze was eaten", player.attributes.oozes.luck == 1.0, player.attributes.oozes.luck)
-	player.queue_class(&"knight")
+	player.queue_class(&"tank")
 	await t.step(2)
 	t.check("another class starts without the oozes", player.attributes.oozes.sum() == 0.0 and player.attributes.total.luck == player.attributes.own.luck + player.attributes.gear.luck, player.attributes.oozes.sum())
 	t.check("and without records", player.records.damage_dealt == 0.0, player.records.damage_dealt)
@@ -132,7 +133,7 @@ func _test_new_class_forgets() -> void:
 # --- Saved characters ---
 
 func _test_round_trip() -> void:
-	player.queue_class(&"wizard")
+	player.queue_class(&"caster", &"arcane_focus")
 	await t.place(SPOT)
 	player.progression.queue_level(9)
 	await t.step(2)
@@ -146,7 +147,6 @@ func _test_round_trip() -> void:
 	player.records.distance_walked = 812.0
 	var inventory: Inventory = player.inventory
 	var jelly: ItemInstance = items.give("red_jelly", 2)
-	jelly.count = 4
 	inventory.apply(InventoryCommand.to_slot(jelly, Equipment.Slot.CONSUMABLE_2))
 	var stone: ItemInstance = items.give("downhill_stone", 9)
 	stone.pattern = 417
@@ -158,17 +158,17 @@ func _test_round_trip() -> void:
 	var xp: float = player.progression.xp
 	var dexterity: float = player.attributes.total.dexterity
 	var save: CharacterSave = CharacterSave.from_dict(JSON.parse_string(JSON.stringify(CharacterSave.dict_of(player))) as Dictionary)
-	t.check("a character reads back from its text", save != null and save.character_class.id == &"wizard" and save.level == 9, "")
-	player.queue_class(&"knight")
+	t.check("a character reads back from its text", save != null and save.character_class.id == &"caster" and save.level == 9, "")
+	player.queue_class(&"tank")
 	await t.step(2)
 	var respawns: Array[int] = [0]
 	var listen: Callable = func() -> void: respawns[0] += 1
 	player.respawned.connect(listen)
 	player.queue_character(save)
-	t.check("a saved character waits for the tick", player.character_class.id == &"knight", player.character_class.id)
+	t.check("a saved character waits for the tick", player.character_class.id == &"tank", player.character_class.id)
 	await t.step(2)
 	player.respawned.disconnect(listen)
-	t.check("it comes back with class, level and experience, at the spawn", player.character_class.id == &"wizard" and player.progression.level == 9 and is_equal_approx(player.progression.xp, xp) and respawns[0] == 1, [player.character_class.id, player.progression.level, player.progression.xp])
+	t.check("it comes back with class, level and experience, at the spawn", player.character_class.id == &"caster" and player.progression.level == 9 and is_equal_approx(player.progression.xp, xp) and respawns[0] == 1, [player.character_class.id, player.progression.level, player.progression.xp])
 	t.check("with its oozes", player.attributes.oozes.viscosity == 2.0 and player.attributes.oozes.luck == 1.0 and is_equal_approx(player.attributes.total.dexterity, dexterity), player.attributes.oozes.sum())
 	var records: Records = player.records
 	t.check("and its records", records.damage_dealt == 123.5 and records.monsters_killed == 4 and records.bosses_killed == 1 and records.distance_walked == 812.0, records.damage_dealt)
@@ -179,16 +179,15 @@ func _test_round_trip() -> void:
 	var stone_back: ItemInstance = worn.get_item(Equipment.Slot.ACCESSORY_2)
 	t.check("worn items keep slot, tier and skin", stone_back != null and stone_back.data.id == &"downhill_stone" and stone_back.quality == ItemQuality.all()[9] and stone_back.pattern == 417 and stone_back.version == 1 and worn.get_item(Equipment.Slot.WEAPON_RIGHT).data.id == &"staff", "")
 	var jelly_back: ItemInstance = worn.get_item(Equipment.Slot.CONSUMABLE_2)
-	var spares: Array[ItemInstance] = player.inventory.bag.items().filter(func(item: ItemInstance) -> bool: return item.data.id == &"red_jelly" and item.quality == ItemQuality.all()[2] and item.count == 1)
-	t.check("an old stack comes back as single ones of its size, the rest in the bag", jelly_back != null and jelly_back.count == 1 and jelly_back.quality == ItemQuality.all()[2] and spares.size() == 3, [jelly_back.count if jelly_back != null else -1, spares.size()])
+	t.check("a jelly in the hotbar comes back with its size", jelly_back != null and jelly_back.count == 1 and jelly_back.quality == ItemQuality.all()[2], jelly_back.count if jelly_back != null else -1)
 	var cap_back: ItemInstance = player.inventory.bag.item_at(Vector2i(5, 3))
-	t.check("the bag keeps where things lie", cap_back != null and cap_back.data.id == &"mushroom_cap" and player.inventory.bag.cell_of(cap_back) == Vector2i(5, 3) and player.inventory.bag.items().size() == 4, player.inventory.bag.items().size())
+	t.check("the bag keeps where things lie", cap_back != null and cap_back.data.id == &"mushroom_cap" and player.inventory.bag.cell_of(cap_back) == Vector2i(5, 3) and player.inventory.bag.items().size() == 1, player.inventory.bag.items().size())
 
 
 func _test_hostile_save() -> void:
 	t.check("an unknown class cannot be read", CharacterSave.from_dict({}) == null and CharacterSave.from_dict({"class": "dragon"}) == null, "")
 	var save: CharacterSave = CharacterSave.from_dict({
-		"class": "rogue",
+		"class": "assassin",
 		"level": "high",
 		"xp": INF,
 		"oozes": {"dexterity": 9999, "luck": -5, "might": 2.7},
@@ -197,7 +196,7 @@ func _test_hostile_save() -> void:
 			"hat": {"id": "../../project", "tier": 0},
 			"weapon_right": {"id": "dagger", "tier": 99, "count": 50},
 			"consumable_1": {"id": "red_jelly", "tier": 0, "count": 99},
-			"special": {"id": "wizards_tome", "written": [{"id": "scroll_of_frost"}, {"id": "scroll_of_frost"}, {"id": "dagger"}, {"id": "scroll_of_sparks", "written": [{"id": "scroll_of_fireball"}]}]},
+			"special": {"id": "scroll_of_frost"},
 			"armor": "not an item",
 		},
 		"bag": [{"cell": [1, 1], "item": {"id": "leaf_pin"}}, {"item": {"id": "brass_bell"}}, 7, {"cell": "x", "item": {"id": "nothing_here"}}],
@@ -205,15 +204,9 @@ func _test_hostile_save() -> void:
 	t.check("bad numbers become safe ones", save.level == 1 and save.xp == 0.0 and save.damage_dealt == 0.0 and save.monsters_killed == 1000000000, [save.level, save.xp, save.monsters_killed])
 	t.check("oozes stay within the class and whole", save.oozes.dexterity == 46.0 and save.oozes.luck == 0.0 and save.oozes.might == 2.0, [save.oozes.dexterity, save.oozes.luck, save.oozes.might])
 	var dagger: ItemInstance = save.worn.get(Equipment.Slot.WEAPON_RIGHT)
-	var spares: int = save.bag.keys().filter(func(item: ItemInstance) -> bool: return item.data.id == &"red_jelly").size()
-	var scrolls: Array[StringName] = []
-	for item: ItemInstance in save.bag:
-		if item.data.id.begins_with("scroll"):
-			scrolls.append(item.data.id)
-	t.check("unknown items and paths are left out", not save.worn.has(Equipment.Slot.HAT) and not save.worn.has(Equipment.Slot.ARMOR) and save.bag.size() - spares - scrolls.size() == 2, [save.worn.keys(), save.bag.size()])
+	t.check("unknown items and paths are left out", not save.worn.has(Equipment.Slot.HAT) and not save.worn.has(Equipment.Slot.ARMOR) and save.bag.size() == 2, [save.worn.keys(), save.bag.size()])
+	t.check("an item in a slot it does not fit is left out", not save.worn.has(Equipment.Slot.SPECIAL), save.worn.keys())
 	t.check("tiers and counts are kept within bounds", dagger.quality == ItemQuality.all().back() and dagger.count == 1 and (save.worn.get(Equipment.Slot.CONSUMABLE_1) as ItemInstance).count == 1, [dagger.count])
-	t.check("a stack of 99 comes back as no more single ones than a stack held", spares == ConsumableData.OLD_STACK - 1, spares)
-	t.check("an old tome is gone, its scrolls are in the bag: only scrolls, as many as its pages, nothing nested", not save.worn.has(Equipment.Slot.SPECIAL) and scrolls == [&"scroll_of_frost", &"scroll_of_frost", &"scroll_of_sparks"], scrolls)
 	var without_cell: Array[Vector2i] = []
 	without_cell.assign(save.bag.values())
 	t.check("a bag item without a cell goes anywhere", InventoryGrid.NO_CELL in without_cell and Vector2i(1, 1) in without_cell, without_cell)
@@ -223,10 +216,10 @@ func _test_slot_file() -> void:
 	var path: String = TestRunner.SAVE_FILE
 	TestRunner.clear_saves()
 	t.check("without a file every slot is empty", SaveSlots.read(path) == [null, null, null], SaveSlots.read(path))
-	SaveSlots.write(path, 1, {"class": "knight"})
+	SaveSlots.write(path, 1, {"class": "tank"})
 	SaveSlots.write(path, 2, {"class": "dragon"})
 	var read: Array = SaveSlots.read(path)
-	t.check("a slot is written, the others stay, readable or not", read[0] == null and (read[1] as Dictionary)["class"] == "knight" and (read[2] as Dictionary)["class"] == "dragon", read)
+	t.check("a slot is written, the others stay, readable or not", read[0] == null and (read[1] as Dictionary)["class"] == "tank" and (read[2] as Dictionary)["class"] == "dragon", read)
 	t.check("nothing half written is left beside it", not FileAccess.file_exists(path + ".tmp"), "")
 	SaveSlots.write(path, 1, null)
 	t.check("null empties a slot", SaveSlots.read(path)[1] == null and SaveSlots.read(path)[2] != null, "")
@@ -249,17 +242,17 @@ func _test_slots_screen() -> void:
 	select._unhandled_input(_action(&"ui_cancel"))
 	t.check("Escape there goes back to the slots", not select.visible and slots.visible and slots.active == -1, "")
 	slots.choose(0)
-	cards.chosen.emit(&"brute")
+	cards.chosen.emit(&"tank", &"banner")
 	await t.step(2)
-	t.check("the new character is played and saved at once", not select.visible and player.character_class.id == &"brute" and slots.active == 0 and (SaveSlots.read(path)[0] as Dictionary)["class"] == "brute", SaveSlots.read(path))
+	t.check("the new character is played and saved at once", not select.visible and player.character_class.id == &"tank" and slots.active == 0 and (SaveSlots.read(path)[0] as Dictionary)["class"] == "tank", SaveSlots.read(path))
 	slots.open()
 	slots.choose(1)
-	cards.chosen.emit(&"knight")
+	cards.chosen.emit(&"tank", &"banner")
 	await t.step(2)
 	player.progression.queue_level(5)
 	await t.step(2)
 	slots.open()
-	t.check("opening the slots saves the one being played", slots.saves[1] != null and slots.saves[1].level == 5 and slots.saves[0].character_class.id == &"brute", "")
+	t.check("opening the slots saves the one being played", slots.saves[1] != null and slots.saves[1].level == 5 and slots.saves[0].character_class.id == &"tank", "")
 	var respawns: Array[int] = [0]
 	var listen: Callable = func() -> void: respawns[0] += 1
 	player.respawned.connect(listen)
@@ -270,7 +263,7 @@ func _test_slots_screen() -> void:
 	slots.choose(0)
 	await t.step(2)
 	player.respawned.disconnect(listen)
-	t.check("another one is played from its slot", player.character_class.id == &"brute" and slots.active == 0 and respawns[0] == 1, [player.character_class.id, slots.active])
+	t.check("another one is played from its slot", player.character_class.id == &"tank" and slots.active == 0 and respawns[0] == 1, [player.character_class.id, slots.active])
 	slots.open()
 	slots.delete(1)
 	t.check("Delete asks once more", slots.saves[1] != null, "")

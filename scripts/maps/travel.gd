@@ -1,7 +1,8 @@
 class_name Travel
 extends RefCounted
-## Going from one map to another through a door, with the same character: it is saved into its slot,
-## the next map is loaded, and that map's [GameShell] plays the slot again where travellers arrive.
+## Going from one map to another through a door, with the same character: the screen goes dark (see
+## [AreaTransition]), the character is saved into its slot, the next map is loaded, and that map's
+## [GameShell] plays the slot again where travellers arrive.
 ## Not part of the simulation: a server would move the player between its worlds itself.
 
 ## The slot of the character on its way, or -1.
@@ -14,18 +15,25 @@ static var dry_run: bool = false
 ## Where the last [method go] went, or would have gone.
 static var last_destination: String = ""
 
+static var _going: bool = false
 
-## Saves the character being played and loads [param scene_path], where it goes on.
+
+## Darkens the screen, saves the character being played and loads [param scene_path], where it goes
+## on. A second door used on the way does nothing.
 static func go(tree: SceneTree, slots: CharacterSlots, scene_path: String) -> void:
 	last_destination = scene_path
-	if dry_run:
+	if dry_run or _going:
 		return
+	_going = true
+	var transition: AreaTransition = AreaTransition.begin(tree)
+	await transition.went_dark
 	slots.save_current()
 	slot = slots.active
 	save_path = slots.save_path
 	# Sounds still playing, like the wind, would not be freed otherwise.
 	await ChipSound.stop_all(tree)
-	tree.change_scene_to_file(scene_path)
+	await transition.switch_to(scene_path)
+	_going = false
 
 
 ## Returns the slot on its way and forgets it, or -1.

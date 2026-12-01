@@ -23,6 +23,7 @@ func sample(tick: int) -> InputFrame:
 	var frame: InputFrame = super(tick)
 	frame.aim = _view_direction()
 	frame.look = _look_direction(frame.aim)
+	frame.view = _view_forward()
 	if not input_enabled:
 		_was_blocked = true
 		return frame
@@ -59,6 +60,14 @@ func _view_direction() -> Vector2:
 	var follow: FollowCamera = camera as FollowCamera
 	var yaw: float = deg_to_rad(follow.yaw) if follow != null else camera.global_basis.get_euler().y
 	return Vector2(-sin(yaw), -cos(yaw))
+
+
+## The camera's forward from its yaw and pitch, not its picture, which the inventory may turn.
+func _view_forward() -> Vector3:
+	var follow: FollowCamera = get_viewport().get_camera_3d() as FollowCamera
+	if follow == null:
+		return InputFrame.DEFAULT_LOOK
+	return Basis.from_euler(Vector3(deg_to_rad(-follow.pitch), deg_to_rad(follow.yaw), 0.0)) * Vector3.FORWARD
 
 
 ## Direction from the muzzle to whatever is under the crosshair.

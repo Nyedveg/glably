@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/blockout_box.gd" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/stone_dark.tres" id="e2"]
+
+[node name="ForgeStair" type="Node3D"]
+
+[node name="RailWest" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 0, -0.2)
+script = ExtResource("e1")
+size = Vector3(0.3, 1, 14.4)
+material = ExtResource("e2")
+
+[node name="RailEast" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 0, -0.2)
+script = ExtResource("e1")
+size = Vector3(0.3, 1, 14.4)
+material = ExtResource("e2")
+
+[node name="RailNorth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7.55)
+script = ExtResource("e1")
+size = Vector3(3.6, 1, 0.3)
+material = ExtResource("e2")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -6)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 0.7
+omni_range = 9

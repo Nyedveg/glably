@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CharacterClass" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="CharacterClass" format=3]
 
 [ext_resource type="Script" path="res://scripts/classes/character_class.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player/bodies/octahedron.tscn" id="2"]
@@ -6,18 +6,16 @@
 [ext_resource type="Resource" path="res://resources/items/staff.tres" id="4"]
 [ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
 [ext_resource type="Resource" path="res://resources/actions/double_jump.tres" id="action"]
-[ext_resource type="Resource" path="res://resources/items/arcane_focus.tres" id="focus"]
 [ext_resource type="Resource" path="res://resources/items/scroll_of_fireball.tres" id="scroll"]
+[ext_resource type="Script" path="res://scripts/items/special_data.gd" id="special_script"]
+[ext_resource type="Resource" path="res://resources/items/arcane_focus.tres" id="special0"]
+[ext_resource type="Resource" path="res://resources/items/pact.tres" id="special1"]
+[ext_resource type="Resource" path="res://resources/items/whistle.tres" id="special2"]
 
 [sub_resource type="Resource" id="item0"]
 script = ExtResource("3")
 item = ExtResource("4")
 slot = 5
-
-[sub_resource type="Resource" id="item1"]
-script = ExtResource("3")
-item = ExtResource("focus")
-slot = 7
 
 [sub_resource type="Resource" id="item2"]
 script = ExtResource("3")
@@ -35,10 +33,11 @@ elasticity = 28.0
 
 [resource]
 script = ExtResource("1")
-id = &"wizard"
-display_name = "Wizard"
+id = &"caster"
+display_name = "Caster"
 description = "Throws fire from afar."
-starting_items = Array[ExtResource("3")]([SubResource("item0"), SubResource("item1"), SubResource("item2")])
+starting_items = Array[ExtResource("3")]([SubResource("item0"), SubResource("item2")])
+starting_specials = Array[ExtResource("special_script")]([ExtResource("special0"), ExtResource("special1"), ExtResource("special2")])
 body = ExtResource("2")
 hat_height = 1
 accessory_points = Array[Vector3]([Vector3(-0.15, 0.5, 0.1), Vector3(0.15, 0.75, 0.02), Vector3(0.04, 0.5, -0.17)])

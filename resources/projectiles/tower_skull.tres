@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ProjectileData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/projectile_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/flaming_skull.tscn" id="model"]
+
+[resource]
+script = ExtResource("1")
+damage = 18.0
+damage_type = 1
+speed = 9.0
+radius = 0.25
+lifetime = 5.0
+model = ExtResource("model")
+trail_color = Color(0.35, 1, 0.45, 1)
+colors = PackedColorArray(0.9, 1, 0.9, 1, 0.35, 1, 0.45, 1, 0.1, 0.25, 0.12, 1)
+homing = 2.4
+homing_range = 30.0
+explosion_radius = 1.6
+knockback = 7.0

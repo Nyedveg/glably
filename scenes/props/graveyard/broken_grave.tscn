@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/slate.tres" id="e1"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.75, 0.48, 0.24)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("e1")
+size = Vector3(0.75, 0.48, 0.2)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e1")
+size = Vector3(0.7, 0.45, 0.18)
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("e1")
+size = Vector3(0.22, 0.08, 0.16)
+
+[node name="BrokenGrave" type="StaticBody3D"]
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+shape = SubResource("s1")
+
+[node name="Stump" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9988, -0.05, 0, 0.0496, 0.9916, -0.1197, 0.006, 0.1196, 0.9928, 0, 0.22, 0)
+mesh = SubResource("s2")
+
+[node name="Piece" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8253, 0.5628, 0.0451, 0, 0.0799, -0.9968, -0.5646, 0.8227, 0.066, 0.25, 0.06, 0.55)
+mesh = SubResource("s3")
+
+[node name="Shard" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.3187, 0.2259, 0.9205, 0.1898, 0.9363, -0.2955, -0.9286, 0.2689, 0.2556, -0.4, 0.04, 0.35)
+mesh = SubResource("s4")

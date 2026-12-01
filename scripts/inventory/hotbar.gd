@@ -6,6 +6,8 @@ extends Node
 
 ## Something was used: from this slot of the hotbar, or -1 from the bag.
 signal used(index: int)
+## A use was refused: a spell's key, which only says how to cast it, or what is not needed now.
+signal refused
 
 const SLOTS: Array[Equipment.Slot] = [
 	Equipment.Slot.CONSUMABLE_1, Equipment.Slot.CONSUMABLE_2, Equipment.Slot.CONSUMABLE_3,
@@ -62,11 +64,13 @@ func _use_item(item: ItemInstance, index: int) -> bool:
 		return false
 	if consumable.spell != null:
 		player.inventory.message.emit(CAST_HINT)
+		refused.emit()
 		return false
 	if wait_left > 0.0:
 		return false
 	if not consumable.is_useful(player):
 		player.inventory.message.emit("Not needed now")
+		refused.emit()
 		return false
 	wait_left = interval
 	consumable.use(player, item.quality)

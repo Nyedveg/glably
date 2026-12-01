@@ -1,0 +1,89 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="m0"]
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="m1"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="m2"]
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="m3"]
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="m4"]
+
+[sub_resource type="CylinderMesh" id="mesh0"]
+material = ExtResource("m0")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 1.0
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="mesh1"]
+material = ExtResource("m1")
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.24
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="mesh2"]
+material = ExtResource("m2")
+top_radius = 0.07
+bottom_radius = 0.06
+height = 0.08
+radial_segments = 7
+rings = 1
+
+[sub_resource type="SphereMesh" id="mesh3"]
+material = ExtResource("m3")
+radius = 0.17
+height = 0.34
+radial_segments = 8
+rings = 4
+
+[sub_resource type="PrismMesh" id="mesh4"]
+material = ExtResource("m4")
+size = Vector3(0.07, 0.13, 0.07)
+
+[node name="MorningStar" type="Node3D"]
+
+[node name="Haft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -0.25)
+cast_shadow = 0
+mesh = SubResource("mesh0")
+
+[node name="Grip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, -1.0, 0, 1.0, 0, 0, 0, 0.03)
+cast_shadow = 0
+mesh = SubResource("mesh1")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -0.74)
+cast_shadow = 0
+mesh = SubResource("mesh2")
+
+[node name="Ball" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0, 0, -0.9)
+cast_shadow = 0
+mesh = SubResource("mesh3")
+
+[node name="SpikeUp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0, 0.2, -0.9)
+cast_shadow = 0
+mesh = SubResource("mesh4")
+
+[node name="SpikeDown" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, -1.0, 0, 0, 0, -1.0, 0, -0.2, -0.9)
+cast_shadow = 0
+mesh = SubResource("mesh4")
+
+[node name="SpikeRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1.0, 0, -1.0, 0, 0, 0, 0, 1.0, 0.2, 0, -0.9)
+cast_shadow = 0
+mesh = SubResource("mesh4")
+
+[node name="SpikeLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1.0, 0, 1.0, 0, 0, 0, 0, 1.0, -0.2, 0, -0.9)
+cast_shadow = 0
+mesh = SubResource("mesh4")
+
+[node name="SpikeFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -1.1)
+cast_shadow = 0
+mesh = SubResource("mesh4")

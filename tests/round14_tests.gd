@@ -30,7 +30,7 @@ func run() -> void:
 	_test_bottom_gaps()
 	await _test_statistics_gaps()
 	items.clear()
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	items.clear()
 
@@ -48,7 +48,8 @@ func _test_speeds() -> void:
 	var slow: Array[String] = []
 	for file: String in DirAccess.get_files_at("res://resources/projectiles/"):
 		var data: ProjectileData = load("res://resources/projectiles/" + file) as ProjectileData
-		if data != null and not data.hitscan and data.speed < 22.0:
+		# Homing skulls are slow on purpose: they turn after their target (round 25).
+		if data != null and not data.hitscan and data.speed < 22.0 and data.homing <= 0.0:
 			slow.append(file)
 	t.check("nothing is slow any more", slow.is_empty(), slow)
 	t.check("guns hit at once", (load("res://resources/projectiles/bullet.tres") as ProjectileData).hitscan and (load("res://resources/projectiles/pellet.tres") as ProjectileData).hitscan, "")
@@ -71,7 +72,7 @@ func _test_cone() -> void:
 
 
 func _test_hitscan() -> void:
-	player.queue_class(&"marksman")
+	player.queue_class(&"ranger")
 	await t.place(SPOT)
 	items.clear()
 	items.wear("flintlock")
@@ -141,7 +142,7 @@ func _test_blunderbuss() -> void:
 	var gun: WeaponData = ItemTests.load_item("blunderbuss") as WeaponData
 	t.check("the blunderbuss is a two-handed gun", gun.is_two_handed() and gun.ammo == WeaponData.Ammo.BULLET and gun.style == WeaponData.Style.RANGED and gun.has_valid_size(), gun.grid_size)
 	t.check("it drops and lies in the map", (load("res://resources/loot/dummy_loot.tres") as LootTable).entries.any(func(entry: LootEntry) -> bool: return entry.item == gun), "")
-	player.queue_class(&"marksman")
+	player.queue_class(&"ranger")
 	await t.place(SPOT)
 	items.clear()
 	items.wear("blunderbuss")
@@ -189,7 +190,7 @@ func _test_blunderbuss() -> void:
 # --- The line of hooks ---
 
 func _test_hook_line() -> void:
-	player.queue_class(&"marksman")
+	player.queue_class(&"ranger")
 	await t.place(SPOT)
 	items.clear()
 	var data: ProjectileData = load("res://resources/projectiles/grapnel_hook.tres") as ProjectileData
@@ -230,7 +231,7 @@ func _test_menu_gaps() -> void:
 	var panel: InventoryPanel = screen.get_node("Panel") as InventoryPanel
 	var camera: FollowCamera = player.get_parent().get_node("FollowCamera") as FollowCamera
 	var crosshair: Control = player.get_parent().get_node("Hud/Crosshair") as Control
-	player.queue_class(&"marksman")
+	player.queue_class(&"ranger")
 	await t.place(SPOT)
 	await t.step(2)
 	t.check("a bow shows the crosshair", crosshair.visible, "")
@@ -251,7 +252,7 @@ func _test_menu_gaps() -> void:
 	t.check("a larger character is seen from further away in its view", lens.global_position.distance_to(player.global_position) > near * 1.1 and grown > 1.1, [near, lens.global_position.distance_to(player.global_position), grown])
 	var thing: ItemInstance = items.give("leaf_pin")
 	panel._dragged = thing
-	panel._mouse = panel.origin() + Vector2(20.0, 320.0)
+	panel._mouse = panel.origin() + Vector2(70.0, 30.0)
 	t.check("letting go on the menu drops nothing", panel._drop_command() == null, panel._drop_command())
 	panel._mouse = panel.view_rect().get_center()
 	t.check("nor on the view of the character", panel._drop_command() == null, panel._drop_command())
@@ -278,7 +279,7 @@ func _test_bottom_gaps() -> void:
 func _test_statistics_gaps() -> void:
 	var escape: EscapeMenu = player.get_parent().get_node("EscapeMenu") as EscapeMenu
 	var panel: StatisticsPanel = escape._statistics
-	t.check("Statistics shows the own character", panel.player == player, panel.player)
+	t.check("Records shows the own character", panel.player == player, panel.player)
 	escape.open()
 	escape._open_statistics()
 	panel._mouse = Vector2(40.0, RecordsPage.TOP + 4.0)

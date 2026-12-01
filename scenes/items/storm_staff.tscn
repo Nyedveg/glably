@@ -1,0 +1,59 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="m0"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="m1"]
+[ext_resource type="Material" path="res://resources/materials/storm.tres" id="m2"]
+
+[sub_resource type="CylinderMesh" id="mesh0"]
+material = ExtResource("m0")
+top_radius = 0.045
+bottom_radius = 0.05
+height = 1.5
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="mesh1"]
+material = ExtResource("m1")
+top_radius = 0.09
+bottom_radius = 0.06
+height = 0.14
+radial_segments = 7
+rings = 1
+
+[sub_resource type="SphereMesh" id="mesh2"]
+material = ExtResource("m2")
+radius = 0.13
+height = 0.3
+radial_segments = 4
+rings = 1
+
+[sub_resource type="BoxMesh" id="mesh3"]
+material = ExtResource("m1")
+size = Vector3(0.03, 0.03, 0.26)
+
+[node name="StormStaff" type="Node3D"]
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -0.3)
+cast_shadow = 0
+mesh = SubResource("mesh0")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -1.03)
+cast_shadow = 0
+mesh = SubResource("mesh1")
+
+[node name="Gem" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -1.2)
+cast_shadow = 0
+mesh = SubResource("mesh2")
+
+[node name="ProngLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, -0.11, 0, -1.18)
+cast_shadow = 0
+mesh = SubResource("mesh3")
+
+[node name="ProngRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0.11, 0, -1.18)
+cast_shadow = 0
+mesh = SubResource("mesh3")

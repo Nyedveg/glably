@@ -78,6 +78,13 @@ func damage_factor(attack: AttackData) -> float:
 	return factor
 
 
+## The status the wearer gives instead of [param status], after every effect had its say.
+func upgraded(status: StatusData) -> StatusData:
+	for effect: ItemEffect in _running.values():
+		status = effect.upgraded(status)
+	return status
+
+
 ## Returns the effect that replaces punches, or null.
 func summoner() -> ItemEffect:
 	for effect: ItemEffect in _running.values():

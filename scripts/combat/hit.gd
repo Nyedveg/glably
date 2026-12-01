@@ -21,6 +21,9 @@ var over_time: bool = false
 var chain_count: int = 0
 var chain_radius: float = 0.0
 var chain_share: float = 0.0
+## Optional. A hit of another type that lands with this one if it lands (added fire or poison of
+## gloves), after it. A chain does not take it along.
+var rider: Hit
 
 
 ## Makes a hit by [param by], which may be null. What that one deals more or less is included.
@@ -53,12 +56,13 @@ func with(new_amount: float, new_source: Vector3) -> Hit:
 	copy.chain_count = chain_count
 	copy.chain_radius = chain_radius
 	copy.chain_share = chain_share
+	copy.rider = rider
 	return copy
 
 
 ## Hits the nearest other enemies around [param target], which this hit has just struck: at most
-## [member chain_count] of them, in the target's sight, nearest first. They jump no further and give
-## no status. Called by [method Stats.take_hit].
+## [member chain_count] of them, in the target's sight, nearest first, each shown by a bolt of
+## lightning from the target. They jump no further and give no status. Called by [method Stats.take_hit].
 func chain_from(target: Node3D) -> void:
 	var center: Vector3 = HitQuery.center_of(target)
 	var exclude: Array[RID] = []
@@ -66,10 +70,12 @@ func chain_from(target: Node3D) -> void:
 		exclude.append((target as CollisionObject3D).get_rid())
 	var by: Node3D = attacker if is_instance_valid(attacker) else null
 	var near: Array[Node3D] = HitQuery.find(target.get_world_3d(), center, chain_radius, center, exclude).filter(
-		func(body: Node3D) -> bool: return body != by and not Stats.find_in(body).is_dead() and not Stats.find_in(body).is_ally(team))
+		func(body: Node3D) -> bool: return body != by and not body is Breakable and not Stats.find_in(body).is_dead() and not Stats.find_in(body).is_ally(team))
 	near.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(center) < b.global_position.distance_squared_to(center))
 	for victim: Node3D in near.slice(0, chain_count):
 		var jump: Hit = with(amount * chain_share, center)
 		jump.status = null
 		jump.chain_count = 0
+		jump.rider = null
 		Stats.find_in(victim).take_hit(jump)
+		LightningArc.spawn(target.get_parent(), center, HitQuery.center_of(victim))

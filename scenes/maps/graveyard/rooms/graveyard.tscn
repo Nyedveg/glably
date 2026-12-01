@@ -1,0 +1,244 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/dungeon_room.gd" id="e1"]
+[ext_resource type="Script" path="res://scripts/maps/grave_fence.gd" id="e2"]
+[ext_resource type="PackedScene" path="res://scenes/props/graveyard/angel_statue.tscn" id="e3"]
+[ext_resource type="PackedScene" path="res://scenes/props/graveyard/obelisk.tscn" id="e4"]
+[ext_resource type="PackedScene" path="res://scenes/props/graveyard/tomb.tscn" id="e5"]
+[ext_resource type="PackedScene" path="res://scenes/props/graveyard/dead_tree.tscn" id="e6"]
+[ext_resource type="Script" path="res://scripts/maps/enemy_spawn.gd" id="e7"]
+[ext_resource type="PackedScene" path="res://scenes/props/graveyard/tombstone.tscn" id="e8"]
+[ext_resource type="PackedScene" path="res://scenes/props/graveyard/cross_grave.tscn" id="e9"]
+[ext_resource type="PackedScene" path="res://scenes/props/graveyard/broken_grave.tscn" id="e10"]
+[ext_resource type="PackedScene" path="res://scenes/props/graveyard/bones.tscn" id="e11"]
+[ext_resource type="PackedScene" path="res://scenes/props/graveyard/coffin.tscn" id="e12"]
+[ext_resource type="PackedScene" path="res://scenes/props/graveyard/broken_fence.tscn" id="e13"]
+[ext_resource type="PackedScene" path="res://scenes/props/graveyard/dead_bush.tscn" id="e14"]
+[ext_resource type="Script" path="res://scripts/maps/awakening.gd" id="e15"]
+
+[node name="GraveyardRoom" type="Node3D"]
+script = ExtResource("e1")
+kind = &"graveyard"
+size = Vector2(40, 40)
+is_final = false
+
+[node name="Fence" type="Node3D" parent="."]
+script = ExtResource("e2")
+size = Vector2(40, 40)
+south = 1
+north = 1
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="AngelStatue1" parent="Props" instance=ExtResource("e3")]
+transform = Transform3D(0.9553, 0, 0.2955, 0, 1, 0, -0.2955, 0, 0.9553, -9, 0, 7)
+
+[node name="Obelisk1" parent="Props" instance=ExtResource("e4")]
+transform = Transform3D(0.9801, 0, 0.1987, 0, 1, 0, -0.1987, 0, 0.9801, 10, 0, -6)
+
+[node name="Tomb1" parent="Props" instance=ExtResource("e5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2159, 0, 3.6367)
+
+[node name="Tomb2" parent="Props" instance=ExtResource("e5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1295, 0, -10.0297)
+
+[node name="DeadTree1" parent="Props" instance=ExtResource("e6")]
+transform = Transform3D(-0.5694, 0, -0.8221, 0, 1, 0, 0.8221, 0, -0.5694, 16.5, 0, 14.8722)
+
+[node name="DeadTree2" parent="Props" instance=ExtResource("e6")]
+transform = Transform3D(0.4888, 0, -0.8724, 0, 1, 0, 0.8724, 0, 0.4888, -16.5, 0, 3.9401)
+
+[node name="DeadTree3" parent="Props" instance=ExtResource("e6")]
+transform = Transform3D(0.3675, 0, 0.93, 0, 1, 0, -0.93, 0, 0.3675, -16.5, 0, -14.0944)
+
+[node name="Spawn1" type="Marker3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6835, 0.05, -13.876)
+script = ExtResource("e7")
+dormant = true
+posted = false
+
+[node name="Tombstone1" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.995, 0.01, -0.0994, -0.0112, 0.9999, -0.011, 0.0993, 0.012, 0.995, 11.6835, 0, -14.876)
+
+[node name="Spawn2" type="Marker3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.357, 0.05, -3.1892)
+script = ExtResource("e7")
+dormant = true
+posted = false
+
+[node name="Spawn3" type="Marker3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2027, 0.05, -8.2355)
+script = ExtResource("e7")
+dormant = true
+posted = false
+
+[node name="Tombstone2" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9948, 0.0037, 0.1017, -0.0149, 0.9939, 0.1093, -0.1007, -0.1103, 0.9888, -4.2027, 0, -9.2355)
+
+[node name="Spawn4" type="Marker3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.7345, 0.05, 12.0301)
+script = ExtResource("e7")
+dormant = true
+posted = false
+
+[node name="Spawn5" type="Marker3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.0965, 0.05, -10.3659)
+script = ExtResource("e7")
+dormant = true
+posted = false
+
+[node name="Tombstone3" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9988, -0.0016, 0.0493, -0.0042, 0.9931, 0.1175, -0.0492, -0.1176, 0.9918, -13.0965, 0, -11.3659)
+
+[node name="Spawn6" type="Marker3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5544, 0.05, 9.337)
+script = ExtResource("e7")
+dormant = true
+posted = false
+
+[node name="CrossGrave1" parent="Props" instance=ExtResource("e9")]
+transform = Transform3D(0.9933, 0, -0.1155, 0, 1, 0, 0.1155, 0, 0.9933, -4.2626, 0, 14.5)
+
+[node name="Tombstone4" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9951, 0.0268, -0.0955, -0.0343, 0.9964, -0.0778, 0.0931, 0.0807, 0.9924, 4.4471, 0, 14.5)
+
+[node name="Tombstone5" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9973, 0.0542, -0.0486, -0.0489, 0.9933, 0.1051, 0.054, -0.1025, 0.9933, -7.6209, 0, 14.5)
+
+[node name="Tombstone6" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9981, -0.0541, -0.0308, 0.055, 0.9981, 0.0294, 0.0291, -0.031, 0.9991, 7.5414, 0, 14.5)
+
+[node name="CrossGrave2" parent="Props" instance=ExtResource("e9")]
+transform = Transform3D(0.9987, 0, 0.0509, 0, 1, 0, -0.0509, 0, 0.9987, -10.5081, 0, 14.5)
+
+[node name="Tombstone7" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9983, -0.0202, 0.0539, 0.0154, 0.996, 0.0882, -0.0554, -0.0872, 0.9946, 10.4054, 0, 14.5)
+
+[node name="Tombstone8" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9985, 0.0547, -0.0042, -0.054, 0.9931, 0.1041, 0.0098, -0.1037, 0.9946, -13.473, 0, 14.5)
+
+[node name="Tombstone9" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9983, 0.0071, 0.0575, -0.0095, 0.9991, 0.0417, -0.0571, -0.0421, 0.9975, 13.3045, 0, 14.5)
+
+[node name="Tombstone10" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9934, 0.0523, 0.1025, -0.0447, 0.9962, -0.0754, -0.1061, 0.0703, 0.9919, -16.2976, 0, 14.5)
+
+[node name="Tombstone11" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9941, 0.0338, -0.1031, -0.0301, 0.9988, 0.0377, 0.1043, -0.0344, 0.994, 4.3562, 0, 10)
+
+[node name="Tombstone12" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9999, -0.0104, 0.0053, 0.0108, 0.9975, -0.0693, -0.0045, 0.0694, 0.9976, 10.4752, 0, 10)
+
+[node name="Tombstone13" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.999, -0.0067, -0.0449, 0.0117, 0.9935, 0.113, 0.0438, -0.1135, 0.9926, -13.2882, 0, 10)
+
+[node name="Tombstone14" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9934, -0.0356, -0.1089, 0.0284, 0.9973, -0.0672, 0.111, 0.0637, 0.9918, 16.2862, 0, 10)
+
+[node name="Tombstone15" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9936, 0.0529, -0.0994, -0.0506, 0.9984, 0.0253, 0.1006, -0.0201, 0.9947, -4.6852, 0, 5.5)
+
+[node name="Tombstone16" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9988, -0.026, -0.0407, 0.0232, 0.9975, -0.0668, 0.0423, 0.0658, 0.9969, -13.6922, 0, 5.5)
+
+[node name="Tombstone17" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9997, 0.0227, 0.0045, -0.0228, 0.9996, 0.0171, -0.0041, -0.0172, 0.9998, 13.4789, 0, 5.5)
+
+[node name="Tombstone18" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9948, 0.0382, 0.0949, -0.0428, 0.998, 0.0464, -0.0929, -0.0502, 0.9944, -4.36, 0, 1)
+
+[node name="Tombstone19" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9993, -0.0023, -0.0377, -0.0002, 0.9978, -0.066, 0.0378, 0.066, 0.9971, 4.5559, 0, 1)
+
+[node name="CrossGrave3" parent="Props" instance=ExtResource("e9")]
+transform = Transform3D(0.9885, 0, 0.1515, 0, 1, 0, -0.1515, 0, 0.9885, 7.3753, 0, 1)
+
+[node name="Tombstone20" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9972, -0.0599, -0.0442, 0.0577, 0.9972, -0.0478, 0.047, 0.0451, 0.9979, 4.457, 0, -3.5)
+
+[node name="Tombstone21" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9985, 0.0226, 0.05, -0.0229, 0.9997, 0.0059, -0.0499, -0.007, 0.9987, 7.2657, 0, -3.5)
+
+[node name="Tombstone22" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9962, 0.0372, 0.0788, -0.043, 0.9964, 0.0725, -0.0759, -0.0756, 0.9943, 10.3179, 0, -3.5)
+
+[node name="Tombstone23" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9988, -0.0365, 0.0312, 0.0369, 0.9993, -0.011, -0.0308, 0.0121, 0.9995, -13.7265, 0, -3.5)
+
+[node name="Tombstone24" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9982, 0.0592, -0.0059, -0.0585, 0.9947, 0.0842, 0.0109, -0.0837, 0.9964, 13.7292, 0, -3.5)
+
+[node name="Tombstone25" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9983, -0.0209, -0.0545, 0.0236, 0.9984, 0.0508, 0.0534, -0.052, 0.9972, -16.5139, 0, -3.5)
+
+[node name="Tombstone26" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9984, -0.0497, -0.0255, 0.0487, 0.9981, -0.0384, 0.0274, 0.0371, 0.9989, 16.5102, 0, -3.5)
+
+[node name="BrokenGrave1" parent="Props" instance=ExtResource("e10")]
+transform = Transform3D(0.9998, 0, 0.02, 0, 1, 0, -0.02, 0, 0.9998, -7.5232, 0, -8)
+
+[node name="BrokenGrave2" parent="Props" instance=ExtResource("e10")]
+transform = Transform3D(0.9999, 0, -0.0145, 0, 1, 0, 0.0145, 0, 0.9999, 7.5763, 0, -8)
+
+[node name="Tombstone27" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9968, -0.0254, 0.0763, 0.0261, 0.9996, -0.0083, -0.0761, 0.0103, 0.997, -10.4243, 0, -8)
+
+[node name="BrokenGrave3" parent="Props" instance=ExtResource("e10")]
+transform = Transform3D(0.9999, 0, 0.0148, 0, 1, 0, -0.0148, 0, 0.9999, 10.3566, 0, -8)
+
+[node name="CrossGrave4" parent="Props" instance=ExtResource("e9")]
+transform = Transform3D(0.9982, 0, -0.0606, 0, 1, 0, 0.0606, 0, 0.9982, -13.3546, 0, -8)
+
+[node name="Tombstone28" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9964, 0.055, 0.0643, -0.0565, 0.9981, 0.0225, -0.063, -0.0261, 0.9977, 13.2914, 0, -8)
+
+[node name="Tombstone29" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9961, -0.0253, -0.0842, 0.0268, 0.9995, 0.0167, 0.0837, -0.0189, 0.9963, -4.5825, 0, -12.5)
+
+[node name="BrokenGrave4" parent="Props" instance=ExtResource("e10")]
+transform = Transform3D(0.9995, 0, 0.0316, 0, 1, 0, -0.0316, 0, 0.9995, 4.67, 0, -12.5)
+
+[node name="Tombstone30" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9999, -0.0067, 0.0141, 0.0074, 0.9989, -0.0462, -0.0138, 0.0463, 0.9988, -7.4055, 0, -12.5)
+
+[node name="BrokenGrave5" parent="Props" instance=ExtResource("e10")]
+transform = Transform3D(0.9972, 0, -0.0752, 0, 1, 0, 0.0752, 0, 0.9972, 7.3322, 0, -12.5)
+
+[node name="CrossGrave5" parent="Props" instance=ExtResource("e9")]
+transform = Transform3D(0.9969, 0, -0.0781, 0, 1, 0, 0.0781, 0, 0.9969, -10.5594, 0, -12.5)
+
+[node name="Bones1" parent="Props" instance=ExtResource("e11")]
+transform = Transform3D(-0.971, 0, -0.2392, 0, 1, 0, 0.2392, 0, -0.971, 6.6845, 0, -15.1935)
+
+[node name="Coffin1" parent="Props" instance=ExtResource("e12")]
+transform = Transform3D(-0.8234, 0, 0.5675, 0, 1, 0, -0.5675, 0, -0.8234, 14.7274, 0, 10.5138)
+
+[node name="Bones2" parent="Props" instance=ExtResource("e11")]
+transform = Transform3D(0.1805, 0, -0.9836, 0, 1, 0, 0.9836, 0, 0.1805, 14.8845, 0, -12.9688)
+
+[node name="Bones3" parent="Props" instance=ExtResource("e11")]
+transform = Transform3D(0.9972, 0, 0.0742, 0, 1, 0, -0.0742, 0, 0.9972, -16.2531, 0, -12.0565)
+
+[node name="BrokenFence1" parent="Props" instance=ExtResource("e13")]
+transform = Transform3D(-0.7313, 0, -0.682, 0, 1, 0, 0.682, 0, -0.7313, -6.2271, 0, -5.0629)
+
+[node name="Bones4" parent="Props" instance=ExtResource("e11")]
+transform = Transform3D(0.5953, 0, -0.8035, 0, 1, 0, 0.8035, 0, 0.5953, -0.0113, 0, 2.8783)
+
+[node name="Bones5" parent="Props" instance=ExtResource("e11")]
+transform = Transform3D(-0.9822, 0, -0.1879, 0, 1, 0, 0.1879, 0, -0.9822, -8.7306, 0, -10.5795)
+
+[node name="Bones6" parent="Props" instance=ExtResource("e11")]
+transform = Transform3D(-0.0603, 0, -0.9982, 0, 1, 0, 0.9982, 0, -0.0603, 12.4867, 0, -9.357)
+
+[node name="BrokenFence2" parent="Props" instance=ExtResource("e13")]
+transform = Transform3D(-0.3962, 0, 0.9182, 0, 1, 0, -0.9182, 0, -0.3962, 14.0937, 0, -6.4444)
+
+[node name="DeadBush1" parent="Props" instance=ExtResource("e14")]
+transform = Transform3D(0.7587, 0, -0.6514, 0, 1, 0, 0.6514, 0, 0.7587, -9.8649, 0, 17.4424)
+
+[node name="Awakening" type="Node3D" parent="." node_paths=PackedStringArray("sleepers")]
+script = ExtResource("e15")
+sleepers = NodePath("../Enemies")

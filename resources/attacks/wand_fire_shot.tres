@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/statuses/burning.tres" id="status"]
+[ext_resource type="Resource" path="res://resources/projectiles/wand_fire_bolt.tres" id="projectile"]
+[ext_resource type="Resource" path="res://resources/sounds/magic.tres" id="sound"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Fire bolt"
+gloop_cost = 3.0
+status = ExtResource("status")
+status_chance = 0.25
+windup = 0.06
+active = 0.0
+recovery = 0.22
+projectile = ExtResource("projectile")
+motion = &"flick"
+sound = ExtResource("sound")

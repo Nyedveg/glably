@@ -40,6 +40,9 @@ extends Node3D
 @export var max_distance: float = 3.0
 ## Size of the default hand, relative to the body.
 @export var default_scale: float = 0.3
+## A staff's cast flash: how much larger and longer than a gun's, and how far in front of the hand.
+@export var cast_flash_size: float = 1.8
+@export var cast_flash_ahead: float = 0.3
 
 var velocity: Vector3 = Vector3.ZERO
 
@@ -192,13 +195,22 @@ func _is_attacking() -> bool:
 
 func _current_pose() -> HandPose:
 	var combat: CombatController = player.combat
-	var pitch: float = rad_to_deg(asin(clampf(player.look.y, -1.0, 1.0)))
+	var pitch: float = rad_to_deg(asin(clampf(_pointed().y, -1.0, 1.0)))
 	var rest: HandPose = HandMotion.idle(combat.weapon_in(hand), _side(), pitch, combat.is_zooming, player.block.is_blocking)
 	if _is_attacking():
 		var weapon: WeaponData = combat.weapon_in(hand)
 		var is_held_shot: bool = combat.current.motion == &"shoot" and weapon != null and weapon.style == WeaponData.Style.RANGED
 		return HandMotion.attack(combat.current, combat.elapsed, _side(), pitch, rest, is_held_shot)
 	return rest
+
+
+## Where the weapon in this hand points: where its shots go, which for a cone (a tome) is where the
+## view looks.
+func _pointed() -> Vector3:
+	var weapon: WeaponData = player.combat.weapon_in(hand)
+	var primary: AttackData = weapon.primary if weapon != null else null
+	var by_view: bool = primary != null and primary.cone_angle > 0.0
+	return player.view if by_view else player.look
 
 
 func _body_center() -> Vector3:
@@ -218,7 +230,8 @@ func _bob() -> float:
 func _turn(pose: HandPose, is_attacking: bool, delta: float) -> void:
 	var aim: Vector2 = player.movement.motor.facing
 	var weapon: WeaponData = player.combat.weapon_in(hand)
-	var flat_look: Vector2 = Vector2(player.look.x, player.look.z)
+	var pointed: Vector3 = _pointed()
+	var flat_look: Vector2 = Vector2(pointed.x, pointed.z)
 	if weapon != null and weapon.style == WeaponData.Style.RANGED and flat_look.length() > 0.01:
 		# Pointed where its shots go: the look runs from the muzzle to the crosshair.
 		aim = flat_look.normalized()
@@ -274,10 +287,15 @@ func _on_action_used() -> void:
 		velocity += _to_world(Vector3(0.0, 0.1, 1.0)) * bash_kick
 
 
-## A gun flashes at its barrel when it fires.
+## A gun flashes at its barrel when it fires; a staff bursts at the hand in the colours of its shot.
 func _on_attack_struck(which: CombatController.Hand, attack: AttackData) -> void:
-	if which == hand and _held != null and attack.projectile != null and attack.projectile.hitscan:
+	if which != hand or attack.projectile == null:
+		return
+	if _held != null and attack.projectile.hitscan:
 		MuzzleFlash.spawn(_held, player)
+	elif attack.projectile.flash:
+		var burst: MuzzleFlash = MuzzleFlash.spawn(self, player, attack.projectile.colors, cast_flash_size)
+		burst.position = Vector3.FORWARD * cast_flash_ahead
 
 
 ## With the right hand.

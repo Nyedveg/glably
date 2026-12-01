@@ -1,6 +1,7 @@
 class_name Explosion
 extends MeshInstance3D
-## Only looks and sound: a stippled fireball that grows and burns out, and a bang.
+## Only looks and sound: a stippled fireball that grows and burns out, and a bang. Other colours make
+## it frost or anything else.
 
 const SHADER: Shader = preload("res://shaders/explosion.gdshader")
 const DURATION: float = 0.4
@@ -11,14 +12,24 @@ var _radius: float = 1.0
 var _material: ShaderMaterial = ShaderMaterial.new()
 
 
-## Shows an explosion.
-static func spawn(parent: Node, point: Vector3, radius: float) -> void:
+## Shows an explosion, in [param colors] (hot, warm, dark) or else as fire.
+static func spawn(parent: Node, point: Vector3, radius: float, colors: PackedColorArray = PackedColorArray()) -> void:
 	var explosion: Explosion = Explosion.new()
 	explosion._radius = radius
+	tint(explosion._material, colors)
 	parent.add_child(explosion)
 	explosion.global_position = point
 	# Beside it, because it is gone before the sound is.
 	SOUND.play_at(parent, point)
+
+
+## Gives a material of the explosion shader three colours (hot, warm, dark), if there are three.
+static func tint(material: ShaderMaterial, colors: PackedColorArray) -> void:
+	if colors.size() < 3:
+		return
+	material.set_shader_parameter(&"hot_color", colors[0])
+	material.set_shader_parameter(&"warm_color", colors[1])
+	material.set_shader_parameter(&"smoke_color", colors[2])
 
 
 func _ready() -> void:

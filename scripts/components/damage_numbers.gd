@@ -9,7 +9,8 @@ const DODGE_COLOR: Color = Color(0.72, 0.95, 1.0)
 const BUFF_COLOR: Color = Color(0.70, 0.95, 0.55)
 const DEBUFF_COLOR: Color = Color(1.0, 0.62, 0.55)
 const TOTAL_COLOR: Color = Color(1.0, 0.92, 0.62)
-const TOTAL_SIZE: int = 24
+## Pixel font size, see [constant DamageNumber.NORMAL_SIZE].
+const TOTAL_SIZE: int = 16
 ## Seconds the sum takes to fade once the hits have stopped.
 const TOTAL_FADE: float = 0.3
 ## How much larger the sum is right after a hit.
@@ -32,7 +33,7 @@ var _wait: float = 0.0
 ## Seconds left until the sum fades; below 0 it is fading.
 var _quiet: float = 0.0
 var _pop: float = 0.0
-var _total_label: Label3D
+var _total_label: DamageNumber
 
 
 func _ready() -> void:
@@ -42,6 +43,8 @@ func _ready() -> void:
 	var statuses: Statuses = Statuses.find_in(get_parent())
 	if statuses != null:
 		statuses.started.connect(_on_status_started)
+	# Woken by what it shows; most bodies are never hit.
+	set_process(false)
 
 
 func _process(delta: float) -> void:
@@ -52,6 +55,7 @@ func _process(delta: float) -> void:
 				_show(_collected[type], type, false)
 			_collected.clear()
 	if hits == 0:
+		set_process(not _collected.is_empty())
 		return
 	_quiet -= delta
 	if _quiet <= -TOTAL_FADE:
@@ -62,17 +66,18 @@ func _process(delta: float) -> void:
 		return
 	if _total_label != null and _total_label.visible:
 		_pop = maxf(_pop - delta * 6.0, 0.0)
-		_total_label.scale = Vector3.ONE * (1.0 + TOTAL_POP * _pop)
+		_total_label.screen_scale = 1.0 + TOTAL_POP * _pop
 		_total_label.modulate.a = clampf(1.0 + _quiet / TOTAL_FADE, 0.0, 1.0)
 		_total_label.outline_modulate.a = _total_label.modulate.a
 
 
 ## Returns the sum shown above the body, or null while there is none.
-func total_label() -> Label3D:
+func total_label() -> DamageNumber:
 	return _total_label if _total_label != null and _total_label.visible else null
 
 
 func _on_damaged(amount: float, type: DamageType.Kind, is_critical: bool) -> void:
+	set_process(true)
 	_add_to_total(amount)
 	if amount >= 1.0 or is_critical:
 		_show(amount, type, is_critical)
@@ -99,25 +104,21 @@ func _add_to_total(amount: float) -> void:
 	_pop = 1.0
 
 
-func _make_label() -> Label3D:
-	var label: Label3D = Label3D.new()
+func _make_label() -> DamageNumber:
+	var label: DamageNumber = DamageNumber.new()
+	label.floats = false
 	label.modulate = TOTAL_COLOR
-	label.outline_modulate = DamageType.OUTLINE
 	label.font_size = TOTAL_SIZE
-	label.outline_size = 10
-	label.pixel_size = 0.02
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	label.no_depth_test = true
-	label.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	return label
 
 
 func _on_dodged() -> void:
+	set_process(true)
 	_show_word("Dodge", DODGE_COLOR)
 
 
 func _on_status_started(status: StatusData) -> void:
+	set_process(true)
 	_show_word(status.display_name, BUFF_COLOR if status.is_good else DEBUFF_COLOR)
 
 

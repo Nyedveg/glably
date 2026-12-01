@@ -5,7 +5,6 @@ extends RefCounted
 
 const SPOT: Vector3 = Vector3(-22.0, 0.05, 40.0)
 const DUMMY: PackedScene = preload("res://scenes/maps/training_dummy.tscn")
-const BOSS: PackedScene = preload("res://scenes/enemies/big_ooze.tscn")
 const TEST_FILE: String = "user://test_settings.cfg"
 
 var t: TestRunner
@@ -25,7 +24,6 @@ func run() -> void:
 	t.use_config(real)
 	await _test_oozes()
 	_test_ooze_drops()
-	await _test_boss()
 	await _test_records()
 	await _test_down_and_revive()
 	await _test_gone_for_good()
@@ -38,14 +36,14 @@ func run() -> void:
 	t.use_config(TestRunner.neutral_config())
 	GameSettings.use_defaults(t.get_tree())
 	items.clear()
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 
 
 # --- Oozes ---
 
 func _test_oozes() -> void:
-	player.queue_class(&"marksman")
+	player.queue_class(&"ranger")
 	await t.place(SPOT)
 	player.progression.queue_level(20)
 	await t.step(3)
@@ -81,52 +79,29 @@ func _test_ooze_drops() -> void:
 	var counts: Array[int] = []
 	var all_oozes: bool = true
 	var kinds: Dictionary[StringName, bool] = {}
-	for i: int in 60:
+	for i: int in 500:
 		var drops: Array[ItemInstance] = table.roll(random, 0.0, 0.0)
 		counts.append(drops.size())
 		for drop: ItemInstance in drops:
 			all_oozes = all_oozes and (drop.data as ConsumableData).is_ooze and drop.quality.rank % 2 == 0
 			kinds[drop.data.id] = true
-	t.check("bosses drop one or two oozes, of a size like jellies", counts.min() == 1 and counts.max() == 2 and all_oozes, [counts.min(), counts.max()])
-	t.check("of every attribute", kinds.size() == 6, kinds.size())
+	var dropped: int = counts.reduce(func(sum: int, count: int) -> int: return sum + count, 0)
+	t.check("the Novice Necromancer drops an ooze one time in five, of a size like jellies", counts.max() == 1 and absi(dropped - 100) < 30 and all_oozes, dropped)
+	t.check("only of Viscosity", kinds.keys() == [&"ooze_of_viscosity"], kinds.keys())
 
 
 # --- Boss ---
 
-func _test_boss() -> void:
-	player.queue_class(&"knight")
-	await t.place(SPOT)
-	items.clear()
-	var boss: Strawman = BOSS.instantiate() as Strawman
-	boss.position = SPOT + Vector3(0.0, 0.1, -3.0)
-	player.get_parent().add_child(boss)
-	t.check("the Big Ooze is a boss with a lot of health", boss.is_in_group(Records.BOSS_GROUP) and Stats.find_in(boss).total_max_health() == 600.0, "")
-	var thrown: float = 0.0
-	for i: int in 180:
-		await t.step(1)
-		thrown = maxf(thrown, player.velocity.length())
-	t.check("its hits hurt and throw", player.stats.health < player.stats.total_max_health() and thrown > 8.0, [player.stats.health, thrown])
-	player.stats.reset()
-	var bosses: int = player.records.bosses_killed
-	var drops: int = player.get_parent().get_children().filter(func(node: Node) -> bool: return node is WorldItem).size()
-	Stats.find_in(boss).take_hit(Hit.make(1000.0, DamageType.Kind.PHYSICAL, SPOT, player))
-	await t.step(3)
-	var dropped: int = player.get_parent().get_children().filter(func(node: Node) -> bool: return node is WorldItem).size() - drops
-	t.check("killing it counts as a boss and drops oozes", player.records.bosses_killed == bosses + 1 and dropped >= 1 and dropped <= 2, [player.records.bosses_killed, dropped])
-	t.check("the test map has one", t.map.get_node_or_null("BigOoze") != null, "")
-	boss.queue_free()
-	items.clear()
-	await t.place(SPOT)
-
-
 # --- Records ---
 
 func _test_records() -> void:
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	items.clear()
 	player.records.reset()
 	var dummy: Node3D = _add(DUMMY, Vector3(0.0, 0.0, -1.2))
+	# One that can go down, unlike the map's.
+	Stats.find_in(dummy).undying = false
 	await t.step(2)
 	t.input.attack = true
 	await t.step(2)
@@ -169,7 +144,7 @@ func _test_records() -> void:
 # --- Down, revive, gone ---
 
 func _test_down_and_revive() -> void:
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	var ally: Player = ThirdSpecialTests.new(t)._add_ally(SPOT + Vector3(1.5, 0.0, 0.0))
 	var vest: ItemInstance = ItemInstance.create(ItemTests.load_item("bark_vest"), ItemQuality.all()[0])
@@ -181,7 +156,7 @@ func _test_down_and_revive() -> void:
 	ally.stats.take_damage(10000.0)
 	await t.step(2)
 	t.check("the ally is down", ally.is_downed() and ally.stats.is_dead(), ally.down_left)
-	var straw: Strawman = _add(preload("res://scenes/enemies/strawman.tscn"), Vector3(3.0, 0.1, 0.0)) as Strawman
+	var straw: Enemy = _add(preload("res://scenes/enemies/skeleton.tscn"), Vector3(3.0, 0.1, 0.0)) as Enemy
 	await t.step(2)
 	t.check("enemies leave the downed alone", straw._find_target() == player, straw._find_target())
 	ally.stats.take_damage(5.0)
@@ -223,7 +198,7 @@ func _test_down_and_revive() -> void:
 
 
 func _test_gone_for_good() -> void:
-	player.queue_class(&"knight")
+	player.queue_class(&"tank")
 	await t.place(SPOT)
 	player.progression.queue_level(9)
 	await t.step(3)
@@ -244,7 +219,7 @@ func _test_gone_for_good() -> void:
 	t.check("with all items, only the starting ones are back", player.inventory.bag.items().is_empty() and player.combat.weapon_in(CombatController.Hand.RIGHT).id == &"short_sword", "")
 	t.check("builds go too", Build.all_of(player).is_empty(), "")
 	var over: GameOverScreen = player.get_parent().get_node("GameOver") as GameOverScreen
-	t.check("and the game is over, showing what the character was", over.visible and not slots.visible and over.remains != null and over.remains.level == 9 and over.remains.damage_dealt == 50.0 and over.lines()[0] == "Knight, Level 9", over.lines())
+	t.check("and the game is over, showing what the character was", over.visible and not slots.visible and over.remains != null and over.remains.level == 9 and over.remains.damage_dealt == 50.0 and over.lines()[0] == "Tank, Level 9", over.lines())
 	over.to_main_menu()
 	var start: StartMenu = player.get_parent().get_node("StartMenu") as StartMenu
 	t.check("from where the main menu is one click away", not over.visible and start.visible, "")
@@ -260,20 +235,21 @@ func _test_pages() -> void:
 	escape.open()
 	escape._open_statistics()
 	await t.step(2)
-	t.check("Statistics opens from the escape menu", panel.visible and not escape._view.visible, "")
+	t.check("Records opens from the escape menu", panel.visible and not escape._view.visible and escape._view.entries[1].label == "Records", "")
 	var labels: Array[String] = []
 	for row: CharacterSheet.Row in RecordsPage.laid_out(player):
 		labels.append(row.label.get_slice(" ", 0))
 	t.check("it shows the records", labels == ["Level", "Renown", "Damage", "Monsters", "Bosses", "Distance", "Oozes"], labels)
-	var click: InputEventMouseButton = InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	click.position = panel.corner() + Vector2(StatisticsPanel.STATS_X, 0.0) + StatsPage.SUBTABS[3].get_center()
-	panel._gui_input(click)
-	t.check("a subtab chooses the group", panel.group == 3, panel.group)
+	# The stats' subtabs are on the inventory's Character page since round 25.
+	var inventory: InventoryPanel = player.get_parent().get_node("InventoryScreen/Panel") as InventoryPanel
+	inventory.tab = InventoryPanel.Tab.CHARACTER
+	inventory._mouse = inventory.origin() + CharacterPage.stats_offset(player) + StatsPage.SUBTABS[3].get_center()
+	t.check("a subtab chooses the group", inventory._click_tab() and inventory.stats_group == 3, inventory.stats_group)
+	inventory.tab = InventoryPanel.Tab.GEAR
+	inventory.stats_group = 1
 	var shown: Array[CharacterSheet.Row] = StatsPage.laid_out(player, 3)
 	t.check("then only that group", shown.size() > 3 and shown.all(func(row: CharacterSheet.Row) -> bool: return row.kind < 0 and row.group == 3), shown.size())
-	t.check("the longest group fits", StatsPage.height_of(player) < StatisticsPanel.PANEL_SIZE.y - 4.0, StatsPage.height_of(player))
+	t.check("the longest group fits under the class", CharacterPage.stats_offset(player).y + StatsPage.height_of(player) < InventoryPanel.HINTS_TOP, StatsPage.height_of(player))
 	t.check("groups have names", CharacterSheet.GROUP_NAMES.values() == ["Vitals", "Defensive", "Movement", "Offensive"], "")
 	panel.handle(_action(&"ui_cancel"))
 	t.check("Escape goes back to the list", not panel.visible and escape._view.visible, "")
@@ -282,7 +258,7 @@ func _test_pages() -> void:
 
 
 func _test_tooltips_name_attributes() -> void:
-	player.queue_class(&"wizard")
+	player.queue_class(&"caster")
 	await t.place(SPOT)
 	player.progression.queue_level(10)
 	await t.step(3)

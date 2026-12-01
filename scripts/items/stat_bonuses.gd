@@ -29,6 +29,23 @@ const LABELS: Dictionary[StringName, String] = {
 	&"magic_damage": "%+d%% magic damage",
 	&"damage_dealt": "%+d%% damage dealt",
 	&"damage_taken": "%+d%% damage taken",
+	&"healing_taken": "%+d%% healing received",
+	&"magic_lifesteal": "Heal %d%% of the magic damage you deal",
+	&"physical_lifesteal": "Heal %d%% of the physical damage you deal",
+	&"fight_damage": "Up to %+d%% physical damage, growing over 10 s of fighting",
+	&"wounded_damage": "Up to %+d%% damage, the more health you are missing",
+	&"status_guard": "%d%% less damage from an enemy for each status it carries",
+	&"status_duration": "Statuses you give last %d%% longer",
+	&"lightness": "%d%% less gravity: you jump higher and fly further",
+	&"kill_regen": "After a kill, %+.1f health and gloop per second for 5 s",
+	&"bleed_chance": "Physical hits: %d%% chance to cause bleeding",
+	&"burn_chance": "Physical hits: %d%% chance to set burning",
+	&"poison_chance": "Physical hits: %d%% chance to poison",
+	&"added_physical": "Physical hits deal %+.1f more physical damage",
+	&"added_fire": "Physical hits deal %+.1f fire damage too",
+	&"added_poison": "Physical hits deal %+.1f poison damage too",
+	&"spell_discount": "Spells cost %d%% less gloop",
+	&"slow_fall": "You fall %d%% slower",
 	&"drop_amount": "%+d%% more drops",
 	&"drop_quality": "%+d%% better drops",
 }
@@ -58,13 +75,37 @@ const NAMES: Dictionary[StringName, String] = {
 	&"magic_damage": "Magic damage",
 	&"damage_dealt": "Damage dealt",
 	&"damage_taken": "Damage taken",
+	&"healing_taken": "Healing received",
+	&"magic_lifesteal": "Magic lifesteal",
+	&"physical_lifesteal": "Physical lifesteal",
+	&"fight_damage": "Damage in long fights",
+	&"wounded_damage": "Damage when hurt",
+	&"status_guard": "Guard from cursed foes",
+	&"status_duration": "Longer statuses",
+	&"lightness": "Less gravity",
+	&"kill_regen": "Regen after a kill",
+	&"bleed_chance": "Bleeding chance",
+	&"burn_chance": "Burning chance",
+	&"poison_chance": "Poison chance",
+	&"added_physical": "Physical per hit",
+	&"added_fire": "Fire per hit",
+	&"added_poison": "Poison per hit",
+	&"spell_discount": "Cheaper spells",
+	&"slow_fall": "Slower falls",
 	&"drop_amount": "More drops",
 	&"drop_quality": "Better drops",
 }
 const PERCENT: Array[StringName] = [
 	&"armor_strength", &"damage_reduction", &"physical_resistance", &"magic_resistance", &"dodge_chance", &"move_speed", &"attack_speed", &"jump_height",
 	&"wall_jump_discount", &"action_strength", &"size", &"critical_chance", &"critical_damage", &"physical_damage", &"magic_damage", &"damage_dealt", &"damage_taken",
-	&"drop_amount", &"drop_quality",
+	&"healing_taken", &"magic_lifesteal", &"physical_lifesteal", &"fight_damage", &"wounded_damage", &"status_guard", &"status_duration", &"lightness",
+	&"bleed_chance", &"burn_chance", &"poison_chance", &"spell_discount", &"slow_fall", &"drop_amount", &"drop_quality",
+]
+## What these do is said in a whole sentence on item cards (see [method sentence]), not as a name and
+## a number: they are no plain stats.
+const WRITTEN: Array[StringName] = [
+	&"magic_lifesteal", &"physical_lifesteal", &"fight_damage", &"wounded_damage", &"status_guard", &"status_duration", &"lightness", &"kill_regen",
+	&"bleed_chance", &"burn_chance", &"poison_chance", &"added_physical", &"added_fire", &"added_poison", &"spell_discount", &"slow_fall",
 ]
 ## Rare and low: never on regular gear, only on set bonuses and artifacts.
 const RESERVED: Array[StringName] = [&"damage_reduction", &"flat_reduction", &"drop_amount", &"drop_quality"]
@@ -121,6 +162,40 @@ const RESERVED: Array[StringName] = [&"damage_reduction", &"flat_reduction", &"d
 @export_range(-1.0, 5.0, 0.05) var damage_dealt: float = 0.0
 ## Share added to all damage taken. For statuses.
 @export_range(-1.0, 5.0, 0.05) var damage_taken: float = 0.0
+## Share added to every heal received (jellies, posts, statuses); negative heals less. Not regeneration.
+@export_range(-1.0, 5.0, 0.01) var healing_taken: float = 0.0
+## Share of the magic damage dealt that comes back as health, whatever [member healing_taken] says.
+@export_range(0.0, 1.0, 0.01) var magic_lifesteal: float = 0.0
+## The same for physical damage.
+@export_range(0.0, 1.0, 0.01) var physical_lifesteal: float = 0.0
+## Share added to physical damage dealt once in combat for [member Stats.fight_ramp_time], growing to it.
+@export_range(0.0, 5.0, 0.01) var fight_damage: float = 0.0
+## Share added to all damage dealt at no health left, less the more there is.
+@export_range(0.0, 5.0, 0.01) var wounded_damage: float = 0.0
+## Share of a hit ignored for every status its attacker carries, up to [member Stats.status_guard_cap].
+@export_range(0.0, 1.0, 0.01) var status_guard: float = 0.0
+## Share added to the time of every status the wearer gives (buffs and debuffs).
+@export_range(0.0, 5.0, 0.01) var status_duration: float = 0.0
+## Share taken off gravity, down to [member Stats.lightest]. Throws fly further, never shorter.
+@export_range(0.0, 1.0, 0.01) var lightness: float = 0.0
+## Health and gloop per second for [member Stats.feast_time] after a kill.
+@export var kill_regen: float = 0.0
+## Share taken off the gloop cost of spells, up to [member Stats.spell_discount_cap].
+@export_range(0.0, 1.0, 0.01) var spell_discount: float = 0.0
+## Share taken off gravity while falling and off the highest fall speed, down to [member Stats.lightest].
+## Rising and throws are left alone.
+@export_range(0.0, 1.0, 0.01) var slow_fall: float = 0.0
+
+@export_group("Physical attacks")
+## Chances that a physical attack's hit gives bleeding, burning or poison.
+@export_range(0.0, 1.0, 0.01) var bleed_chance: float = 0.0
+@export_range(0.0, 1.0, 0.01) var burn_chance: float = 0.0
+@export_range(0.0, 1.0, 0.01) var poison_chance: float = 0.0
+## Damage added to every hit of a physical attack: physical in the hit itself, fire and poison as a
+## second hit that lands with it.
+@export var added_physical: float = 0.0
+@export var added_fire: float = 0.0
+@export var added_poison: float = 0.0
 
 @export_group("Loot")
 ## Both are reserved.
@@ -193,14 +268,19 @@ static func text_of(field: StringName, value: float, is_signed: bool) -> String:
 	return "+" + text if is_signed and value >= 0.0 else text
 
 
+## Returns one bonus as its line, e.g. "+5% move speed" or "Statuses you give last 15% longer".
+static func sentence(field: StringName, value: float) -> String:
+	var shown: float = value * 100.0 if field in PERCENT else value
+	return LABELS[field] % (shown if LABELS[field].contains(".1f") else roundf(shown))
+
+
 ## Returns readable lines, one per bonus.
 func describe() -> PackedStringArray:
 	var lines: PackedStringArray = []
 	for field: StringName in LABELS:
 		var value: float = value_of(field)
 		if not is_zero_approx(value):
-			var shown: float = value * 100.0 if field in PERCENT else value
-			lines.append(LABELS[field] % (shown if LABELS[field].contains(".1f") else roundf(shown)))
+			lines.append(sentence(field, value))
 	if attributes != null:
 		for kind: AttributeValues.Kind in AttributeValues.NAMES:
 			var points: float = attributes.get_value(kind)

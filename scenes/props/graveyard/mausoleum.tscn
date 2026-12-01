@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/blockout_box.gd" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/stone_wall.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/stone_dark.tres" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e4"]
+[ext_resource type="Material" path="res://resources/materials/soul_fire.tres" id="e5"]
+
+[sub_resource type="BoxMesh" id="s1"]
+material = ExtResource("e4")
+size = Vector3(1.1, 2.1, 0.04)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("e5")
+size = Vector3(0.08, 0.16, 0.08)
+
+[node name="Mausoleum" type="Node3D"]
+
+[node name="Walls" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("e1")
+size = Vector3(3, 2.8, 3.2)
+material = ExtResource("e2")
+
+[node name="Roof" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+script = ExtResource("e1")
+size = Vector3(3.5, 0.3, 3.7)
+material = ExtResource("e3")
+
+[node name="Ridge" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+script = ExtResource("e1")
+size = Vector3(3.5, 0.4, 1.6)
+material = ExtResource("e3")
+
+[node name="Step" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.9)
+script = ExtResource("e1")
+size = Vector3(1.6, 0.16, 0.6)
+material = ExtResource("e3")
+
+[node name="Door" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 1.61)
+mesh = SubResource("s1")
+
+[node name="CandleLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.24, 2)
+mesh = SubResource("s2")
+
+[node name="CandleRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.24, 2)
+mesh = SubResource("s2")

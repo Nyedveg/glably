@@ -8,3 +8,4 @@ damage = 5.0724
 radius = 0.05
 hitscan = true
 reach = 22.0
+stick_time = 10.0

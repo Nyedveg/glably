@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/brimstone.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Script" path="res://scripts/items/effects/upgrade_status_effect.gd" id="effect_script"]
+[ext_resource type="Resource" path="res://resources/statuses/burning.tres" id="from"]
+[ext_resource type="Resource" path="res://resources/statuses/hellfire.tres" id="to"]
+
+[sub_resource type="Resource" id="line_secondary_values"]
+script = ExtResource("values")
+viscosity = 2.2
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("b")
+magic_damage = 0.0733
+attributes = SubResource("line_secondary_values")
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("b")
+gloop_regen = 0.88
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("effect_script")
+description = "Burning you give becomes Hellfire: three times the damage."
+from = ExtResource("from")
+to = ExtResource("to")
+
+[resource]
+script = ExtResource("1")
+id = &"brimstone"
+display_name = "Brimstone"
+description = "Smells of the deep."
+kind = 0
+grid_size = Vector2i(1, 1)
+model = ExtResource("2")
+icon_rotation = Vector3(0, 0, 0)
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")
+effect = SubResource("effect")

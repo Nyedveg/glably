@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="WeaponPrimitive" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/weapon_primitive.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/attacks/tome_arcane_stream.tres" id="primary"]
+[ext_resource type="Resource" path="res://resources/attacks/staff_bonk.tres" id="fallback"]
+
+[resource]
+script = ExtResource("1")
+primary = ExtResource("primary")
+fallback = ExtResource("fallback")

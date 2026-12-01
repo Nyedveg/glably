@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/blockout_box.gd" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/stone_dark.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/window_glow.tres" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/carpet.tres" id="e4"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="e5"]
+[ext_resource type="Material" path="res://resources/materials/frost.tres" id="e6"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="e7"]
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e8"]
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="e9"]
+[ext_resource type="PackedScene" path="res://scenes/items/mushroom_cap.tscn" id="e10"]
+
+[sub_resource type="BoxMesh" id="s1"]
+material = ExtResource("e3")
+size = Vector3(1.6, 2.6, 0.1)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("e4")
+size = Vector3(3, 0.1, 1.4)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e5")
+size = Vector3(1.1, 2, 0.08)
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("e6")
+size = Vector3(0.9, 1.8, 0.04)
+
+[sub_resource type="BoxMesh" id="s5"]
+material = ExtResource("e8")
+size = Vector3(0.04, 2, 0.04)
+
+[sub_resource type="BoxMesh" id="s6"]
+material = ExtResource("e9")
+size = Vector3(0.08, 1.5, 0.08)
+
+[node name="Stylist" type="Node3D"]
+
+[node name="Balcony" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+script = ExtResource("e1")
+size = Vector3(6, 0.5, 3)
+material = ExtResource("e2")
+
+[node name="RailSouth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.35)
+script = ExtResource("e1")
+size = Vector3(6, 0.9, 0.3)
+material = ExtResource("e2")
+
+[node name="RailWest" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 0, 0)
+script = ExtResource("e1")
+size = Vector3(0.3, 0.9, 3)
+material = ExtResource("e2")
+
+[node name="Doorway" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -1.45)
+mesh = SubResource("s1")
+
+[node name="Awning" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9394, -0.3429, 0, 0.3429, 0.9394, 0, 3.1, -0.9)
+mesh = SubResource("s2")
+
+[node name="MirrorFrame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1.2, -1.3)
+mesh = SubResource("s3")
+
+[node name="Mirror" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1.2, -1.25)
+mesh = SubResource("s4")
+
+[node name="Wardrobe" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -0.9)
+script = ExtResource("e1")
+size = Vector3(1.3, 2.3, 0.8)
+material = ExtResource("e7")
+
+[node name="WardrobeSeam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.15, -0.48)
+mesh = SubResource("s5")
+
+[node name="HatStand" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 0.75, 0.7)
+mesh = SubResource("s6")
+
+[node name="Hat" parent="." instance=ExtResource("e10")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -2.3, 1.5, 0.7)
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -0.5)
+light_color = Color(1, 0.7, 0.85, 1)
+light_energy = 0.7
+omni_range = 6

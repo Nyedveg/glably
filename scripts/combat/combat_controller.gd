@@ -23,7 +23,22 @@ const CENTER_HEIGHT: float = 0.6
 ## size; the left hand mirrors it. Shots leave there, see [method muzzle_position].
 const HOLD: Vector3 = Vector3(0.55, 0.08, 0.4)
 const HOLD_ZOOMED: Vector3 = Vector3(0.36, 0.28, 0.55)
+## What a physical attack's hit may give through gloves: the chance's bonus and its status, by path
+## (a preload would make a cycle through [StatusData]).
+const TOUCHES: Dictionary[StringName, String] = {
+	&"bleed_chance": "res://resources/statuses/bleeding.tres",
+	&"burn_chance": "res://resources/statuses/burning.tres",
+	&"poison_chance": "res://resources/statuses/poisoned.tres",
+}
+## Damage gloves add to a physical attack's hit that comes as a second hit, and its type.
+const RIDERS: Dictionary[StringName, DamageType.Kind] = {
+	&"added_fire": DamageType.Kind.FIRE,
+	&"added_poison": DamageType.Kind.POISON,
+}
 
+## How much faster attacks run with an attacking weapon in each hand: the hands still take turns,
+## each starting while the other recovers.
+@export var dual_wield_speed: float = 1.5
 @export var input_buffer: InputBuffer
 @export var movement: MovementMachine
 @export var inventory: Inventory
@@ -32,6 +47,8 @@ const HOLD_ZOOMED: Vector3 = Vector3(0.36, 0.28, 0.55)
 @export var attributes: Attributes
 @export var effects: EffectRunner
 @export var statuses: Statuses
+## The class action may make attacks hit harder, like the Ranger's in the air. Optional.
+@export var action: ClassActionRunner
 ## Used without a weapon.
 @export var unarmed: AttackData
 ## How early an attack may be pressed before the last one is over.
@@ -75,10 +92,13 @@ var _channel_wait: float = 0.0
 ## The current attack started zoomed, so its shots leave from the zoomed hand.
 var _is_zoomed_attack: bool = false
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
+## Where scattered shots go. Its own, so the critical hits roll as before.
+var _spread_random: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	_random.seed = random_seed
+	_spread_random.seed = hash([random_seed, &"spread"])
 
 
 ## Where shots leave the body: at the hand of [param hand], where it holds a ranged weapon, for a body
@@ -219,6 +239,17 @@ func is_armed(hand: Hand) -> bool:
 	return weapon != null and weapon.primary != null
 
 
+## Returns true with an attacking weapon in each hand (a shield does not attack).
+func is_dual_wielding() -> bool:
+	return is_armed(Hand.RIGHT) and is_armed(Hand.LEFT)
+
+
+## How fast the current attack runs: attack speed, the pace of its weapon, and with two weapons
+## [member dual_wield_speed], since each hand starts while the other recovers.
+func attack_rate() -> float:
+	return stats.total_attack_speed() * pace_of(current_weapon) * (dual_wield_speed if is_dual_wielding() else 1.0)
+
+
 ## Returns the hand with the main weapon.
 func main_hand() -> Hand:
 	return Hand.LEFT if not is_armed(Hand.RIGHT) and is_armed(Hand.LEFT) else Hand.RIGHT
@@ -323,14 +354,12 @@ func _start(hand: Hand, attack: AttackData, weapon: ItemInstance) -> void:
 	_is_sure_critical = statuses.note_attack()
 	if attack.cooldown > 0.0:
 		_cooldowns[attack] = attack.cooldown
-	if attack.projectile == null:
-		movement.motor.note_air_attack()
 	attack_started.emit(hand, attack)
 
 
 func _advance(delta: float) -> void:
 	var before: float = elapsed
-	elapsed += delta * stats.total_attack_speed() * pace_of(current_weapon)
+	elapsed += delta * attack_rate()
 	var attack: AttackData = current
 	if _is_channelling:
 		_channel(attack, delta)
@@ -368,7 +397,7 @@ func _channel(attack: AttackData, delta: float) -> void:
 	if not _has_fired:
 		return
 	elapsed = minf(elapsed, attack.windup + attack.active)
-	_channel_wait -= delta * stats.total_attack_speed() * pace_of(current_weapon)
+	_channel_wait -= delta * attack_rate()
 	if _channel_wait <= 0.0:
 		_channel_wait += attack.channel_interval
 		_hit.clear()
@@ -379,9 +408,10 @@ func is_channelling() -> bool:
 	return current != null and _is_channelling and _has_fired
 
 
-## Returns true if [param victim] is within the cone of an attack, or the attack has none.
+## Returns true if [param victim] is within the cone of an attack, or the attack has none. The cone
+## follows the view, not the crosshair, which a wall or an enemy close by would turn upwards.
 func _in_cone(attack: AttackData, origin: Vector3, victim: Node3D) -> bool:
-	return attack.cone_angle <= 0.0 or (HitQuery.center_of(victim) - origin).angle_to(_frame.look) <= deg_to_rad(attack.cone_angle) * 0.5
+	return attack.cone_angle <= 0.0 or (HitQuery.center_of(victim) - origin).angle_to(_frame.view) <= deg_to_rad(attack.cone_angle) * 0.5
 
 
 func _fire(attack: AttackData) -> void:
@@ -391,13 +421,13 @@ func _fire(attack: AttackData) -> void:
 	if attack.projectile != null:
 		var start: Vector3 = body.global_position + Vector3.UP * CENTER_HEIGHT
 		var muzzle: Vector3 = muzzle_at(body.global_position, _frame.aim)
-		var damage: float = total_damage(attack, current_weapon) * effects.damage_factor(attack)
+		var damage: float = total_damage(attack, current_weapon) * effects.damage_factor(attack) * (action.damage_factor() if action != null else 1.0)
 		for i: int in attack.projectile_count:
 			var critical: float = roll_critical()
 			var hit: Hit = Hit.make(damage * critical, attack.total_type(), start, body, critical > 1.0)
 			_add_status(hit, attack)
 			effects.shot(current_weapon, hit)
-			var projectile: Projectile = Projectile.launch(body.get_parent(), attack.projectile, start, muzzle, shot_direction(attack, _frame.look, i), body, hit)
+			var projectile: Projectile = Projectile.launch(body.get_parent(), attack.projectile, start, muzzle, shot_direction(attack, _frame.look, i, _spread_random), body, hit)
 			projectile_launched.emit(projectile)
 		effects.fired(attack, current_weapon, _frame.look)
 	elif attack.knockback > 0.0:
@@ -405,8 +435,9 @@ func _fire(attack: AttackData) -> void:
 		Knockback.explode(body.get_world_3d(), body.global_position + Vector3.UP * CENTER_HEIGHT, radius, attack.knockback, [body.get_rid()])
 
 
-## Direction of shot [param index] of an attack that shoots several at once.
-static func shot_direction(attack: AttackData, look: Vector3, index: int) -> Vector3:
+## Direction of shot [param index] of an attack that shoots several at once. With [param random], the
+## outer ones of a cone scatter inside it (see [member AttackData.scatter]).
+static func shot_direction(attack: AttackData, look: Vector3, index: int, random: RandomNumberGenerator = null) -> Vector3:
 	var count: int = attack.projectile_count
 	if count == 1:
 		return look
@@ -414,10 +445,14 @@ static func shot_direction(attack: AttackData, look: Vector3, index: int) -> Vec
 		return look.rotated(Vector3.UP, deg_to_rad(attack.spread) * (float(index) / (count - 1) - 0.5))
 	if index == 0:
 		return look
-	# The others on a ring around the middle one, evenly.
+	# The others on a ring around the middle one, evenly, or scattered inside it.
+	var turn: float = TAU * (index - 1) / (count - 1)
+	var out: float = 1.0
+	if random != null and attack.scatter > 0.0:
+		turn = random.randf() * TAU
+		out = random.randf_range(1.0 - attack.scatter, 1.0)
 	var side: Vector3 = look.cross(Vector3.UP if absf(look.normalized().y) < 0.99 else Vector3.RIGHT).normalized()
-	var axis: Vector3 = side.rotated(look.normalized(), TAU * (index - 1) / (count - 1))
-	return look.rotated(axis, deg_to_rad(attack.spread) * 0.5)
+	return look.rotated(side.rotated(look.normalized(), turn), deg_to_rad(attack.spread) * 0.5 * out)
 
 
 func _hit_around(attack: AttackData) -> void:
@@ -444,24 +479,22 @@ func _hit_around(attack: AttackData) -> void:
 	_strike_seen = strike
 	if fresh.is_empty():
 		return
-	var damage: float = total_damage(attack, current_weapon) * effects.damage_factor(attack)
-	var landed: bool = false
+	var damage: float = total_damage(attack, current_weapon) * effects.damage_factor(attack) * (action.damage_factor() if action != null else 1.0)
 	for victim: Node3D in fresh:
 		var critical: float = roll_critical()
 		var hit: Hit = Hit.make(damage * critical, attack.damage_type, origin, body, critical > 1.0)
 		_add_status(hit, attack)
-		var target: Stats = Stats.find_in(victim)
-		landed = landed or (not target.is_dead() and not target.is_ally(hit.team))
-		target.take_hit(hit)
-	if landed:
-		movement.motor.note_air_hit()
+		Stats.find_in(victim).take_hit(hit)
 	attack_hit.emit(fresh, damage)
 
 
 ## Gives a hit what its attack adds: the status and the chain, with the attack's chance of them,
-## rolled with the generator of critical hits. Every way an attack hits must make its hits here.
+## rolled with the generator of critical hits, and what gloves add to a physical one. Every way an
+## attack hits must make its hits here.
 func _add_status(hit: Hit, attack: AttackData) -> void:
 	hit.status_power = current_weapon.quality.multiplier if current_weapon != null else 1.0
+	if hit.type == DamageType.Kind.PHYSICAL:
+		_add_touch(hit)
 	if attack.status == null and attack.chain_count <= 0:
 		return
 	# A sure chance rolls nothing, so the critical hits of other attacks stay as they were.
@@ -471,3 +504,15 @@ func _add_status(hit: Hit, attack: AttackData) -> void:
 	hit.chain_count = attack.chain_count
 	hit.chain_radius = attack.chain_radius
 	hit.chain_share = attack.chain_share
+
+
+## What gloves add to a physical hit: flat damage, a status by chance (rolled only when there is a
+## chance, so other critical hits stay as they were), and fire or poison landing with it.
+func _add_touch(hit: Hit) -> void:
+	hit.amount += stats.bonus(&"added_physical")
+	for chance: StringName in TOUCHES:
+		if stats.bonus(chance) > 0.0 and _random.randf() < stats.bonus(chance):
+			hit.status = load(TOUCHES[chance]) as StatusData
+	for added: StringName in RIDERS:
+		if stats.bonus(added) > 0.0:
+			hit.rider = Hit.make(stats.bonus(added), RIDERS[added], hit.source, hit.attacker)

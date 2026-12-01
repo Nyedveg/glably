@@ -74,11 +74,16 @@ func _ready() -> void:
 	snap_to_target()
 
 
-func _unhandled_input(event: InputEvent) -> void:
+# Before the interface: a control under the captured cursor in the middle of the screen, like a
+# prompt, would take the motion and the view would stop turning.
+func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		# Screen pixels, so sensitivity does not depend on the render resolution.
 		look((event as InputEventMouseMotion).screen_relative * mouse_sensitivity * GameSettings.mouse_factor)
-	elif event is InputEventMouseButton and event.is_pressed() and capture_mouse and look_enabled:
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.is_pressed() and capture_mouse and look_enabled:
 		grab_mouse(true)
 
 

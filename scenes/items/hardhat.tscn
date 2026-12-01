@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/storm.tres" id="e1"]
+
+[sub_resource type="SphereMesh" id="s1"]
+material = ExtResource("e1")
+radius = 0.38
+height = 0.42
+radial_segments = 10
+rings = 5
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e1")
+top_radius = 0.46
+bottom_radius = 0.46
+height = 0.04
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e1")
+size = Vector3(0.06, 0.08, 0.6)
+
+[node name="Hardhat" type="Node3D"]
+
+[node name="Dome" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Brim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.03)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Ridge" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+cast_shadow = 0
+mesh = SubResource("s3")

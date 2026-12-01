@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/plague_bell.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Script" path="res://scripts/items/effects/upgrade_status_effect.gd" id="effect_script"]
+[ext_resource type="Resource" path="res://resources/statuses/poisoned.tres" id="from"]
+[ext_resource type="Resource" path="res://resources/statuses/infected.tres" id="to"]
+
+[sub_resource type="Resource" id="line_secondary_values"]
+script = ExtResource("values")
+dexterity = 2.2
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("b")
+attack_speed = 0.055
+attributes = SubResource("line_secondary_values")
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("b")
+critical_chance = 0.0367
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("effect_script")
+description = "Poison you give becomes Infection: it spreads to enemies near the infected, again and again."
+from = ExtResource("from")
+to = ExtResource("to")
+
+[resource]
+script = ExtResource("1")
+id = &"plague_bell"
+display_name = "Plague Bell"
+description = "Ring it and they all fall ill."
+kind = 0
+grid_size = Vector2i(1, 1)
+model = ExtResource("2")
+icon_rotation = Vector3(0, 0, 0)
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")
+effect = SubResource("effect")

@@ -19,8 +19,9 @@ static func draw(canvas: CanvasItem, item: ItemInstance, rect: Rect2, player: Pl
 	var icon_size: Vector2 = Vector2(item.data.grid_size * cell)
 	# Larger than its slot, like a pet in the ring: shrunk to fit.
 	icon_size *= minf(1.0, minf(rect.size.x / icon_size.x, rect.size.y / icon_size.y))
-	var corner: Vector2 = (rect.position + (rect.size - icon_size) * 0.5).floor()
-	canvas.draw_texture_rect(icons.get_icon(item), Rect2(corner, icon_size), false, Color(1.0, 1.0, 1.0, alpha))
+	var pixels: Vector2i = Vector2i(icon_size.round())
+	var corner: Vector2 = (rect.position + (rect.size - Vector2(pixels)) * 0.5).floor()
+	canvas.draw_texture_rect(icons.get_icon(item, pixels), Rect2(corner, pixels), false, Color(1.0, 1.0, 1.0, alpha))
 	var item_set: ItemSet = ItemSetRegistry.find_for(item.data.id)
 	var worn: int = player.inventory.worn_pieces(item_set).size() if item_set != null else 0
 	ItemFrame.draw(canvas, inside, item, worn, alpha)

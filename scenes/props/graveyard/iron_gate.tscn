@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/blockout_box.gd" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/stone_dark.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="e3"]
+
+[sub_resource type="BoxMesh" id="s1"]
+material = ExtResource("e3")
+size = Vector3(5.6, 0.14, 0.14)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("e3")
+size = Vector3(0.06, 0.3, 0.06)
+
+[node name="IronGate" type="Node3D"]
+
+[node name="PillarLeft" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 0, 0)
+script = ExtResource("e1")
+size = Vector3(0.55, 3, 0.55)
+material = ExtResource("e2")
+
+[node name="PillarRight" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 0, 0)
+script = ExtResource("e1")
+size = Vector3(0.55, 3, 0.55)
+material = ExtResource("e2")
+
+[node name="Arch" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, 0)
+mesh = SubResource("s1")
+
+[node name="Spike0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 3.27, 0)
+mesh = SubResource("s2")
+
+[node name="Spike1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 3.27, 0)
+mesh = SubResource("s2")
+
+[node name="Spike2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 3.27, 0)
+mesh = SubResource("s2")
+
+[node name="Spike3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.27, 0)
+mesh = SubResource("s2")
+
+[node name="Spike4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 3.27, 0)
+mesh = SubResource("s2")
+
+[node name="Spike5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 3.27, 0)
+mesh = SubResource("s2")
+
+[node name="Spike6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 3.27, 0)
+mesh = SubResource("s2")

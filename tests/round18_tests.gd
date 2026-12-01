@@ -35,7 +35,7 @@ func run() -> void:
 	await _test_pots()
 	await _test_creative()
 	items.clear()
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.step(2)
 
 
@@ -115,7 +115,7 @@ func _test_loops() -> void:
 
 func _test_swing_trail() -> void:
 	items.clear()
-	player.queue_class(&"knight")
+	player.queue_class(&"tank")
 	await t.place(SPOT)
 	var trail: SwingTrail = player.get_node("SwingTrail") as SwingTrail
 	var seen: bool = false
@@ -282,7 +282,7 @@ func _test_pets() -> void:
 	t.check("pets take 3 x 3 cells", bug.kind == ItemData.Kind.PET and bug.grid_size == Vector2i(3, 3) and bug.has_valid_size() and moth.has_valid_size(), bug.grid_size)
 	items.clear()
 	t.use_config(load("res://resources/attribute_config.tres") as AttributeConfig)
-	player.queue_class(&"wizard")
+	player.queue_class(&"caster")
 	await t.place(Vector3(0.0, 0.05, -7.4))
 	var worn: ItemInstance = items.wear("pill_bug")
 	await t.step(2)
@@ -321,7 +321,7 @@ func _test_pets() -> void:
 	t.check("and is kept with the character", CharacterSave.from_dict(saved).worn.get(Equipment.Slot.PET) != null, "")
 	items.clear()
 	t.use_config(TestRunner.neutral_config())
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.step(3)
 
 
@@ -346,6 +346,7 @@ func _dummy_near(point: Vector3) -> Node3D:
 func _test_pots() -> void:
 	var pots: Array[Node] = t.map.get_node("Breakables").get_children()
 	t.check("pots stand where the pickups were", pots.size() == 8 and pots[0] is Breakable, pots.size())
+	t.check("a broken pot stays broken", (pots[0] as Breakable).respawn_time == 0.0, (pots[0] as Breakable).respawn_time)
 	var dropped: int = 0
 	for node: Node in pots:
 		var pot: Breakable = node as Breakable
@@ -360,9 +361,9 @@ func _test_pots() -> void:
 	t.check("and breaks, and is no longer in the way", first.is_broken() and first.collision_layer == 0, first.collision_layer)
 	t.check("what is in pots drops", dropped >= 3, dropped)
 	await t.step(45)
-	t.check("then it stands there again", not first.is_broken() and first.collision_layer != 0, first.collision_layer)
+	t.check("unless it is made to stand there again", not first.is_broken() and first.collision_layer != 0, first.collision_layer)
 	for node: Node in pots:
-		(node as Breakable).respawn_time = 20.0
+		(node as Breakable).respawn_time = 0.0
 	items.clear()
 
 

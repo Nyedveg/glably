@@ -1,11 +1,11 @@
 class_name CharacterView
 extends SubViewport
-## The own character as the inventory shows it: a second camera on the real character, from the
+## The own character as the inventory (and, closer, the [RemarkBox]) shows it: a second camera on the real character, from the
 ## front, that sees only its render layer ([constant VisualLayers.CHARACTER]), so other players,
 ## items and the level stay out. It shares the world, so it shows exactly what the game shows. Looks
 ## only: it reads where the character is and changes nothing. Renders only while shown.
 
-## From the body's middle, in body sizes. Framed for a view of 64 x 72, hands and weapons included.
+## From the body's middle, in body sizes. Framed for a view of 72 x 72, hands and weapons included.
 @export var distance: float = 3.8
 ## Height above the feet that the camera looks at, in body sizes. Above the middle, for the hat.
 @export var focus_height: float = 0.7

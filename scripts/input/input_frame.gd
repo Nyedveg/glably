@@ -16,6 +16,10 @@ var move: Vector2 = Vector2.ZERO
 var aim: Vector2 = DEFAULT_AIM
 ## Where shots go: direction from the muzzle to the point under the crosshair, length 1.
 var look: Vector3 = DEFAULT_LOOK
+## Where the view looks, length 1: the camera's forward, tilted like the camera. Cones that come out
+## of the hand (tomes) follow it, so a wall or an enemy close by does not turn them up as it turns
+## [member look].
+var view: Vector3 = DEFAULT_LOOK
 ## Bitmask of buttons that are down during this tick. See [InputActions].
 var held: int = 0
 ## Bitmask of buttons that went down this tick. Kept apart from [member held] so a tap
@@ -51,11 +55,11 @@ func view_to_world(direction: Vector2) -> Vector2:
 
 ## Returns a plain dictionary, suitable for sending over the network.
 func to_dict() -> Dictionary:
-	return {"tick": tick, "move": move, "aim": aim, "look": look, "held": held, "pressed": pressed}
+	return {"tick": tick, "move": move, "aim": aim, "look": look, "view": view, "held": held, "pressed": pressed}
 
 
 ## Builds a frame from [method to_dict] data. Input is untrusted, so missing or malformed
-## fields fall back to neutral, the move vector is clamped, aim and look are normalised.
+## fields fall back to neutral, the move vector is clamped, aim, look and view are normalised.
 static func from_dict(data: Dictionary) -> InputFrame:
 	var frame: InputFrame = InputFrame.new()
 	frame.tick = _int_or_zero(data.get("tick"))
@@ -64,12 +68,18 @@ static func from_dict(data: Dictionary) -> InputFrame:
 	frame.move = _vector_or(data.get("move"), Vector2.ZERO).limit_length(1.0)
 	var raw_aim: Vector2 = _vector_or(data.get("aim"), DEFAULT_AIM)
 	frame.aim = DEFAULT_AIM if raw_aim.is_zero_approx() else raw_aim.normalized()
-	var raw_look: Variant = data.get("look")
-	if raw_look is Vector3:
-		var look_vector: Vector3 = raw_look
-		if look_vector.is_finite() and not look_vector.is_zero_approx():
-			frame.look = look_vector.normalized()
+	frame.look = _direction_or(data.get("look"), DEFAULT_LOOK)
+	frame.view = _direction_or(data.get("view"), DEFAULT_LOOK)
 	return frame
+
+
+## A finite direction of length 1, or [param fallback].
+static func _direction_or(value: Variant, fallback: Vector3) -> Vector3:
+	if value is Vector3:
+		var vector: Vector3 = value
+		if vector.is_finite() and not vector.is_zero_approx():
+			return vector.normalized()
+	return fallback
 
 
 static func _int_or_zero(value: Variant) -> int:

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CharacterClass" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="CharacterClass" format=3]
 
 [ext_resource type="Script" path="res://scripts/classes/character_class.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player/bodies/cube.tscn" id="2"]
@@ -6,7 +6,11 @@
 [ext_resource type="Resource" path="res://resources/items/short_sword.tres" id="4"]
 [ext_resource type="Resource" path="res://resources/items/shield.tres" id="5"]
 [ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
-[ext_resource type="Resource" path="res://resources/actions/shield_bash.tres" id="action"]
+[ext_resource type="Resource" path="res://resources/actions/charged_jump.tres" id="action"]
+[ext_resource type="Script" path="res://scripts/items/special_data.gd" id="special_script"]
+[ext_resource type="Resource" path="res://resources/items/totem_of_giants.tres" id="special0"]
+[ext_resource type="Resource" path="res://resources/items/banner.tres" id="special1"]
+[ext_resource type="Resource" path="res://resources/items/reliquary.tres" id="special2"]
 
 [sub_resource type="Resource" id="item0"]
 script = ExtResource("3")
@@ -20,19 +24,20 @@ slot = 6
 
 [sub_resource type="Resource" id="max_attributes"]
 script = ExtResource("values")
-hardness = 48.0
-viscosity = 26.0
+hardness = 44.0
+viscosity = 18.0
 dexterity = 14.0
-might = 40.0
-luck = 12.0
+might = 46.0
+luck = 18.0
 elasticity = 20.0
 
 [resource]
 script = ExtResource("1")
-id = &"knight"
-display_name = "Knight"
-description = "Blocks with gloop."
+id = &"tank"
+display_name = "Tank"
+description = "Stands firm, lands hard."
 starting_items = Array[ExtResource("3")]([SubResource("item0"), SubResource("item1")])
+starting_specials = Array[ExtResource("special_script")]([ExtResource("special0"), ExtResource("special1"), ExtResource("special2")])
 body = ExtResource("2")
 hat_height = 0.92
 accessory_points = Array[Vector3]([Vector3(-0.22, 0.34, 0.14), Vector3(0.22, 0.62, 0.04), Vector3(0, 0.42, -0.22)])

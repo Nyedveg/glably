@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WeaponPrimitive" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/weapon_primitive.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/attacks/claws_rake.tres" id="primary"]
+[ext_resource type="Resource" path="res://resources/attacks/claws_pounce.tres" id="special"]
+
+[resource]
+script = ExtResource("1")
+primary = ExtResource("primary")
+special = ExtResource("special")
+unarmed = true

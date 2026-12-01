@@ -2,10 +2,10 @@ class_name Round22WeaponsTests
 extends RefCounted
 ## Round 22, weapons: primitives with today's numbers, damage and reach factors, claws that count as
 ## unarmed, the chance of a status, chains, flurries, cooldowns, a thrown special of a melee weapon,
-## damage over time, stuns, the float of attacks in the air, new hand movements and card lines.
+## damage over time, stuns, no float of attacks in the air, new hand movements and card lines.
 
 const DUMMY: PackedScene = preload("res://scenes/maps/training_dummy.tscn")
-const STRAWMAN: PackedScene = preload("res://scenes/enemies/strawman.tscn")
+const SKELETON: PackedScene = preload("res://scenes/enemies/skeleton.tscn")
 const TURRET: PackedScene = preload("res://scenes/maps/practice_turret.tscn")
 const ARENA: Vector3 = Vector3(5.0, 0.05, 38.0)
 const ATTACKS: String = "res://resources/attacks/"
@@ -29,7 +29,7 @@ func _init(runner: TestRunner) -> void:
 
 func run() -> void:
 	t.use_config(TestRunner.neutral_config())
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(ARENA)
 	items.clear()
 	_test_primitives_keep_numbers()
@@ -44,8 +44,7 @@ func run() -> void:
 	await _test_over_time()
 	await _test_stun_player()
 	await _test_stun_enemies()
-	await _test_air_float()
-	_test_float_gravity()
+	await _test_no_air_float()
 	await _test_hand_motions()
 	_test_card()
 	for made: Node3D in _made:
@@ -370,7 +369,7 @@ func _test_stun_player() -> void:
 
 func _test_stun_enemies() -> void:
 	await t.place(ARENA + Vector3(-6.0, 0.0, 0.0))
-	var straw: Strawman = STRAWMAN.instantiate() as Strawman
+	var straw: Enemy = SKELETON.instantiate() as Enemy
 	straw.position = player.position + Vector3(0.0, 0.05, -6.0)
 	player.get_parent().add_child(straw)
 	straw.reset_physics_interpolation()
@@ -380,7 +379,7 @@ func _test_stun_enemies() -> void:
 	var start: Vector3 = straw.global_position
 	await t.step(40)
 	var still: float = Vector2(straw.global_position.x - start.x, straw.global_position.z - start.z).length()
-	t.check("a stunned strawman stands still", still < 0.05, still)
+	t.check("a stunned skeleton stands still", still < 0.05, still)
 	Knockback.push(straw, Vector3(0.0, 0.0, 6.0))
 	await t.step(5)
 	t.check("but is thrown", straw.global_position.z > start.z + 0.3, straw.global_position.z - start.z)
@@ -405,9 +404,9 @@ func _test_stun_enemies() -> void:
 	player.stats.reset()
 
 
-# --- Floating on attacks ---
+# --- No floating on attacks ---
 
-func _test_air_float() -> void:
+func _test_no_air_float() -> void:
 	items.clear()
 	items.wear("short_sword")
 	await t.launch(Vector3.ZERO)
@@ -415,74 +414,11 @@ func _test_air_float() -> void:
 	t.input.attack = true
 	await t.step(2)
 	t.input.attack = false
-	await t.step(12)
-	t.check("the first melee attack in the air holds the body up", motor.is_floating() and player.velocity.y >= -t.config.float_max_fall_speed - 0.01, player.velocity.y)
-	await t.step_until(func() -> bool: return not motor.is_floating(), 40)
-	await t.step(8)
-	t.check("for a while: without hits it falls again", not motor.is_floating() and player.velocity.y < -2.0, player.velocity.y)
-	t.input.attack = true
-	await t.step(2)
-	t.input.attack = false
-	await t.step(3)
-	t.check("only the first attack of an airtime floats", not motor.is_floating(), motor.air_float_left)
+	await t.step(20)
+	t.check("a melee attack in the air does not hold the body up", player.velocity.y < -2.0, player.velocity.y)
 	await t.step_until(func() -> bool: return motor.on_floor, 120)
-	await t.step(30)
-	t.check("landing gives it back", not motor._air_attack_used, "")
-	# A target in the air keeps the float going while the hits land.
-	var dummy: Node3D = _made[0]
-	dummy.global_position = TestRunner.OPEN_GROUND + Vector3(0.0, 3.6, -1.3)
-	await t.launch(Vector3.ZERO)
-	_reset([dummy])
-	var height: float = player.position.y
-	t.input.attack = true
-	await t.step(90)
-	t.check("hits that land keep it up", not motor.on_floor and height - player.position.y < 2.0 and _lost(dummy) > 0.0, [height - player.position.y, _lost(dummy)])
-	var before: float = player.velocity.y
-	t.check("still floating", motor.is_floating(), motor.air_float_left)
-	Knockback.push(player, Vector3(0.0, 8.0, 0.0))
-	t.input.attack = false
-	await t.step(1)
-	t.check("a push ends it, with all its strength in the same tick", not motor.is_floating() and absf(player.velocity.y - (before + 8.0 - t.config.gravity / 60.0)) < 0.05, [before, player.velocity.y])
-	await t.step_until(func() -> bool: return motor.on_floor, 150)
-	dummy.global_position = ARENA + Vector3(0.0, 0.0, -1.3)
-	_reset([dummy])
+	await t.step(10)
 	items.clear()
-	items.wear("crossbow")
-	await t.launch(Vector3.ZERO)
-	t.input.attack = true
-	await t.step(4)
-	t.input.attack = false
-	t.check("shots do not float", not motor.is_floating(), motor.air_float_left)
-	await t.step_until(func() -> bool: return motor.on_floor, 120)
-	await t.step(40)
-	items.clear()
-
-
-func _test_float_gravity() -> void:
-	var lift: float = t.config.float_gravity_scale
-	var fall: float = t.config.gravity * t.config.fall_gravity_multiplier
-	motor.air_float_left = 1.0
-	motor.fall_multiplier = 1.0
-	player.velocity.y = -0.5
-	motor.apply_gravity(0.1)
-	var floated: float = player.velocity.y
-	motor.fall_multiplier = 0.05
-	player.velocity.y = -0.5
-	motor.apply_gravity(0.1)
-	var lower: float = player.velocity.y
-	player.velocity.y = -0.95
-	motor.apply_gravity(0.1)
-	var capped: float = player.velocity.y
-	player.velocity.y = 3.0
-	motor.apply_gravity(0.1)
-	var rising: float = player.velocity.y
-	motor.air_float_left = 0.0
-	player.refresh_stats()
-	player.velocity = Vector3.ZERO
-	t.check("floating scales the fall's gravity", is_equal_approx(floated, -0.5 - fall * lift * 0.1), floated)
-	t.check("a lower fall scale (Aloft) wins", is_equal_approx(lower, -0.5 - fall * 0.05 * 0.1), lower)
-	t.check("the fall is capped", is_equal_approx(capped, -t.config.float_max_fall_speed), capped)
-	t.check("rising is not slowed", is_equal_approx(rising, 3.0 - t.config.gravity * 0.1), rising)
 
 
 # --- Looks and cards ---

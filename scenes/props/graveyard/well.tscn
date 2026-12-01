@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/stone_wall.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="e3"]
+
+[sub_resource type="CylinderShape3D" id="s1"]
+radius = 0.95
+height = 0.8
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e1")
+top_radius = 0.9
+bottom_radius = 0.95
+height = 0.8
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s3"]
+material = ExtResource("e2")
+top_radius = 0.7
+bottom_radius = 0.7
+height = 0.02
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("e3")
+size = Vector3(0.12, 1.9, 0.12)
+
+[sub_resource type="BoxMesh" id="s5"]
+material = ExtResource("e3")
+size = Vector3(1.7, 0.08, 0.08)
+
+[sub_resource type="BoxMesh" id="s6"]
+material = ExtResource("e3")
+size = Vector3(2, 0.06, 0.8)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = ExtResource("e3")
+size = Vector3(2, 0.06, 0.8)
+
+[node name="Well" type="StaticBody3D"]
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("s1")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+mesh = SubResource("s2")
+
+[node name="Hole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.81, 0)
+mesh = SubResource("s3")
+
+[node name="PostLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.95, 0)
+mesh = SubResource("s4")
+
+[node name="PostRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.95, 0)
+mesh = SubResource("s4")
+
+[node name="Bar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+mesh = SubResource("s5")
+
+[node name="RoofA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.8253, -0.5646, 0, 0.5646, 0.8253, 0, 2, 0.32)
+mesh = SubResource("s6")
+
+[node name="RoofB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.8253, 0.5646, 0, -0.5646, 0.8253, 0, 2, -0.32)
+mesh = SubResource("s7")

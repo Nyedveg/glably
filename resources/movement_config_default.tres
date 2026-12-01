@@ -4,7 +4,3 @@
 
 [resource]
 script = ExtResource("1")
-air_attack_float = 0.35
-air_hit_float = 0.6
-float_gravity_scale = 0.1
-float_max_fall_speed = 1.0

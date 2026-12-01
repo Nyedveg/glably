@@ -22,9 +22,9 @@ signal dropped(item: ItemInstance)
 ## Short notice for the player.
 signal message(text: String)
 
-@export var bag_size: Vector2i = Vector2i(8, 5)
+@export var bag_size: Vector2i = Vector2i(9, 5)
 ## Decides which items can be worn.
-@export var character_class: StringName = &"rogue"
+@export var character_class: StringName = &"assassin"
 
 var bag: InventoryGrid
 var equipment: Equipment = Equipment.new()
@@ -48,8 +48,10 @@ func pick_up(item: ItemInstance) -> bool:
 
 
 ## Gives owned items for a new one, as a merchant asks: [param taken] says how many of each go
-## (stacks shrink, the rest goes whole), and [param reward] comes in like [method pick_up]. All of it
-## or nothing: returns false and changes nothing if something is missing or the reward does not fit.
+## (stacks shrink, the rest goes whole), and [param reward] comes in like [method pick_up], into the
+## room the taken items leave: where it does not fit as the bag lies, the bag is packed anew, and a
+## consumable may take a free hotbar slot. All of it or nothing: returns false and changes nothing if
+## something is missing or the reward does not fit even so.
 func exchange(taken: Dictionary[ItemInstance, int], reward: ItemInstance) -> bool:
 	var state: State = _save()
 	var worn_before: Dictionary[Equipment.Slot, ItemInstance] = equipment.snapshot()
@@ -63,12 +65,34 @@ func exchange(taken: Dictionary[ItemInstance, int], reward: ItemInstance) -> boo
 			bag.remove(item)
 			equipment.remove(item)
 	_stack(reward)
-	if reward.count > 0 and not bag.add(reward):
+	if reward.count > 0 and not bag.add(reward) and not _repack_with(reward) and not _to_free_hotbar_slot(reward):
 		_restore(state)
 		message.emit("Bag is full")
 		return false
 	_announce(worn_before)
 	return true
+
+
+## Packs the whole bag anew, the largest first, with [param item] among it. Leaves the bag as it was
+## and returns false if they do not all fit.
+func _repack_with(item: ItemInstance) -> bool:
+	var before: Dictionary = bag.snapshot()
+	var everything: Array[ItemInstance] = bag.items()
+	everything.append(item)
+	if _take_out(bag.items()) and _put_in(everything):
+		return true
+	bag.restore(before)
+	return false
+
+
+func _to_free_hotbar_slot(item: ItemInstance) -> bool:
+	if not item.data is ConsumableData:
+		return false
+	for slot: Equipment.Slot in Hotbar.SLOTS:
+		if equipment.get_item(slot) == null:
+			equipment.put(slot, item)
+			return true
+	return false
 
 
 ## Uses up one of what is in a consumable slot.
@@ -120,6 +144,8 @@ func clear() -> void:
 
 ## Puts a new item straight into a slot. Returns false if it is not allowed there.
 func wear_new(item: ItemInstance, slot: Equipment.Slot) -> bool:
+	if equipment.twin_slot(item.data, slot, item) >= 0:
+		return false
 	return bag.add(item) and apply(InventoryCommand.to_slot(item, slot))
 
 
@@ -344,6 +370,8 @@ func _try_slot(item: ItemInstance, wanted_slot: int, from_cell: Vector2i, from_s
 		return _fail("Only for %s" % item.data.class_names())
 	if slot < 0 or not equipment.accepts(slot as Equipment.Slot, item.data, character_class):
 		return false
+	if equipment.twin_slot(item.data, slot, item) >= 0:
+		return _fail("Only one of each accessory")
 	var there: ItemInstance = equipment.get_item(slot as Equipment.Slot)
 	if there != null and there.stacks_with(item):
 		return _put_on(there, item, from_cell, from_slot)
@@ -359,7 +387,7 @@ func _try_slot(item: ItemInstance, wanted_slot: int, from_cell: Vector2i, from_s
 
 ## Puts an item on top of an equal one. What is too much goes back.
 func _put_on(target: ItemInstance, item: ItemInstance, from_cell: Vector2i, from_slot: int) -> bool:
-	if target.count >= ConsumableData.MAX_STACK:
+	if target.count >= target.stack_limit():
 		return false
 	target.take_from(item)
 	return item.count <= 0 or _put_back(item, from_cell, from_slot)
@@ -369,7 +397,7 @@ func _put_on(target: ItemInstance, item: ItemInstance, from_cell: Vector2i, from
 func _slot_to_stack(item: ItemInstance) -> int:
 	for slot: Equipment.Slot in Hotbar.SLOTS:
 		var other: ItemInstance = equipment.get_item(slot)
-		if other != null and other.stacks_with(item) and other.count < ConsumableData.MAX_STACK:
+		if other != null and other.stacks_with(item) and other.count < other.stack_limit():
 			return slot
 	return InventoryCommand.ANY_SLOT
 

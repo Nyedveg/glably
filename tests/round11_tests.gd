@@ -30,7 +30,7 @@ func run() -> void:
 	await _test_hover()
 	t.use_config(TestRunner.neutral_config())
 	items.clear()
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 
 
@@ -106,7 +106,7 @@ func _test_map_work() -> void:
 func _test_flintlock() -> void:
 	var pistol: WeaponData = ItemTests.load_item("flintlock") as WeaponData
 	t.check("the flintlock is a one-handed pistol", not pistol.is_two_handed() and pistol.grid_size == Vector2i(1, 2), pistol.grid_size)
-	player.queue_class(&"marksman")
+	player.queue_class(&"ranger")
 	await t.place(SPOT)
 	items.clear()
 	items.wear("flintlock", Equipment.Slot.WEAPON_RIGHT)
@@ -126,8 +126,10 @@ func _test_flintlock() -> void:
 
 
 func _test_two_hands() -> void:
-	player.queue_class(&"brute")
+	player.queue_class(&"tank")
 	await t.place(SPOT)
+	items.clear()
+	items.wear("maul")
 	var right: FloatingHand = player.get_node("HandRight") as FloatingHand
 	var left: FloatingHand = player.get_node("HandLeft") as FloatingHand
 	var maul: WeaponData = ItemTests.load_item("maul") as WeaponData
@@ -167,7 +169,7 @@ func _test_two_hands() -> void:
 
 func _test_tooltips() -> void:
 	t.use_config(real)
-	player.queue_class(&"wizard")
+	player.queue_class(&"caster")
 	await t.place(SPOT)
 	player.progression.queue_level(10)
 	await t.step(3)
@@ -202,7 +204,7 @@ func _test_tooltips() -> void:
 
 
 func _test_attribute_tooltips() -> void:
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	player.progression.queue_level(20)
 	await t.step(3)
@@ -214,14 +216,14 @@ func _test_attribute_tooltips() -> void:
 	var per_point: float = (ItemTests.load_item("dagger") as WeaponData).scaling.dexterity
 	t.check("dexterity: speed, dodge and the dagger", is_equal_approx(dexterity.part("Dodge chance").amount, 46.0 * 0.005) and dexterity.part("Dagger") != null and absf(dexterity.part("Dagger").amount - 46.0 * per_point) < 0.6, [dexterity.part("Dodge chance").amount, dexterity.part("Dagger").amount if dexterity.part("Dagger") != null else -1.0])
 	t.check("and where the points come from", dexterity.part("From class and level").amount == 46.0 and dexterity.part("At level 20") == null, "")
-	player.queue_class(&"marksman")
+	player.queue_class(&"ranger")
 	await t.place(SPOT)
 	player.progression.queue_level(20)
 	await t.step(3)
 	var stride: ClassAction = player.action.action
 	var from_action: StatBonuses = player.bonus_sources()[stride.display_name]
 	t.check("the class action is a source, as strong as Elasticity makes it", is_equal_approx(from_action.move_speed, stride.bonuses.move_speed * player.stats.total_action_strength()) and player.stats.total_action_strength() > 1.3, from_action.move_speed)
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	player.progression.queue_level(20)
 	await t.step(3)
@@ -231,25 +233,26 @@ func _test_attribute_tooltips() -> void:
 
 
 func _test_hover() -> void:
-	var escape: EscapeMenu = player.get_parent().get_node("EscapeMenu") as EscapeMenu
-	var panel: StatisticsPanel = escape._statistics
-	escape.open()
-	escape._open_statistics()
-	await t.step(2)
-	panel.group = 4
-	panel._mouse = Vector2(StatisticsPanel.STATS_X + 40.0, 100.0)
+	# Since round 25 the stats are on the inventory's Character page.
+	var screen: InventoryScreen = player.get_parent().get_node("InventoryScreen") as InventoryScreen
+	var panel: InventoryPanel = screen.get_node("Panel") as InventoryPanel
+	panel.tab = InventoryPanel.Tab.CHARACTER
+	panel.stats_group = 4
+	screen.set_open(true)
+	await t.step(40)
+	var offset: Vector2 = CharacterPage.stats_offset(player)
 	var rows: Array[CharacterSheet.Row] = StatsPage.laid_out(player, 4)
 	var inside: bool = true
 	for row: CharacterSheet.Row in rows:
-		var found: CharacterSheet.Row = StatsPage.row_at(player, Vector2(40.0, row.top + 5.0), 4)
+		var found: CharacterSheet.Row = CharacterPage.row_at(player, offset + Vector2(40.0, row.top + 5.0), 4)
 		inside = inside and found != null and found.label == row.label
 		var tip: CharacterSheet.Tip = CharacterSheet.tip(player, row)
-		var corner: Vector2 = panel.tooltip_corner(row, tip) + panel.corner()
-		var box: Rect2 = Rect2(corner, Vector2(StatTooltip.WIDTH, StatTooltip.height_of(tip)))
-		inside = inside and Rect2(Vector2.ZERO, panel.size).encloses(box) and box.end.x <= panel.corner().x + StatisticsPanel.STATS_X
-	t.check("every stat is found under the mouse, and its tooltip covers the records, not the stats", inside, "")
-	t.check("nothing between the rows", StatsPage.row_at(player, Vector2(40.0, 2.0), 4) == null, "")
-	escape.close()
+		var box: Rect2 = Rect2(panel.tooltip_corner(row, tip), Vector2(StatTooltip.WIDTH, StatTooltip.height_of(tip)))
+		inside = inside and Rect2(Vector2.ZERO, panel.size).encloses(box) and box.end.x <= panel.origin().x
+	t.check("every stat is found under the mouse, and its tooltip stands left of the inventory", inside, "")
+	t.check("nothing between the rows", CharacterPage.row_at(player, offset + Vector2(40.0, 2.0), 4) == null, "")
+	screen.set_open(false)
+	panel.tab = InventoryPanel.Tab.GEAR
 	await t.step(2)
 
 

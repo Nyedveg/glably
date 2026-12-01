@@ -42,8 +42,8 @@ static func throw_to(body: Node3D, target: Vector3, time: float) -> void:
 static func gravity_of(body: Node3D) -> float:
 	if body is Player:
 		return (body as Player).movement.config.gravity
-	if body is Strawman:
-		return (body as Strawman).gravity
+	if body is Enemy:
+		return (body as Enemy).gravity
 	if body is RigidBody3D:
 		var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 		return gravity * (body as RigidBody3D).gravity_scale
@@ -59,14 +59,14 @@ static func velocity_of(body: Node3D) -> Vector3:
 	return Vector3.ZERO
 
 
-## Adds velocity to a player, a strawman or a physics object. Anything else stays where it is. Worn effects may
+## Adds velocity to a player, an enemy or a physics object. Anything else stays where it is. Worn effects may
 ## only make a push stronger.
 static func push(body: Node3D, velocity: Vector3) -> void:
 	if body is Player:
 		var player: Player = body as Player
 		player.movement.motor.queue_impulse(velocity * player.effects.push_factor())
-	elif body is Strawman:
-		(body as Strawman).throw(velocity)
+	elif body is Enemy:
+		(body as Enemy).throw(velocity)
 	elif body is RigidBody3D:
 		var rigid: RigidBody3D = body as RigidBody3D
 		rigid.apply_central_impulse(velocity * rigid.mass)

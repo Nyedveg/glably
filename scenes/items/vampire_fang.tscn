@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/bone.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/damage.tres" id="e3"]
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = ExtResource("e1")
+top_radius = 0.035
+bottom_radius = 0
+height = 0.16
+radial_segments = 6
+rings = 1
+
+[sub_resource type="TorusMesh" id="s2"]
+material = ExtResource("e2")
+inner_radius = 0.07
+outer_radius = 0.085
+rings = 10
+ring_segments = 4
+
+[sub_resource type="SphereMesh" id="s3"]
+material = ExtResource("e3")
+radius = 0.015
+height = 0.03
+radial_segments = 6
+rings = 3
+
+[node name="VampireFang" type="Node3D"]
+
+[node name="Fang" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Cord" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Drop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.125, 0)
+cast_shadow = 0
+mesh = SubResource("s3")

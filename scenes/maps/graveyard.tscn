@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/blockout_box.gd" id="box"]
+[ext_resource type="Script" path="res://scripts/components/kill_plane.gd" id="kill"]
+[ext_resource type="Script" path="res://scripts/audio/ambience.gd" id="ambience"]
+[ext_resource type="Resource" path="res://resources/sounds/wind.tres" id="wind"]
+[ext_resource type="Shader" path="res://shaders/ps1_sky.gdshader" id="sky_shader"]
+[ext_resource type="Material" path="res://resources/materials/grave_grass.tres" id="m_grass"]
+[ext_resource type="PackedScene" path="res://scenes/maps/game_shell.tscn" id="shell"]
+[ext_resource type="PackedScene" path="res://scenes/maps/teleport_door.tscn" id="door"]
+[ext_resource type="Script" path="res://scripts/maps/dungeon_layout.gd" id="layout"]
+[ext_resource type="Resource" path="res://resources/dungeons/graveyard_scaling.tres" id="scaling"]
+[ext_resource type="PackedScene" path="res://scenes/maps/graveyard/passage.tscn" id="passage"]
+[ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/graveyard.tscn" id="room_graveyard"]
+[ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/graveyard_long.tscn" id="room_long"]
+[ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/graveyard_xl.tscn" id="room_xl"]
+[ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/ritual.tscn" id="room_ritual"]
+[ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/graverobber.tscn" id="room_graverobber"]
+[ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/haunted_church.tscn" id="room_church"]
+[ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/ghastly.tscn" id="room_ghastly"]
+[ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/giant_graveyard.tscn" id="room_giant"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton.tscn" id="skeleton"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton_archer.tscn" id="archer"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton_bull.tscn" id="bull"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton_caster.tscn" id="caster"]
+
+[sub_resource type="ShaderMaterial" id="sky_material"]
+shader = ExtResource("sky_shader")
+shader_parameter/horizon_color = Color(0.2, 0.3, 0.27, 1)
+shader_parameter/zenith_color = Color(0.04, 0.05, 0.12, 1)
+shader_parameter/cloud_color = Color(0.32, 0.36, 0.42, 1)
+shader_parameter/cloud_amount = 0.3
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.55, 0.62, 1)
+ambient_light_energy = 0.5
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.22, 0.36, 0.28, 1)
+fog_density = 0.9
+fog_sky_affect = 0.0
+fog_depth_begin = 8.0
+fog_depth_end = 46.0
+
+[sub_resource type="BoxShape3D" id="entrance_wall"]
+size = Vector3(7, 40, 0.4)
+
+[sub_resource type="BoxShape3D" id="kill_shape"]
+size = Vector3(800, 10, 800)
+
+[node name="Graveyard" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.766, 0.545, -0.341, 0, 0.53, 0.848, 0.643, -0.65, 0.406, 0, 20, 0)
+light_color = Color(0.7, 0.85, 1, 1)
+light_energy = 0.5
+shadow_enabled = true
+shadow_blur = 0.6
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
+script = ExtResource("box")
+size = Vector3(160, 2, 160)
+material = ExtResource("m_grass")
+
+[node name="EntranceWall" type="StaticBody3D" parent="."]
+collision_layer = 32
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EntranceWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, 1.4)
+shape = SubResource("entrance_wall")
+
+[node name="EstateDoor" parent="." instance=ExtResource("door")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0.4)
+destination = "res://scenes/maps/estate.tscn"
+sign_text = "Glably's Estate"
+
+[node name="Spawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -6)
+
+[node name="Dungeon" type="Node3D" parent="." node_paths=PackedStringArray("ground", "map_display")]
+script = ExtResource("layout")
+rooms = Array[PackedScene]([ExtResource("room_graveyard"), ExtResource("room_long"), ExtResource("room_xl"), ExtResource("room_graverobber"), ExtResource("room_church"), ExtResource("room_ghastly"), ExtResource("room_giant")])
+final_room = ExtResource("room_ritual")
+pool = Array[PackedScene]([ExtResource("skeleton"), ExtResource("archer"), ExtResource("bull"), ExtResource("caster")])
+scaling = ExtResource("scaling")
+passage = ExtResource("passage")
+ground = NodePath("../Ground")
+map_display = NodePath("../Shell/MapDisplay")
+
+[node name="KillPlane" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -25, 0)
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("kill")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="KillPlane"]
+shape = SubResource("kill_shape")
+
+[node name="Shell" parent="." node_paths=PackedStringArray("spawn") instance=ExtResource("shell")]
+spawn = NodePath("../Spawn")
+area_name = "Haunted Graveyard"
+
+[node name="Ambience" type="Node" parent="."]
+script = ExtResource("ambience")
+sound = ExtResource("wind")
+volume_db = -10.0

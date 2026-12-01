@@ -75,6 +75,8 @@ extends Resource
 @export_range(0.0, 2.0, 0.01) var armor_regen_share: float = 0.15
 ## Seconds without taking or dealing a hit until combat is over.
 @export var combat_time: float = 5.0
+## Health and gloop come back this many times faster outside of combat.
+@export var resting_regen: float = 3.0
 ## Share before the curve that gives 50% damage reduction. Reserved bonuses are small, so they barely
 ## bend.
 @export_range(0.0, 10.0, 0.01) var damage_reduction_half: float = 1.0
@@ -133,6 +135,7 @@ func apply_base(stats: Stats) -> void:
 	stats.gloop_regen = base_gloop_regen
 	stats.armor_regen_share = armor_regen_share
 	stats.combat_time = combat_time
+	stats.resting_regen = resting_regen
 	stats.damage_reduction_half = damage_reduction_half
 	stats.dodge_half = dodge_half
 	stats.min_hit_share = min_hit_share

@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/blockout_box.gd" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/stone_dark.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/slate.tres" id="e3"]
+[ext_resource type="Script" path="res://scripts/visuals/hover.gd" id="e4"]
+[ext_resource type="Material" path="res://resources/materials/rune_glow.tres" id="e5"]
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = ExtResource("e3")
+top_radius = 0.0
+bottom_radius = 4.4
+height = 6.0
+radial_segments = 4
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e5")
+top_radius = 0.0
+bottom_radius = 0.45
+height = 1.1
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s3"]
+material = ExtResource("e5")
+top_radius = 0.0
+bottom_radius = 0.45
+height = 0.9
+radial_segments = 6
+rings = 1
+
+[node name="CrystalChamber" type="Node3D"]
+
+[node name="Pillar1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, -2.6)
+script = ExtResource("e1")
+size = Vector3(0.6, 4, 0.6)
+material = ExtResource("e2")
+
+[node name="Pillar2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, -2.6)
+script = ExtResource("e1")
+size = Vector3(0.6, 4, 0.6)
+material = ExtResource("e2")
+
+[node name="Pillar3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, 2.6)
+script = ExtResource("e1")
+size = Vector3(0.6, 4, 0.6)
+material = ExtResource("e2")
+
+[node name="Pillar4" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 2.6)
+script = ExtResource("e1")
+size = Vector3(0.6, 4, 0.6)
+material = ExtResource("e2")
+
+[node name="Roof" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+script = ExtResource("e1")
+size = Vector3(6.6, 0.4, 6.6)
+material = ExtResource("e3")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 0, 7.4, 0)
+mesh = SubResource("s1")
+
+[node name="Crystal" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+script = ExtResource("e4")
+
+[node name="Upper" type="MeshInstance3D" parent="Crystal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("s2")
+
+[node name="Lower" type="MeshInstance3D" parent="Crystal"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0, -0.45, 0)
+mesh = SubResource("s3")
+
+[node name="Beacon" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+light_color = Color(0.5, 0.82, 1, 1)
+light_energy = 2
+omni_range = 14

@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/scales.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/storm.tres" id="e3"]
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = ExtResource("e1")
+top_radius = 0.52
+bottom_radius = 0.52
+height = 0.04
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e1")
+top_radius = 0
+bottom_radius = 0.32
+height = 0.8
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s3"]
+material = ExtResource("e2")
+top_radius = 0.33
+bottom_radius = 0.33
+height = 0.07
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("e3")
+size = Vector3(0.09, 0.09, 0.03)
+
+[node name="WizardHat" type="Node3D"]
+
+[node name="Brim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Cone" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9928, 0.1197, 0, -0.1197, 0.9928, 0, 0, 0, 1, 0.04, 0.42, 0)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+cast_shadow = 0
+mesh = SubResource("s3")
+
+[node name="Star" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7071, -0.7071, 0, 0.7071, 0.7071, 0, 0, 0, 1, 0, 0.3, 0.27)
+cast_shadow = 0
+mesh = SubResource("s4")

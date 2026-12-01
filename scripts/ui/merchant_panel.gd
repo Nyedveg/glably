@@ -1,9 +1,14 @@
 class_name MerchantPanel
 extends Control
-## A merchant's offers beside the inventory: each swap with what it wants and what it gives, and a box
-## to trade three items of one tier up. Clicks become [MerchantCommand]s. Gets its input from
-## [InventoryPanel], so that items can be dragged here. Items put into the box stay in the bag until
-## the trade.
+## One of a merchant's two trades beside the inventory, as chosen in [MerchantDialogue]: bartering
+## shows each swap with what it wants and what it gives, combining a box to trade three items of one
+## tier up. Clicks become [MerchantCommand]s. Gets its input from [InventoryPanel], so that items can be
+## dragged here. Items put into the box stay in the bag until the trade.
+
+enum Mode { BARTER, COMBINE }
+
+## What each mode says under the merchant's name.
+const MODE_LINES: Array[String] = ["Barter: all of these for that one.", "Combine: three of one tier for one of the next."]
 
 const CELL: int = 24
 const PADDING: float = 8.0
@@ -23,10 +28,14 @@ const STEP: float = 30.0
 @export var ready_color: Color = Color(0.32, 0.62, 0.30)
 @export var text_color: Color = Color(0.95, 0.96, 1.0)
 @export var faint_color: Color = Color(0.62, 0.62, 0.80)
+## A swap or combine that goes through, and a click on one that cannot.
+@export var confirm_sound: ChipSound = preload("res://resources/sounds/confirm.tres")
+@export var deny_sound: ChipSound = preload("res://resources/sounds/deny.tres")
 
 var player: Player
 ## Whose offers are shown, or null.
 var merchant: Merchant
+var mode: Mode = Mode.BARTER
 ## Items in the box to trade up, from the bag.
 var picked: Array[ItemInstance] = []
 
@@ -38,9 +47,10 @@ func bind(new_player: Player) -> void:
 	player = new_player
 
 
-## Shows the offers of a merchant, or hides the panel for null.
-func show_merchant(new_merchant: Merchant) -> void:
+## Shows one of the trades of a merchant, or hides the panel for null.
+func show_merchant(new_merchant: Merchant, new_mode: Mode = Mode.BARTER) -> void:
 	merchant = new_merchant
+	mode = new_mode
 	picked.clear()
 	_copies.clear()
 	visible = merchant != null
@@ -63,9 +73,11 @@ func is_shown() -> bool:
 
 ## Area of the panel on the screen.
 func rect() -> Rect2:
-	var height: float = PADDING * 2.0 + TITLE_HEIGHT + _greeting().size() * PixelFont.LINE + 4.0
-	height += merchant.offers.size() * ROW_HEIGHT if merchant != null else 0.0
-	height += TITLE_HEIGHT + 6.0 + CELL + 4.0
+	var height: float = PADDING * 2.0 + TITLE_HEIGHT + _lines().size() * PixelFont.LINE + 4.0
+	if mode == Mode.BARTER:
+		height += merchant.offers.size() * ROW_HEIGHT if merchant != null else 0.0
+	else:
+		height += CELL + 4.0
 	return Rect2(Vector2(panel.origin().x - WIDTH - 5.0, (size.y - height) * 0.5).floor(), Vector2(WIDTH, height))
 
 
@@ -114,7 +126,7 @@ func rect_at(point: Vector2) -> Rect2:
 
 ## Puts an item of the bag into the box to trade up. Returns false if it cannot go there.
 func pick(item: ItemInstance) -> bool:
-	if not is_shown() or item in picked or picked.size() >= MerchantCommand.TRADE_UP_COUNT:
+	if not is_shown() or mode != Mode.COMBINE or item in picked or picked.size() >= MerchantCommand.TRADE_UP_COUNT:
 		return false
 	if player.inventory.bag.find(item.uid) == null or item.data is ConsumableData:
 		return false
@@ -126,15 +138,27 @@ func pick(item: ItemInstance) -> bool:
 func click(point: Vector2) -> void:
 	if not is_shown():
 		return
-	for i: int in merchant.offers.size():
-		if swap_rect(i).has_point(point) and merchant.can_offer(player, i):
-			player.queue_merchant(MerchantCommand.take_offer(merchant, i))
+	if mode == Mode.BARTER:
+		for i: int in merchant.offers.size():
+			if not swap_rect(i).has_point(point):
+				continue
+			if merchant.can_offer(player, i):
+				player.queue_merchant(MerchantCommand.take_offer(merchant, i))
+				confirm_sound.play_flat(self)
+			else:
+				deny_sound.play_flat(self)
+		return
 	for i: int in range(picked.size() - 1, -1, -1):
 		if box_rect(i).has_point(point):
 			picked.remove_at(i)
-	if trade_up_rect().has_point(point) and Merchant.trade_up_problem(picked).is_empty():
+	if not trade_up_rect().has_point(point):
+		return
+	if Merchant.trade_up_problem(picked).is_empty():
 		player.queue_merchant(MerchantCommand.trade_up(merchant, picked))
 		picked.clear()
+		confirm_sound.play_flat(self)
+	else:
+		deny_sound.play_flat(self)
 
 
 func _process(_delta: float) -> void:
@@ -156,13 +180,13 @@ func _draw() -> void:
 	var y: float = box.position.y + PADDING + 9.0
 	PixelFont.draw(self, Vector2(box.position.x + PADDING, y), merchant.display_name, ItemCardView.HEADING)
 	y += TITLE_HEIGHT - 2.0
-	for line: String in _greeting():
+	for line: String in _lines():
 		PixelFont.draw(self, Vector2(box.position.x + PADDING, y), line, faint_color)
 		y += PixelFont.LINE
-	for i: int in merchant.offers.size():
-		_draw_offer(i)
-	var title: float = _box_top() - 5.0
-	PixelFont.draw(self, Vector2(box.position.x + PADDING, title), "Trade up: three of one tier", text_color)
+	if mode == Mode.BARTER:
+		for i: int in merchant.offers.size():
+			_draw_offer(i)
+		return
 	for i: int in MerchantCommand.TRADE_UP_COUNT:
 		var cell: Rect2 = box_rect(i)
 		ItemTile.draw_cells(self, cell.position, Vector2i.ONE, CELL)
@@ -174,7 +198,7 @@ func _draw() -> void:
 	if can_trade:
 		var next: ItemQuality = ItemQuality.all()[picked[0].quality.rank + 1]
 		TierMark.draw(self, next, Vector2(after.end.x + 16.0, after.get_center().y - 4.0), 10.0, next.color)
-	_draw_button(trade_up_rect(), "Trade", can_trade)
+	_draw_button(trade_up_rect(), "Combine", can_trade)
 
 
 func _draw_offer(index: int) -> void:
@@ -203,28 +227,31 @@ func _draw_button(area: Rect2, text: String, is_enabled: bool) -> void:
 	PixelFont.draw_centered(self, area.position + Vector2(area.size.x * 0.5, 12.0), text, text_color if is_enabled else faint_color)
 
 
-func _greeting() -> PackedStringArray:
-	return PixelFont.wrap(merchant.greeting, WIDTH - PADDING * 2.0) if merchant != null else PackedStringArray()
+## What the mode says, wrapped to the panel.
+func _lines() -> PackedStringArray:
+	return PixelFont.wrap(MODE_LINES[mode], WIDTH - PADDING * 2.0)
 
 
 func _offer_top(offer: int) -> float:
-	return rect().position.y + PADDING + TITLE_HEIGHT + _greeting().size() * PixelFont.LINE + 4.0 + offer * ROW_HEIGHT
+	return rect().position.y + PADDING + TITLE_HEIGHT + _lines().size() * PixelFont.LINE + 4.0 + offer * ROW_HEIGHT
 
 
 func _box_top() -> float:
-	return _offer_top(merchant.offers.size()) + TITLE_HEIGHT + 6.0
+	return _offer_top(0)
 
 
 ## The item at a point and where it is drawn, or nothing.
 func _found_at(point: Vector2) -> Array:
 	if not contains(point):
 		return []
-	for i: int in merchant.offers.size():
-		for j: int in merchant.offers[i].wants.size():
-			if want_rect(i, j).has_point(point):
-				return [_copies["w%d_%d" % [i, j]], want_rect(i, j)]
-		if gives_rect(i).has_point(point):
-			return [_copies["g%d" % i], gives_rect(i)]
+	if mode == Mode.BARTER:
+		for i: int in merchant.offers.size():
+			for j: int in merchant.offers[i].wants.size():
+				if want_rect(i, j).has_point(point):
+					return [_copies["w%d_%d" % [i, j]], want_rect(i, j)]
+			if gives_rect(i).has_point(point):
+				return [_copies["g%d" % i], gives_rect(i)]
+		return []
 	for i: int in picked.size():
 		if box_rect(i).has_point(point):
 			return [picked[i], box_rect(i)]

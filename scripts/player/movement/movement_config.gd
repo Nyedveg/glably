@@ -22,20 +22,13 @@ extends Resource
 @export var gravity: float = 32.0
 @export var fall_gravity_multiplier: float = 1.25
 @export var max_fall_speed: float = 35.0
+## Landings at least this fast are hard: they thud, and from level 20 the Tank's shake the ground. A
+## full jump lands at about 13.3.
+@export var hard_landing_speed: float = 15.0
 ## Air control. Above walk speed it turns the velocity without shortening it.
 @export var air_acceleration: float = 28.0
 ## Braking without input. 0 keeps all momentum.
 @export var air_drag: float = 0.0
-
-@export_group("Air attacks")
-## Seconds the first melee attack of each airtime holds the body up. 0 for none.
-@export var air_attack_float: float = 0.0
-## Seconds every melee hit that lands in the air holds the body up again. 0 for none.
-@export var air_hit_float: float = 0.0
-## Gravity while falling and held up, relative to normal. Rising is not slowed.
-@export_range(0.0, 1.0, 0.05) var float_gravity_scale: float = 1.0
-## Fastest fall while held up.
-@export var float_max_fall_speed: float = 35.0
 
 @export_group("Jump")
 @export var jump_height: float = 2.2

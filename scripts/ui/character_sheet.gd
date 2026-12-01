@@ -352,7 +352,7 @@ static func _record_tip(row: Row) -> Tip:
 		&"record_monsters":
 			result.text = "Everything you finished off that is not a player or a boss."
 		&"record_bosses":
-			result.text = "Bosses you finished off, like the Big Ooze."
+			result.text = "Bosses you finished off, like the Novice Necromancer."
 		&"record_distance":
 			result.text = "Metres on the ground: walking, crouching and sliding."
 		&"record_renown":
@@ -368,7 +368,7 @@ static func _ooze_tip(player: Player) -> Tip:
 	for kind: AttributeValues.Kind in AttributeValues.NAMES:
 		var eaten: float = player.attributes.oozes.get_value(kind)
 		result.add(AttributeValues.NAMES[kind], "%d / %d" % [roundi(eaten), roundi(player.character_class.max_attributes.get_value(kind))], eaten)
-	result.text = "Every ooze adds one point for good, up to what the class reaches at level %d. Bosses drop them. The character loses them when it is gone for good." % player.attributes.config.max_level
+	result.text = "Every ooze adds one point for good, up to what the class reaches at level %d. Bosses drop them, like the Novice Necromancer. The character loses them when it is gone for good." % player.attributes.config.max_level
 	return result
 
 

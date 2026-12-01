@@ -1,7 +1,8 @@
 class_name MerchantVisual
 extends Node
-## Idles a merchant's model: a slow bob, a swaying tail, a head that turns to the nearest player, and
-## a tongue that flicks out now and then. Only looks.
+## Idles an NPC's model: a slow bob, a swaying tail, a head that turns to the nearest player, and a
+## tongue that flicks out now and then. Tail and tongue are optional (the Blacksmith has neither).
+## Only looks.
 
 @export var model: Node3D
 @export var head: Node3D
@@ -23,16 +24,18 @@ var _model_height: float = 0.0
 
 func _ready() -> void:
 	_model_height = model.position.y
-	tongue.scale = Vector3(1.0, 1.0, 0.01)
+	if tongue != null:
+		tongue.scale = Vector3(1.0, 1.0, 0.01)
 
 
 func _process(delta: float) -> void:
 	_age += delta
 	model.position.y = _model_height + absf(sin(_age * 1.9)) * bob_height
-	tail.rotation.y = sin(_age * 1.4) * tail_swing
-	for i: int in tail.get_child_count():
-		var piece: Node3D = tail.get_child(i) as Node3D
-		piece.rotation.y = sin(_age * 1.4 - i * 0.6) * tail_swing * 0.4
+	if tail != null:
+		tail.rotation.y = sin(_age * 1.4) * tail_swing
+		for i: int in tail.get_child_count():
+			var piece: Node3D = tail.get_child(i) as Node3D
+			piece.rotation.y = sin(_age * 1.4 - i * 0.6) * tail_swing * 0.4
 	var wanted: float = 0.0
 	var seen: Node3D = _nearest_player()
 	if seen != null:
@@ -44,6 +47,8 @@ func _process(delta: float) -> void:
 
 
 func _flick(delta: float) -> void:
+	if tongue == null:
+		return
 	if _flick_left > 0.0:
 		_flick_left = maxf(_flick_left - delta, 0.0)
 		tongue.scale.z = maxf(sin((1.0 - _flick_left / flick_time) * PI), 0.01)

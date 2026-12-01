@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/statuses/slowed.tres" id="status"]
+[ext_resource type="Resource" path="res://resources/sounds/magic.tres" id="sound"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Frost stream"
+damage = 3.3
+damage_type = 6
+status = ExtResource("status")
+status_chance = 0.3
+windup = 0.15
+active = 0.1
+recovery = 0.25
+shape = 1
+radius = 3.5
+cone_angle = 60.0
+channel_interval = 0.25
+gloop_per_second = 9.0
+motion = &"channel"
+sound = ExtResource("sound")

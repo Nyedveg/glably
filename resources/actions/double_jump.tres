@@ -8,3 +8,5 @@ display_name = "Double jump"
 description = "Jumps again in the air."
 command = Array[StringName]([&"jump", &"jump"])
 gloop_cost = 12.0
+upgrade_names = Array[String](["Triple jump", "Quadruple jump"])
+upgrade_descriptions = Array[String](["You can jump three times in the air.", "You can jump four times in the air; every jump in the air costs gloop."])

@@ -4,13 +4,14 @@ extends RefCounted
 ## the character has now. Green above what class and level give, red below, gold once all its oozes are
 ## eaten. Oozes eaten show as +x in the colour of their ooze. The name is in the tooltip.
 
-const TOP: float = 165.0
+const TOP: float = 162.0
+## Three are as wide as the bag.
 const CELL: Vector2 = Vector2(72.0, 10.0)
 const COLUMNS: int = 3
 ## Between columns, and between rows.
-const GAP: float = 2.0
+const GAP: float = 0.0
 const ROW_GAP: float = 1.0
-const LEFT: float = 8.0
+const LEFT: float = 10.0
 const ABOVE: Color = Color(0.52, 0.92, 0.42)
 const BELOW: Color = Color(1.0, 0.42, 0.42)
 ## Every ooze of it eaten.

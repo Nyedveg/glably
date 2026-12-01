@@ -3,8 +3,8 @@ extends CanvasLayer
 ## Opens and closes the inventory: its panel, with the equipment around a view of the character,
 ## slides in from the right. The camera stays where it is. While open the mouse is free, and looking,
 ## attacking, casting and picking up are off. Moving and jumping still work, and the equip button (Q)
-## drops the item under the mouse. Opens by itself for a trade, and with a merchant's offers when one
-## is talked to; closing it ends the trade.
+## drops the item under the mouse. Opens by itself for a trade, and with a merchant's trade when one is
+## chosen in [MerchantDialogue]; closing it ends the trade.
 
 @export var player: Player
 @export var camera: FollowCamera
@@ -34,7 +34,6 @@ func _ready() -> void:
 		_trade.bind(player)
 		_merchant.bind(player)
 		player.trading.session_changed.connect(_on_session_changed)
-		player.interactor.interacted.connect(_on_interacted)
 
 
 func _process(delta: float) -> void:
@@ -87,18 +86,13 @@ func set_open(open: bool) -> void:
 		camera.grab_mouse(not open)
 
 
-## Opens the inventory with a merchant's offers beside it.
-func open_merchant(merchant: Merchant) -> void:
+## Opens the inventory with one of a merchant's trades beside it.
+func open_merchant(merchant: Merchant, mode: MerchantPanel.Mode = MerchantPanel.Mode.BARTER) -> void:
 	if player.trading.session != null:
 		return
 	set_open(true)
 	if is_open:
-		_merchant.show_merchant(merchant)
-
-
-func _on_interacted(target: Interactable) -> void:
-	if target is Merchant:
-		open_merchant(target as Merchant)
+		_merchant.show_merchant(merchant, mode)
 
 
 ## A trade needs the inventory. It stays open afterwards, to look at what one got.

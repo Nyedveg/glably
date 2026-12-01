@@ -21,6 +21,8 @@ var is_flipped: bool = false
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# A picture: on the screen it must not take the mouse from the view or from dragging.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 ## Size of what is on the plate.

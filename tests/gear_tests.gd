@@ -1,10 +1,10 @@
 class_name GearTests
 extends RefCounted
-## Sets and how they look, artifacts, their skins, and hats.
+## Sets and how they look (with [method ItemTests.test_set], as no set of the game can be completed
+## yet), artifacts, their skins, and hats.
 
 const ARENA: Vector3 = Vector3(-18.0, 0.05, 38.0)
-const RAIN: Array[String] = ["rain_hood", "rain_coat", "rain_glove", "rain_drop"]
-const TROPHY: Array[String] = ["trophy_cup", "trophy_plaque", "trophy_handle", "trophy_ribbon"]
+const PIECES: Array[String] = ["test_hood", "test_coat", "test_glove", "test_drop"]
 const HATS: Array[String] = [
 	"dented_bucket", "flower_pot", "borrowed_shell", "birds_nest", "frying_pan", "candle_stub", "weather_vane", "paper_boat", "bed_spring", "stump_and_axe",
 ]
@@ -26,20 +26,19 @@ func _init(runner: TestRunner) -> void:
 
 func run() -> void:
 	t.use_config(TestRunner.neutral_config())
-	t.player.queue_class(&"rogue")
+	t.player.queue_class(&"assassin")
 	await t.place(ARENA)
 	items.clear()
 	_test_set_definitions()
+	ItemTests.use_test_set(true)
 	_test_set_bonuses()
 	_test_set_tier()
 	_test_set_tooltip()
 	await _test_free_wall_jumps()
-	await _test_rain_looks()
-	_test_rainman_runs()
-	await _test_rainman_strikes()
-	await _test_rainman_targets()
-	await _test_rainman_follows()
+	await _test_set_looks()
+	_test_set_buff()
 	await _test_golden_looks()
+	ItemTests.use_test_set(false)
 	_test_effects_run()
 	await _test_kick()
 	await _test_kick_in_the_air()
@@ -53,7 +52,7 @@ func run() -> void:
 	_test_icons()
 	await _test_hats()
 	items.clear()
-	t.player.queue_class(&"rogue")
+	t.player.queue_class(&"assassin")
 	await t.place(ARENA)
 	items.clear()
 
@@ -62,16 +61,22 @@ func run() -> void:
 
 func _test_set_definitions() -> void:
 	for item_set: ItemSet in ItemSetRegistry.all():
+		var made: int = 0
 		for id: StringName in item_set.pieces:
+			if not ResourceLoader.exists(ItemTests.ITEM_FOLDER + id + ".tres"):
+				continue
+			made += 1
 			var data: ItemData = ItemTests.load_item(id)
-			t.check("%s belongs to %s" % [id, item_set.display_name], data != null and data.category == ItemData.Category.SET and ItemSetRegistry.find_for(id) == item_set, "")
+			t.check("%s belongs to %s" % [id, item_set.display_name], data.category == ItemData.Category.SET and ItemSetRegistry.find_for(id) == item_set, "")
 		var counts: Array[int] = []
 		for bonus: SetBonus in item_set.bonuses:
 			counts.append(bonus.pieces)
-		t.check("%s gives something for 2, 3 and 4 pieces" % item_set.display_name, item_set.pieces.size() == 4 and (counts == [2, 3, 4] or (counts == [2, 3] and item_set.buff != null)), counts)
-		if item_set.buff != null:
-			t.check("%s: the buff has a name and says what it does" % item_set.display_name, not item_set.buff.display_name.is_empty() and not item_set.buff.description.is_empty(), "")
-		t.check("%s changes the looks" % item_set.display_name, item_set.appearance != null, "")
+		t.check("%s gives something for 2 and 3 pieces and a buff for all 4" % item_set.display_name, item_set.pieces.size() == 4 and counts == [2, 3]
+			and item_set.buff != null and not item_set.buff.display_name.is_empty() and not item_set.buff.description.is_empty(), counts)
+		if item_set.id == &"lich":
+			t.check("the Lich set has only its Cursed Finger yet, so its pact cannot be had", made == 1 and item_set.buff is GloopBodyEffect, made)
+	t.check("the Rain and Trophy sets are gone", ItemSetRegistry.all().size() == 1 and not ResourceLoader.exists(ItemTests.ITEM_FOLDER + "rain_hood.tres")
+		and not ResourceLoader.exists(ItemTests.ITEM_FOLDER + "trophy_cup.tres"), ItemSetRegistry.all().size())
 	t.check("other items are in no set", ItemSetRegistry.find_for(&"dagger") == null, "")
 
 
@@ -79,69 +84,61 @@ func _test_set_bonuses() -> void:
 	items.clear()
 	var gloop: Array[float] = []
 	var regen: Array[float] = []
-	for id: String in RAIN:
+	for id: String in PIECES:
 		items.wear(id)
 		gloop.append(stats.total_max_gloop())
 		regen.append(stats.gloop_regen_rate())
 	t.check("two pieces add gloop", gloop == [100.0, 115.0, 115.0, 137.0], gloop)
 	t.check("three add regeneration", regen == [4.0, 4.0, 6.0, 6.0], regen)
 	t.check("wall jumps cost what they always did", motor.wall_jump_price == 1.0, motor.wall_jump_price)
-	t.check("now it is complete", inventory.complete_set() != null and inventory.complete_set().id == &"rain", "")
+	t.check("now it is complete", inventory.complete_set() != null and inventory.complete_set().id == &"test", "")
 	inventory.apply(InventoryCommand.to_bag(inventory.equipment.get_item(Equipment.Slot.HAT)))
 	t.check("without one piece it is less", stats.gloop_regen_rate() == 6.0 and inventory.complete_set() == null, stats.gloop_regen_rate())
 	items.clear()
 	t.check("and without all nothing", stats.total_max_gloop() == 100.0 and stats.gloop_regen_rate() == 4.0, stats.total_max_gloop())
-	items.wear("rain_drop", Equipment.Slot.ACCESSORY_1)
-	items.wear("rain_drop", Equipment.Slot.ACCESSORY_2)
-	t.check("copies of a piece count once", stats.total_max_gloop() == 144.0 and inventory.worn_pieces(ItemSetRegistry.find_for(&"rain_drop")).size() == 1, stats.total_max_gloop())
-	items.clear()
-	items.wear("rain_hood")
-	items.wear("trophy_plaque")
-	t.check("pieces of different sets do not mix", stats.total_max_gloop() == 100.0 and stats.total_max_health() == 125.0, [stats.total_max_gloop(), stats.total_max_health()])
-	items.give("rain_coat")
-	t.check("pieces in the bag do not count", stats.total_max_gloop() == 100.0, stats.total_max_gloop())
+	items.wear("test_hood")
+	# The Cursed Finger only exists at C.
+	var at_c: float = items.wear("cursed_finger").quality.multiplier
+	t.check("pieces of different sets do not mix", is_equal_approx(stats.total_max_gloop(), 100.0 + 30.0 * at_c) and is_equal_approx(stats.total_max_health(), 125.0 - 20.0 * at_c),
+		[stats.total_max_gloop(), stats.total_max_health()])
+	items.give("test_coat")
+	t.check("pieces in the bag do not count", is_equal_approx(stats.total_max_gloop(), 100.0 + 30.0 * at_c), stats.total_max_gloop())
 	items.clear()
 
 
 func _test_set_tier() -> void:
 	items.clear()
-	var rain: ItemSet = ItemSetRegistry.find_for(&"rain_hood")
-	items.wear("rain_hood", InventoryCommand.ANY_SLOT, 13)
-	items.wear("rain_coat", InventoryCommand.ANY_SLOT, 6)
-	t.check("the lowest piece counts", inventory.set_quality(rain).rank == 6 and is_equal_approx(stats.total_max_gloop(), 100.0 + 15.0 * ItemQuality.all()[6].multiplier + 40.0 * ItemQuality.all()[6].tertiary), stats.total_max_gloop())
-	items.wear("rain_glove", InventoryCommand.ANY_SLOT, 0)
-	t.check("also if it comes later", inventory.set_quality(rain).rank == 0 and is_equal_approx(stats.total_max_gloop(), 115.0 + 40.0 * ItemQuality.all()[6].tertiary), stats.total_max_gloop())
-	for ranks: Array in [[2, 7], [7, 2]]:
-		items.clear()
-		items.wear("rain_hood", InventoryCommand.ANY_SLOT, 8)
-		items.wear("rain_drop", Equipment.Slot.ACCESSORY_1, ranks[0])
-		items.wear("rain_drop", Equipment.Slot.ACCESSORY_2, ranks[1])
-		t.check("of copies the best counts, in any order", inventory.set_quality(rain).rank == 7, inventory.set_quality(rain).rank)
+	var test: ItemSet = ItemSetRegistry.find_for(&"test_hood")
+	items.wear("test_hood", InventoryCommand.ANY_SLOT, 13)
+	items.wear("test_coat", InventoryCommand.ANY_SLOT, 6)
+	t.check("the lowest piece counts", inventory.set_quality(test).rank == 6 and is_equal_approx(stats.total_max_gloop(), 100.0 + 15.0 * ItemQuality.all()[6].multiplier + 40.0 * ItemQuality.all()[6].tertiary), stats.total_max_gloop())
+	items.wear("test_glove", InventoryCommand.ANY_SLOT, 0)
+	t.check("also if it comes later", inventory.set_quality(test).rank == 0 and is_equal_approx(stats.total_max_gloop(), 115.0 + 40.0 * ItemQuality.all()[6].tertiary), stats.total_max_gloop())
 	items.clear()
-	t.check("without pieces it is the lowest", inventory.set_quality(rain) == ItemQuality.lowest(), "")
+	t.check("without pieces it is the lowest", inventory.set_quality(test) == ItemQuality.lowest(), "")
 
 
 func _test_set_tooltip() -> void:
 	items.clear()
-	items.wear("rain_hood")
-	var coat: ItemInstance = items.wear("rain_coat")
+	items.wear("test_hood")
+	var coat: ItemInstance = items.wear("test_coat")
 	var card: ItemCard = ItemCard.of(coat, t.player)
-	t.check("the card counts pieces", card.item_set.id == &"rain" and card.set_worn == 2, card.set_worn)
+	t.check("the card counts pieces", card.item_set.id == &"test" and card.set_worn == 2, card.set_worn)
 	var texts: Dictionary[String, bool] = {}
 	var pieces: Dictionary[String, int] = {}
 	for line: ItemCard.SetLine in card.set_lines:
 		texts[line.text] = line.is_active
 		pieces[line.text] = line.pieces
 	t.check("and tells reached bonuses from others", texts.get("+15 max gloop", false) and not texts.get("+2.0 gloop per second", true) and pieces["+15 max gloop"] == 2, texts)
-	t.check("and the buff, with what it does", pieces.get("Rainman", 0) == 4 and not texts["Rainman"] and not texts.get("3 lightning damage each, every 1.5 s", true), texts)
+	t.check("and the buff, with what it does", pieces.get("Test Buff", 0) == 4 and not texts["Test Buff"] and not texts.get("Throws you twice as far.", true), texts)
 	t.check("and that the looks change", pieces.get("Changes your looks", 0) == 4, texts)
-	var first: ItemCard = ItemCard.of(items.give("rain_drop", 13), t.player)
+	var first: ItemCard = ItemCard.of(items.give("test_drop", 13), t.player)
 	t.check("bonuses are those of the lowest worn piece", first.set_lines[0].text == "+15 max gloop", first.set_lines[0].text)
-	var cup: ItemCard = ItemCard.of(items.give("trophy_cup", 13), t.player)
-	t.check("without any, those of the item itself", cup.set_lines[0].text == "+80 max health", cup.set_lines[0].text)
+	var finger: ItemCard = ItemCard.of(items.give("cursed_finger", 13), t.player)
+	t.check("without any, those of the item itself (the finger's C)", finger.set_lines[0].text == "+%d max gloop" % roundi(20.0 * finger.item.quality.multiplier), finger.set_lines[0].text)
 	t.check("other items have no such lines", ItemCard.of(items.give("dagger"), t.player).item_set == null, "")
-	items.wear("rain_glove")
-	items.wear("rain_drop")
+	items.wear("test_glove")
+	items.wear("test_drop")
 	var all_active: bool = true
 	for line: ItemCard.SetLine in ItemCard.of(coat, t.player).set_lines:
 		all_active = all_active and line.is_active
@@ -151,7 +148,7 @@ func _test_set_tooltip() -> void:
 
 func _test_free_wall_jumps() -> void:
 	items.clear()
-	var hood: ItemData = ItemTests.load_item("rain_hood").duplicate() as ItemData
+	var hood: ItemData = ItemTests.load_item("mushroom_cap").duplicate() as ItemData
 	hood.bonuses = StatBonuses.new()
 	hood.bonuses.wall_jump_discount = 1.0
 	var item: ItemInstance = ItemInstance.create(hood)
@@ -170,17 +167,15 @@ func _test_free_wall_jumps() -> void:
 	stats.reset()
 
 
-func _test_rain_looks() -> void:
+func _test_set_looks() -> void:
 	items.clear()
 	await t.place(ARENA)
 	var worn: EquipmentVisual = t.player.get_node("EquipmentVisual") as EquipmentVisual
-	var visual: BlobVisual = t.player.get_node("BlobVisual") as BlobVisual
 	for i: int in 3:
-		items.wear(RAIN[i])
+		items.wear(PIECES[i])
 	t.check("an incomplete set changes nothing", worn._trail == null, "")
-	items.wear(RAIN[3])
-	t.check("a complete rain set leaves drops", worn._trail != null, "")
-	t.check("but the body stays slime", visual.body_mesh.material_override == null, "")
+	items.wear(PIECES[3])
+	t.check("a complete set may leave drops", worn._trail != null, "")
 	await t.step(5)
 	t.check("not standing still", not worn._trail.is_leaving_drops(), "")
 	t.input.move = TestRunner.EAST
@@ -193,182 +188,50 @@ func _test_rain_looks() -> void:
 	await t.step(2)
 
 
-func _test_rainman_runs() -> void:
+func _test_set_buff() -> void:
 	items.clear()
 	var effects: EffectRunner = t.player.effects
 	for i: int in 3:
-		items.wear(RAIN[i], InventoryCommand.ANY_SLOT, 6)
+		items.wear(PIECES[i], InventoryCommand.ANY_SLOT, 6)
 	t.check("three pieces give no buff", effects.all().is_empty() and effects.buffs().is_empty(), effects.all().size())
-	var drop: ItemInstance = items.wear(RAIN[3], InventoryCommand.ANY_SLOT, 8)
-	t.check("four give Rainman", effects.buffs().size() == 1 and effects.buffs()[0].display_name == "Rainman", effects.buffs().size())
-	var rainman: MinionEffect = effects.buffs()[0] as MinionEffect
-	t.check("with three clouds", rainman.positions.size() == 3, rainman.positions.size())
-	t.check("of the lowest piece's tier", rainman.quality.rank == 6 and rainman.item == null, rainman.quality.rank)
-	t.check("as an own copy", rainman != ItemSetRegistry.find_for(&"rain_hood").buff, "")
-	items.wear("rain_hood", InventoryCommand.ANY_SLOT, 2)
-	t.check("a swapped piece changes the tier, not the clouds", effects.buffs()[0] == rainman and rainman.quality.rank == 2, rainman.quality.rank)
+	var drop: ItemInstance = items.wear(PIECES[3], InventoryCommand.ANY_SLOT, 8)
+	t.check("four give the set's buff", effects.buffs().size() == 1 and effects.buffs()[0].display_name == "Test Buff", effects.buffs().size())
+	var buff: ItemEffect = effects.buffs()[0]
+	t.check("of the lowest piece's tier", buff.quality.rank == 6 and buff.item == null, buff.quality.rank)
+	t.check("as an own copy", buff != ItemSetRegistry.find_for(&"test_hood").buff, "")
+	items.wear("test_hood", InventoryCommand.ANY_SLOT, 2)
+	t.check("a swapped piece changes the tier, not the buff", effects.buffs()[0] == buff and buff.quality.rank == 2, buff.quality.rank)
 	items.wear("leaf_pin")
 	items.wear("downhill_stone")
 	t.check("artifacts run beside it and are no buffs", effects.all().size() == 2 and effects.buffs().size() == 1, effects.all().size())
-	var shown: EquipmentVisual = t.player.get_node("EquipmentVisual") as EquipmentVisual
-	t.check("the clouds are seen", shown.visual_of(rainman) is RainClouds and shown._effects.size() == 1, shown._effects.size())
 	var shown_buffs: BuffList = t.player.get_parent().get_node("Hud/Buffs") as BuffList
-	t.check("the HUD names it", shown_buffs.names() == PackedStringArray(["Rainman"]), shown_buffs.names())
+	t.check("the HUD names it", shown_buffs.names() == PackedStringArray(["Test Buff"]), shown_buffs.names())
 	inventory.apply(InventoryCommand.to_bag(drop))
 	t.check("until it is gone", shown_buffs.names().is_empty(), shown_buffs.names())
-	t.check("taking a piece off ends it", effects.buffs().is_empty() and shown._effects.is_empty(), effects.buffs().size())
-	t.check("damage follows tier and viscosity", is_equal_approx(rainman.damage_for(ItemQuality.all()[0], null), 3.0) and is_equal_approx(rainman.damage_for(ItemQuality.all()[13], _viscosity(50.0)), (3.0 + 50.0 * 0.04) * 4.0), rainman.damage_for(ItemQuality.all()[13], _viscosity(50.0)))
-	t.check("and is written down", "3 lightning damage each, every 1.5 s" in rainman.describe(ItemQuality.lowest(), null), rainman.describe(ItemQuality.lowest(), null))
+	t.check("taking a piece off ends it", effects.buffs().is_empty(), effects.buffs().size())
 	items.clear()
-
-
-func _test_rainman_strikes() -> void:
-	await t.place(ARENA)
-	items.clear()
-	var near: Stats = _target(ARENA + Vector3(4.0, 0.0, 0.0))
-	var hits: Array[Array] = []
-	near.damaged.connect(func(amount: float, type: DamageType.Kind, _critical: bool) -> void: hits.append([amount, type, t.player.tick]))
-	for id: String in RAIN:
-		items.wear(id)
-	var rainman: MinionEffect = t.player.effects.buffs()[0] as MinionEffect
-	var struck: Array[int] = []
-	rainman.struck.connect(func(index: int, _target_point: Vector3) -> void: struck.append(index))
-	await t.step(6 * 60)
-	t.check("each cloud strikes every 1.5 s", hits.size() >= 11 and hits.size() <= 12 and struck.count(0) == struck.count(1) and absi(struck.count(0) - struck.count(2)) <= 1, [hits.size(), struck])
-	t.check("for little lightning damage", not hits.is_empty() and is_equal_approx(float(hits[0][0]), 3.0) and hits[0][1] == DamageType.Kind.LIGHTNING, hits)
-	var together: bool = false
-	for i: int in range(1, hits.size()):
-		together = together or int(hits[i][2]) - int(hits[i - 1][2]) < 20
-	t.check("one after the other", not together, hits)
-	t.check("the wearer is the attacker, and in combat", near.get_last_attacker() == t.player and stats.is_in_combat(), near.get_last_attacker())
-	t.check("lightning is magic", DamageType.is_magic(DamageType.Kind.LIGHTNING) and DamageType.is_hit(DamageType.Kind.LIGHTNING), "")
-	var clouds: RainClouds = (t.player.get_node("EquipmentVisual") as EquipmentVisual).visual_of(rainman) as RainClouds
-	rainman.struck.emit(1, ARENA)
-	t.check("a bolt is seen", clouds.is_striking(1) and not clouds.is_striking(0), "")
-	var bolt: MeshInstance3D = clouds._bolts[1]
-	var box: AABB = (bolt.global_transform * bolt.get_aabb()).grow(0.05)
-	t.check("from the cloud to what it hit", box.has_point(ARENA) and box.has_point(clouds._clouds[1].global_position), box)
-	await t.step(20)
-	t.check("for a moment", not clouds.is_striking(1), "")
-	near.get_parent().queue_free()
-	items.clear()
-	stats.reset()
-	await t.step(2)
-
-
-func _test_rainman_targets() -> void:
-	await t.place(ARENA)
-	items.clear()
-	for id: String in RAIN:
-		items.wear(id)
-	var rainman: MinionEffect = t.player.effects.buffs()[0] as MinionEffect
-	var far: Stats = _target(ARENA + Vector3(0.0, 0.0, 9.5))
-	var ally: Stats = _target(ARENA + Vector3(2.0, 0.0, 0.0))
-	ally.team = &"players"
-	var dead: Stats = _target(ARENA + Vector3(-2.0, 0.0, 0.0))
-	dead.take_damage(1000.0)
-	await t.step(200)
-	t.check("not what is too far, an ally or down", far.health == 100.0 and ally.health == 100.0, [far.health, ally.health])
-	t.check("so there is no combat", not stats.is_in_combat(), stats.combat_left)
-	var middle: Stats = _target(ARENA + Vector3(0.0, 0.0, 6.5))
-	var closest: Stats = _target(ARENA + Vector3(0.0, 0.0, -3.0))
-	await t.step(3)
-	t.check("waiting clouds strike at once, the nearest first", closest.health < 92.0 and middle.health == 100.0, [closest.health, middle.health])
-	closest.get_parent().queue_free()
-	await t.step(120)
-	t.check("then the next one", middle.health < 100.0, middle.health)
-	middle.get_parent().queue_free()
-	await t.step(2)
-	# Behind the single wall, which is 1 m thick.
-	var wall_side: Vector3 = Vector3(29.6, 0.05, -23.0)
-	await t.place(wall_side)
-	var hidden: Stats = _target(Vector3(25.9, 0.05, -23.0))
-	await t.step(200)
-	var position_in_wall: Vector3 = rainman.positions[0]
-	t.check("not what the wearer cannot see, even if a cloud is close", hidden.health == 100.0 and position_in_wall.distance_to(hidden.get_parent().global_position) < rainman.reach, [hidden.health, position_in_wall])
-	for victim: Stats in [far, ally, dead, hidden]:
-		victim.get_parent().queue_free()
-	items.clear()
-	stats.reset()
-	await t.step(2)
-
-
-func _test_rainman_follows() -> void:
-	items.clear()
-	var tracks: Array[PackedVector3Array] = []
-	for run_index: int in 2:
-		await t.place(ARENA)
-		items.clear()
-		for id: String in RAIN:
-			items.wear(id)
-		var rainman: MinionEffect = t.player.effects.buffs()[0] as MinionEffect
-		t.player.effects.reset()
-		var track: PackedVector3Array = []
-		t.input.move = TestRunner.EAST
-		for i: int in 60:
-			await t.step(1)
-			track.append(rainman.positions[1])
-		t.input.release_all()
-		tracks.append(track)
-		if run_index == 0:
-			var lag: float = t.player.global_position.x - (rainman.positions[0].x + rainman.positions[1].x + rainman.positions[2].x) / 3.0
-			t.check("clouds follow with a delay", lag > 0.3 and lag < 3.0, lag)
-			await t.step(90)
-			var settled: bool = true
-			for place: Vector3 in rainman.positions:
-				var from: Vector3 = place - t.player.global_position
-				settled = settled and absf(Vector2(from.x, from.z).length() - 1.15) < 0.15 and absf(from.y - 1.9) < 0.05
-			t.check("and circle around a standing wearer", settled, rainman.positions)
-	t.check("the same input gives the same clouds", tracks[0] == tracks[1], "")
-	var clouds: MinionEffect = t.player.effects.buffs()[0] as MinionEffect
-	t.player.global_position += Vector3(0.0, 0.0, -30.0)
-	await t.step(2)
-	t.check("they jump after someone far away", clouds.positions[0].distance_to(t.player.global_position) < 4.0, clouds.positions[0])
-	await t.place(ARENA)
-	t.check("and are there after a respawn", clouds.positions[0].distance_to(t.player.global_position) < 3.0 and clouds._waits[0] > 0.2, clouds.positions[0])
-	items.clear()
-	await t.step(2)
-
-
-## Something to hit, with 100 health.
-func _target(where: Vector3) -> Stats:
-	var dummy: Node3D = CombatTests.DUMMY_SCENE.instantiate() as Node3D
-	dummy.position = where
-	t.player.get_parent().add_child(dummy)
-	dummy.reset_physics_interpolation()
-	var target: Stats = Stats.find_in(dummy)
-	target.health_regen = 0.0
-	(dummy as TrainingDummy).recover_time = 1000.0
-	return target
-
-
-func _viscosity(points: float) -> AttributeValues:
-	var values: AttributeValues = AttributeValues.new()
-	values.viscosity = points
-	return values
 
 
 func _test_golden_looks() -> void:
 	var gold: ShaderMaterial = load("res://resources/materials/gold.tres") as ShaderMaterial
 	var visual: BlobVisual = t.player.get_node("BlobVisual") as BlobVisual
-	for id: StringName in [&"rogue", &"wizard", &"knight", &"brute"]:
+	for id: StringName in [&"assassin", &"caster", &"tank"]:
 		t.player.queue_class(id)
 		await t.place(ARENA)
 		items.clear()
 		t.check("a %s is slime" % id, visual.body_mesh.material_override == null, "")
-		for piece: String in TROPHY:
+		for piece: String in PIECES:
 			items.wear(piece)
 		var material: ShaderMaterial = visual.body_mesh.material_override as ShaderMaterial
-		t.check("a complete trophy set makes a golden %s" % id, material != null and material.shader == gold.shader, material)
-		t.check("with the edges of its body", material.get_shader_parameter(&"faceted") == (id in [&"wizard", &"knight"]), material.get_shader_parameter(&"faceted"))
+		t.check("a complete set may make a golden %s" % id, material != null and material.shader == gold.shader, material)
+		t.check("with the edges of its body", material.get_shader_parameter(&"faceted") == (id in [&"caster", &"tank"]), material.get_shader_parameter(&"faceted"))
 	inventory.apply(InventoryCommand.to_bag(inventory.equipment.get_item(Equipment.Slot.HANDS)))
 	t.check("taking a piece off brings the slime back", visual.body_mesh.material_override == null, "")
-	for piece: String in TROPHY:
+	for piece: String in PIECES:
 		items.wear(piece)
-	t.player.queue_class(&"rogue")
+	t.player.queue_class(&"assassin")
 	await t.place(ARENA)
 	t.check("so does another class, which has no items", visual.body_mesh.material_override == null, "")
-	t.check("trophies give no buff", ItemSetRegistry.find_for(&"trophy_cup").buff == null, "")
 	var hand: FloatingHand = t.player.get_node("HandRight") as FloatingHand
 	items.clear()
 	visual.set_body_material(gold)
@@ -523,7 +386,7 @@ func _test_loose() -> void:
 		await t.step(2)
 		speeds.append(t.player.velocity.length())
 	t.check("a baggy skin doubles pushes", absf(speeds[1] / speeds[0] - 2.0) < 0.15 and speeds[0] > 4.0, speeds)
-	t.check("and protects, with a little reduction only from S", is_equal_approx(stats.total_damage_reduction(), 0.0) and stats.total_max_armor() == 30.0, [stats.total_damage_reduction(), stats.total_max_armor()])
+	t.check("and protects, with a little reduction only from S", is_equal_approx(stats.total_damage_reduction(), 0.0) and stats.total_max_armor() == 15.0, [stats.total_damage_reduction(), stats.total_max_armor()])
 	(t.player.effects.all()[0] as LooseEffect).factor = 0.1
 	t.check("no effect can weaken a push", t.player.effects.push_factor() == 1.0, t.player.effects.push_factor())
 	items.clear()
@@ -640,7 +503,7 @@ func _test_accessories() -> void:
 	var worn: EquipmentVisual = t.player.get_node("EquipmentVisual") as EquipmentVisual
 	var visual: BlobVisual = t.player.get_node("BlobVisual") as BlobVisual
 	var slots: Array[Equipment.Slot] = [Equipment.Slot.ACCESSORY_1, Equipment.Slot.ACCESSORY_2, Equipment.Slot.ACCESSORY_3]
-	for id: StringName in [&"rogue", &"wizard", &"knight", &"brute", &"marksman"]:
+	for id: StringName in [&"assassin", &"caster", &"tank", &"ranger"]:
 		t.player.queue_class(id)
 		await t.place(ARENA)
 		items.clear()
@@ -662,7 +525,7 @@ func _test_accessories() -> void:
 		var model: Node3D = worn._worn[Equipment.Slot.ACCESSORY_1]
 		t.check("%s: shown at their points" % id, model.global_position.distance_to(at.origin) < definition.accessory_room * visual.current_size() + 0.02, model.global_position - at.origin)
 		t.check("%s: in their size" % id, absf(model.global_basis.get_scale().x - visual.current_size() * definition.accessory_scale) < 0.02, model.global_basis.get_scale())
-	t.player.queue_class(&"rogue")
+	t.player.queue_class(&"assassin")
 	await t.place(ARENA)
 	items.clear()
 	items.wear("glow_bead", Equipment.Slot.ACCESSORY_1)
@@ -692,16 +555,16 @@ func _test_accessories() -> void:
 ## How deep a point is inside the body of a class. Negative outside.
 func _depth_in(id: StringName, point: Vector3) -> float:
 	match id:
-		&"rogue":
+		&"assassin":
 			return 0.55 - point.distance_to(Vector3(0.0, 0.55, 0.0))
-		&"knight":
+		&"tank":
 			var from: Vector3 = (point - Vector3(0.0, 0.48, 0.0)).abs()
 			return 0.47 - maxf(from.x, maxf(from.y, from.z))
-		&"wizard":
+		&"caster":
 			var away: Vector3 = (point - Vector3(0.0, 0.65, 0.0)).abs()
 			# Distance to the faces of an octahedron.
 			return (1.0 - away.x / 0.68 - away.y / 0.65 - away.z / 0.68) / Vector3(1.0 / 0.68, 1.0 / 0.65, 1.0 / 0.68).length()
-		&"marksman":
+		&"ranger":
 			var radius: float = lerpf(0.62, 0.04, (point.y - 0.015) / 1.25)
 			# Distance to the slanted side or to the bottom.
 			return minf((radius - Vector2(point.x, point.z).length()) * 1.25 / Vector2(1.25, 0.58).length(), point.y - 0.015)

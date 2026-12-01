@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ArtifactSkin" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/artifact_skin.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/skin_version.gd" id="2"]
+
+[sub_resource type="Resource" id="v0"]
+script = ExtResource("2")
+title = "Ossuary"
+weight = 90.0
+style = 0
+color_a = Color(0.42, 0.37, 0.29, 1)
+color_b = Color(0.83, 0.8, 0.68, 1)
+color_c = Color(0.95, 0.93, 0.85, 1)
+density = 6.0
+
+[sub_resource type="Resource" id="v1"]
+script = ExtResource("2")
+title = "Grave Moss"
+weight = 9.0
+style = 2
+color_a = Color(0.2, 0.26, 0.18, 1)
+color_b = Color(0.62, 0.66, 0.5, 1)
+color_c = Color(0.85, 0.88, 0.76, 1)
+density = 8.0
+
+[sub_resource type="Resource" id="v2"]
+script = ExtResource("2")
+title = "Lich"
+weight = 1.0
+style = 0
+color_a = Color(0.06, 0.08, 0.07, 1)
+color_b = Color(0.2, 0.42, 0.24, 1)
+color_c = Color(0.35, 1, 0.45, 1)
+density = 6.0
+glow = 0.7
+flow = 0.5
+
+[resource]
+script = ExtResource("1")
+versions = Array[ExtResource("2")]([SubResource("v0"), SubResource("v1"), SubResource("v2")])

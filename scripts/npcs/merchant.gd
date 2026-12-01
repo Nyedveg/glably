@@ -1,12 +1,14 @@
 class_name Merchant
 extends Interactable
-## Someone who swaps items and takes no coins, like Gobšas: fixed offers (all of these for that one),
-## and three items of one tier for a random one of the next. Carries out the [MerchantCommand]s of
+## Someone who swaps items and takes no coins, like Gobshas: fixed offers to barter for (all of these for
+## that one), and three items of one tier to combine into a random one of the next. Carries out the [MerchantCommand]s of
 ## players nearby inside their tick; only [method Inventory.exchange] moves the items.
 
 @export var display_name: String = ""
-## What it says on its panel.
+## What it says when talked to, see [MerchantDialogue].
 @export_multiline var greeting: String = ""
+## What a portrait of it looks at, like its head. Only looks; null for itself.
+@export var face: Node3D
 @export var offers: Array[MerchantOffer] = []
 ## What trading up can give, by weight.
 @export var trade_up_pool: LootTable
@@ -72,6 +74,8 @@ static func trade_up_problem(items: Array[ItemInstance]) -> String:
 			return "All of one tier"
 	if items[0].quality.rank >= ItemQuality.all().size() - 1:
 		return "Nothing is better"
+	if items[0].quality.rank >= items[0].data.top_rank():
+		return "Nothing is better yet"
 	return ""
 
 
@@ -96,7 +100,7 @@ func _trade_up(player: Player, uids: Array[int]) -> bool:
 	if not problem.is_empty():
 		player.inventory.message.emit(problem)
 		return false
-	var data: ItemData = trade_up_pool.pick_item(_random) if trade_up_pool != null else null
+	var data: ItemData = _pick_gear()
 	if data == null:
 		return false
 	var reward: ItemInstance = ItemInstance.create(data, ItemQuality.all()[items[0].quality.rank + 1])
@@ -107,7 +111,20 @@ func _trade_up(player: Player, uids: Array[int]) -> bool:
 	return player.inventory.exchange(taken, reward)
 
 
-## Owned items that count for a part, in the bag and the hotbar, the smallest first.
+## A piece of gear from [member trade_up_pool] by weight: gear is combined into gear, never into a
+## consumable.
+func _pick_gear() -> ItemData:
+	if trade_up_pool == null:
+		return null
+	var gear: Array[LootEntry] = trade_up_pool.entries.filter(func(entry: LootEntry) -> bool: return not entry.item is ConsumableData)
+	var weights: PackedFloat32Array = []
+	for entry: LootEntry in gear:
+		weights.append(entry.weight)
+	return gear[_random.rand_weighted(weights)].item if not gear.is_empty() else null
+
+
+## Owned items that count for a part, in the bag and the hotbar, the smallest first, and of equal
+## tiers those in the bag first, so that their room is free for what is given.
 func _matching(player: Player, part: OfferPart) -> Array[ItemInstance]:
 	var found: Array[ItemInstance] = []
 	var owned: Array[ItemInstance] = player.inventory.bag.items()
@@ -118,5 +135,6 @@ func _matching(player: Player, part: OfferPart) -> Array[ItemInstance]:
 	for item: ItemInstance in owned:
 		if item.data == part.item and (part.lowest == null or item.quality.rank >= part.lowest.rank):
 			found.append(item)
-	found.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.quality.rank < b.quality.rank)
+	var in_bag: Callable = func(item: ItemInstance) -> int: return 0 if player.inventory.bag.find(item.uid) != null else 1
+	found.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.quality.rank < b.quality.rank or (a.quality.rank == b.quality.rank and in_bag.call(a) < in_bag.call(b)))
 	return found

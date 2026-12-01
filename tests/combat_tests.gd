@@ -18,7 +18,7 @@ func _init(runner: TestRunner) -> void:
 
 
 func run() -> void:
-	t.player.inventory.character_class = &"wizard"
+	t.player.inventory.character_class = &"caster"
 	dummy = DUMMY_SCENE.instantiate() as Node3D
 	t.player.get_parent().add_child(dummy)
 	await _test_unarmed()
@@ -392,6 +392,8 @@ func _test_fireball() -> void:
 	await _click()
 	t.check("the next attack is a fireball", absf(_damage_dealt() - 35.0) < 2.0, _damage_dealt())
 	t.check("only one", combat.primed == null, "")
+	# It burns now: put the fire out to compare.
+	Statuses.find_in(dummy).clear()
 	var before: float = _damage_dealt()
 	await _click()
 	t.check("then attacks are normal again", _damage_dealt() == before, _damage_dealt())
@@ -530,6 +532,8 @@ func _start(distance: float, empty_inventory: bool = true) -> void:
 	await t.place(ARENA)
 	dummy.global_position = ARENA + Vector3(0.0, 0.0, -distance)
 	(dummy.get_node("Stats") as Stats).reset()
+	# A fireball before may have left it burning.
+	Statuses.find_in(dummy).clear()
 	await t.step(2)
 
 

@@ -70,6 +70,11 @@ func fired(_attack: AttackData, _weapon: ItemInstance, _look: Vector3) -> void:
 	pass
 
 
+## The status to give instead of [param status] when the wearer gives one, e.g. Hellfire for Burning.
+func upgraded(status: StatusData) -> StatusData:
+	return status
+
+
 ## Factor for every push the player gets. Values below 1 count as 1: nothing weakens knockback.
 func push_factor() -> float:
 	return 1.0

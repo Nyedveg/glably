@@ -3,7 +3,7 @@ extends EffectVisual
 ## Shows a [PetEffect]: its model where the pet is (the effect finds the ground or floats it beside its
 ## wearer), turned the way it goes, hopping or bobbing, and going for what it attacks. Larger for
 ## better tiers: a third of its model at F, all of it at Void+, where the model is as large as a new
-## rogue. Hidden while its wearer is down or unseen. Only looks.
+## assassin. Hidden while its wearer is down or unseen. Only looks.
 
 ## The smallest share of the model, at F.
 const SMALLEST: float = 1.0 / 3.0

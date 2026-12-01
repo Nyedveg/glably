@@ -1,0 +1,421 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/blockout_patch.gd" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/stone_floor.tres" id="e2"]
+[ext_resource type="Script" path="res://scripts/maps/blockout_box.gd" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/stone_wall.tres" id="e4"]
+[ext_resource type="Material" path="res://resources/materials/slate.tres" id="e5"]
+[ext_resource type="Material" path="res://resources/materials/stone_dark.tres" id="e6"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="e7"]
+[ext_resource type="Material" path="res://resources/materials/soul_fire.tres" id="e8"]
+[ext_resource type="Script" path="res://scripts/visuals/soul_flames.gd" id="e9"]
+[ext_resource type="Script" path="res://scripts/visuals/fire_light.gd" id="e10"]
+[ext_resource type="Resource" path="res://resources/projectiles/tower_skull.tres" id="e11"]
+[ext_resource type="PackedScene" path="res://scenes/maps/practice_turret.tscn" id="e12"]
+
+[sub_resource type="BoxMesh" id="s1"]
+material = ExtResource("e7")
+size = Vector3(0.4, 0.4, 3)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("e7")
+size = Vector3(0.4, 0.4, 3)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e7")
+size = Vector3(0.4, 0.4, 3)
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("e7")
+size = Vector3(0.4, 0.4, 3)
+
+[sub_resource type="BoxMesh" id="s5"]
+material = ExtResource("e7")
+size = Vector3(0.45, 0.45, 6)
+
+[sub_resource type="BoxMesh" id="s6"]
+material = ExtResource("e6")
+size = Vector3(0.5, 0.35, 0.4)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = ExtResource("e7")
+size = Vector3(3, 0.9, 0.7)
+
+[sub_resource type="BoxMesh" id="s8"]
+material = ExtResource("e7")
+size = Vector3(3, 0.9, 0.7)
+
+[sub_resource type="BoxMesh" id="s9"]
+material = ExtResource("e7")
+size = Vector3(3, 0.9, 0.7)
+
+[sub_resource type="BoxMesh" id="s10"]
+material = ExtResource("e7")
+size = Vector3(3, 0.9, 0.7)
+
+[sub_resource type="BoxMesh" id="s11"]
+material = ExtResource("e7")
+size = Vector3(3, 0.9, 0.7)
+
+[sub_resource type="BoxMesh" id="s12"]
+material = ExtResource("e7")
+size = Vector3(3, 0.9, 0.7)
+
+[sub_resource type="BoxMesh" id="s13"]
+material = ExtResource("e8")
+size = Vector3(0.1, 0.3, 0.1)
+
+[sub_resource type="BoxMesh" id="s14"]
+material = ExtResource("e8")
+size = Vector3(0.1, 0.3, 0.1)
+
+[sub_resource type="BoxMesh" id="s15"]
+material = ExtResource("e8")
+size = Vector3(0.1, 0.3, 0.1)
+
+[sub_resource type="CylinderMesh" id="s16"]
+material = ExtResource("e5")
+top_radius = 0.0
+bottom_radius = 3.7
+height = 3.5
+radial_segments = 4
+rings = 1
+
+[sub_resource type="BoxMesh" id="s17"]
+material = ExtResource("e8")
+size = Vector3(0.9, 0.9, 0.9)
+
+[node name="Church" type="Node3D"]
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+script = ExtResource("e1")
+size = Vector2(16, 30)
+material = ExtResource("e2")
+
+[node name="WallNorth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15.5)
+script = ExtResource("e3")
+size = Vector3(18, 8, 1)
+material = ExtResource("e4")
+
+[node name="WallSouthWest" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.75, 0, 15.5)
+script = ExtResource("e3")
+size = Vector3(6.5, 8, 1)
+material = ExtResource("e4")
+
+[node name="WallSouthEast" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.75, 0, 15.5)
+script = ExtResource("e3")
+size = Vector3(6.5, 6.4, 1)
+material = ExtResource("e4")
+
+[node name="WallWestNorth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -11)
+script = ExtResource("e3")
+size = Vector3(1, 8, 10)
+material = ExtResource("e4")
+
+[node name="WallWestMiddle" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, 0.5)
+script = ExtResource("e3")
+size = Vector3(1, 8, 7)
+material = ExtResource("e4")
+
+[node name="WallWestSouth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, 11.5)
+script = ExtResource("e3")
+size = Vector3(1, 5.5, 9)
+material = ExtResource("e4")
+
+[node name="WallEastNorth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -9)
+script = ExtResource("e3")
+size = Vector3(1, 8, 14)
+material = ExtResource("e4")
+
+[node name="WallEastSouth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 9.5)
+script = ExtResource("e3")
+size = Vector3(1, 6, 13)
+material = ExtResource("e4")
+
+[node name="Jag1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 6, 6)
+script = ExtResource("e3")
+size = Vector3(1, 1.4, 2.5)
+material = ExtResource("e4")
+
+[node name="Jag2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 6, 12.5)
+script = ExtResource("e3")
+size = Vector3(1, 0.8, 2)
+material = ExtResource("e4")
+
+[node name="Jag3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 5.5, 9)
+script = ExtResource("e3")
+size = Vector3(1, 1.6, 2.2)
+material = ExtResource("e4")
+
+[node name="Jag4" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6.4, 15.5)
+script = ExtResource("e3")
+size = Vector3(2, 1.2, 1)
+material = ExtResource("e4")
+
+[node name="RoofNorth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -10)
+script = ExtResource("e3")
+size = Vector3(16, 0.4, 10)
+material = ExtResource("e5")
+
+[node name="RoofNorthParapetWest" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.75, 8.4, -10)
+script = ExtResource("e3")
+size = Vector3(0.5, 0.6, 10)
+material = ExtResource("e6")
+
+[node name="RoofNorthParapetEast" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.75, 8.4, -10)
+script = ExtResource("e3")
+size = Vector3(0.5, 0.6, 10)
+material = ExtResource("e6")
+
+[node name="RoofFront" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 11.5)
+script = ExtResource("e3")
+size = Vector3(16, 0.4, 7)
+material = ExtResource("e5")
+
+[node name="RoofFrontParapetWest" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.75, 8.4, 11.5)
+script = ExtResource("e3")
+size = Vector3(0.5, 0.6, 7)
+material = ExtResource("e6")
+
+[node name="RoofFrontParapetEast" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.75, 8.4, 11.5)
+script = ExtResource("e3")
+size = Vector3(0.5, 0.6, 7)
+material = ExtResource("e6")
+
+[node name="RoofNorthParapetBack" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.4, -14.75)
+script = ExtResource("e3")
+size = Vector3(16, 0.6, 0.5)
+material = ExtResource("e6")
+
+[node name="RoofFrontParapetFront" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.4, 14.75)
+script = ExtResource("e3")
+size = Vector3(16, 0.6, 0.5)
+material = ExtResource("e6")
+
+[node name="Beam1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.8776, -0.4794, 0, 0.4794, 0.8776, -5, 7.4, -4)
+mesh = SubResource("s1")
+
+[node name="Beam2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.7648, -0.6442, 0, 0.6442, 0.7648, 3.5, 7.4, -4.2)
+mesh = SubResource("s2")
+
+[node name="Beam3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.8253, 0.5646, 0, -0.5646, 0.8253, -2, 7.4, 7.2)
+mesh = SubResource("s3")
+
+[node name="Beam4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9211, 0.3894, 0, -0.3894, 0.9211, 5.5, 7.4, 7.4)
+mesh = SubResource("s4")
+
+[node name="Debris" type="Node3D" parent="."]
+
+[node name="Step1" type="StaticBody3D" parent="Debris"]
+transform = Transform3D(0.995, 0, 0.0998, 0, 1, 0, -0.0998, 0, 0.995, 2.5, 0, 6)
+script = ExtResource("e3")
+size = Vector3(2.4, 1.2, 2.4)
+material = ExtResource("e6")
+
+[node name="Step2" type="StaticBody3D" parent="Debris"]
+transform = Transform3D(0.9888, 0, -0.1494, 0, 1, 0, 0.1494, 0, 0.9888, 0.5, 0, 3.8)
+script = ExtResource("e3")
+size = Vector3(2.4, 2.4, 2.4)
+material = ExtResource("e6")
+
+[node name="Step3" type="StaticBody3D" parent="Debris"]
+transform = Transform3D(0.9801, 0, 0.1987, 0, 1, 0, -0.1987, 0, 0.9801, -2, 0, 2.3)
+script = ExtResource("e3")
+size = Vector3(2.4, 3.6, 2.4)
+material = ExtResource("e6")
+
+[node name="Step4" type="StaticBody3D" parent="Debris"]
+transform = Transform3D(0.995, 0, -0.0998, 0, 1, 0, 0.0998, 0, 0.995, -3.6, 0, 0)
+script = ExtResource("e3")
+size = Vector3(2.4, 4.8, 2.4)
+material = ExtResource("e6")
+
+[node name="Step5" type="StaticBody3D" parent="Debris"]
+transform = Transform3D(0.9888, 0, 0.1494, 0, 1, 0, -0.1494, 0, 0.9888, -2, 0, -1.9)
+script = ExtResource("e3")
+size = Vector3(2.4, 6, 2.4)
+material = ExtResource("e6")
+
+[node name="Step6" type="StaticBody3D" parent="Debris"]
+transform = Transform3D(0.9988, 0, -0.05, 0, 1, 0, 0.05, 0, 0.9988, -0.2, 0, -3.4)
+script = ExtResource("e3")
+size = Vector3(2.4, 7.2, 2.4)
+material = ExtResource("e6")
+
+[node name="FallenBeam" type="MeshInstance3D" parent="Debris"]
+transform = Transform3D(0.8253, 0.2456, 0.5084, 0, 0.9004, -0.435, -0.5646, 0.359, 0.7432, 4.6, 1.2, 1.5)
+mesh = SubResource("s5")
+
+[node name="Stone1" type="MeshInstance3D" parent="Debris"]
+transform = Transform3D(0.9104, -0.1449, 0.3875, 0.1977, 0.9752, -0.0998, -0.3634, 0.1675, 0.9165, 4.2, 0.17, 7.8)
+mesh = SubResource("s6")
+
+[node name="Stone2" type="MeshInstance3D" parent="Debris"]
+transform = Transform3D(0.4622, -0.0029, 0.8868, 0.1977, 0.9752, -0.0998, -0.8644, 0.2214, 0.4513, -4.8, 0.17, 3.5)
+mesh = SubResource("s6")
+
+[node name="Stone3" type="MeshInstance3D" parent="Debris"]
+transform = Transform3D(-0.3898, 0.1716, 0.9048, 0.1977, 0.9752, -0.0998, -0.8994, 0.1399, -0.4141, 1.2, 0.17, -0.5)
+mesh = SubResource("s6")
+
+[node name="Stone4" type="MeshInstance3D" parent="Debris"]
+transform = Transform3D(0.7624, -0.0889, 0.641, 0.1977, 0.9752, -0.0998, -0.6162, 0.2028, 0.761, -5.5, 0.17, -2.6)
+mesh = SubResource("s6")
+
+[node name="Stone5" type="MeshInstance3D" parent="Debris"]
+transform = Transform3D(0.1861, 0.0627, 0.9805, 0.1977, 0.9752, -0.0998, -0.9624, 0.2124, 0.1691, 5.6, 0.17, -1)
+mesh = SubResource("s6")
+
+[node name="Pew1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.45, 11)
+mesh = SubResource("s7")
+
+[node name="Pew2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.995, 0, 0.0998, 0, 1, 0, -0.0998, 0, 0.995, 4, 0.45, 11)
+mesh = SubResource("s8")
+
+[node name="Pew3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.1624, -0.9414, 0.2955, 0.9854, 0.17, 0, -0.0502, 0.2912, 0.9553, -4.5, 0.3, 8.5)
+mesh = SubResource("s9")
+
+[node name="Pew4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0652, -0.9188, -0.3894, 0.9975, 0.0707, 0, 0.0275, -0.3884, 0.9211, 5, 0.3, 3.5)
+mesh = SubResource("s10")
+
+[node name="Pew5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 0.45, -8)
+mesh = SubResource("s11")
+
+[node name="Pew6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9801, 0, 0.1987, 0, 1, 0, -0.1987, 0, 0.9801, 5.2, 0.45, -8.4)
+mesh = SubResource("s12")
+
+[node name="Altar" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -13.2)
+script = ExtResource("e3")
+size = Vector3(3, 1.1, 1.4)
+material = ExtResource("e6")
+
+[node name="AltarCandle1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.25, -13.2)
+mesh = SubResource("s13")
+
+[node name="AltarCandle2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -13.2)
+mesh = SubResource("s14")
+
+[node name="AltarCandle3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.25, -13.2)
+mesh = SubResource("s15")
+
+[node name="AltarLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -12.6)
+light_color = Color(0.35, 1, 0.45, 1)
+light_energy = 0.9
+omni_range = 8.0
+
+[node name="Tower" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, 13.5)
+script = ExtResource("e3")
+size = Vector3(5, 15, 5)
+material = ExtResource("e4")
+
+[node name="Belfry" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 15, 13.5)
+
+[node name="Pillar1" type="StaticBody3D" parent="Belfry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, -2.2)
+script = ExtResource("e3")
+size = Vector3(0.6, 3.5, 0.6)
+material = ExtResource("e6")
+
+[node name="Pillar2" type="StaticBody3D" parent="Belfry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, -2.2)
+script = ExtResource("e3")
+size = Vector3(0.6, 3.5, 0.6)
+material = ExtResource("e6")
+
+[node name="Pillar3" type="StaticBody3D" parent="Belfry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, 2.2)
+script = ExtResource("e3")
+size = Vector3(0.6, 3.5, 0.6)
+material = ExtResource("e6")
+
+[node name="Pillar4" type="StaticBody3D" parent="Belfry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 2.2)
+script = ExtResource("e3")
+size = Vector3(0.6, 3.5, 0.6)
+material = ExtResource("e6")
+
+[node name="Roof" type="StaticBody3D" parent="Belfry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+script = ExtResource("e3")
+size = Vector3(5.4, 0.4, 5.4)
+material = ExtResource("e5")
+
+[node name="Cap" type="MeshInstance3D" parent="Belfry"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 0, 5.45, 0)
+mesh = SubResource("s16")
+
+[node name="Core" type="MeshInstance3D" parent="Belfry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("s17")
+
+[node name="Flames" type="CPUParticles3D" parent="Belfry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+script = ExtResource("e9")
+area = Vector3(0.5, 0.2, 0.5)
+size = 0.1
+
+[node name="Glow" type="OmniLight3D" parent="Belfry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+light_color = Color(0.35, 1, 0.45, 1)
+light_energy = 2.0
+omni_range = 16.0
+script = ExtResource("e10")
+flicker = 0.25
+
+[node name="Skulls" parent="Belfry" instance=ExtResource("e12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 0, -2.75)
+collision_layer = 0
+projectile = ExtResource("e11")
+interval = 5.0
+reach = 34.0
+muzzle_height = 1.4
+
+[node name="Stats" parent="Belfry/Skulls"]
+undying = true
+
+[node name="Base" parent="Belfry/Skulls"]
+visible = false
+
+[node name="Barrel" parent="Belfry/Skulls/Head"]
+visible = false
+
+[node name="Label" parent="Belfry/Skulls"]
+visible = false

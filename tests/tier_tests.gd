@@ -19,7 +19,7 @@ func _init(runner: TestRunner) -> void:
 
 func run() -> void:
 	t.use_config(TestRunner.neutral_config())
-	t.player.queue_class(&"rogue")
+	t.player.queue_class(&"assassin")
 	await t.place(ARENA)
 	items.clear()
 	_test_ladder()
@@ -36,7 +36,7 @@ func run() -> void:
 	_test_comparison()
 	await _test_debug_drop()
 	items.clear()
-	t.player.queue_class(&"rogue")
+	t.player.queue_class(&"assassin")
 	await t.place(ARENA)
 	items.clear()
 
@@ -127,9 +127,9 @@ func _test_gear_numbers() -> void:
 	items.wear("mushroom_cap", InventoryCommand.ANY_SLOT, 13)
 	items.wear("bark_vest", InventoryCommand.ANY_SLOT, 13)
 	t.check("the primary times 4", is_equal_approx(t.player.stats.total_max_health(), 100.0 + (10.0 + 10.0) * 4.0), t.player.stats.total_max_health())
-	items.wear("trophy_ribbon", InventoryCommand.ANY_SLOT, 13)
-	t.check("armor too", is_equal_approx(t.player.stats.total_max_armor(), (15.0 + 30.0) * 4.0), t.player.stats.total_max_armor())
-	t.check("percentages at most times 2", is_equal_approx(t.player.inventory.total_bonuses().critical_chance, ItemTests.load_item("trophy_ribbon").bonuses.critical_chance * 2.0), t.player.inventory.total_bonuses().critical_chance)
+	items.wear("eel_scale", InventoryCommand.ANY_SLOT, 13)
+	t.check("armor too", is_equal_approx(t.player.stats.total_max_armor(), (7.5 + 15.0) * 4.0), t.player.stats.total_max_armor())
+	t.check("percentages at most times 2", is_equal_approx(t.player.inventory.total_bonuses().dodge_chance, ItemTests.load_item("eel_scale").bonuses.dodge_chance * 2.0), t.player.inventory.total_bonuses().dodge_chance)
 	t.check("secondary attributes times 2.2", is_equal_approx(t.player.attributes.gear.elasticity, 5.0 * 2.2) and is_equal_approx(t.player.attributes.gear.hardness, 8.0 * 2.2), [t.player.attributes.gear.elasticity, t.player.attributes.gear.hardness])
 	items.clear()
 
@@ -169,7 +169,7 @@ func _test_weapon_numbers() -> void:
 
 
 func _test_scroll_tier() -> void:
-	t.player.queue_class(&"wizard")
+	t.player.queue_class(&"caster")
 	await t.place(ARENA)
 	items.clear()
 	items.wear("staff", InventoryCommand.ANY_SLOT, 13)
@@ -188,14 +188,14 @@ func _test_scroll_tier() -> void:
 	t.player.refresh_stats()
 	t.check("nothing is left behind", combat.primed == null and combat.primed_source == null, "")
 	await t.step(60)
-	t.player.queue_class(&"rogue")
+	t.player.queue_class(&"assassin")
 	await t.place(ARENA)
 	items.clear()
 
 
 func _test_tooltips() -> void:
 	var shield: ItemCard = ItemCard.of(ItemInstance.create(ItemTests.load_item("shield"), tiers[13]), t.player)
-	t.check("shields bash harder", shield.row("Bash per gloop").value == "2", shield.row("Bash per gloop").value)
+	t.check("shields bash harder", shield.row("Bash").value == "30", shield.row("Bash").value)
 
 
 # --- How tiers look ---
@@ -336,11 +336,11 @@ func _test_comparison() -> void:
 	var health_before: float = t.player.stats.total_max_health()
 	var changes: Dictionary[String, String] = _changes(better)
 	t.check("it knows what would be replaced", ItemCard.of(better, t.player).replaced == [worn], "")
-	t.check("more is better", changes == {"Health": "+9", "Armor": "+13", "Jump height": "+7%", "Elasticity": "+4"}, changes)
+	t.check("more is better", changes == {"Health": "+9", "Armor": "+7", "Jump height": "+7%", "Elasticity": "+4"}, changes)
 	t.check("looking changes nothing", inventory.bag.snapshot() == bag_before and inventory.equipment.snapshot() == worn_before and t.player.stats.total_max_health() == health_before, "")
 	var other: ItemInstance = items.give("frying_pan", 0)
 	changes = _changes(other)
-	t.check("less is worse", changes == {"Health": "-14", "Armor": "-6", "Unarmed damage": "+3"}, changes)
+	t.check("less is worse", changes == {"Health": "-14", "Armor": "-3", "Unarmed damage": "+3"}, changes)
 	t.check("what the item does not give is a line too", ItemCard.of(other, t.player).row("Health").value == "-", ItemCard.of(other, t.player).row("Health").value)
 	items.clear()
 	items.wear("dagger")
@@ -368,21 +368,23 @@ func _test_comparison() -> void:
 	t.check("a first item is all gain", changes == {"Dexterity": "+4.4"}, changes)
 	var chalice: ItemInstance = items.give("chalice")
 	t.check("what cannot be worn is not compared", _changes(chalice).is_empty() and not ItemCard.of(chalice, t.player).is_usable, _changes(chalice))
-	items.wear("rain_hood")
-	var drop: ItemInstance = items.give("rain_drop")
+	ItemTests.use_test_set(true)
+	items.wear("test_hood")
+	var drop: ItemInstance = items.give("test_drop")
 	changes = _changes(drop)
 	t.check("items and sets are told apart", changes == {"Gloop": "+22", "set Gloop": "+15"}, changes)
-	for piece: String in ["rain_coat", "rain_glove"]:
+	for piece: String in ["test_coat", "test_glove"]:
 		items.wear(piece)
-	t.check("a buff that would be gained", _changes(drop).get("set Rainman") == "+gained", _changes(drop))
+	t.check("a buff that would be gained", _changes(drop).get("set Test Buff") == "+gained", _changes(drop))
 	inventory.apply(InventoryCommand.to_slot(drop))
 	changes = _changes(items.give("mushroom_cap"))
-	t.check("or lost, with the bonuses that stay left out", changes.get("set Rainman") == "-lost" and not changes.has("set Gloop"), changes)
+	t.check("or lost, with the bonuses that stay left out", changes.get("set Test Buff") == "-lost" and not changes.has("set Gloop"), changes)
+	ItemTests.use_test_set(false)
 	var foreign: ItemInstance = ItemInstance.create(ItemTests.load_item("mushroom_cap"), tiers[8])
-	t.check("items of others can be compared too", _changes(foreign).get("Armor") == "+34", _changes(foreign))
+	t.check("items of others can be compared too", _changes(foreign).get("Armor") == "+17", _changes(foreign))
 	for i: int in 60:
 		inventory.pick_up(ItemInstance.create(ItemTests.load_item("leaf_pin")))
-	t.check("even with a full bag", _changes(foreign).get("Armor") == "+34", _changes(foreign))
+	t.check("even with a full bag", _changes(foreign).get("Armor") == "+17", _changes(foreign))
 	items.clear()
 
 

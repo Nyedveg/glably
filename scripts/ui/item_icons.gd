@@ -15,9 +15,13 @@ var _viewports: Dictionary[String, SubViewport] = {}
 var _skins: Array[String] = []
 
 
-## Returns the icon of an item. It is rendered once, on first use.
-func get_icon(item: ItemInstance) -> Texture2D:
-	return _texture(item, key_of(item), item.data.grid_size * cell_size)
+## Returns the icon of an item. It is rendered once, on first use. Drawn smaller than its cells, pass
+## the size: a shrunk picture loses whole rows of pixels, and with them thin blades and shafts.
+func get_icon(item: ItemInstance, pixels: Vector2i = Vector2i.ZERO) -> Texture2D:
+	var cells: Vector2i = item.data.grid_size * cell_size
+	if pixels == Vector2i.ZERO or pixels == cells:
+		return _texture(item, key_of(item), cells)
+	return _texture(item, "%s %v" % [key_of(item), pixels], pixels)
 
 
 ## Returns a square picture of an item.
@@ -57,6 +61,9 @@ func _create(item: ItemInstance, size: Vector2i) -> SubViewport:
 	viewport.own_world_3d = true
 	viewport.transparent_bg = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	# Smaller than its cells, parts thinner than a pixel would vanish; samples keep them faint.
+	if size.x < data.grid_size.x * cell_size:
+		viewport.msaa_3d = Viewport.MSAA_8X
 	add_child(viewport)
 	var model: Node3D = item.create_model()
 	model.rotation_degrees = data.icon_rotation

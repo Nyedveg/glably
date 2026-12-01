@@ -4,18 +4,16 @@
 
 [resource]
 script = ExtResource("1")
-wave = 2
-frequency = 110.0
-frequency_end = 110.0
-vibrato_depth = 0.3
-vibrato_speed = 6.0
-attack = 0.06
+frequency = 120.0
+frequency_end = 120.0
+duty = 0.18
+vibrato_depth = 0.6
+vibrato_speed = 28.0
+attack = 0.08
 sustain = 0.5
 loops = true
-low_pass = 520.0
-low_pass_end = 520.0
-resonance = 0.5
-filter_wobble = 1.0
-filter_wobble_speed = 6.0
-volume_db = -9.0
+low_pass = 2200.0
+low_pass_end = 2200.0
+resonance = 0.55
+volume_db = -14.0
 pitch_spread = 0.0

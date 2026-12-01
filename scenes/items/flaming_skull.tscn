@@ -1,0 +1,51 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/bone.tres" id="bone"]
+[ext_resource type="Material" path="res://resources/materials/soul_fire.tres" id="fire"]
+[ext_resource type="Script" path="res://scripts/visuals/soul_flames.gd" id="flames"]
+
+[sub_resource type="SphereMesh" id="skull"]
+material = ExtResource("bone")
+radius = 0.16
+height = 0.3
+radial_segments = 8
+rings = 5
+
+[sub_resource type="BoxMesh" id="jaw"]
+material = ExtResource("bone")
+size = Vector3(0.18, 0.06, 0.14)
+
+[sub_resource type="SphereMesh" id="eye"]
+material = ExtResource("fire")
+radius = 0.045
+height = 0.09
+radial_segments = 6
+rings = 3
+
+[node name="FlamingSkull" type="Node3D"]
+
+[node name="Skull" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("skull")
+
+[node name="Jaw" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, -0.04)
+cast_shadow = 0
+mesh = SubResource("jaw")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06, 0.02, -0.15)
+cast_shadow = 0
+mesh = SubResource("eye")
+
+[node name="EyeRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.02, -0.15)
+cast_shadow = 0
+mesh = SubResource("eye")
+
+[node name="Flames" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.08)
+script = ExtResource("flames")
+area = Vector3(0.28, 0.25, 0.28)
+size = 0.08

@@ -11,3 +11,4 @@ radius = 0.06
 model = ExtResource("2")
 hitscan = true
 reach = 60.0
+stick_time = 10.0

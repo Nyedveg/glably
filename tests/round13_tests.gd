@@ -51,7 +51,11 @@ func _test_value() -> void:
 		for line: StatBonuses in [data.secondary, data.tertiary]:
 			if line == null or absf(values.points_of(line) - budget) > budget * 0.02:
 				wrong.append("%s: every line is worth the budget" % data.id)
-		for quality: ItemQuality in tiers:
+		# A boss's own item only ever exists at its tier.
+		var item_tiers: Array[ItemQuality] = tiers
+		if data.boss_tier != null:
+			item_tiers = [data.boss_tier]
+		for quality: ItemQuality in item_tiers:
 			var factor: float = quality.value if has_primary else quality.secondary + quality.tertiary
 			var expected: float = budget * factor
 			var got: float = values.points_of(ItemInstance.create(data, quality).bonuses())
@@ -60,7 +64,7 @@ func _test_value() -> void:
 			if got < low - 0.01 or got > expected * 1.03 + 0.01:
 				wrong.append("%s %s: %.1f instead of %.1f" % [data.id, quality.label, got, expected])
 			checked += 1
-	t.check("every item is worth its budget times its tier", wrong.is_empty() and checked > 600, wrong)
+	t.check("every item is worth its budget times its tier", wrong.is_empty() and checked > 500, wrong)
 	var cap: ItemData = ItemTests.load_item("mushroom_cap")
 	var at_f: float = values.points_of(ItemInstance.create(cap).bonuses())
 	t.check("a Void+ item is worth 8 times F, a Void one 6.8", is_equal_approx(values.points_of(ItemInstance.create(cap, tiers[13]).bonuses()) / at_f, 8.0) and absf(values.points_of(ItemInstance.create(cap, tiers[12]).bonuses()) / at_f - 6.815) < 0.01, at_f)
@@ -86,13 +90,15 @@ func _test_percentages() -> void:
 		var data: ItemData = load(ItemTests.ITEM_FOLDER + file) as ItemData if file.ends_with(".tres") else null
 		if data == null or data is ConsumableData:
 			continue
-		for line: StatBonuses in [data.bonuses, data.secondary, data.tertiary]:
-			if line == null:
-				continue
-			var grown: StatBonuses = ItemInstance.create(data, tiers[13]).bonuses()
-			for field: StringName in StatBonuses.PERCENT:
-				if line.value_of(field) > 0.0:
-					worst = maxf(worst, grown.value_of(field) / line.value_of(field))
+		# A percentage may stand in more than one line (the Wizard Hat's discount): it grows at most twice
+		# what all its lines say together.
+		var grown: StatBonuses = ItemInstance.create(data, tiers[13]).bonuses()
+		for field: StringName in StatBonuses.PERCENT:
+			var written: float = 0.0
+			for line: StatBonuses in [data.bonuses, data.secondary, data.tertiary]:
+				written += maxf(line.value_of(field), 0.0) if line != null else 0.0
+			if written > 0.0:
+				worst = maxf(worst, grown.value_of(field) / written)
 	t.check("no percentage on any item grows more than twice", worst <= 2.0001 and worst > 1.0, worst)
 
 
@@ -160,8 +166,9 @@ func _test_size_loot() -> void:
 	t.check("consumables drop only as the lower tier of their size", odd.is_empty() and seen > 10, [odd, seen])
 	var boss: LootTable = load("res://resources/loot/ooze_drops.tres") as LootTable
 	var ranks: Array[int] = []
-	for item: ItemInstance in boss.roll(random, 0.0, 0.0):
-		ranks.append(item.quality.rank)
+	for i: int in 40:
+		for item: ItemInstance in boss.roll(random, 0.0, 0.0):
+			ranks.append(item.quality.rank)
 	t.check("oozes too", ranks.all(func(rank: int) -> bool: return rank % 2 == 0) and not ranks.is_empty(), ranks)
 
 
@@ -182,7 +189,7 @@ func _test_size_looks() -> void:
 
 func _test_attribute_grid() -> void:
 	t.use_config(load("res://resources/attribute_config.tres") as AttributeConfig)
-	player.queue_class(&"brute")
+	player.queue_class(&"tank")
 	await t.place(SPOT)
 	items.clear()
 	t.check("the base is white", AttributeGrid.color_of(player, AttributeValues.Kind.MIGHT) == ItemCardView.TEXT, "")
@@ -214,7 +221,7 @@ func _test_attribute_grid() -> void:
 	t.check("all six fit above the hotbar and explain themselves", inside, "")
 	t.check("the maximum is no longer shown", AttributeGrid.bottom() < InventoryPanel.HOTBAR_TOP, AttributeGrid.bottom())
 	player.attributes.clear_oozes()
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	t.use_config(TestRunner.neutral_config())
 	await t.place(SPOT)
 	items.clear()

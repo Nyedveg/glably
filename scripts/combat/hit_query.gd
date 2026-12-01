@@ -4,6 +4,9 @@ extends RefCounted
 
 ## Physics layer 1.
 const WORLD_MASK: int = 1
+## Invisible walls only bodies meet (players and enemies): a map's edge. Shots, the camera and the
+## movement sensors pass through.
+const BOUNDS_MASK: int = 32
 ## Physics layers 2 (players) and 4 (hittable).
 const DAMAGE_MASK: int = 2 | 8
 ## Physics layers 2 (players), 4 (hittable) and 5 (physics objects).

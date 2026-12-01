@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://resources/projectiles/fireball.tres" id="2"]
 [ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
 [ext_resource type="Resource" path="res://resources/sounds/magic.tres" id="sound"]
+[ext_resource type="Resource" path="res://resources/statuses/burning.tres" id="status"]
 
 [sub_resource type="Resource" id="scaling"]
 script = ExtResource("values")
@@ -19,3 +20,5 @@ projectile = ExtResource("2")
 motion = &"throw"
 scaling = SubResource("scaling")
 sound = ExtResource("sound")
+status = ExtResource("status")
+status_chance = 1.0

@@ -1,6 +1,11 @@
 class_name KillPlane
 extends Area3D
-## Ends any [Player] that falls into it for good. Nobody can revive them.
+## Ends any [Player] that falls into it for good. Nobody can revive them. With [member catch_at] set it
+## catches them instead: they are put there, unhurt and without speed (the estate drops them out of
+## its arrival portal into the fountain).
+
+## Optional: where a falling player is put instead of perishing.
+@export var catch_at: Node3D
 
 
 func _ready() -> void:
@@ -8,5 +13,12 @@ func _ready() -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if body is Player:
-		(body as Player).queue_perish()
+	var player: Player = body as Player
+	if player == null:
+		return
+	if catch_at == null:
+		player.queue_perish()
+		return
+	player.global_position = catch_at.global_position
+	player.velocity = Vector3.ZERO
+	player.reset_physics_interpolation()

@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/carpet.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/snow.tres" id="e2"]
+
+[sub_resource type="SphereMesh" id="s1"]
+material = ExtResource("e1")
+radius = 0.34
+height = 0.48
+radial_segments = 10
+rings = 5
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e1")
+top_radius = 0.35
+bottom_radius = 0.35
+height = 0.12
+radial_segments = 10
+rings = 1
+
+[sub_resource type="SphereMesh" id="s3"]
+material = ExtResource("e2")
+radius = 0.09
+height = 0.18
+radial_segments = 6
+rings = 3
+
+[node name="Beanie" type="Node3D"]
+
+[node name="Dome" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Cuff" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Pompom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0)
+cast_shadow = 0
+mesh = SubResource("s3")

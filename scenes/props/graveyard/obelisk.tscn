@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/stone_dark.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/stone_wall.tres" id="e2"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.9, 3.3, 0.9)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("e1")
+size = Vector3(0.9, 0.4, 0.9)
+
+[sub_resource type="CylinderMesh" id="s3"]
+material = ExtResource("e2")
+top_radius = 0.16
+bottom_radius = 0.34
+height = 2.6
+radial_segments = 4
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s4"]
+material = ExtResource("e2")
+top_radius = 0.0
+bottom_radius = 0.16
+height = 0.32
+radial_segments = 4
+rings = 1
+
+[node name="Obelisk" type="StaticBody3D"]
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+shape = SubResource("s1")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+mesh = SubResource("s2")
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 0, 1.7, 0)
+mesh = SubResource("s3")
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 0, 3.16, 0)
+mesh = SubResource("s4")

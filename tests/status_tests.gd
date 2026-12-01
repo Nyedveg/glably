@@ -1,11 +1,11 @@
 class_name StatusTests
 extends RefCounted
-## Buffs, debuffs, poison, invisibility, and the strawman.
+## Buffs, debuffs, poison, invisibility, and the plain skeleton (once the strawman).
 
 const SPOT: Vector3 = Vector3(-30.0, 0.05, 34.0)
 const DUMMY: PackedScene = preload("res://scenes/maps/training_dummy.tscn")
 const TURRET: PackedScene = preload("res://scenes/maps/practice_turret.tscn")
-const STRAWMAN: PackedScene = preload("res://scenes/enemies/strawman.tscn")
+const SKELETON: PackedScene = preload("res://scenes/enemies/skeleton.tscn")
 
 var t: TestRunner
 var items: ItemTests
@@ -25,7 +25,7 @@ static func status(id: String) -> StatusData:
 
 func run() -> void:
 	t.use_config(TestRunner.neutral_config())
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	items.clear()
 	_test_definitions()
@@ -39,7 +39,7 @@ func run() -> void:
 	await _test_sure_critical()
 	await _test_zone()
 	await _test_shown()
-	await _test_strawman()
+	await _test_skeleton()
 	await _test_repeatable()
 	items.clear()
 	await t.step(2)
@@ -53,11 +53,13 @@ func _test_definitions() -> void:
 			continue
 		t.check("%s: a status has an own id, a name and a time" % file, found.id not in seen and String(found.id) == file.get_basename() and not found.display_name.is_empty() and found.duration > 0.0, found.id)
 		seen.append(found.id)
-	t.check("twenty-one statuses", seen.size() == 21, seen.size())
+	t.check("twenty-eight statuses", seen.size() == 28, seen.size())
 
 
 func _test_running() -> void:
 	var dummy: Node3D = _add(DUMMY)
+	# One that can go down, unlike the map's.
+	Stats.find_in(dummy).undying = false
 	var statuses: Statuses = Statuses.find_in(dummy)
 	var events: Array[String] = []
 	statuses.started.connect(func(which: StatusData) -> void: events.append("+" + which.id))
@@ -104,6 +106,7 @@ func _test_bonuses() -> void:
 func _test_damage() -> void:
 	var dummy: Node3D = _add(DUMMY)
 	var stats: Stats = Stats.find_in(dummy)
+	stats.undying = false
 	var taken: Array[float] = []
 	stats.damaged.connect(func(amount: float, type: DamageType.Kind, _critical: bool) -> void:
 		if type == DamageType.Kind.POISON:
@@ -187,20 +190,20 @@ func _test_player() -> void:
 	await t.step(2)
 	t.check("a respawn ends everything", player.statuses.all().is_empty() and player.attributes.gear.might == 0.0, player.attributes.gear.might)
 	player.statuses.apply(status("fizzy"))
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.step(2)
 	t.check("so does another class", player.statuses.all().is_empty() and is_equal_approx(player.movement.motor.speed_multiplier, 1.0), "")
 	items.clear()
 
 
 func _test_effects() -> void:
-	player.statuses.apply(status("strawman_spirit"), player, 1.0, ItemQuality.all()[6])
+	player.statuses.apply(status("called_pill_bug"), player, 1.0, ItemQuality.all()[6])
 	var running: Array[ItemEffect] = player.effects.all()
 	t.check("a status can run an effect", running.size() == 1 and running[0] is MinionEffect and running[0].quality.rank == 6, running.size())
 	t.check("which is no set buff", player.effects.buffs().is_empty(), "")
 	items.wear("downhill_stone")
 	t.check("beside those of items", player.effects.all().size() == 2 and player.effects.all().has(running[0]), player.effects.all().size())
-	player.statuses.remove(&"strawman_spirit")
+	player.statuses.remove(&"called_pill_bug")
 	t.check("until it ends", player.effects.all().size() == 1 and not player.effects.all()[0] is MinionEffect, player.effects.all().size())
 	items.clear()
 	await t.step(1)
@@ -306,9 +309,9 @@ func _test_shown() -> void:
 	await t.step(1)
 
 
-func _test_strawman() -> void:
+func _test_skeleton() -> void:
 	await t.place(SPOT)
-	var straw: Strawman = _add(STRAWMAN, Vector3(0.0, 0.1, -8.0)) as Strawman
+	var straw: Enemy = _add(SKELETON, Vector3(0.0, 0.1, -8.0)) as Enemy
 	var stats: Stats = Stats.find_in(straw)
 	await t.step(60)
 	var walked: float = straw.global_position.z - (SPOT.z - 8.0)
@@ -339,6 +342,8 @@ func _test_strawman() -> void:
 		await t.step(40)
 		speeds.append(Vector2(straw.velocity.x, straw.velocity.z).length())
 	t.check("slowed it walks a quarter slower", absf(speeds[1] / speeds[0] - 0.75) < 0.02, speeds)
+	# Its own time to come back is long; 6 s here.
+	straw.recover_time = 6.0
 	stats.take_damage(1000.0)
 	await t.step(60)
 	var lying: Vector3 = straw.global_position
@@ -347,8 +352,7 @@ func _test_strawman() -> void:
 	await t.step(300)
 	t.check("and comes back", not stats.is_dead() and stats.health == 80.0, stats.health)
 	var table: LootTable = (straw.get_node("LootDropper") as LootDropper).table
-	t.check("only it drops its trophy", _drops(table, &"strawman_trophy") and not _drops(load("res://resources/loot/dummy_loot.tres") as LootTable, &"strawman_trophy") and not _drops(load("res://resources/loot/turret_loot.tres") as LootTable, &"strawman_trophy"), "")
-	t.check("and the turret its own", _drops(load("res://resources/loot/turret_loot.tres") as LootTable, &"turret_trophy") and not _drops(table, &"turret_trophy"), "")
+	t.check("it drops the common table, jellies too, and no trophy any more", table.resource_path.ends_with("dummy_loot.tres") and _drops(table, &"red_jelly") and not _drops(load("res://resources/loot/turret_loot.tres") as LootTable, &"turret_trophy"), "")
 	straw.queue_free()
 	player.stats.reset()
 	await t.step(2)
@@ -359,7 +363,7 @@ func _test_repeatable() -> void:
 	for run_index: int in 2:
 		player.queue_respawn()
 		await t.place(SPOT)
-		var straw: Node3D = _add(STRAWMAN, Vector3(0.0, 0.1, -6.0))
+		var straw: Node3D = _add(SKELETON, Vector3(0.0, 0.1, -6.0))
 		var cause: Hit = Hit.make(0.0, DamageType.Kind.POISON, SPOT, player)
 		var zone: GroundZone = GroundZone.spawn(player.get_parent() as Node3D, load("res://resources/statuses/poison_puddle.tres") as ZoneData, SPOT + Vector3(0.0, 1.0, -4.0), cause)
 		var track: PackedVector3Array = []

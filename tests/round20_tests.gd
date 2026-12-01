@@ -36,7 +36,7 @@ func run() -> void:
 	await _test_give_up()
 	_test_graveyard()
 	items.clear()
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 
 
@@ -53,12 +53,13 @@ func _test_zoom_keys() -> void:
 # --- Saved characters ---
 
 func _test_full_look() -> void:
-	var knight: CharacterClass = ClassRegistry.find(&"knight")
+	var knight: CharacterClass = ClassRegistry.find(&"tank")
+	ItemTests.use_test_set(true)
 	var worn: Dictionary[Equipment.Slot, ItemInstance] = {
-		Equipment.Slot.HAT: ItemInstance.create(ItemTests.load_item("trophy_cup")),
-		Equipment.Slot.ARMOR: ItemInstance.create(ItemTests.load_item("trophy_plaque")),
-		Equipment.Slot.HANDS: ItemInstance.create(ItemTests.load_item("trophy_handle")),
-		Equipment.Slot.ACCESSORY_2: ItemInstance.create(ItemTests.load_item("trophy_ribbon")),
+		Equipment.Slot.HAT: ItemInstance.create(ItemTests.load_item("test_hood")),
+		Equipment.Slot.ARMOR: ItemInstance.create(ItemTests.load_item("test_coat")),
+		Equipment.Slot.HANDS: ItemInstance.create(ItemTests.load_item("test_glove")),
+		Equipment.Slot.ACCESSORY_2: ItemInstance.create(ItemTests.load_item("test_drop")),
 		Equipment.Slot.WEAPON_RIGHT: ItemInstance.create(ItemTests.load_item("short_sword")),
 	}
 	var model: Node3D = ClassPreview.build_model(knight, worn, 1.5)
@@ -78,8 +79,9 @@ func _test_full_look() -> void:
 	var gloved: bool = hands.size() == 2 and hands.all(func(hand: Node3D) -> bool: return not hand.get_child(0) is MeshInstance3D or (hand.get_child(0) as MeshInstance3D).mesh != body_mesh.mesh)
 	t.check("its gloves on both hands, the sword in the right", gloved and hands.any(func(hand: Node3D) -> bool: return hand.position.x < 0.0 and hand.get_child_count() == 2), hands.size())
 	var gold: ShaderMaterial = body_mesh.material_override as ShaderMaterial
-	t.check("a complete set changes the body, as in the game", gold != null and gold.shader == (ItemSetRegistry.find_for(&"trophy_cup").appearance.body_material as ShaderMaterial).shader and model.scale.is_equal_approx(Vector3.ONE * 1.5), body_mesh.material_override)
+	t.check("a complete set changes the body, as in the game", gold != null and gold.shader == (ItemSetRegistry.find_for(&"test_hood").appearance.body_material as ShaderMaterial).shader and model.scale.is_equal_approx(Vector3.ONE * 1.5), body_mesh.material_override)
 	model.free()
+	ItemTests.use_test_set(false)
 	var bare: Node3D = ClassPreview.build_model(knight, {})
 	var balls: int = 0
 	for child: Node in bare.get_children().slice(1):
@@ -104,7 +106,7 @@ func _test_standing() -> void:
 func _test_charge_sounds() -> void:
 	var real: AttributeConfig = load("res://resources/attribute_config.tres") as AttributeConfig
 	t.use_config(real)
-	player.queue_class(&"brute")
+	player.queue_class(&"tank")
 	await t.place(SPOT)
 	player.progression.queue_level(20)
 	await t.step(2)
@@ -113,7 +115,7 @@ func _test_charge_sounds() -> void:
 	var save: CharacterSave = CharacterSave.from_dict(CharacterSave.dict_of(player))
 	t.check("a statue is as large as the character in the game", absf(ClassPreview.size_of(save) - player.stats.total_size()) < 0.001 and player.stats.total_size() > 1.3, [ClassPreview.size_of(save), player.stats.total_size()])
 	t.use_config(TestRunner.neutral_config())
-	player.queue_class(&"brute")
+	player.queue_class(&"tank")
 	await t.place(SPOT)
 	t.input.crouch = true
 	await t.step(20)
@@ -137,8 +139,10 @@ func _test_charge_sounds() -> void:
 
 func _test_slam_sound() -> void:
 	items.clear()
-	player.queue_class(&"brute")
+	player.queue_class(&"tank")
 	await t.place(SPOT)
+	items.clear()
+	items.wear("maul")
 	var slam: AttackData = load("res://resources/attacks/maul_slam.tres") as AttackData
 	var struck: Array[AttackData] = []
 	var listen: Callable = func(_hand: CombatController.Hand, attack: AttackData) -> void: struck.append(attack)
@@ -175,7 +179,7 @@ func _test_impact() -> void:
 # --- Movement ---
 
 func _test_steps() -> void:
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	var low: BlockoutBox = _box(STEPS + Vector3(0.0, 0.0, -2.5), Vector3(4.0, 0.3, 3.0))
 	var high: BlockoutBox = _box(STEPS + Vector3(6.0, 0.0, -2.5), Vector3(4.0, 0.6, 3.0))
 	await t.place(STEPS + Vector3(0.0, 0.05, 0.0))
@@ -219,7 +223,7 @@ func _test_wall_jump_price() -> void:
 
 
 func _test_air_pitch() -> void:
-	player.queue_class(&"wizard")
+	player.queue_class(&"caster")
 	await t.place(TestRunner.OPEN_GROUND)
 	t.check("on the ground the next jump in the air sounds as before", is_equal_approx(sounds.air_pitch(), sounds.air_jump_pitch), sounds.air_pitch())
 	t.input.jump = true
@@ -261,7 +265,7 @@ func _test_facing_streak() -> void:
 
 func _test_give_up() -> void:
 	items.clear()
-	player.queue_class(&"knight")
+	player.queue_class(&"tank")
 	await t.place(SPOT)
 	player.progression.queue_level(6)
 	await t.step(2)
@@ -295,7 +299,7 @@ func _test_give_up() -> void:
 	await t.step(2)
 	t.check("then the game is over", over.visible and over.remains != null and over.remains.level == 6 and slots.active == -1, over.lines())
 	var dead: Array = SaveSlots.graveyard(TestRunner.SAVE_FILE)
-	t.check("and the character lies in the graveyard", dead.size() == 1 and (dead[0] as Dictionary).get("class") == "knight" and SaveSlots.read(TestRunner.SAVE_FILE)[0] == null, dead.size())
+	t.check("and the character lies in the graveyard", dead.size() == 1 and (dead[0] as Dictionary).get("class") == "tank" and SaveSlots.read(TestRunner.SAVE_FILE)[0] == null, dead.size())
 	var escape: EscapeMenu = player.get_parent().get_node("EscapeMenu") as EscapeMenu
 	escape.open()
 	t.check("no escape menu over it", not escape.visible, "")
@@ -307,21 +311,21 @@ func _test_give_up() -> void:
 func _test_graveyard() -> void:
 	TestRunner.clear_saves()
 	var path: String = TestRunner.SAVE_FILE
-	SaveSlots.write(path, 1, {"class": "rogue", "level": 3})
+	SaveSlots.write(path, 1, {"class": "assassin", "level": 3})
 	for i: int in SaveSlots.GRAVES + 2:
-		SaveSlots.bury(path, {"class": "knight", "level": i + 1})
+		SaveSlots.bury(path, {"class": "tank", "level": i + 1})
 	var dead: Array = SaveSlots.graveyard(path)
 	t.check("the graveyard keeps the last ten, newest first", dead.size() == SaveSlots.GRAVES and (dead[0] as Dictionary).get("level") == SaveSlots.GRAVES + 2 and (dead.back() as Dictionary).get("level") == 3, dead.size())
-	SaveSlots.write(path, 2, {"class": "wizard"})
+	SaveSlots.write(path, 2, {"class": "caster"})
 	t.check("slots and graveyard keep each other", SaveSlots.graveyard(path).size() == SaveSlots.GRAVES and SaveSlots.read(path)[1] != null and SaveSlots.read(path)[2] != null, "")
-	SaveSlots.bury(path, {"class": "brute", "level": 20, "renown": 4})
+	SaveSlots.bury(path, {"class": "tank", "level": 20, "renown": 4})
 	var start: StartMenu = player.get_parent().get_node("StartMenu") as StartMenu
 	start.open()
 	start.open_graveyard()
 	var lines: Array[String] = []
 	for entry: MenuView.Entry in start._view.entries:
 		lines.append(entry.label)
-	t.check("the main menu shows it, with level or renown", lines[0] == "Brute, Renown 4" and lines[1] == "Knight, Level 12" and lines.back() == "Back" and lines.size() == SaveSlots.GRAVES + 1, lines)
+	t.check("the main menu shows it, with level or renown", lines[0] == "Tank, Renown 4" and lines[1] == "Tank, Level 12" and lines.back() == "Back" and lines.size() == SaveSlots.GRAVES + 1, lines)
 	start._unhandled_input(_cancel())
 	t.check("Escape goes back to the title", not start._in_graveyard and start._view.entries[1].label == "Graveyard", "")
 	start.visible = false

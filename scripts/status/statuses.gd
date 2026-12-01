@@ -34,6 +34,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _running.is_empty():
+		return
 	for id: StringName in _running.keys():
 		# Damage may end everything.
 		if _running.has(id):
@@ -41,14 +43,19 @@ func _physics_process(delta: float) -> void:
 
 
 ## Starts a status or starts its time anew. [param attacker] and [param quality] may be null.
-## [param duration_scale] makes it last longer, e.g. for a larger jelly.
+## [param duration_scale] makes it last longer, e.g. for a larger jelly, and so does the attacker's
+## [member StatBonuses.status_duration]. A player's effects may give a stronger status instead (see
+## [method ItemEffect.upgraded]).
 func apply(status: StatusData, attacker: Node3D = null, power: float = 1.0, quality: ItemQuality = null, duration_scale: float = 1.0) -> void:
 	if stats.is_dead():
 		return
+	if is_instance_valid(attacker) and attacker is Player:
+		status = (attacker as Player).effects.upgraded(status)
 	var is_new: bool = not _running.has(status.id)
 	var entry: Running = Running.new() if is_new else _running[status.id]
 	entry.status = status
-	entry.duration = status.duration * duration_scale
+	var giver: Stats = Stats.find_in(attacker) if is_instance_valid(attacker) else null
+	entry.duration = status.duration * duration_scale * (1.0 + (giver.bonus(&"status_duration") if giver != null else 0.0))
 	entry.time_left = entry.duration
 	entry.attacker = attacker
 	entry.power = power
@@ -106,6 +113,11 @@ func taunter() -> Node3D:
 	return null
 
 
+## Returns true while no gloop can be spent.
+func is_silenced() -> bool:
+	return all().any(func(entry: Running) -> bool: return entry.status.is_silence)
+
+
 ## Returns true while it can neither move nor attack. Being thrown still works.
 func is_stunned() -> bool:
 	return all().any(func(entry: Running) -> bool: return entry.status.is_stun)
@@ -146,13 +158,32 @@ func _advance(entry: Running, delta: float) -> void:
 		if entry.until_damage <= 0.0:
 			entry.until_damage += DAMAGE_INTERVAL
 			var by: Node3D = entry.attacker if is_instance_valid(entry.attacker) else null
-			var portion: Hit = Hit.make(entry.status.damage * entry.power * DAMAGE_INTERVAL, entry.status.damage_type, Stats.NO_SOURCE, by)
+			var per_second: float = maxf(entry.status.damage * entry.power, entry.status.health_share * stats.health)
+			var portion: Hit = Hit.make(per_second * DAMAGE_INTERVAL, entry.status.damage_type, Stats.NO_SOURCE, by)
 			portion.over_time = true
+			if entry.status.spread_radius > 0.0:
+				_spread(entry, by)
 			stats.take_hit(portion)
 	if entry.time_left <= 0.0:
 		remove(entry.status.id)
 
 
+## Gives a spreading status to the carrier's living allies in reach and in sight, anew.
+func _spread(entry: Running, by: Node3D) -> void:
+	var carrier: Node3D = get_parent() as Node3D
+	var center: Vector3 = HitQuery.center_of(carrier)
+	var exclude: Array[RID] = []
+	if carrier is CollisionObject3D:
+		exclude.append((carrier as CollisionObject3D).get_rid())
+	for body: Node3D in HitQuery.find(carrier.get_world_3d(), center, entry.status.spread_radius, center, exclude):
+		var other_stats: Stats = Stats.find_in(body)
+		var other: Statuses = Statuses.find_in(body)
+		if other != null and not other_stats.is_dead() and other_stats.is_ally(stats.team) and not body is Breakable:
+			other.apply(entry.status, by, entry.power, entry.quality)
+
+
+## Also tells the [Stats] whether they are silenced.
 func _update_bonuses() -> void:
+	stats.silenced = is_silenced()
 	if not get_parent() is Player:
 		stats.set_bonuses(bonuses())

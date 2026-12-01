@@ -51,6 +51,10 @@ func _probe(body: CharacterBody3D, config: MovementConfig, direction: Vector2) -
 	if collision == null:
 		return false
 	for i: int in collision.get_collision_count():
+		# Invisible walls (a map's edge, a fence's wall, a flame wall) are not walls to jump off.
+		var collider: CollisionObject3D = collision.get_collider(i) as CollisionObject3D
+		if collider != null and (collider.collision_layer & HitQuery.WORLD_MASK) == 0:
+			continue
 		var candidate: Vector3 = collision.get_normal(i)
 		if absf(candidate.y) > sin(deg_to_rad(config.wall_max_tilt)):
 			continue

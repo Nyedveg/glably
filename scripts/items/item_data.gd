@@ -12,7 +12,13 @@ enum Category {
 	SET,
 	## From bosses and events, with an [member effect] and usually a [member skin].
 	ARTIFACT,
+	## A boss's own, at its [member boss_tier] only; a swirling frame.
+	BOSS,
 }
+
+## Rank of the best tier gear other than accessories drops at (S), until it has its SS+ looks; see
+## [method top_rank].
+const GEAR_TOP_RANK: int = 6
 
 ## Sizes in bag cells (columns x rows) each kind may have.
 const ALLOWED_SIZES: Dictionary[Kind, Array] = {
@@ -31,6 +37,8 @@ const ALLOWED_SIZES: Dictionary[Kind, Array] = {
 @export_multiline var description: String = ""
 @export var kind: Kind = Kind.ACCESSORY
 @export var category: Category = Category.REGULAR
+## For a boss's own item: the one tier it ever exists at, whatever drops or makes it.
+@export var boss_tier: ItemQuality
 @export var grid_size: Vector2i = Vector2i.ONE
 ## Classes that can wear it, the only limit there is. Empty for everyone.
 @export var classes: Array[StringName] = []
@@ -52,6 +60,14 @@ const ALLOWED_SIZES: Dictionary[Kind, Array] = {
 @export var icon_rotation: Vector3 = Vector3.ZERO
 ## Optional. Every copy gets its own piece of this pattern.
 @export var skin: ArtifactSkin
+
+
+## Returns the rank of the best tier this item drops at or is combined to: S for gear, except accessories
+## and consumables, which go up to Void+. The creative menu and the tests may still make any tier.
+func top_rank() -> int:
+	if kind == Kind.ACCESSORY or kind == Kind.CONSUMABLE:
+		return ItemQuality.all().size() - 1
+	return GEAR_TOP_RANK
 
 
 ## Returns true if the size is allowed for this kind of item.
@@ -92,7 +108,7 @@ func allows_class(character_class: StringName) -> bool:
 	return classes.is_empty() or character_class in classes
 
 
-## Returns the names of the classes that can wear it, e.g. "Knight, Brute". Empty for everyone.
+## Returns the names of the classes that can wear it, e.g. "Tank, Ranger". Empty for everyone.
 func class_names() -> String:
 	var names: PackedStringArray = []
 	for class_id: StringName in classes:

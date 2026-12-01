@@ -4,7 +4,7 @@ extends RefCounted
 
 const SPOT: Vector3 = Vector3(-22.0, 0.05, 40.0)
 const DUMMY: PackedScene = preload("res://scenes/maps/training_dummy.tscn")
-const STRAWMAN: PackedScene = preload("res://scenes/enemies/strawman.tscn")
+const SKELETON: PackedScene = preload("res://scenes/enemies/skeleton.tscn")
 const CRATE: PackedScene = preload("res://scenes/props/crate.tscn")
 const UP: StringName = InputActions.MOVE_UP
 const DOWN: StringName = InputActions.MOVE_DOWN
@@ -36,14 +36,14 @@ func run() -> void:
 	await _test_slow_fall()
 	player.statuses.clear()
 	items.clear()
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 
 
-# --- Wizard ---
+# --- Paladin ---
 
 func _test_chalice() -> void:
-	await _as(&"wizard", "chalice")
+	await _as(&"tank", "chalice")
 	var ally: Player = _add_ally(SPOT + Vector3(5.0, 0.0, 0.0))
 	var far: Player = _add_ally(SPOT + Vector3(0.0, 0.0, 9.5))
 	var dummy: Node3D = _add(DUMMY, Vector3(-3.0, 0.0, 0.0))
@@ -77,7 +77,7 @@ func _test_chalice() -> void:
 # --- Rogue ---
 
 func _test_card() -> void:
-	await _as(&"rogue", "marked_deck")
+	await _as(&"assassin", "marked_deck")
 	var dummy: Node3D = _add(DUMMY, Vector3(0.0, 0.0, -5.0))
 	await t.step(5)
 	await _cast([RIGHT, UP])
@@ -97,7 +97,7 @@ func _test_card() -> void:
 
 
 func _test_fan() -> void:
-	await _as(&"rogue", "marked_deck")
+	await _as(&"assassin", "marked_deck")
 	var dummy: Node3D = _add(DUMMY, Vector3(0.0, 0.0, -5.0))
 	await t.step(5)
 	var shots: Array[Vector3] = []
@@ -134,8 +134,10 @@ func _test_fan() -> void:
 
 
 func _test_call() -> void:
-	await _as(&"rogue", "marked_deck")
+	await _as(&"assassin", "marked_deck")
 	var marked: Node3D = _add(DUMMY, Vector3(4.0, 0.0, -4.0))
+	# At the highest tier the call finishes it, which the map's dummies never allow.
+	Stats.find_in(marked).undying = false
 	var other: Node3D = _add(DUMMY, Vector3(-4.0, 0.0, -4.0))
 	var plain: Node3D = _add(DUMMY, Vector3(0.0, 0.0, 6.0))
 	var far: Node3D = _add(DUMMY, Vector3(0.0, 0.0, -16.0))
@@ -164,19 +166,19 @@ func _test_call() -> void:
 	await t.step(2)
 
 
-# --- Knight ---
+# --- Paladin and Warrior ---
 
 func _test_taunt() -> void:
-	await _as(&"knight", "horn")
-	var straw: Strawman = _add(STRAWMAN, Vector3(0.0, 0.1, -9.0)) as Strawman
+	await _as(&"tank", "horn")
+	var straw: Enemy = _add(SKELETON, Vector3(0.0, 0.1, -9.0)) as Enemy
 	var ally: Player = _add_ally(SPOT + Vector3(0.0, 0.0, -7.0))
 	await t.step(10)
-	t.check("the strawman goes for whoever is nearest", straw._find_target() == ally, straw._find_target())
+	t.check("the skeleton goes for whoever is nearest", straw._find_target() == ally, straw._find_target())
 	await _cast([UP, UP])
 	t.check("the horn taunts for some gloop", Statuses.find_in(straw).has(&"taunted") and _paid(20.0), player.stats.gloop)
 	t.check("then it goes for the knight", straw._find_target() == player, straw._find_target())
 	t.check("allies are not taunted", ally.statuses.all().is_empty() and player.statuses.all().is_empty(), "")
-	var other: Strawman = _add(STRAWMAN, Vector3(3.0, 0.1, -9.0)) as Strawman
+	var other: Enemy = _add(SKELETON, Vector3(3.0, 0.1, -9.0)) as Enemy
 	Statuses.find_in(other).apply(load("res://resources/statuses/slowed.tres") as StatusData, player)
 	t.check("other statuses do not taunt", Statuses.find_in(other).taunter() == null, Statuses.find_in(other).taunter())
 	other.queue_free()
@@ -203,7 +205,7 @@ func _test_taunt() -> void:
 
 
 func _test_turret_taunt() -> void:
-	await _as(&"knight", "horn")
+	await _as(&"tank", "horn")
 	var turret: PracticeTurret = t.map.get_node("PracticeTurret") as PracticeTurret
 	var home: Vector3 = turret.global_position
 	turret.global_position = SPOT + Vector3(0.0, 0.0, -9.5)
@@ -223,7 +225,7 @@ func _test_turret_taunt() -> void:
 
 
 func _test_banner() -> void:
-	await _as(&"knight", "banner")
+	await _as(&"tank", "banner")
 	var ally: Player = _add_ally(SPOT + Vector3(3.0, 0.0, -2.0))
 	var dummy: Node3D = _add(DUMMY, Vector3(-3.0, 0.0, -2.0))
 	await t.step(10)
@@ -252,10 +254,10 @@ func _test_banner() -> void:
 	await t.step(2)
 
 
-# --- Brute ---
+# --- Berserker ---
 
 func _test_chain() -> void:
-	await _as(&"brute", "chain")
+	await _as(&"tank", "chain")
 	var crate: RigidBody3D = _add(CRATE, Vector3(0.0, 0.46, -6.0)) as RigidBody3D
 	await t.step(20)
 	await _cast([RIGHT, RIGHT, DOWN])
@@ -265,7 +267,7 @@ func _test_chain() -> void:
 	var away: float = _flat(crate.global_position - player.global_position)
 	t.check("objects are pulled to the brute", away < 2.6, away)
 	crate.queue_free()
-	var straw: Strawman = _add(STRAWMAN, Vector3(0.0, 0.1, -6.5)) as Strawman
+	var straw: Enemy = _add(SKELETON, Vector3(0.0, 0.1, -6.5)) as Enemy
 	await t.step(10)
 	player.stats.gloop = 100.0
 	await _cast([RIGHT, RIGHT, DOWN])
@@ -302,7 +304,7 @@ func _test_chain() -> void:
 # --- Marksman ---
 
 func _test_grapnel() -> void:
-	await _as(&"marksman", "grapnel")
+	await _as(&"ranger", "grapnel")
 	var wall: BlockoutBox = BlockoutBox.new()
 	wall.size = Vector3(8.0, 10.0, 1.0)
 	wall.position = SPOT + Vector3(0.0, -0.05, -11.0)
@@ -334,7 +336,7 @@ func _test_grapnel() -> void:
 
 
 func _test_slow_fall() -> void:
-	await _as(&"marksman", "grapnel")
+	await _as(&"ranger", "grapnel")
 	var aloft: StatusData = load("res://resources/statuses/aloft.tres") as StatusData
 	await t.place(SPOT + Vector3.UP * 30.0, false)
 	await t.step(30)

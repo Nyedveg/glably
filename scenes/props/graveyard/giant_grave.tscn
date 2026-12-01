@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction/remark.gd" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/slate.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/stone_dark.tres" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e4"]
+[ext_resource type="Material" path="res://resources/materials/dirt.tres" id="e5"]
+[ext_resource type="Material" path="res://resources/materials/grave_grass.tres" id="e6"]
+[ext_resource type="Material" path="res://resources/materials/soul_fire.tres" id="e7"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(3, 4, 0.7)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(3.2, 0.3, 8)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e2")
+size = Vector3(3, 2.6, 0.7)
+
+[sub_resource type="CylinderMesh" id="s4"]
+material = ExtResource("e2")
+top_radius = 1.5
+bottom_radius = 1.5
+height = 0.7
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="s5"]
+material = ExtResource("e3")
+size = Vector3(3.5, 0.4, 1.1)
+
+[sub_resource type="BoxMesh" id="s6"]
+material = ExtResource("e3")
+size = Vector3(1.5, 0.12, 0.04)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = ExtResource("e4")
+size = Vector3(0.06, 1.1, 0.04)
+
+[sub_resource type="BoxMesh" id="s8"]
+material = ExtResource("e5")
+size = Vector3(3.2, 0.3, 8)
+
+[sub_resource type="BoxMesh" id="s9"]
+material = ExtResource("e6")
+size = Vector3(2.4, 0.06, 7.2)
+
+[sub_resource type="BoxMesh" id="s10"]
+material = ExtResource("e7")
+size = Vector3(0.16, 0.34, 0.16)
+
+[node name="GiantGrave" type="StaticBody3D"]
+script = ExtResource("e1")
+reach = 3.6
+
+[node name="StoneShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("s1")
+
+[node name="MoundShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 4.55)
+shape = SubResource("s2")
+
+[node name="Stone" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("s3")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 2.6, 0)
+mesh = SubResource("s4")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.05)
+mesh = SubResource("s5")
+
+[node name="LineA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0.36)
+mesh = SubResource("s6")
+
+[node name="LineB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.75, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0.36)
+mesh = SubResource("s6")
+
+[node name="LineC" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0.36)
+mesh = SubResource("s6")
+
+[node name="Crack" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8776, -0.4794, 0, 0.4794, 0.8776, 0, 0, 0, 1, 0.7, 1.2, 0.36)
+mesh = SubResource("s7")
+
+[node name="Mound" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 4.55)
+mesh = SubResource("s8")
+
+[node name="MoundTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 4.55)
+mesh = SubResource("s9")
+
+[node name="CandleLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0.57, 0.5)
+mesh = SubResource("s10")
+
+[node name="CandleRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 0.57, 0.5)
+mesh = SubResource("s10")

@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/ember.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/flame.tres" id="e3"]
+
+[sub_resource type="SphereMesh" id="s1"]
+material = ExtResource("e1")
+radius = 0.21
+height = 0.38
+radial_segments = 6
+rings = 3
+
+[sub_resource type="SphereMesh" id="s2"]
+material = ExtResource("e1")
+radius = 0.08
+height = 0.16
+radial_segments = 6
+rings = 3
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e2")
+size = Vector3(0.2, 0.08, 0.04)
+
+[sub_resource type="CylinderMesh" id="s4"]
+material = ExtResource("e3")
+top_radius = 0.03
+bottom_radius = 0
+height = 0.09
+radial_segments = 4
+rings = 1
+
+[node name="EmberGlove" type="Node3D"]
+
+[node name="Palm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Thumb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.02, -0.05)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.19)
+cast_shadow = 0
+mesh = SubResource("s3")
+
+[node name="Flame1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0.17, 0.08)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Flame2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0.08)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Flame3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0.17, 0.08)
+cast_shadow = 0
+mesh = SubResource("s4")

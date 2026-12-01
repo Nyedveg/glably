@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://resources/items/brass_bell.tres" id="brass_bell"]
 [ext_resource type="Resource" path="res://resources/items/glow_bead.tres" id="glow_bead"]
 [ext_resource type="Resource" path="res://resources/items/rubber_band.tres" id="rubber_band"]
+[ext_resource type="Resource" path="res://resources/items/warp_stone.tres" id="warp_stone"]
 
 [sub_resource type="Resource" id="entry_red_jelly"]
 script = ExtResource("entry")
@@ -45,7 +46,12 @@ script = ExtResource("entry")
 item = ExtResource("rubber_band")
 weight = 0.25
 
+[sub_resource type="Resource" id="entry_warp_stone"]
+script = ExtResource("entry")
+item = ExtResource("warp_stone")
+weight = 0.5
+
 [resource]
 script = ExtResource("table")
-entries = Array[ExtResource("entry")]([SubResource("entry_red_jelly"), SubResource("entry_green_jelly"), SubResource("entry_fizzy_jelly"), SubResource("entry_leaf_pin"), SubResource("entry_brass_bell"), SubResource("entry_glow_bead"), SubResource("entry_rubber_band")])
+entries = Array[ExtResource("entry")]([SubResource("entry_red_jelly"), SubResource("entry_green_jelly"), SubResource("entry_fizzy_jelly"), SubResource("entry_leaf_pin"), SubResource("entry_brass_bell"), SubResource("entry_glow_bead"), SubResource("entry_rubber_band"), SubResource("entry_warp_stone")])
 amount = 0.8

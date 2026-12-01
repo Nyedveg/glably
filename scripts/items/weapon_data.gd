@@ -91,6 +91,14 @@ func pace_factor() -> float:
 	return primary.duration() * PACE_RATES[pace] if primary != null and primary.duration() > 0.0 else 1.0
 
 
+## Returns how often its normal attack hits per second, before attack speed: its pace, or for a held
+## attack one hit every interval, which the pace shortens too.
+func hit_rate() -> float:
+	if primary != null and primary.channel_interval > 0.0:
+		return pace_factor() / primary.channel_interval
+	return PACE_RATES[pace]
+
+
 ## Returns the damage of a shield bash per gloop.
 func bash_ratio_for(quality: ItemQuality) -> float:
 	return bash_ratio * quality.share_multiplier

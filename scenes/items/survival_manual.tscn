@@ -27,7 +27,7 @@ height = 0.07
 radial_segments = 8
 rings = 4
 
-[node name="ManualOfMending" type="Node3D"]
+[node name="SurvivalManual" type="Node3D"]
 
 [node name="Back" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.05)

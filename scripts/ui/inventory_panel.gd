@@ -1,41 +1,47 @@
 class_name InventoryPanel
 extends Control
 ## The open inventory: one panel at the right edge with, from the top, the equipment slots around a
-## view of the character ([CharacterView]), the attributes, the hotbar, the bag and the hints. While
+## view of the character ([CharacterView]), the attributes, the bag, the hotbar under it in the bag's
+## columns, and the hints. Everything stands on the bag's grid of cells. While
 ## trading or talking to a merchant, their panel stands left of it. Turns drags and clicks into
 ## [InventoryCommand]s and, while trading, [TradeCommand]s; a merchant's panel makes
 ## [MerchantCommand]s. Never changes the inventory itself. Details of items are shown by
 ## [ItemCards], in the free screen left of it. Covers the whole screen, so items can be dragged
-## between slots and bag.
+## between slots and bag. Two bookmarks at its left edge switch to the Character page
+## ([CharacterPage]) and back; it opens on the last one shown.
+
+enum Tab { GEAR, CHARACTER }
 
 const CELL: int = 24
 const PANEL_SIZE: Vector2 = Vector2(236.0, 360.0)
 ## Baseline of the header: class, experience, level, renown.
 const HEADER_LINE: float = 10.0
-## Below the attributes ([AttributeGrid]), with room for the keys above the slots.
-const HOTBAR_TOP: float = 197.0
-## Between two hotbar slots. Nine fill the panel: 9 x 24 + 8 x 2 = 232.
-const HOTBAR_GAP: float = 2.0
-const BAG_POSITION: Vector2 = Vector2(22.0, 224.0)
+## Nine columns of cells, as wide as the hotbar, under the attributes ([AttributeGrid]).
+const BAG_POSITION: Vector2 = Vector2(10.0, 190.0)
+## Under the bag, in its columns, with room for the keys above the slots.
+const HOTBAR_TOP: float = 320.0
 const HINTS_TOP: float = 346.0
 const NO_SLOT: int = -1
-## The view of the character, under the weapons.
-const VIEW_RECT: Rect2 = Rect2(8, 88, 64, 72)
+## The view of the character, in the middle of the equipment.
+const VIEW_RECT: Rect2 = Rect2(82, 62, 72, 72)
+## The bookmarks, outside the panel at its left edge, and their pictures.
+const TAB_RECTS: Dictionary[Tab, Rect2] = {Tab.GEAR: Rect2(-18, 16, 18, 26), Tab.CHARACTER: Rect2(-18, 44, 18, 26)}
+const TAB_ICONS: Dictionary[Tab, StringName] = {Tab.GEAR: &"max_armor", Tab.CHARACTER: &"person"}
 
-## Equipment slots in the panel, under the header: weapons, armor and hat in a row, then beside the
-## view the hands and special, and under them the pet and the accessories. The view shows the front,
-## so the right hand's weapon is on the left.
+## Equipment slots around the view, on the bag's columns: the hat above it and the accessories under
+## it; on the left the right hand's weapon, the hands and special, the pet; on the right the left
+## hand's weapon and the armor. The view shows the front, so the right hand is on the left.
 const RING_RECTS: Dictionary[Equipment.Slot, Rect2] = {
-	Equipment.Slot.WEAPON_RIGHT: Rect2(8, 14, 48, 72),
-	Equipment.Slot.WEAPON_LEFT: Rect2(60, 14, 48, 72),
-	Equipment.Slot.ARMOR: Rect2(112, 14, 48, 72),
-	Equipment.Slot.HAT: Rect2(180, 14, 48, 48),
-	Equipment.Slot.HANDS: Rect2(76, 88, 24, 24),
-	Equipment.Slot.SPECIAL: Rect2(102, 88, 24, 24),
-	Equipment.Slot.PET: Rect2(76, 114, 48, 48),
-	Equipment.Slot.ACCESSORY_1: Rect2(128, 114, 24, 24),
-	Equipment.Slot.ACCESSORY_2: Rect2(154, 114, 24, 24),
-	Equipment.Slot.ACCESSORY_3: Rect2(180, 114, 24, 24),
+	Equipment.Slot.HAT: Rect2(94, 14, 48, 48),
+	Equipment.Slot.WEAPON_RIGHT: Rect2(10, 14, 48, 72),
+	Equipment.Slot.HANDS: Rect2(10, 86, 24, 24),
+	Equipment.Slot.SPECIAL: Rect2(34, 86, 24, 24),
+	Equipment.Slot.PET: Rect2(10, 110, 48, 48),
+	Equipment.Slot.WEAPON_LEFT: Rect2(178, 14, 48, 72),
+	Equipment.Slot.ARMOR: Rect2(178, 86, 48, 72),
+	Equipment.Slot.ACCESSORY_1: Rect2(82, 134, 24, 24),
+	Equipment.Slot.ACCESSORY_2: Rect2(106, 134, 24, 24),
+	Equipment.Slot.ACCESSORY_3: Rect2(130, 134, 24, 24),
 }
 @export var panel_color: Color = Color(0.12, 0.10, 0.21, 0.97)
 ## Behind the view of the character.
@@ -46,6 +52,9 @@ const RING_RECTS: Dictionary[Equipment.Slot, Rect2] = {
 @export var lit_color: Color = Color(0.36, 0.40, 0.66)
 @export var valid_color: Color = Color(0.42, 0.82, 0.35, 0.55)
 @export var invalid_color: Color = Color(0.92, 0.32, 0.36, 0.55)
+## Inside and around the slots that the dragged or hovered item could go into.
+@export var fits_color: Color = Color(0.75, 0.90, 1.0, 0.16)
+@export var fits_edge_color: Color = Color(0.75, 0.90, 1.0, 0.9)
 @export var text_color: Color = Color(0.95, 0.96, 1.0)
 @export var faint_color: Color = Color(0.62, 0.62, 0.80)
 @export var arrow_color: Color = Color(0.75, 0.90, 1.0)
@@ -58,6 +67,9 @@ const RING_RECTS: Dictionary[Equipment.Slot, Rect2] = {
 @export var view: CharacterView
 
 var player: Player
+var tab: Tab = Tab.GEAR
+## Open subtab of the stats on the Character page, see [constant StatsPage.SUBTABS].
+var stats_group: int = 1
 ## 0 is outside the screen, 1 is fully open.
 var openness: float = 0.0:
 	set(value):
@@ -120,13 +132,11 @@ func view_rect() -> Rect2:
 	return rect
 
 
-## Where a slot is drawn on the screen. The hotbar is centred, however many slots it has.
+## Where a slot is drawn on the screen.
 func slot_rect(slot: Equipment.Slot) -> Rect2:
 	var rect: Rect2 = RING_RECTS.get(slot, Rect2())
 	if slot in Hotbar.SLOTS:
-		var count: int = Hotbar.SLOTS.size()
-		var left: float = floorf((PANEL_SIZE.x - (count * CELL + (count - 1) * HOTBAR_GAP)) * 0.5)
-		rect = Rect2(left + Hotbar.SLOTS.find(slot) * (CELL + HOTBAR_GAP), HOTBAR_TOP, CELL, CELL)
+		rect = Rect2(BAG_POSITION.x + Hotbar.SLOTS.find(slot) * CELL, HOTBAR_TOP, CELL, CELL)
 	rect.position += origin()
 	return rect
 
@@ -186,6 +196,10 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _on_mouse_button(event: InputEventMouseButton) -> void:
+	if event.pressed and event.button_index == MOUSE_BUTTON_LEFT and _dragged == null and _click_tab():
+		return
+	if tab != Tab.GEAR:
+		return
 	if event.button_index == MOUSE_BUTTON_LEFT:
 		if not event.pressed:
 			if _dragged != null:
@@ -251,7 +265,7 @@ func _quick_move() -> void:
 	var is_in_bag: bool = player.inventory.bag.find(item.uid) != null
 	if is_in_bag and player.trading.session != null:
 		player.queue_trade(TradeCommand.offer(item))
-	elif is_in_bag and merchant != null and merchant.is_shown():
+	elif is_in_bag and _is_offering():
 		merchant.pick(item)
 	elif is_in_bag:
 		player.queue_command(InventoryCommand.to_slot(item))
@@ -273,8 +287,20 @@ func _drop_command() -> InventoryCommand:
 
 
 ## Trading with a player, or talking to a merchant.
+## The class, and the subclass its worn special makes of it: "Caster: Warlock".
+static func class_title(of: Player) -> String:
+	var special: ItemInstance = of.inventory.equipment.get_item(Equipment.Slot.SPECIAL)
+	var subclass: String = (special.data as SpecialData).subclass if special != null and special.data is SpecialData else ""
+	return of.character_class.display_name if subclass.is_empty() else "%s: %s" % [of.character_class.display_name, subclass]
+
+
 func _is_dealing() -> bool:
 	return player.trading.session != null or (merchant != null and merchant.is_shown())
+
+
+## True while a right click offers an item: in a trade, or into a merchant's box to combine.
+func _is_offering() -> bool:
+	return player.trading.session != null or (merchant != null and merchant.is_shown() and merchant.mode == MerchantPanel.Mode.COMBINE)
 
 
 ## The bag on the screen.
@@ -300,6 +326,8 @@ func _slot_under_mouse() -> int:
 
 
 func _item_under_mouse() -> ItemInstance:
+	if tab != Tab.GEAR:
+		return null
 	var slot: int = _slot_under_mouse()
 	if slot != NO_SLOT:
 		return player.inventory.equipment.get_item(slot as Equipment.Slot)
@@ -308,10 +336,24 @@ func _item_under_mouse() -> ItemInstance:
 	return null
 
 
+## The dragged item, else the own item under the mouse. The slots it could go into are lit.
+func fitting_item() -> ItemInstance:
+	return _dragged if _dragged != null or player == null else _item_under_mouse()
+
+
+## Returns true if a slot is lit for an item: it takes the item and does not hold it already.
+func is_lit_for(slot: Equipment.Slot, item: ItemInstance) -> bool:
+	var equipment: Equipment = player.inventory.equipment
+	return item != null and equipment.get_item(slot) != item and equipment.accepts(slot, item.data, player.inventory.character_class) \
+		and equipment.twin_slot(item.data, slot, item) < 0
+
+
 ## Returns the attribute row under the mouse, for its tooltip, or null.
 func hovered_row() -> CharacterSheet.Row:
 	if player == null or _dragged != null:
 		return null
+	if tab == Tab.CHARACTER:
+		return CharacterPage.row_at(player, _mouse - origin(), stats_group)
 	return AttributeGrid.row_at(player, _mouse - origin())
 
 
@@ -329,27 +371,67 @@ func _draw() -> void:
 	draw_set_transform(origin())
 	draw_rect(Rect2(Vector2.ZERO, PANEL_SIZE), panel_color)
 	draw_rect(Rect2(Vector2.ZERO, Vector2(2.0, PANEL_SIZE.y)), line_color)
+	_draw_tabs()
 	_draw_header()
+	if tab == Tab.CHARACTER:
+		CharacterPage.draw(self, player, stats_group, _mouse - origin(), origin())
+		draw_set_transform(Vector2.ZERO)
+		_draw_tooltip()
+		return
 	AttributeGrid.draw(self, player, _mouse - origin())
 	_draw_bag()
 	_draw_hints()
 	draw_set_transform(Vector2.ZERO)
 	_draw_view()
+	var fitting: ItemInstance = fitting_item()
 	for slot: Equipment.Slot in Hotbar.SLOTS + RING_RECTS.keys():
-		_draw_slot(slot)
+		_draw_slot(slot, fitting)
 	_draw_target()
-	var row: CharacterSheet.Row = hovered_row()
-	if row != null:
-		var tip: CharacterSheet.Tip = CharacterSheet.tip(player, row)
-		StatTooltip.draw(self, tip, tooltip_corner(row, tip))
+	_draw_tooltip()
 	if _dragged != null:
 		var corner: Vector2 = _mouse - (Vector2(_grab_cell) + Vector2.ONE * 0.5) * CELL
 		ItemTile.draw(self, _dragged, Rect2(corner.floor(), Vector2(_dragged.data.grid_size * CELL)), player, icons, CELL, true, 0.85)
 
 
+func _draw_tooltip() -> void:
+	var row: CharacterSheet.Row = hovered_row()
+	if row != null:
+		var tip: CharacterSheet.Tip = CharacterSheet.tip(player, row)
+		StatTooltip.draw(self, tip, tooltip_corner(row, tip))
+
+
+## Switches the page or the stats' subtab under the mouse. Returns true if something was clicked.
+func _click_tab() -> bool:
+	var local: Vector2 = _mouse - origin()
+	for each: Tab in TAB_RECTS:
+		if TAB_RECTS[each].has_point(local):
+			tab = each
+			return true
+	if tab == Tab.CHARACTER:
+		var group: int = CharacterPage.subtab_at(player, local)
+		if group >= 0:
+			stats_group = group
+			return true
+	return false
+
+
+## The bookmarks: the open one in the panel's colour, joined to it.
+func _draw_tabs() -> void:
+	for each: Tab in TAB_RECTS:
+		var rect: Rect2 = TAB_RECTS[each]
+		var is_open: bool = each == tab
+		var is_lit: bool = rect.has_point(_mouse - origin())
+		draw_rect(rect, panel_color if is_open else (lit_color if is_lit else button_color))
+		draw_rect(Rect2(rect.position, Vector2(rect.size.x, 1.0)), line_color)
+		draw_rect(Rect2(rect.position + Vector2(0.0, rect.size.y - 1.0), Vector2(rect.size.x, 1.0)), line_color)
+		draw_rect(Rect2(rect.position, Vector2(1.0, rect.size.y)), line_color)
+		var corner: Vector2 = rect.get_center() - Vector2.ONE * StatIcon.PIXELS * 0.5
+		StatIcon.draw_in(self, TAB_ICONS[each], corner.floor(), text_color if is_open else faint_color)
+
+
 ## Class, experience, level and renown.
 func _draw_header() -> void:
-	PixelFont.draw(self, Vector2(8.0, HEADER_LINE), player.character_class.display_name, text_color)
+	PixelFont.draw(self, Vector2(8.0, HEADER_LINE), class_title(player), text_color)
 	var progression: Progression = player.progression
 	var level: String = "Level %d" % progression.level
 	var right: float = PANEL_SIZE.x - 8.0
@@ -378,11 +460,15 @@ func _draw_view() -> void:
 	draw_rect(shown, line_color, false, 1.0)
 
 
-func _draw_slot(slot: Equipment.Slot) -> void:
+## [param fitting] is the dragged or hovered item: the slots it could go into are lit.
+func _draw_slot(slot: Equipment.Slot, fitting: ItemInstance) -> void:
 	var equipment: Equipment = player.inventory.equipment
 	var rect: Rect2 = slot_rect(slot)
 	var item: ItemInstance = equipment.get_item(slot)
 	ItemTile.draw_slot(self, rect, StatIcon.OF_KIND[Equipment.KIND_OF[slot]])
+	var fits: bool = is_lit_for(slot, fitting)
+	if fits:
+		draw_rect(rect.grow(-1.0), fits_color)
 	var index: int = Hotbar.SLOTS.find(slot)
 	if index >= 0 and index < InputActions.USE.size():
 		PixelFont.draw(self, rect.position + Vector2(9.0, -2.0), CommandArrows.key_name(InputActions.USE[index]), faint_color)
@@ -391,6 +477,8 @@ func _draw_slot(slot: Equipment.Slot) -> void:
 	elif slot == Equipment.Slot.WEAPON_LEFT and equipment.is_two_handed():
 		# The hand is taken by a two-handed weapon.
 		draw_line(rect.position + Vector2(8.0, 8.0), rect.end - Vector2(8.0, 8.0), line_color, 2.0)
+	if fits:
+		draw_rect(rect, fits_edge_color, false, 1.0)
 
 
 func _draw_bag() -> void:
@@ -453,6 +541,8 @@ func _draw_hints() -> void:
 	var hints: Array = [[InputActions.ATTACK_ALT, "offer"], [InputActions.ATTACK, "drag to move"]]
 	if not _is_dealing():
 		hints = [[InputActions.ATTACK_ALT, "wear, take off"], [InputActions.ATTACK, "drag out: drop"], [InputActions.EQUIP, "drop"]]
+	elif not _is_offering():
+		hints = [[InputActions.ATTACK_ALT, "wear, take off"], [InputActions.ATTACK, "drag to move"]]
 	var left: float = 8.0
 	for hint: Array in hints:
 		var button: StringName = hint[0]

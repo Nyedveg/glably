@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/budget_phylactery.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
+[ext_resource type="Resource" path="res://resources/qualities/c.tres" id="tier"]
+
+[sub_resource type="Resource" id="line_bonuses"]
+script = ExtResource("b")
+max_armor = 11.08
+magic_damage = 0.119
+healing_taken = -0.3
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("b")
+max_armor = 11.0
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("b")
+magic_damage = 0.1467
+
+[resource]
+script = ExtResource("1")
+id = &"budget_phylactery"
+display_name = "Budget Phylactery"
+description = "A necromancer's first. Holds a little of someone, but heals you less for it."
+kind = 0
+category = 3
+boss_tier = ExtResource("tier")
+grid_size = Vector2i(1, 1)
+model = ExtResource("2")
+icon_rotation = Vector3(0, 0, 0)
+bonuses = SubResource("line_bonuses")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")

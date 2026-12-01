@@ -25,7 +25,7 @@ func run() -> void:
 	await _test_pierce()
 	await _test_channel()
 	items.clear()
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 
 
@@ -34,7 +34,8 @@ func _test_straight() -> void:
 	var untrailed: Array[String] = []
 	for file: String in DirAccess.get_files_at("res://resources/items/"):
 		var weapon: WeaponData = load("res://resources/items/" + file) as WeaponData
-		if weapon == null or weapon.style != WeaponData.Style.RANGED:
+		# Held cones (tomes) shoot nothing.
+		if weapon == null or weapon.style != WeaponData.Style.RANGED or weapon.primary.projectile == null:
 			continue
 		var shot: ProjectileData = weapon.primary.projectile
 		if shot.gravity != 0.0:
@@ -49,7 +50,7 @@ func _test_straight() -> void:
 
 
 func _test_crosshair() -> void:
-	player.queue_class(&"marksman")
+	player.queue_class(&"ranger")
 	await t.place(SPOT)
 	items.clear()
 	var wall: BlockoutBox = _wall(Vector3(0.0, 0.0, -10.0))
@@ -76,7 +77,7 @@ func _test_crosshair() -> void:
 		hands.append(player.combat.next_hand())
 		misses.append((await _landing()).distance_to(target))
 		await t.step(60)
-	t.check("guns hit what the crosshair is on, from either hand", hands == [CombatController.Hand.RIGHT, CombatController.Hand.LEFT] and misses.all(func(miss: float) -> bool: return miss < 0.05), [hands, misses])
+	t.check("guns hit what the crosshair is on, from either hand", hands == [CombatController.Hand.RIGHT, CombatController.Hand.LEFT] and misses.all(func(distance: float) -> bool: return distance < 0.05), [hands, misses])
 	items.clear()
 	items.wear("crossbow")
 	t.input.attack_alt = true
@@ -191,7 +192,7 @@ func _test_pierce() -> void:
 
 ## A held attack on a test-built weapon, like a tome: it hits in a cone in front while held.
 func _test_channel() -> void:
-	player.queue_class(&"wizard")
+	player.queue_class(&"caster")
 	await t.place(SPOT)
 	items.clear()
 	var ahead: Node3D = _add(DUMMY, Vector3(0.0, 0.0, -2.0))

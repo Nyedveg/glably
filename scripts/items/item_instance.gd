@@ -20,18 +20,30 @@ static func create(item_data: ItemData, item_quality: ItemQuality = null) -> Ite
 	instance.uid = _next_uid
 	instance.data = item_data
 	instance.quality = item_quality if item_quality != null else ItemQuality.lowest()
+	# A boss's own item only ever exists at its tier, a rankless one at the lowest.
+	if item_data.boss_tier != null:
+		instance.quality = item_data.boss_tier
+	if item_data is ConsumableData and (item_data as ConsumableData).rankless:
+		instance.quality = ItemQuality.lowest()
 	_next_uid += 1
 	return instance
 
 
-## Returns true if another item can be put on top of this one: the same consumable, of the same size.
+## Returns true if another item can be put on top of this one: the same consumable that stacks, of
+## the same size.
 func stacks_with(other: ItemInstance) -> bool:
-	return ConsumableData.MAX_STACK > 1 and other != self and data is ConsumableData and data == other.data and ConsumableData.size_of(quality) == ConsumableData.size_of(other.quality)
+	return data is ConsumableData and (data as ConsumableData).max_stack > 1 and other != self and data == other.data and ConsumableData.size_of(quality) == ConsumableData.size_of(other.quality)
 
 
-## Returns false for consumables with a size instead; scrolls and cantrips have a tier.
+## How many fit in one cell or slot.
+func stack_limit() -> int:
+	return (data as ConsumableData).max_stack if data is ConsumableData else 1
+
+
+## Returns false for consumables with a size instead, and for rankless ones; scrolls and cantrips
+## have a tier.
 func has_tier() -> bool:
-	return not data is ConsumableData or not (data as ConsumableData).has_size()
+	return not data is ConsumableData or not ((data as ConsumableData).has_size() or (data as ConsumableData).rankless)
 
 
 ## The colour of its frame and name: that of its tier, or of the size's tiers.
@@ -41,7 +53,7 @@ func color() -> Color:
 
 ## Takes as many from another item as fit.
 func take_from(other: ItemInstance) -> void:
-	var moved: int = mini(ConsumableData.MAX_STACK - count, other.count)
+	var moved: int = mini(stack_limit() - count, other.count)
 	count += moved
 	other.count -= moved
 

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/statuses/weakened.tres" id="status"]
+[ext_resource type="Resource" path="res://resources/sounds/heavy_swing.tres" id="sound"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Crush"
+damage = 14.0
+knockback = 6.0
+gloop_cost = 16.0
+status = ExtResource("status")
+scaling_share = 1.4
+windup = 0.24
+active = 0.1
+recovery = 0.34
+reach = 1.2
+radius = 1.0
+motion = &"slam"
+sound = ExtResource("sound")
+sound_on_strike = true

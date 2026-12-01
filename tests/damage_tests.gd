@@ -17,7 +17,7 @@ func _init(runner: TestRunner) -> void:
 
 
 func run() -> void:
-	t.player.queue_class(&"rogue")
+	t.player.queue_class(&"assassin")
 	await t.place(ARENA)
 	items.clear()
 	dummy = CombatTests.DUMMY_SCENE.instantiate() as Node3D
@@ -46,7 +46,10 @@ func _test_types() -> void:
 	_aim_at_dummy()
 	await _click()
 	_dummy_stats().damaged.disconnect(listen)
-	t.check("punches are physical, fireballs are fire", types == [DamageType.Kind.PHYSICAL, DamageType.Kind.FIRE], types)
+	# The fireball sets it burning, which deals fire too.
+	Statuses.find_in(dummy).clear()
+	t.check("punches are physical, fireballs are fire", types.slice(0, 2) == [DamageType.Kind.PHYSICAL, DamageType.Kind.FIRE]
+		and types.slice(2).all(func(type: DamageType.Kind) -> bool: return type == DamageType.Kind.FIRE), types)
 	await t.place(ARENA)
 	types.clear()
 	stats.damaged.connect(listen)

@@ -4,7 +4,7 @@ extends MeshInstance3D
 ## Flat coloured area on top of a [BlockoutBox] floor. Visual only.
 ##
 ## Keep edges on multiples of [constant BlockoutMesh.CELL] in world space. Then its vertices
-## lie exactly above those of the floor, snap the same way and do not fight for depth.
+## lie exactly above those of the floor and snap the same way; [member lies_on] keeps it in front.
 
 @export var size: Vector2 = Vector2(4.0, 4.0):
 	set(value):
@@ -14,10 +14,17 @@ extends MeshInstance3D
 	set(value):
 		material = value
 		_rebuild()
+## How many surfaces it lies on, like a patch of grass on paving on the ground. See the toon
+## shader's depth_layer.
+@export var lies_on: int = 1:
+	set(value):
+		lies_on = value
+		set_instance_shader_parameter(&"depth_layer", float(lies_on))
 
 
 func _ready() -> void:
 	add_to_group(ExploredMap.PATCH_GROUP)
+	set_instance_shader_parameter(&"depth_layer", float(lies_on))
 	_rebuild()
 
 

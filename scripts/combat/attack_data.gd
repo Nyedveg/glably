@@ -78,6 +78,9 @@ enum Shape {
 @export var spread: float = 0.0
 ## Spreads them over a cone around the aim, one in the middle, instead of a flat fan.
 @export var cone: bool = false
+## In a cone, how far inside it the outer ones may land at random: 0 keeps them on its edge, 1 lets them
+## land anywhere in it. The middle one is always on the aim.
+@export_range(0.0, 1.0, 0.05) var scatter: float = 0.0
 ## If set, the attack shoots this instead of hitting.
 @export var projectile: ProjectileData
 

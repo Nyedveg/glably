@@ -1,0 +1,135 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/damage.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/water.tres" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/leaf.tres" id="e4"]
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = ExtResource("e1")
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.14
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e1")
+top_radius = 0
+bottom_radius = 0.06
+height = 0.16
+radial_segments = 4
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s3"]
+material = ExtResource("e1")
+top_radius = 0
+bottom_radius = 0.06
+height = 0.16
+radial_segments = 4
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s4"]
+material = ExtResource("e1")
+top_radius = 0
+bottom_radius = 0.06
+height = 0.16
+radial_segments = 4
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s5"]
+material = ExtResource("e1")
+top_radius = 0
+bottom_radius = 0.06
+height = 0.16
+radial_segments = 4
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s6"]
+material = ExtResource("e1")
+top_radius = 0
+bottom_radius = 0.06
+height = 0.16
+radial_segments = 4
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s7"]
+material = ExtResource("e1")
+top_radius = 0
+bottom_radius = 0.06
+height = 0.16
+radial_segments = 4
+rings = 1
+
+[sub_resource type="SphereMesh" id="s8"]
+material = ExtResource("e2")
+radius = 0.035
+height = 0.07
+radial_segments = 6
+rings = 3
+
+[sub_resource type="SphereMesh" id="s9"]
+material = ExtResource("e3")
+radius = 0.035
+height = 0.07
+radial_segments = 6
+rings = 3
+
+[sub_resource type="SphereMesh" id="s10"]
+material = ExtResource("e4")
+radius = 0.035
+height = 0.07
+radial_segments = 6
+rings = 3
+
+[node name="Crown" type="Node3D"]
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Spike1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 0.22, 0)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Spike2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0.22, 0.2338)
+cast_shadow = 0
+mesh = SubResource("s3")
+
+[node name="Spike3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.135, 0.22, 0.2338)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Spike4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27, 0.22, 0)
+cast_shadow = 0
+mesh = SubResource("s5")
+
+[node name="Spike5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.135, 0.22, -0.2338)
+cast_shadow = 0
+mesh = SubResource("s6")
+
+[node name="Spike6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0.22, -0.2338)
+cast_shadow = 0
+mesh = SubResource("s7")
+
+[node name="Gem1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2763, 0.08, 0.1168)
+cast_shadow = 0
+mesh = SubResource("s8")
+
+[node name="Gem2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2403, 0.08, 0.1795)
+cast_shadow = 0
+mesh = SubResource("s9")
+
+[node name="Gem3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0922, 0.08, -0.2855)
+cast_shadow = 0
+mesh = SubResource("s10")

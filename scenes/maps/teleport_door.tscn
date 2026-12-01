@@ -1,58 +1,40 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/maps/teleport_door.gd" id="door"]
-[ext_resource type="Script" path="res://scripts/maps/blockout_box.gd" id="box"]
-[ext_resource type="Material" path="res://resources/materials/stone_dark.tres" id="stone"]
-[ext_resource type="Material" path="res://resources/materials/portal.tres" id="portal"]
+[ext_resource type="Material" path="res://resources/materials/portal_swirl.tres" id="swirl"]
 
-[sub_resource type="QuadMesh" id="portal_mesh"]
-size = Vector2(2.6, 3.4)
-
-[sub_resource type="BoxShape3D" id="portal_shape"]
-size = Vector3(2.6, 3.4, 0.2)
+[sub_resource type="QuadMesh" id="swirl_mesh"]
+size = Vector2(2.4, 3.2)
 
 [node name="TeleportDoor" type="StaticBody3D"]
 script = ExtResource("door")
 prompt = "Enter"
 
-[node name="Shape" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -0.1)
-shape = SubResource("portal_shape")
-
-[node name="PillarLeft" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, 0)
-script = ExtResource("box")
-size = Vector3(0.6, 3.6, 0.7)
-material = ExtResource("stone")
-
-[node name="PillarRight" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, 0)
-script = ExtResource("box")
-size = Vector3(0.6, 3.6, 0.7)
-material = ExtResource("stone")
-
-[node name="Lintel" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
-script = ExtResource("box")
-size = Vector3(3.8, 0.6, 0.8)
-material = ExtResource("stone")
-
-[node name="Portal" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -0.1)
+[node name="Swirl" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
 cast_shadow = 0
-mesh = SubResource("portal_mesh")
-surface_material_override/0 = ExtResource("portal")
+mesh = SubResource("swirl_mesh")
+surface_material_override/0 = ExtResource("swirl")
 
 [node name="Light" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.8)
-light_color = Color(0.72, 0.5, 1, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
 light_energy = 1.4
 omni_range = 5.0
 
 [node name="Sign" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 0.46)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.75, 0)
 pixel_size = 0.011
+billboard = 2
 texture_filter = 0
 modulate = Color(1, 0.92, 0.7, 1)
 font_size = 24
+outline_size = 8
+
+[node name="Rating" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.45, 0)
+visible = false
+pixel_size = 0.009
+billboard = 2
+texture_filter = 0
+font_size = 22
 outline_size = 8

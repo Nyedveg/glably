@@ -10,6 +10,10 @@ const SHADOW_DISTANCE: float = 30.0
 ## Blinks for this many seconds before it vanishes.
 const BLINK_TIME: float = 20.0
 const BLINK_PERIOD: float = 0.5
+## Seconds a dropped item's model flies from whoever dropped it to where it lies, and how high it
+## arcs. Only looks: the item lies there from the start.
+const FLIGHT_TIME: float = 0.45
+const ARC_HEIGHT: float = 0.9
 
 ## Item to create for pickups placed in a map.
 @export var data: ItemData
@@ -23,15 +27,23 @@ var item: ItemInstance
 var time_left: float = 0.0
 
 var _display: Node3D
+var _light: LootLight
 var _age: float = 0.0
+var _flight_left: float = 0.0
+## From where it lies to where it was dropped, while its model flies.
+var _flown: Vector3 = Vector3.ZERO
 
 
-## Puts an existing item on the ground. With a [param lifetime] it vanishes after that long.
-static func spawn(parent: Node, instance: ItemInstance, where: Vector3, lifetime: float = 0.0) -> WorldItem:
+## Puts an existing item on the ground. With a [param lifetime] it vanishes after that long. Dropped
+## by someone, its model pops out of [param from] and arcs to where it lies.
+static func spawn(parent: Node, instance: ItemInstance, where: Vector3, lifetime: float = 0.0, from: Vector3 = Vector3.INF) -> WorldItem:
 	var world_item: WorldItem = WorldItem.new()
 	world_item.data = instance.data
 	world_item.item = instance
 	world_item.time_left = lifetime
+	if from.is_finite():
+		world_item._flown = from - where
+		world_item._flight_left = FLIGHT_TIME
 	parent.add_child(world_item)
 	world_item.global_position = where
 	world_item.reset_physics_interpolation()
@@ -51,9 +63,9 @@ func _ready() -> void:
 		model.rotation_degrees = data.icon_rotation
 		_display.add_child(model)
 		VisualLayers.mark_item(model)
-	var light: LootLight = LootLight.create(item.quality)
-	add_child(light)
-	VisualLayers.mark_item(light)
+	_light = LootLight.create(item.quality)
+	add_child(_light)
+	VisualLayers.mark_item(_light)
 
 
 func _physics_process(delta: float) -> void:
@@ -66,7 +78,13 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_age += delta
-	_display.transform = Transform3D(Basis(Vector3.UP, _age * spin_speed), Vector3(0.0, float_height + sin(_age * 2.0) * 0.06, 0.0))
+	var flying: Vector3 = Vector3.ZERO
+	if _flight_left > 0.0:
+		_flight_left = maxf(_flight_left - delta, 0.0)
+		var done: float = 1.0 - _flight_left / FLIGHT_TIME
+		flying = _flown * (1.0 - done) + Vector3.UP * ARC_HEIGHT * 4.0 * done * (1.0 - done)
+	_light.visible = _flight_left <= 0.0
+	_display.transform = Transform3D(Basis(Vector3.UP, _age * spin_speed), Vector3(0.0, float_height + sin(_age * 2.0) * 0.06, 0.0) + flying)
 	if time_left > 0.0 and time_left <= BLINK_TIME:
 		visible = is_shown()
 

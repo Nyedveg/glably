@@ -1,0 +1,70 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="m0"]
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="m1"]
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="m2"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="m3"]
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="m4"]
+
+[sub_resource type="CylinderMesh" id="mesh0"]
+material = ExtResource("m0")
+top_radius = 0.035
+bottom_radius = 0.035
+height = 1.7
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="mesh1"]
+material = ExtResource("m1")
+top_radius = 0.048
+bottom_radius = 0.048
+height = 0.22
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="mesh2"]
+material = ExtResource("m2")
+top_radius = 0.045
+bottom_radius = 0.04
+height = 0.08
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="mesh3"]
+material = ExtResource("m3")
+top_radius = 0.04
+bottom_radius = 0.052
+height = 0.12
+radial_segments = 7
+rings = 1
+
+[sub_resource type="PrismMesh" id="mesh4"]
+material = ExtResource("m4")
+size = Vector3(0.13, 0.32, 0.035)
+
+[node name="Spear" type="Node3D"]
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -0.4)
+cast_shadow = 0
+mesh = SubResource("mesh0")
+
+[node name="Wrap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, -1.0, 0, 1.0, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("mesh1")
+
+[node name="Butt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, -1.0, 0, 1.0, 0, 0, 0, 0.47)
+cast_shadow = 0
+mesh = SubResource("mesh2")
+
+[node name="Socket" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -1.25)
+cast_shadow = 0
+mesh = SubResource("mesh3")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -1.47)
+cast_shadow = 0
+mesh = SubResource("mesh4")

@@ -186,7 +186,7 @@ func _give(item: ItemInstance, wear: bool) -> void:
 		return
 	if not player.inventory.pick_up(item):
 		var where: Vector3 = DropPoint.find(player, player.movement.motor.facing, player.interactor.drop_distance)
-		WorldItem.spawn(player.get_parent(), item, where, player.interactor.drop_lifetime)
+		WorldItem.spawn(player.get_parent(), item, where, player.interactor.drop_lifetime, player.global_position + Vector3.UP * DropPoint.HEIGHT)
 
 
 func _filter() -> void:

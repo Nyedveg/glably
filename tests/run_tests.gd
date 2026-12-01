@@ -30,8 +30,12 @@ func _ready() -> void:
 	(map.get_node("Shell/StartMenu") as StartMenu).loads_settings = false
 	# Nor may tests touch the characters saved on it.
 	(map.get_node("Shell/CharacterSlots") as CharacterSlots).save_path = SAVE_FILE
+	# Nor travel to the estate when a test makes a character.
+	(map.get_node("Shell/CharacterSlots") as CharacterSlots).home_map = ""
 	clear_saves()
 	add_child(map)
+	# Drops must be the same in every run.
+	LootDropper.world_seed = 1
 	GameSettings.use_defaults(get_tree())
 	player = map.get_node("Shell/Player") as Player
 	input = ScriptedInputSource.new()
@@ -134,6 +138,14 @@ func _run_all() -> void:
 	await Round22SpellsTests.new(self).run()
 	await Round22InventoryTests.new(self).run()
 	await Round22ProjectilesTests.new(self).run()
+	await Round22ArsenalTests.new(self).run()
+	await Round23Tests.new(self).run()
+	await Round24Tests.new(self).run()
+	await Round25Tests.new(self).run()
+	await Round26Tests.new(self).run()
+	await Round27Tests.new(self).run()
+	await Round28Tests.new(self).run()
+	await Round29Tests.new(self).run()
 
 
 ## Attributes that give nothing: 100 health and gloop, normal size, speed and damage.
@@ -149,6 +161,7 @@ static func neutral_config() -> AttributeConfig:
 	neutral.base_health_regen = 1.0
 	neutral.base_gloop = 100.0
 	neutral.base_gloop_regen = 4.0
+	neutral.resting_regen = 1.0
 	neutral.base_size = 1.0
 	neutral.size_growth = 0.0
 	return neutral

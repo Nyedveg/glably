@@ -1,16 +1,15 @@
 class_name SpecialTests
 extends RefCounted
-## Special items of all classes, scrolls in the hotbar, what is built, and the Marksman.
+## Special items of all classes, scrolls in the hotbar, what is built, the Whistle, and the Ranger.
 
 const SPOT: Vector3 = Vector3(-8.0, 0.05, 40.0)
 const DUMMY: PackedScene = preload("res://scenes/maps/training_dummy.tscn")
 ## Specials by class.
 const OF_CLASS: Dictionary[StringName, Array] = {
-	&"wizard": ["arcane_focus", "pact", "chalice"],
-	&"rogue": ["cloak", "poison_flask", "marked_deck"],
-	&"knight": ["horn", "reliquary", "banner"],
-	&"brute": ["totem_of_giants", "strawman_trophy", "turret_trophy", "chain"],
-	&"marksman": ["quiver", "ammo_pouch", "manual_of_bolts", "manual_of_mending", "grapnel"],
+	&"caster": ["arcane_focus", "pact", "whistle"],
+	&"assassin": ["cloak", "poison_flask", "marked_deck"],
+	&"tank": ["horn", "reliquary", "chalice", "banner", "totem_of_giants", "chain"],
+	&"ranger": ["quiver", "ammo_pouch", "manual_of_bolts", "survival_manual", "grapnel"],
 }
 const SCROLLS: Array[String] = ["scroll_of_fireball", "scroll_of_frost", "scroll_of_sparks"]
 
@@ -38,7 +37,7 @@ func run() -> void:
 	await _test_cloak_and_flask()
 	await _test_reliquary()
 	await _test_totem()
-	await _test_trophies()
+	await _test_whistle()
 	await _test_ammo()
 	await _test_sentry()
 	await _test_mending()
@@ -47,7 +46,7 @@ func run() -> void:
 	await _test_slide_jumps()
 	_test_cards()
 	items.clear()
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	items.clear()
 
@@ -62,22 +61,24 @@ func _test_definitions() -> void:
 			t.check("%s only does its thing at tier F" % name, data.bonuses == null and (low == null or low.describe().is_empty()), data.id)
 			t.check("%s gives attributes at higher ones" % name, high.attributes != null and high.attributes.sum() >= 19.0, high.describe())
 	var starts: Dictionary[StringName, Array] = {}
+	var given: bool = false
 	for definition: CharacterClass in ClassRegistry.all():
-		starts[definition.id] = []
-		for starting: StartingItem in definition.starting_items:
-			if starting.item is SpecialData:
-				starts[definition.id].append([starting.item.id, starting.in_bag])
-	t.check("wizards start with Arcane Focus, marksmen with a quiver", starts == {&"wizard": [[&"arcane_focus", false]], &"rogue": [], &"knight": [], &"brute": [], &"marksman": [[&"quiver", false]]}, starts)
+		starts[definition.id] = definition.starting_specials.map(func(special: SpecialData) -> StringName: return special.id)
+		given = given or definition.starting_items.any(func(starting: StartingItem) -> bool: return starting.item is SpecialData)
+	t.check("no class is given a special: each chooses one of its own", not given and starts == {&"caster": [&"arcane_focus", &"pact", &"whistle"],
+		&"assassin": [&"cloak", &"poison_flask", &"marked_deck"], &"tank": [&"totem_of_giants", &"banner", &"reliquary"],
+		&"ranger": [&"quiver", &"grapnel", &"manual_of_bolts", &"survival_manual"]}, starts)
 
 
 # --- Scrolls ---
 
 func _test_wizard_start() -> void:
-	player.queue_class(&"wizard")
+	t.check("a class starts only with a special of its own", not player.queue_class(&"caster", &"quiver") and not player.queue_class(&"caster", &"nonsense"), "")
+	player.queue_class(&"caster", &"arcane_focus")
 	await t.place(SPOT)
 	var focus: ItemInstance = inventory.equipment.get_item(Equipment.Slot.SPECIAL)
 	var scroll: ItemInstance = inventory.equipment.get_item(Equipment.Slot.CONSUMABLE_1)
-	t.check("a fresh wizard wears Arcane Focus, with the Scroll of Fireball in the first hotbar slot", focus.data.id == &"arcane_focus" and scroll.data.id == &"scroll_of_fireball" and inventory.bag.items().is_empty(), "")
+	t.check("a fresh caster who chose Arcane Focus wears it, with the Scroll of Fireball in the first hotbar slot", focus.data.id == &"arcane_focus" and scroll.data.id == &"scroll_of_fireball" and inventory.bag.items().is_empty(), "")
 	t.check("and can cast it at once", player.casting.spells.size() == 1 and player.casting.spells[0].display_name == "Fireball", player.casting.spells.size())
 	await _cast(player.casting.spells[0].command)
 	t.check("without using it up", player.combat.primed != null and inventory.equipment.get_item(Equipment.Slot.CONSUMABLE_1) == scroll, "")
@@ -101,6 +102,10 @@ func _test_spells_of_scrolls() -> void:
 		player.stats.gloop = 100.0
 		var spell: Spell = player.casting.spells[i]
 		await _cast(spell.command)
+		if not spell is PrimeAttackSpell:
+			# The spark zaps at once instead of priming an attack.
+			t.check("%s is cast by its command, at once" % spell.display_name, player.combat.primed == null and player.stats.gloop == 100.0 - spell.gloop_cost, player.stats.gloop)
+			continue
 		t.check("%s is cast by its command" % spell.display_name, player.combat.primed == (spell as PrimeAttackSpell).attack and player.stats.gloop == 100.0 - spell.gloop_cost, player.stats.gloop)
 		t.check("%s has the tier of its scroll" % spell.display_name, player.combat.primed_source == scrolls[i] and player.combat.primed_source.quality.rank == i * 4, "")
 		player.combat.clear_primed()
@@ -117,10 +122,10 @@ func _test_spells_of_scrolls() -> void:
 	items.clear()
 
 
-# --- Wizard, Rogue, Knight, Brute ---
+# --- Caster, Assassin, Tank ---
 
 func _test_pact() -> void:
-	player.queue_class(&"wizard")
+	player.queue_class(&"caster")
 	await t.place(SPOT)
 	items.clear()
 	items.wear("pact", InventoryCommand.ANY_SLOT, 13)
@@ -181,7 +186,7 @@ func _test_pact() -> void:
 
 
 func _test_cloak_and_flask() -> void:
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	items.clear()
 	items.wear("cloak")
@@ -211,7 +216,7 @@ func _test_cloak_and_flask() -> void:
 
 
 func _test_reliquary() -> void:
-	player.queue_class(&"knight")
+	player.queue_class(&"tank")
 	await t.place(SPOT)
 	items.clear()
 	items.wear("reliquary")
@@ -233,7 +238,7 @@ func _test_reliquary() -> void:
 
 func _test_totem() -> void:
 	t.use_config(load("res://resources/attribute_config.tres") as AttributeConfig)
-	player.queue_class(&"brute")
+	player.queue_class(&"tank")
 	await t.place(SPOT)
 	items.clear()
 	items.wear("totem_of_giants")
@@ -248,21 +253,23 @@ func _test_totem() -> void:
 	t.use_config(TestRunner.neutral_config())
 
 
-func _test_trophies() -> void:
-	player.queue_class(&"brute")
+func _test_whistle() -> void:
+	player.queue_class(&"caster")
 	await t.place(SPOT)
 	items.clear()
-	for spec: Array in [["strawman_trophy", Vector3(0.0, 0.0, -2.2), Vector3(0.0, 0.0, -6.5)], ["turret_trophy", Vector3(0.0, 0.0, -8.0), Vector3(0.0, 0.0, -14.0)]]:
-		items.wear(spec[0])
-		var near: Node3D = _add(DUMMY, spec[1])
-		var far: Node3D = _add(DUMMY, spec[2])
+	items.wear("whistle")
+	for spec: Array in [["pill bug", [InputActions.MOVE_LEFT, InputActions.MOVE_LEFT, InputActions.MOVE_UP], Vector3(0.0, 0.0, -1.6), Vector3(0.0, 0.0, -8.0)], ["lantern moth", [InputActions.MOVE_RIGHT, InputActions.MOVE_RIGHT, InputActions.MOVE_UP], Vector3(0.0, 0.0, -4.0), Vector3(0.0, 0.0, -14.0)]]:
+		var near: Node3D = _add(DUMMY, spec[2])
+		var far: Node3D = _add(DUMMY, spec[3])
 		player.stats.reset()
-		await _cast([InputActions.MOVE_LEFT, InputActions.MOVE_LEFT, InputActions.MOVE_UP])
-		t.check("the %s calls one spirit" % spec[0], player.effects.all().size() == 1 and (player.effects.all()[0] as MinionEffect).positions.size() == 1, player.effects.all().size())
+		var command: Array[StringName] = []
+		command.assign(spec[1])
+		await _cast(command)
+		t.check("the whistle calls a %s for a while" % spec[0], player.effects.all().size() == 1 and player.effects.all()[0] is PetEffect and player.statuses.all().size() == 1 and is_equal_approx(player.statuses.all()[0].status.duration, 20.0), player.effects.all().size())
 		var shown: EquipmentVisual = player.get_node("EquipmentVisual") as EquipmentVisual
-		t.check("it is seen", shown.visual_of(player.effects.all()[0]) is RainClouds, "")
+		t.check("it is seen", shown.visual_of(player.effects.all()[0]) is PetVisual, "")
 		await t.step(150)
-		t.check("it hits what is in its reach", Stats.find_in(near).health <= 92.0 and Stats.find_in(far).health == 100.0 and Stats.find_in(near).get_last_attacker() == player, [Stats.find_in(near).health, Stats.find_in(far).health])
+		t.check("it hits what is in its reach", Stats.find_in(near).health < 100.0 and Stats.find_in(far).health == 100.0 and Stats.find_in(near).get_last_attacker() == player, [Stats.find_in(near).health, Stats.find_in(far).health])
 		player.statuses.clear()
 		t.check("and goes when its time is over", player.effects.all().is_empty() and shown._effects.is_empty(), "")
 		near.queue_free()
@@ -274,7 +281,7 @@ func _test_trophies() -> void:
 # --- Marksman ---
 
 func _test_ammo() -> void:
-	player.queue_class(&"marksman")
+	player.queue_class(&"ranger")
 	await t.place(SPOT)
 	items.clear()
 	var dummy: Node3D = _add(DUMMY, Vector3(0.0, 0.0, -5.0))
@@ -316,7 +323,7 @@ func _test_ammo() -> void:
 
 
 func _test_sentry() -> void:
-	player.queue_class(&"marksman")
+	player.queue_class(&"ranger")
 	await t.place(SPOT)
 	items.clear()
 	items.wear("manual_of_bolts", InventoryCommand.ANY_SLOT, 13)
@@ -356,19 +363,18 @@ func _test_sentry() -> void:
 func _test_mending() -> void:
 	await t.place(SPOT)
 	items.clear()
-	items.wear("manual_of_mending")
-	player.stats.health_regen = 0.0
-	player.stats.take_damage(60.0)
+	items.wear("survival_manual")
+	var regen: float = player.stats.health_regen_rate()
+	var gloop: float = player.stats.gloop_regen_rate()
 	await _cast([InputActions.MOVE_DOWN, InputActions.MOVE_UP, InputActions.MOVE_DOWN])
-	player.stats.health_regen = 0.0
-	var before: float = player.stats.health
-	await t.step(180)
-	t.check("a mending post heals 3 per second", absf(player.stats.health - before - 9.0) < 3.1 and player.stats.health > before + 5.0, player.stats.health - before)
+	await t.step(70)
+	var fire: Build = Build.all_of(player)[0] if not Build.all_of(player).is_empty() else null
+	t.check("the Survival Manual builds a campfire", fire != null and fire.get_parent().scene_file_path.ends_with("campfire.tscn"), "")
+	t.check("near it, health and gloop come back 4 a second faster", player.statuses.has(&"warmed") and is_equal_approx(player.stats.health_regen_rate(), regen + 4.0)
+		and is_equal_approx(player.stats.gloop_regen_rate(), gloop + 4.0), [regen, player.stats.health_regen_rate()])
 	player.global_position += Vector3(0.0, 0.0, 9.0)
-	await t.step(5)
-	before = player.stats.health
-	await t.step(120)
-	t.check("only nearby", player.stats.health == before, player.stats.health - before)
+	await t.step(200)
+	t.check("only nearby", not player.statuses.has(&"warmed") and is_equal_approx(player.stats.health_regen_rate(), regen), player.stats.health_regen_rate())
 	for own: Build in Build.all_of(player):
 		own.tear_down()
 	player.refresh_stats()
@@ -380,7 +386,7 @@ func _test_mending() -> void:
 func _test_build_limit() -> void:
 	await t.place(SPOT)
 	items.clear()
-	items.wear("manual_of_mending")
+	items.wear("survival_manual")
 	var first: Build = null
 	for i: int in 3:
 		player.stats.reset()
@@ -401,14 +407,14 @@ func _test_build_limit() -> void:
 
 
 func _test_marksman() -> void:
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	var walking: float = player.movement.motor.walk_speed()
 	var plain: float = await _slide_length()
-	player.queue_class(&"marksman")
+	player.queue_class(&"ranger", &"quiver")
 	await t.place(SPOT)
 	t.check("a marksman walks 12% faster", is_equal_approx(player.movement.motor.walk_speed(), walking * 1.12), player.movement.motor.walk_speed())
-	t.check("starts with bow and quiver", inventory.equipment.get_item(Equipment.Slot.WEAPON_RIGHT).data.id == &"twig_bow" and inventory.equipment.get_item(Equipment.Slot.SPECIAL).data.id == &"quiver", "")
+	t.check("starts with bow and the quiver it chose", inventory.equipment.get_item(Equipment.Slot.WEAPON_RIGHT).data.id == &"twig_bow" and inventory.equipment.get_item(Equipment.Slot.SPECIAL).data.id == &"quiver", "")
 	var long: float = await _slide_length()
 	t.check("and slides 60% further", absf(long / plain - 1.6) < 0.12, [long, plain])
 	t.use_config(load("res://resources/attribute_config.tres") as AttributeConfig)
@@ -417,7 +423,7 @@ func _test_marksman() -> void:
 	var stride: StrideAction = player.action.action as StrideAction
 	t.check("more with Elasticity", stride.strength() > 1.5 and player.movement.motor.slide_friction < 0.55, [stride.strength(), player.movement.motor.slide_friction])
 	t.use_config(TestRunner.neutral_config())
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	t.check("others do not", player.movement.motor.slide_friction == 1.0 and not player.movement.motor.keeps_slide_jumps and is_equal_approx(player.movement.motor.walk_speed(), walking), "")
 	items.clear()
@@ -435,9 +441,9 @@ func _test_slide_jumps() -> void:
 			await t.step(1)
 		ends[id] = t.speed()
 		t.input.release_all()
-	t.check("chained slide jumps end near walking speed", ends[&"rogue"] < 10.0 and ends[&"knight"] < 10.0 and ends[&"wizard"] < 10.0 and ends[&"brute"] < 10.0, ends)
-	t.check("only the marksman keeps his speed", ends[&"marksman"] > 14.5, ends)
-	player.queue_class(&"rogue")
+	t.check("chained slide jumps end near walking speed", ends[&"assassin"] < 10.0 and ends[&"tank"] < 10.0 and ends[&"caster"] < 10.0 and ends[&"tank"] < 10.0, ends)
+	t.check("only the marksman keeps his speed", ends[&"ranger"] > 14.5, ends)
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	var motor: MovementMotor = t.motor
 	for spec: Array in [[0.0, 13.0], [0.25, 13.0], [0.4, 17.0]]:

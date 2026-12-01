@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_table.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/loot/loot_entry.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/items/budget_phylactery.tres" id="3"]
+[ext_resource type="Resource" path="res://resources/items/scroll_of_skulls.tres" id="4"]
+[ext_resource type="Resource" path="res://resources/items/bone_crusher.tres" id="5"]
+[ext_resource type="Resource" path="res://resources/items/cursed_finger.tres" id="item_cursed_finger"]
+
+[sub_resource type="Resource" id="phylactery"]
+script = ExtResource("2")
+item = ExtResource("3")
+
+[sub_resource type="Resource" id="scroll"]
+script = ExtResource("2")
+item = ExtResource("4")
+
+[sub_resource type="Resource" id="crusher"]
+script = ExtResource("2")
+item = ExtResource("5")
+weight = 0.25
+
+[sub_resource type="Resource" id="entry_cursed_finger"]
+script = ExtResource("2")
+item = ExtResource("item_cursed_finger")
+weight = 0.5
+
+[resource]
+script = ExtResource("1")
+entries = Array[ExtResource("2")]([SubResource("phylactery"), SubResource("scroll"), SubResource("crusher"), SubResource("entry_cursed_finger")])
+amount = 0.5

@@ -4,11 +4,10 @@ extends RefCounted
 
 const ARENA: Vector3 = Vector3(-18.0, 0.05, 38.0)
 const FAVOURITES: Dictionary[StringName, Array] = {
-	&"wizard": [AttributeValues.Kind.VISCOSITY, AttributeValues.Kind.DEXTERITY],
-	&"rogue": [AttributeValues.Kind.DEXTERITY, AttributeValues.Kind.LUCK],
-	&"knight": [AttributeValues.Kind.HARDNESS, AttributeValues.Kind.MIGHT],
-	&"brute": [AttributeValues.Kind.MIGHT, AttributeValues.Kind.LUCK],
-	&"marksman": [AttributeValues.Kind.DEXTERITY, AttributeValues.Kind.ELASTICITY],
+	&"caster": [AttributeValues.Kind.VISCOSITY, AttributeValues.Kind.DEXTERITY],
+	&"assassin": [AttributeValues.Kind.DEXTERITY, AttributeValues.Kind.LUCK],
+	&"tank": [AttributeValues.Kind.MIGHT, AttributeValues.Kind.HARDNESS],
+	&"ranger": [AttributeValues.Kind.DEXTERITY, AttributeValues.Kind.ELASTICITY],
 }
 
 var t: TestRunner
@@ -56,7 +55,7 @@ func run() -> void:
 	await _test_jump_height()
 	dummy.queue_free()
 	t.use_config(TestRunner.neutral_config())
-	t.player.queue_class(&"rogue")
+	t.player.queue_class(&"assassin")
 	await t.place(ARENA)
 	items.clear()
 
@@ -106,7 +105,7 @@ func _test_classes() -> void:
 	var actions: Array[String] = []
 	for definition: CharacterClass in ClassRegistry.all():
 		actions.append(definition.action.display_name)
-	t.check("every class has its own action", actions == ["Double jump", "Dash", "Shield bash", "Charged jump", "Long stride"], actions)
+	t.check("every class has its own action", actions == ["Double jump", "Dash", "High jump", "Long stride"], actions)
 
 
 func _test_growth() -> void:
@@ -117,8 +116,8 @@ func _test_growth() -> void:
 	for level: int in range(1, 19):
 		if config.xp_for_level(level + 1) <= config.xp_for_level(level):
 			t.check("each level needs more than the last", false, level)
-	t.check("the first level needs the base", config.xp_for_level(1) == 50.0, config.xp_for_level(1))
-	t.check("later ones grow along a curve", config.xp_for_level(2) == 132.0 and config.xp_for_level(10) == 1256.0, [config.xp_for_level(2), config.xp_for_level(10)])
+	t.check("the first level needs the base, three times what it was", config.xp_for_level(1) == 150.0, config.xp_for_level(1))
+	t.check("later ones grow along a curve", config.xp_for_level(2) == 396.0 and config.xp_for_level(10) == 3768.0, [config.xp_for_level(2), config.xp_for_level(10)])
 	t.check("the last one needs nothing", config.xp_for_level(20) == 0.0, config.xp_for_level(20))
 
 
@@ -151,13 +150,13 @@ func _test_formulas() -> void:
 # --- On the player ---
 
 func _test_player_stats() -> void:
-	await _as(&"knight", 1)
-	t.check("knight, level 1", is_equal_approx(stats.total_max_health(), 96.0) and stats.health == stats.total_max_health(), stats.total_max_health())
-	t.check("gloop follows viscosity", is_equal_approx(stats.total_max_gloop(), 63.0), stats.total_max_gloop())
-	t.check("regeneration too", is_equal_approx(stats.health_regen_rate(), 0.88) and is_equal_approx(stats.gloop_regen_rate(), 2.78), [stats.health_regen_rate(), stats.gloop_regen_rate()])
-	await _as(&"knight", 20)
-	t.check("knight, level 20", is_equal_approx(stats.total_max_health(), 204.0) and is_equal_approx(stats.total_max_gloop(), 102.0), stats.total_max_health())
-	var knight_size: float = config.base_size + config.size_of(40.0)
+	await _as(&"tank", 1)
+	t.check("tank, level 1", is_equal_approx(stats.total_max_health(), 93.0) and stats.health == stats.total_max_health(), stats.total_max_health())
+	t.check("gloop follows viscosity", is_equal_approx(stats.total_max_gloop(), 59.0), stats.total_max_gloop())
+	t.check("regeneration too", is_equal_approx(stats.health_regen_rate(), 0.84) and is_equal_approx(stats.gloop_regen_rate(), 2.54), [stats.health_regen_rate(), stats.gloop_regen_rate()])
+	await _as(&"tank", 20)
+	t.check("tank, level 20", is_equal_approx(stats.total_max_health(), 192.0) and is_equal_approx(stats.total_max_gloop(), 86.0), stats.total_max_health())
+	var knight_size: float = config.base_size + config.size_of(46.0)
 	t.check("size follows might", is_equal_approx(stats.total_size(), knight_size) and knight_size > 1.2, stats.total_size())
 	var strict: AttributeConfig = config.duplicate() as AttributeConfig
 	strict.armor_regen_share = 0.21
@@ -178,14 +177,14 @@ func _test_player_stats() -> void:
 	t.check("the body grows", absf(visual.current_size() - knight_size) < 0.01 and absf(visual._squash.scale.x - knight_size * visual.current_width()) < 0.02, visual.current_size())
 	var hand: FloatingHand = t.player.get_node("HandRight") as FloatingHand
 	t.check("so do the hands", absf(hand.global_basis.get_scale().x - knight_size) < 0.02, hand.global_basis.get_scale().x)
-	await _as(&"wizard", 10)
+	await _as(&"caster", 10)
 	var share: float = 0.25 + 0.75 * 9.0 / 19.0
 	t.check("halfway it is in between", is_equal_approx(t.player.attributes.total.viscosity, 50.0 * share), t.player.attributes.total.viscosity)
 	t.check("all classes can be the highest", is_equal_approx(t.player.attributes.own.sum(), 160.0 * share), t.player.attributes.own.sum())
 
 
 func _test_gear_attributes() -> void:
-	await _as(&"rogue", 20)
+	await _as(&"assassin", 20)
 	var before: float = stats.total_critical_chance()
 	var speed_before: float = t.player.movement.motor.walk_speed()
 	var pin: ItemData = ItemTests.load_item("leaf_pin").duplicate() as ItemData
@@ -212,18 +211,19 @@ func _test_gear_attributes() -> void:
 
 
 func _test_levels() -> void:
-	await _as(&"knight", 1)
+	await _as(&"tank", 1)
 	var progression: Progression = t.player.progression
 	var levels: Array[int] = []
 	var listen: Callable = func(level: int) -> void: levels.append(level)
 	progression.level_changed.connect(listen)
-	progression.add_xp(49.0)
-	t.check("experience collects", progression.level == 1 and progression.xp == 49.0 and levels.is_empty(), progression.xp)
+	progression.add_xp(config.xp_for_level(1) - 1.0)
+	t.check("experience collects", progression.level == 1 and progression.xp == config.xp_for_level(1) - 1.0 and levels.is_empty(), progression.xp)
 	stats.take_damage(20.0)
 	var missing: float = stats.total_max_health() - stats.health
+	var max_before: float = stats.total_max_health()
 	progression.add_xp(1.0)
 	t.check("the exact amount is enough", progression.level == 2 and progression.xp == 0.0 and levels == [2], [progression.level, progression.xp])
-	t.check("a level raises the maximum", stats.total_max_health() > 100.0, stats.total_max_health())
+	t.check("a level raises the maximum", stats.total_max_health() > max_before, stats.total_max_health())
 	t.check("and the current health by as much", is_equal_approx(stats.total_max_health() - stats.health, missing), stats.health)
 	progression.add_xp(config.xp_for_level(2) + config.xp_for_level(3) + 7.0)
 	t.check("several levels at once, the rest is kept", progression.level == 4 and is_equal_approx(progression.xp, 7.0), [progression.level, progression.xp])
@@ -237,7 +237,7 @@ func _test_levels() -> void:
 	progression.renown_changed.connect(on_renown)
 	progression.add_xp(to_top - 7.0 + 100.0)
 	t.check("ends at 20, and what is left counts towards renown", progression.level == 20 and is_equal_approx(progression.xp, 100.0) and progression.renown == 0, [progression.level, progression.xp, progression.renown])
-	t.check("one point of renown takes as much as the last level", is_equal_approx(progression.needed(), config.xp_for_level(19)) and is_equal_approx(config.renown_cost(), 3085.0), progression.needed())
+	t.check("one point of renown takes as much as the last level", is_equal_approx(progression.needed(), config.xp_for_level(19)) and is_equal_approx(config.renown_cost(), 9254.0), progression.needed())
 	progression.add_xp(config.renown_cost() * 2.0 + 50.0)
 	t.check("it never stops", progression.level == 20 and progression.renown == 2 and is_equal_approx(progression.xp, 150.0) and renowns == [2], [progression.renown, progression.xp, renowns])
 	progression.reset()
@@ -254,7 +254,7 @@ func _test_levels() -> void:
 
 
 func _test_level_is_kept() -> void:
-	await _as(&"knight", 7)
+	await _as(&"tank", 7)
 	t.player.progression.add_xp(30.0)
 	stats.take_damage(10000.0)
 	await t.step(5)
@@ -263,15 +263,17 @@ func _test_level_is_kept() -> void:
 	await t.step(5)
 	t.check("the next character starts at level 1", t.player.progression.level == 1 and t.player.progression.xp == 0.0, t.player.progression.level)
 	t.check("with the full maximum", is_equal_approx(stats.health, stats.total_max_health()), stats.health)
-	t.player.queue_class(&"brute")
+	t.player.queue_class(&"ranger")
 	await t.step(2)
 	t.check("a new class starts at level 1", t.player.progression.level == 1 and t.player.progression.xp == 0.0, t.player.progression.level)
-	t.check("with its own full health", is_equal_approx(stats.health, 81.0), stats.health)
+	t.check("with its own full health", is_equal_approx(stats.health, 72.0), stats.health)
 
 
 func _test_xp_reward() -> void:
-	await _as(&"rogue", 1)
+	await _as(&"assassin", 1)
 	var dummy_stats: Stats = _dummy_stats()
+	# A dummy that can go down, unlike the map's.
+	dummy_stats.undying = false
 	dummy_stats.reset()
 	dummy_stats.take_damage(1000.0)
 	t.check("nobody gets experience for nothing", t.player.progression.xp == 0.0, t.player.progression.xp)
@@ -285,7 +287,7 @@ func _test_xp_reward() -> void:
 	t.check("also if something else finishes it", t.player.progression.xp == 50.0 or t.player.progression.level == 2, t.player.progression.xp)
 	dummy_stats.reset()
 	t.check("a reset forgets the attacker", dummy_stats.get_last_attacker() == null, "")
-	await _as(&"rogue", 1)
+	await _as(&"assassin", 1)
 	dummy_stats.take_damage(dummy_stats.health - 1.0)
 	items.wear("crossbow")
 	_aim_at_dummy()
@@ -302,15 +304,16 @@ func _test_xp_reward() -> void:
 	dummy_stats.reset()
 	dummy_stats.take_hit(Hit.make(5.0, DamageType.Kind.FIRE, Vector3.ZERO, t.player).with(3.0, Vector3.ONE))
 	t.check("explosions count for who caused them", dummy_stats.get_last_attacker() == t.player, dummy_stats.get_last_attacker())
+	dummy_stats.undying = true
 	items.clear()
 
 
 func _test_turret_reward() -> void:
-	await _as(&"rogue", 1)
+	await _as(&"assassin", 1)
 	var turret: PracticeTurret = t.map.get_node("PracticeTurret") as PracticeTurret
 	var turret_stats: Stats = Stats.find_in(turret)
 	turret_stats.take_hit(Hit.make(1000.0, DamageType.Kind.PHYSICAL, Vector3.ZERO, t.player))
-	t.check("the turret gives experience", t.player.progression.level == 2 and is_equal_approx(t.player.progression.xp, 10.0), [t.player.progression.level, t.player.progression.xp])
+	t.check("the turret gives experience", t.player.progression.level == 1 and is_equal_approx(t.player.progression.xp, 60.0), [t.player.progression.level, t.player.progression.xp])
 	await t.place(turret.position + Vector3(0.0, 0.05, 6.0))
 	await t.step(200)
 	t.check("and stays down for a while", turret_stats.is_dead() and is_equal_approx(stats.health, stats.total_max_health()), stats.health)
@@ -349,11 +352,11 @@ func _test_reductions() -> void:
 	lone.set_bonuses(bonus)
 	t.check("ever more, never all", is_equal_approx(_lost(lone, 20.0, DamageType.Kind.FIRE), 20.0 * (1.0 - 3.0 / 4.0)), _lost(lone, 20.0, DamageType.Kind.FIRE))
 	lone.queue_free()
-	await _as(&"brute", 20)
+	await _as(&"tank", 20)
 	stats.take_hit(Hit.make(20.0, DamageType.Kind.PHYSICAL, Stats.NO_SOURCE, null))
-	# A brute dodges now and then; what matters is the size of the loss. Its Hardness resists the hit too.
+	# A tank dodges now and then; what matters is the size of the loss. Its Hardness resists the hit too.
 	var lost: float = stats.total_max_health() - stats.health
-	var expected: float = 20.0 * (1.0 - stats.total_physical_resistance()) - 2.5
+	var expected: float = 20.0 * (1.0 - stats.total_physical_resistance()) - stats.total_flat_reduction()
 	t.check("might protects the player", stats.total_physical_resistance() > 0.1 and (lost == 0.0 or absf(lost - expected) < 0.01), [lost, expected])
 
 
@@ -388,7 +391,7 @@ func _test_dodge() -> void:
 	t.check("a dodge is shown", "Dodge" in words, words)
 	t.check("and nobody is credited for it", _dummy_stats().get_last_attacker() == null and _dummy_stats().health == 100.0, _dummy_stats().health)
 	_dummy_stats().set_bonuses(StatBonuses.new())
-	await _as(&"rogue", 20)
+	await _as(&"assassin", 20)
 	t.check("a rogue dodges", is_equal_approx(stats.total_dodge_chance(), Stats.soft(46.0 * 0.005, 1.0)), stats.total_dodge_chance())
 
 
@@ -413,7 +416,7 @@ func _test_dodged_hits_push() -> void:
 
 func _test_knockback_ignores_attributes() -> void:
 	var results: Array[Vector3] = []
-	for id: StringName in [&"wizard", &"rogue", &"knight", &"brute"]:
+	for id: StringName in [&"caster", &"assassin", &"tank"]:
 		for level: int in [1, 20]:
 			await _as(id, level)
 			Knockback.explode(t.player.get_world_3d(), t.player.position + Vector3(0.9, 0.2, 0.3), 3.0, 16.0)
@@ -424,7 +427,7 @@ func _test_knockback_ignores_attributes() -> void:
 
 
 func _test_teams() -> void:
-	await _as(&"wizard", 1)
+	await _as(&"caster", 1)
 	var ally: Player = _add_ally(ARENA + Vector3(0.0, 0.0, -4.0))
 	dummy.position = ARENA + Vector3(0.8, 0.0, -5.0)
 	_dummy_stats().reset()
@@ -441,7 +444,7 @@ func _test_teams() -> void:
 	t.check("an explosion throws allies", fastest > 4.0, fastest)
 	t.check("without hurting them", ally.stats.health == ally.stats.total_max_health(), ally.stats.health)
 	t.check("enemies beside them are hurt", _dummy_stats().health < 100.0, _dummy_stats().health)
-	await _as(&"rogue", 1)
+	await _as(&"assassin", 1)
 	ally.queue_respawn()
 	await t.step(30)
 	ally.global_position = ARENA + Vector3(0.0, 0.0, -1.0)
@@ -464,66 +467,71 @@ func _test_teams() -> void:
 func _test_weapon_scaling() -> void:
 	var expected: Dictionary[String, Array] = {
 		# Weapon: class, damage from attributes at level 1, at level 20 (before paces).
-		"short_sword": [&"knight", 10.0 * 0.4 + 12.0 * 0.1, 40.0 * 0.4 + 48.0 * 0.1],
-		"dagger": [&"rogue", 11.5 * 0.25 + 9.5 * 0.1, 46.0 * 0.25 + 38.0 * 0.1],
-		"crossbow": [&"rogue", 11.5 * 0.5, 46.0 * 0.5],
-		"staff": [&"wizard", 12.5 * 0.35, 50.0 * 0.35],
-		"maul": [&"brute", 12.5 * 0.6 + 7.5 * 0.15, 50.0 * 0.6 + 30.0 * 0.15],
+		"short_sword": [&"tank", 11.5 * 0.4 + 11.0 * 0.1, 46.0 * 0.4 + 44.0 * 0.1],
+		"dagger": [&"assassin", 11.5 * 0.25 + 9.5 * 0.1, 46.0 * 0.25 + 38.0 * 0.1],
+		"crossbow": [&"assassin", 11.5 * 0.5, 46.0 * 0.5],
+		"staff": [&"caster", 12.5 * 0.35, 50.0 * 0.35],
+		"maul": [&"tank", 11.5 * 0.6 + 4.5 * 0.15, 46.0 * 0.6 + 18.0 * 0.15],
 	}
 	# Paces (round 16) multiplied each weapon's damage and scaling by one factor; round 18 then halved
 	# the base damage alone.
 	var old_hits: Dictionary[String, float] = {"short_sword": 14.0, "dagger": 8.0, "crossbow": 22.0, "staff": 14.0, "maul": 24.0}
+	# Only the first hit counts: the Fire Staff's burning hurts later (round 25).
+	var hits: Array[float] = []
+	var record: Callable = func(amount: float, _type: DamageType.Kind, _critical: bool) -> void: hits.append(amount)
+	_dummy_stats().damaged.connect(record)
 	for id: String in expected:
 		for level: int in [1, 20]:
 			await _as(expected[id][0], level)
 			items.clear()
 			items.wear(id)
 			_dummy_stats().reset()
+			Statuses.find_in(dummy).clear()
+			hits.clear()
 			_aim_at_dummy()
 			await _click()
 			var wanted: float = CombatTests.hit_of(id) + expected[id][1 if level == 1 else 2] * 2.0 * CombatTests.hit_of(id) / old_hits[id]
+			var first: float = hits[0] if not hits.is_empty() else 0.0
 			# Explosions lose a little off their middle; slow weapons hit harder, so the loss grows.
-			t.check("%s, level %d" % [id, level], absf(_dealt() - wanted) < maxf(0.05, wanted * 0.002), [_dealt(), wanted])
-	await _as(&"knight", 20)
+			t.check("%s, level %d" % [id, level], absf(first - wanted) < maxf(0.05, wanted * 0.002), [first, wanted])
+	_dummy_stats().damaged.disconnect(record)
+	Statuses.find_in(dummy).clear()
+	await _as(&"tank", 20)
 	items.clear()
 	items.wear("short_sword")
 	_dummy_stats().reset()
 	await _click_alt()
-	t.check("special attacks scale by their share", absf(_dealt() - (10.0 + 20.8 * 1.4) * 2.0 * CombatTests.hit_of("short_sword") / 14.0) < 0.05, _dealt())
+	t.check("special attacks scale by their share", absf(_dealt() - (10.0 + 22.8 * 1.4) * 2.0 * CombatTests.hit_of("short_sword") / 14.0) < 0.05, _dealt())
 
 
 func _test_spell_and_fist_scaling() -> void:
-	await _as(&"wizard", 20)
+	await _as(&"caster", 20)
 	_dummy_stats().reset()
-	t.player.combat.prime((load("res://resources/spells/fireball.tres") as PrimeAttackSpell).attack)
-	_aim_at_dummy()
-	await _click()
-	t.check("the fireball scales with its own mix, not the staff's", absf(_dealt() - minf(35.0 + 50.0 * 0.9, 100.0)) < 1.5, _dealt())
-	await _as(&"wizard", 1)
+	var hit: float = await _fireball_hit()
+	t.check("the fireball scales with its own mix, not the staff's", absf(hit - minf(35.0 + 50.0 * 0.9, 100.0)) < 1.5, hit)
+	await _as(&"caster", 1)
 	var staff: ItemInstance = ItemInstance.create(ItemTests.load_item("staff"), ItemQuality.all()[3])
 	t.player.inventory.pick_up(staff)
 	t.player.inventory.apply(InventoryCommand.to_slot(staff))
-	_dummy_stats().reset()
-	t.player.combat.prime((load("res://resources/spells/fireball.tres") as PrimeAttackSpell).attack)
-	_aim_at_dummy()
-	await _click()
-	t.check("and the tier of the staff does not matter", absf(_dealt() - (35.0 + 12.5 * 0.9)) < 1.5, _dealt())
-	await _as(&"brute", 20)
+	_fresh_dummy()
+	hit = await _fireball_hit()
+	t.check("and the tier of the staff does not matter", absf(hit - (35.0 + 12.5 * 0.9)) < 1.5, hit)
+	await _as(&"tank", 20)
 	items.clear()
-	_dummy_stats().reset()
+	_fresh_dummy()
 	await _click()
-	t.check("fists scale with might", absf(_dealt() - 20.0) < 0.05, _dealt())
+	t.check("fists scale with might", absf(_dealt() - (5.0 + 46.0 * 0.3)) < 0.05, _dealt())
 
 
 func _test_quality_damage() -> void:
-	await _as(&"knight", 20)
+	await _as(&"tank", 20)
 	items.clear()
 	items.wear("short_sword", InventoryCommand.ANY_SLOT, 6)
 	_dummy_stats().reset()
 	await _click()
 	# The sword of tier S gives some Might already.
-	var might: float = 40.0 + 6.0 * ItemQuality.all()[6].secondary
-	t.check("the tier raises base damage and scaling alike", absf(_dealt() - (7.0 + 0.4 * might + 0.1 * 48.0) * 2.0 * CombatTests.hit_of("short_sword") / 14.0 * ItemQuality.all()[6].multiplier) < 0.05, _dealt())
+	var might: float = 46.0 + 6.0 * ItemQuality.all()[6].secondary
+	t.check("the tier raises base damage and scaling alike", absf(_dealt() - (7.0 + 0.4 * might + 0.1 * 44.0) * 2.0 * CombatTests.hit_of("short_sword") / 14.0 * ItemQuality.all()[6].multiplier) < 0.05, _dealt())
 	items.clear()
 	var before: float = stats.total_max_health()
 	var cap: ItemInstance = items.wear("mushroom_cap", InventoryCommand.ANY_SLOT, 5)
@@ -533,7 +541,7 @@ func _test_quality_damage() -> void:
 
 
 func _test_tooltips() -> void:
-	await _as(&"brute", 1)
+	await _as(&"tank", 1)
 	items.clear()
 	var better: ItemInstance = ItemInstance.create(ItemTests.load_item("mushroom_cap"), ItemQuality.all()[1])
 	t.check("the tier is not in the name", better.title() == "Mushroom Cap", better.title())
@@ -542,16 +550,16 @@ func _test_tooltips() -> void:
 
 
 func _test_attack_speed() -> void:
-	await _as(&"rogue", 1)
+	await _as(&"assassin", 1)
 	t.check("dexterity speeds up attacks", is_equal_approx(stats.total_attack_speed(), 1.115), stats.total_attack_speed())
 	var slow: int = await _attack_ticks()
-	await _as(&"rogue", 20)
+	await _as(&"assassin", 20)
 	var fast: int = await _attack_ticks()
 	t.check("a fast attack is over sooner", is_equal_approx(stats.total_attack_speed(), 1.46) and fast < slow and absf(slow * 1.115 - fast * 1.46) < 2.2, [slow, fast])
 	var rushed: AttributeConfig = config.duplicate() as AttributeConfig
 	rushed.attack_speed_per_point = 2.0
 	t.use_config(rushed)
-	await _as(&"rogue", 20)
+	await _as(&"assassin", 20)
 	_dummy_stats().reset()
 	await _click()
 	t.check("even the fastest attack hits", _dealt() > 0.0, _dealt())
@@ -561,13 +569,13 @@ func _test_attack_speed() -> void:
 func _test_reach() -> void:
 	# Between the reach of a small and a big sword fighter.
 	dummy.position = ARENA + Vector3(0.0, 0.0, -2.75)
-	await _as(&"brute", 1)
+	await _as(&"tank", 1)
 	items.clear()
 	items.wear("short_sword")
 	_dummy_stats().reset()
 	await _click()
 	t.check("small bodies reach less far", _dealt() == 0.0, _dealt())
-	await _as(&"brute", 20)
+	await _as(&"tank", 20)
 	items.clear()
 	items.wear("short_sword")
 	_dummy_stats().reset()
@@ -597,7 +605,7 @@ func _hit_at(attack: AttackData, distance: float) -> void:
 # --- Movement ---
 
 func _test_movement() -> void:
-	await _as(&"rogue", 20)
+	await _as(&"assassin", 20)
 	await t.place(TestRunner.OPEN_GROUND)
 	t.input.move = TestRunner.EAST
 	await t.step(60)
@@ -606,7 +614,7 @@ func _test_movement() -> void:
 	await t.step(4)
 	t.check("a fast walk does not become a slide", t.state() == MovementState.CROUCH, t.state())
 	t.input.release_all()
-	await _as(&"knight", 20)
+	await _as(&"tank", 20)
 	await t.place(TestRunner.OPEN_GROUND)
 	t.input.move = TestRunner.EAST
 	await t.step(60)
@@ -617,12 +625,12 @@ func _test_movement() -> void:
 
 func _test_jump_height() -> void:
 	for level: int in [1, 20]:
-		await _as(&"rogue", level)
+		await _as(&"assassin", level)
 		await t.place(TestRunner.OPEN_GROUND)
 		var apex: float = await t._jump_apex(60)
 		var wanted: float = 2.2 * (1.0 + t.player.attributes.total.elasticity * 0.008)
 		t.check("elasticity jumps higher, level %d" % level, absf(apex - wanted) < 0.1, [apex, wanted])
-	await _as(&"rogue", 20)
+	await _as(&"assassin", 20)
 	await t.place(Vector3(28.95, 4.0, -23.0), false)
 	await t.step_until(func() -> bool: return t.state() == MovementState.WALL_SLIDE, 20)
 	var start: float = t.player.position.y
@@ -658,6 +666,25 @@ func _add_ally(where: Vector3) -> Player:
 
 func _dummy_stats() -> Stats:
 	return Stats.find_in(dummy)
+
+
+## Damage of a primed fireball's hit on the dummy, without the burning it leaves.
+func _fireball_hit() -> float:
+	var amounts: Array[float] = []
+	var listen: Callable = func(amount: float, _type: DamageType.Kind, _critical: bool) -> void: amounts.append(amount)
+	_dummy_stats().damaged.connect(listen)
+	t.player.combat.prime((load("res://resources/spells/fireball.tres") as PrimeAttackSpell).attack)
+	_aim_at_dummy()
+	await _click()
+	_dummy_stats().damaged.disconnect(listen)
+	Statuses.find_in(dummy).clear()
+	return amounts[0] if not amounts.is_empty() else 0.0
+
+
+## Full health and no statuses: the fireball sets it burning.
+func _fresh_dummy() -> void:
+	_dummy_stats().reset()
+	Statuses.find_in(dummy).clear()
 
 
 func _dealt() -> float:

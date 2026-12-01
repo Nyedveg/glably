@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://scripts/status/status_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/effects/pet_effect.gd" id="pet"]
+[ext_resource type="PackedScene" path="res://scenes/player/effects/pet_pill_bug.tscn" id="visual"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+
+[sub_resource type="Resource" id="nip_scaling"]
+script = ExtResource("values")
+might = 0.25
+dexterity = 0.1
+
+[sub_resource type="Resource" id="roll_scaling"]
+script = ExtResource("values")
+might = 0.6
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("pet")
+visual = ExtResource("visual")
+description = "Follows you and nips at what comes near, for a while."
+count = 1
+height = 0.0
+follow_smoothing = 7.0
+reach = 3.5
+damage = 4.0
+damage_type = 0
+scaling = SubResource("nip_scaling")
+attack_rate = 1.0
+follow_offset = Vector2(0.8, -0.9)
+attack_name = "Nip"
+special_name = "Roll"
+special_damage = 12.0
+special_type = 0
+special_scaling = SubResource("roll_scaling")
+special_knockback = 9.0
+
+[resource]
+script = ExtResource("1")
+id = &"called_pill_bug"
+display_name = "Pill bug"
+icon = &"pet"
+duration = 20.0
+is_good = true
+effect = SubResource("effect")

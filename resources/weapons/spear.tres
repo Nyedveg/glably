@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WeaponPrimitive" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/weapon_primitive.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/attacks/spear_thrust.tres" id="primary"]
+[ext_resource type="Resource" path="res://resources/attacks/spear_charge.tres" id="special"]
+
+[resource]
+script = ExtResource("1")
+primary = ExtResource("primary")
+special = ExtResource("special")
+off_hand_point = Vector3(0.0, 0.0, 0.3)

@@ -1,0 +1,56 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/soul_fire.tres" id="fire"]
+[ext_resource type="Material" path="res://resources/materials/snow.tres" id="snow"]
+
+[sub_resource type="SphereMesh" id="core"]
+material = ExtResource("fire")
+radius = 0.17
+height = 0.34
+radial_segments = 9
+rings = 5
+
+[sub_resource type="SphereMesh" id="heart"]
+material = ExtResource("snow")
+radius = 0.09
+height = 0.18
+radial_segments = 7
+rings = 4
+
+[sub_resource type="CylinderMesh" id="tail"]
+material = ExtResource("fire")
+top_radius = 0.0
+bottom_radius = 0.13
+height = 0.38
+radial_segments = 6
+rings = 1
+
+[sub_resource type="BoxMesh" id="ember"]
+material = ExtResource("fire")
+size = Vector3(0.06, 0.06, 0.06)
+
+[node name="NecroBolt" type="Node3D"]
+
+[node name="Core" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("core")
+
+[node name="Heart" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.1)
+cast_shadow = 0
+mesh = SubResource("heart")
+
+[node name="Tail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.26)
+cast_shadow = 0
+mesh = SubResource("tail")
+
+[node name="Ember1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.707, -0.707, 0, 0.707, 0.707, 0, 0, 0, 1, 0.12, 0.07, 0.3)
+cast_shadow = 0
+mesh = SubResource("ember")
+
+[node name="Ember2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707, -0.707, 0, 0.707, 0.707, -0.1, -0.05, 0.42)
+cast_shadow = 0
+mesh = SubResource("ember")

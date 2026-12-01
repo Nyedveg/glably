@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/blockout_box.gd" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/stone_wall.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/stone_dark.tres" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/soul_fire.tres" id="e4"]
+
+[sub_resource type="BoxMesh" id="s1"]
+material = ExtResource("e4")
+size = Vector3(0.08, 0.16, 0.08)
+
+[node name="Tomb" type="Node3D"]
+
+[node name="Base" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("e1")
+size = Vector3(1.3, 0.7, 2.3)
+material = ExtResource("e2")
+
+[node name="Lid" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+script = ExtResource("e1")
+size = Vector3(1.45, 0.14, 2.45)
+material = ExtResource("e3")
+
+[node name="Candle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.92, 0.9)
+mesh = SubResource("s1")

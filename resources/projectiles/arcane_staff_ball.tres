@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ProjectileData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/projectile_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/arcane_orb.tscn" id="model"]
+
+[resource]
+script = ExtResource("1")
+damage_type = 4
+damage = 13.0
+speed = 36.0
+radius = 0.2
+lifetime = 3.0
+model = ExtResource("model")
+trail_color = Color(0.95, 0.55, 1.0, 1)
+colors = PackedColorArray(1, 0.9, 1, 1, 0.95, 0.55, 1, 1, 0.45, 0.25, 0.6, 1)
+flash = true
+explosion_radius = 1.2
+knockback = 10.0
+shockwave = true

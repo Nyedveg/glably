@@ -1,0 +1,76 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/trunk.tres" id="m0"]
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="m1"]
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="m2"]
+
+[sub_resource type="CylinderMesh" id="mesh0"]
+material = ExtResource("m0")
+top_radius = 0.14
+bottom_radius = 0.05
+height = 1.0
+radial_segments = 7
+rings = 1
+
+[sub_resource type="SphereMesh" id="mesh1"]
+material = ExtResource("m0")
+radius = 0.14
+height = 0.16
+radial_segments = 7
+rings = 3
+
+[sub_resource type="SphereMesh" id="mesh2"]
+material = ExtResource("m0")
+radius = 0.05
+height = 0.1
+radial_segments = 6
+rings = 3
+
+[sub_resource type="BoxMesh" id="mesh3"]
+material = ExtResource("m1")
+size = Vector3(0.06, 0.06, 0.06)
+
+[sub_resource type="CylinderMesh" id="mesh4"]
+material = ExtResource("m2")
+top_radius = 0.062
+bottom_radius = 0.062
+height = 0.2
+radial_segments = 7
+rings = 1
+
+[node name="Club" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -0.38)
+cast_shadow = 0
+mesh = SubResource("mesh0")
+
+[node name="End" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0, 0, -0.88)
+cast_shadow = 0
+mesh = SubResource("mesh1")
+
+[node name="KnotA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0.1, 0.05, -0.62)
+cast_shadow = 0
+mesh = SubResource("mesh2")
+
+[node name="KnotB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, -0.09, -0.06, -0.45)
+cast_shadow = 0
+mesh = SubResource("mesh2")
+
+[node name="StudA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0, 0.14, -0.76)
+cast_shadow = 0
+mesh = SubResource("mesh3")
+
+[node name="StudB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0.13, -0.04, -0.8)
+cast_shadow = 0
+mesh = SubResource("mesh3")
+
+[node name="Wrap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, -1.0, 0, 1.0, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("mesh4")

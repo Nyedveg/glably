@@ -9,7 +9,7 @@ extends Node
 ## this much higher again, without end (a whole tone).
 @export var air_jump_pitch: float = 1.25
 @export var air_jump_step: float = 1.1225
-## While a class action charges (the Brute's jump) a hum rises from the low to the high pitch; a
+## While a class action charges (the Tank's high jump) a hum rises from the low to the high pitch; a
 ## charged jump launches with its own sound instead of the jump.
 @export var charge: ChipSound = preload("res://resources/sounds/charge.tres")
 @export var charge_low_pitch: float = 0.7
@@ -19,10 +19,9 @@ extends Node
 @export var land: ChipSound = preload("res://resources/sounds/land.tres")
 @export var land_heavy: ChipSound = preload("res://resources/sounds/land_heavy.tres")
 ## Landings slower than this make no sound, in m/s; from the full speed on they are as loud and low
-## as they get. Harder than the heavy speed they also thud.
+## as they get. Hard ones ([member MovementConfig.hard_landing_speed]) also thud.
 @export var land_speed: float = 3.0
 @export var land_full_speed: float = 20.0
-@export var heavy_speed: float = 12.0
 ## Volume added to the softest and the hardest landing, in dB.
 @export var land_soft_db: float = -12.0
 @export var land_hard_db: float = -4.0
@@ -52,6 +51,14 @@ extends Node
 @export var spell: ChipSound = preload("res://resources/sounds/spell.tres")
 ## A spell or an attack without the gloop for it.
 @export var fizzle: ChipSound = preload("res://resources/sounds/fizzle.tres")
+## Something refused, like a spell's key in the hotbar, which only says how to cast it.
+@export var deny: ChipSound = preload("res://resources/sounds/deny.tres")
+## A loop for as long as a held attack streams (a tome's), higher for some damage types.
+@export var stream: ChipSound = preload("res://resources/sounds/stream.tres")
+@export var stream_pitches: Dictionary[DamageType.Kind, float] = {
+	DamageType.Kind.FROST: 1.25, DamageType.Kind.LIGHTNING: 1.5, DamageType.Kind.ARCANE: 0.8,
+}
+@export var stream_fade: float = 0.1
 @export var pick_up: ChipSound = preload("res://resources/sounds/pick_up.tres")
 @export var equip: ChipSound = preload("res://resources/sounds/equip.tres")
 @export var drop: ChipSound = preload("res://resources/sounds/drop.tres")
@@ -69,6 +76,9 @@ var _charge_player: AudioStreamPlayer3D
 ## The slide sound while it plays or fades, and how loud it still is, from 1 to 0.
 var _slide_player: AudioStreamPlayer3D
 var _slide_gain: float = 0.0
+## The stream of a held attack while it plays or fades, and how loud it still is.
+var _stream_player: AudioStreamPlayer3D
+var _stream_gain: float = 0.0
 
 
 func _ready() -> void:
@@ -95,6 +105,7 @@ func _ready() -> void:
 	player.inventory.equipment_changed.connect(_on_equipment_changed)
 	player.inventory.dropped.connect(func(_item: ItemInstance) -> void: drop.play(player))
 	player.hotbar.used.connect(func(_index: int) -> void: gulp.play(player))
+	player.hotbar.refused.connect(func() -> void: deny.play(player))
 	player.progression.level_changed.connect(_on_level_changed)
 	player.revived.connect(func() -> void: revive.play(player))
 
@@ -103,6 +114,7 @@ func _process(delta: float) -> void:
 	if player.movement == null:
 		return
 	_update_charge()
+	_update_stream(delta)
 	var state: StringName = player.movement.current
 	var on_wall: bool = state == MovementState.WALL_SLIDE
 	if (state == MovementState.SLIDE or on_wall) and not player.is_downed():
@@ -120,6 +132,28 @@ func _process(delta: float) -> void:
 			return
 	if is_instance_valid(_slide_player):
 		_slide_player.volume_db = slide.volume_db + linear_to_db(maxf(_slide_gain, 0.001))
+
+
+## The loop of a held attack: on while it streams, fading out after.
+func _update_stream(delta: float) -> void:
+	var combat: CombatController = player.combat
+	if combat.is_channelling() and not player.is_downed():
+		if not is_instance_valid(_stream_player):
+			_stream_player = stream.play(player, stream_pitches.get(combat.current.damage_type, 1.0))
+		_stream_gain = 1.0
+	elif is_instance_valid(_stream_player):
+		_stream_gain -= delta / stream_fade
+		if _stream_gain <= 0.0:
+			_stream_player.queue_free()
+			_stream_player = null
+			return
+	if is_instance_valid(_stream_player):
+		_stream_player.volume_db = stream.volume_db + linear_to_db(maxf(_stream_gain, 0.001))
+
+
+## Returns true while a held attack's stream is heard.
+func is_stream_heard() -> bool:
+	return is_instance_valid(_stream_player) and _stream_gain >= 1.0
 
 
 ## Returns true while the slide sound plays.
@@ -176,7 +210,7 @@ func _on_landed(impact_speed: float) -> void:
 		return
 	var share: float = clampf((impact_speed - land_speed) / (land_full_speed - land_speed), 0.0, 1.0)
 	land.play(player, lerpf(land_soft_pitch, land_hard_pitch, share), lerpf(land_soft_db, land_hard_db, share))
-	if impact_speed >= heavy_speed:
+	if impact_speed >= player.movement.config.hard_landing_speed:
 		land_heavy.play(player)
 
 

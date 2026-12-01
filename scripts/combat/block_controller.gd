@@ -31,7 +31,7 @@ func step(frame: InputFrame, delta: float) -> void:
 	_aim = frame.aim
 	cooldown_left = maxf(cooldown_left - delta, 0.0)
 	# A primed attack takes the right button for aiming.
-	is_wanted = frame.is_held(InputActions.ATTACK_ALT) and find_shield() != null and cooldown_left <= 0.0 and combat.primed == null
+	is_wanted = frame.is_held(InputActions.ATTACK_ALT) and find_shield() != null and cooldown_left <= 0.0 and combat.primed == null and not stats.silenced
 	_set_blocking(is_wanted and combat.current == null and movement.current != MovementState.VAULT)
 
 
@@ -58,8 +58,8 @@ func absorb(amount: float, source: Vector3) -> float:
 	if stats.spend_gloop(amount):
 		blocked.emit(amount)
 		return 0.0
-	var rest: float = amount - stats.gloop
-	stats.spend_gloop(stats.gloop)
+	var left: float = stats.gloop
+	var rest: float = amount - left if stats.spend_gloop(left) else amount
 	cooldown_left = shield.break_cooldown
 	_set_blocking(false)
 	broken.emit()

@@ -22,6 +22,9 @@ extends CanvasLayer
 @export var game_over: GameOverScreen
 ## Tests use a file of their own.
 @export var save_path: String = SaveSlots.PATH
+## The lobby: a character chosen or made in a map without pedestals (after it perished in a dungeon,
+## or from the main menu there) goes there next. Empty to stay (tests).
+@export_file("*.tscn") var home_map: String = ""
 ## Seconds between saves while playing.
 @export var autosave_interval: float = 30.0
 
@@ -38,6 +41,8 @@ var _unreadable: Array[bool] = []
 ## The slot a new character is being made for, or -1.
 var _creating: int = -1
 var _save_pending: bool = false
+## Set when a character was chosen or made here but should go on in [member home_map].
+var _going_home: bool = false
 var _since_save: float = 0.0
 ## Opened from the game (a pedestal): Escape goes back to playing instead of to the title.
 var _keeps_playing: bool = false
@@ -100,6 +105,7 @@ func choose(index: int) -> void:
 		_leave()
 		_start_on_pedestal(index)
 		player.queue_character(saves[index])
+		_going_home = _should_go_home()
 		active = index
 		_show_statues()
 		_close()
@@ -155,6 +161,10 @@ func _physics_process(_delta: float) -> void:
 	if _save_pending:
 		_save_pending = false
 		save_current()
+	# A tick after the character was chosen or made, once the player plays it.
+	if _going_home:
+		_going_home = false
+		Travel.go(get_tree(), self, home_map)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -188,6 +198,11 @@ func _close() -> void:
 			pedestal.set_lit(false)
 		if camera != null:
 			camera.make_current()
+
+
+## Returns true if a character chosen here goes on in the lobby instead.
+func _should_go_home() -> bool:
+	return not home_map.is_empty() and not _has_pedestals()
 
 
 func _has_pedestals() -> bool:
@@ -246,6 +261,7 @@ func _on_class_picked(_id: StringName) -> void:
 		_leave()
 		active = _creating
 		_creating = -1
+		_going_home = _should_go_home()
 		if _has_pedestals():
 			_start_on_pedestal(active)
 			player.queue_respawn()

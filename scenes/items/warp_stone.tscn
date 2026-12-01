@@ -1,0 +1,35 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/stone_dark.tres" id="stone"]
+[ext_resource type="Material" path="res://resources/materials/portal.tres" id="glow"]
+
+[sub_resource type="SphereMesh" id="rock"]
+material = ExtResource("stone")
+radius = 0.12
+height = 0.2
+radial_segments = 6
+rings = 3
+
+[sub_resource type="TorusMesh" id="band"]
+material = ExtResource("glow")
+inner_radius = 0.105
+outer_radius = 0.13
+rings = 6
+ring_segments = 3
+
+[sub_resource type="PrismMesh" id="rune"]
+material = ExtResource("glow")
+size = Vector3(0.07, 0.08, 0.02)
+
+[node name="WarpStone" type="Node3D"]
+
+[node name="Rock" type="MeshInstance3D" parent="."]
+mesh = SubResource("rock")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9659, -0.2588, 0, 0.2588, 0.9659, 0, 0, 0)
+mesh = SubResource("band")
+
+[node name="Rune" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.105)
+mesh = SubResource("rune")

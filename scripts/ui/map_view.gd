@@ -198,6 +198,8 @@ func _draw_square(at: Vector2, color: Color) -> void:
 
 
 func _draw_target(node: Node3D, project: Transform2D) -> void:
+	if not node.is_visible_in_tree():
+		return
 	var where: Vector2 = _ground_position(node)
 	if not _is_found(where, project):
 		return

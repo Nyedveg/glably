@@ -1,6 +1,7 @@
 [gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/attributes/records.gd" id="records"]
+[ext_resource type="Script" path="res://scripts/visuals/status_effects.gd" id="status_effects"]
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/player/movement/movement_machine.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/components/input_buffer.gd" id="3"]
@@ -21,7 +22,7 @@
 [ext_resource type="Script" path="res://scripts/player/visuals/floating_hand.gd" id="23"]
 [ext_resource type="Script" path="res://scripts/player/visuals/equipment_visual.gd" id="24"]
 
-[ext_resource type="Resource" path="res://resources/classes/rogue.tres" id="25"]
+[ext_resource type="Resource" path="res://resources/classes/assassin.tres" id="25"]
 [ext_resource type="Script" path="res://scripts/combat/block_controller.gd" id="26"]
 
 [ext_resource type="Script" path="res://scripts/player/visuals/slide_effects.gd" id="27"]
@@ -44,6 +45,7 @@ height = 1.2
 
 [node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("input_source")]
 collision_layer = 2
+collision_mask = 33
 script = ExtResource("1")
 input_source = NodePath("LocalInputSource")
 character_class = ExtResource("25")
@@ -95,7 +97,7 @@ inventory = NodePath("../Inventory")
 combat = NodePath("../Combat")
 movement = NodePath("../Movement")
 
-[node name="Combat" type="Node" parent="." node_paths=PackedStringArray("input_buffer", "movement", "inventory", "block", "stats", "attributes", "effects", "statuses")]
+[node name="Combat" type="Node" parent="." node_paths=PackedStringArray("input_buffer", "movement", "inventory", "block", "stats", "attributes", "effects", "statuses", "action")]
 script = ExtResource("20")
 input_buffer = NodePath("../InputBuffer")
 movement = NodePath("../Movement")
@@ -105,6 +107,7 @@ stats = NodePath("../Stats")
 attributes = NodePath("../Attributes")
 effects = NodePath("../Effects")
 statuses = NodePath("../Statuses")
+action = NodePath("../Action")
 unarmed = ExtResource("21")
 
 [node name="Movement" type="Node" parent="." node_paths=PackedStringArray("input_buffer", "collider", "stats")]
@@ -196,3 +199,6 @@ player = NodePath("..")
 [node name="HitSounds" type="Node" parent="."]
 script = ExtResource("hit_sounds")
 hit = ExtResource("hurt")
+
+[node name="StatusEffects" type="Node3D" parent="."]
+script = ExtResource("status_effects")

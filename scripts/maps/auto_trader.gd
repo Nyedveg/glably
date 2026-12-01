@@ -4,7 +4,7 @@ extends Node
 ## agrees to every trade, offers one item and accepts shortly after the other side. For testing.
 
 @export var player: Player
-@export var class_id: StringName = &"knight"
+@export var class_id: StringName = &"tank"
 @export var level: int = 7
 ## Worn from the start.
 @export var worn: Array[ItemData] = []

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/wizard_hat.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+
+[sub_resource type="Resource" id="line_bonuses"]
+script = ExtResource("b")
+max_armor = 7.5
+spell_discount = 0.0667
+
+[sub_resource type="Resource" id="line_secondary_values"]
+script = ExtResource("values")
+viscosity = 5
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("b")
+attributes = SubResource("line_secondary_values")
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("b")
+spell_discount = 0.1667
+
+[resource]
+script = ExtResource("1")
+id = &"wizard_hat"
+display_name = "Wizard Hat"
+description = "Pointy, and humming a little."
+kind = 1
+grid_size = Vector2i(2, 2)
+model = ExtResource("2")
+icon_rotation = Vector3(20, 30, 0)
+bonuses = SubResource("line_bonuses")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")

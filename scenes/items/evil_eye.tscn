@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/water.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/eye.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="e4"]
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = ExtResource("e1")
+top_radius = 0.1
+bottom_radius = 0.1
+height = 0.03
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e2")
+top_radius = 0.065
+bottom_radius = 0.065
+height = 0.032
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s3"]
+material = ExtResource("e1")
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.034
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s4"]
+material = ExtResource("e3")
+top_radius = 0.017
+bottom_radius = 0.017
+height = 0.036
+radial_segments = 8
+rings = 1
+
+[sub_resource type="TorusMesh" id="s5"]
+material = ExtResource("e4")
+inner_radius = 0.012
+outer_radius = 0.022
+rings = 10
+ring_segments = 4
+
+[node name="EvilEye" type="Node3D"]
+
+[node name="Disc" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="White" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.002)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Iris" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.004)
+cast_shadow = 0
+mesh = SubResource("s3")
+
+[node name="Pupil" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.006)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Loop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.11, 0)
+cast_shadow = 0
+mesh = SubResource("s5")

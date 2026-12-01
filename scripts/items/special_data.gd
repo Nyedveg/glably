@@ -7,6 +7,8 @@ extends ItemData
 const MAX_MOVES: int = 3
 
 @export_group("Special")
+## The subclass it makes of its class while worn, like "Warlock" for the Pact. Empty for none.
+@export var subclass: String = ""
 ## One to three moves. None for things that only have an effect.
 @export var moves: Array[Spell] = []
 ## While worn, scrolls cast from the hotbar are not used up (Arcane Focus).

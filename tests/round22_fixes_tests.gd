@@ -1,7 +1,8 @@
 class_name Round22FixesTests
 extends RefCounted
 ## Round 22 fixes: a pet that stays on the ground, swings past by a hair and waits behind where its
-## wearer goes; a body that leans around world up, not the floor; physical resistance from Hardness;
+## wearer goes; a body that stands square on the ground below its middle, not on the collider's floor;
+## physical resistance from Hardness;
 ## white physical and pale blue magic damage numbers.
 
 ## Free ground for a staircase, away from the rest.
@@ -27,7 +28,7 @@ func _init(runner: TestRunner) -> void:
 
 func run() -> void:
 	items.clear()
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.step(2)
 	items.wear("pill_bug")
 	await t.step(2)
@@ -163,15 +164,17 @@ func _test_tilt() -> void:
 	var most: float = rad_to_deg(atan(1.5 * tan(deg_to_rad(blob.lean_angle)))) + 0.5
 	await t.place(STEEP_RAMP)
 	await t.step(40)
-	var standing: float = _tilt()
-	t.check("standing on a 45° ramp the body stays upright", standing < 1.0 and player.movement.motor.floor_angle() > 40.0, [standing, player.movement.motor.floor_angle()])
+	var ramp: Vector3 = player.movement.motor.floor_normal
+	var standing: float = _tilt(ramp)
+	t.check("standing on a 45° ramp the body stands square on it", standing < 1.0 and player.movement.motor.floor_angle() > 40.0, [standing, player.movement.motor.floor_angle()])
 	t.input.move = TestRunner.NORTH
 	var climbing: float = 0.0
 	for i: int in 30:
 		await t.step(1)
-		climbing = maxf(climbing, _tilt())
+		if player.movement.motor.floor_angle() > 40.0:
+			climbing = maxf(climbing, _tilt(ramp))
 	t.input.move = Vector2.ZERO
-	t.check("walking up it, it leans no more than on flat ground", climbing <= most, [climbing, most])
+	t.check("walking up it, it leans from the ramp no more than on flat ground", climbing <= most, [climbing, most])
 	await t.place(BOX_EDGE, false)
 	var on_edge: float = 0.0
 	var floor_tilt: float = 0.0
@@ -179,13 +182,13 @@ func _test_tilt() -> void:
 		await t.step(1)
 		on_edge = maxf(on_edge, _tilt())
 		floor_tilt = maxf(floor_tilt, player.movement.motor.floor_angle())
-	t.check("nor on the edge of a box, whose floor tilts", on_edge <= most and floor_tilt > 5.0, [on_edge, floor_tilt])
+	t.check("on the edge of a box, whose collider's floor tilts, it does not tilt with it", on_edge <= most and floor_tilt > 5.0, [on_edge, floor_tilt])
 
 
-## Degrees between the body's up and world up.
-func _tilt() -> float:
+## Degrees between the body's up and world up, or another up.
+func _tilt(up: Vector3 = Vector3.UP) -> float:
 	var lean: Node3D = player.get_node("BlobVisual/Lean") as Node3D
-	return rad_to_deg((lean.quaternion * Vector3.UP).angle_to(Vector3.UP))
+	return rad_to_deg((lean.quaternion * Vector3.UP).angle_to(up))
 
 
 # --- Physical resistance ---
@@ -196,8 +199,8 @@ func _test_physical_resistance() -> void:
 	hard.hardness = 200.0
 	var gives: float = real.bonuses_for(hard).physical_resistance
 	t.check("200 Hardness give 50% physical resistance", is_equal_approx(Stats.soft(gives, real.physical_resistance_half), 0.5), gives)
-	var knight: float = Stats.soft(real.bonuses_for(ClassRegistry.find(&"knight").max_attributes).physical_resistance, real.physical_resistance_half)
-	t.check("a Knight has 19% at its class maximum", absf(knight - 0.19) < 0.01, knight)
+	var tank: float = Stats.soft(real.bonuses_for(ClassRegistry.find(&"tank").max_attributes).physical_resistance, real.physical_resistance_half)
+	t.check("a Tank has 18% at its class maximum", absf(tank - 0.18) < 0.01, tank)
 	var lone: Stats = Stats.new()
 	lone.max_health = 1000.0
 	lone.health_regen = 0.0

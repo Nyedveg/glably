@@ -19,6 +19,11 @@ extends Resource
 ## Per second. 0 for none.
 @export var damage: float = 0.0
 @export var damage_type: DamageType.Kind = DamageType.Kind.POISON
+## Share of the carrier's current health taken per second instead, when that is more (Bloodletting).
+@export_range(0.0, 1.0, 0.01) var health_share: float = 0.0
+## Metres: with every portion of damage it passes itself on to the carrier's allies this near, so a
+## crowd keeps it going (Infection). 0 for none.
+@export var spread_radius: float = 0.0
 
 @export_group("Other")
 ## Health per second, times the power it was given with. 0 for none.
@@ -30,6 +35,9 @@ extends Resource
 ## Stunned: no walking, jumping or attacking, and enemies and turrets stand still. It can still be
 ## thrown, as hard as ever.
 @export var is_stun: bool = false
+## Silenced: no gloop can be spent, so no spells, magic weapons, gloop-costing actions, wall jumps or
+## blocking (see [method Stats.spend_gloop]).
+@export var is_silence: bool = false
 
 @export_group("Hiding")
 ## Enemies do not see it. Ends with the next attack.

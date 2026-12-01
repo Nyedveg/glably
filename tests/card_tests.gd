@@ -19,7 +19,7 @@ func _init(runner: TestRunner) -> void:
 
 func run() -> void:
 	t.use_config(TestRunner.neutral_config())
-	t.player.queue_class(&"rogue")
+	t.player.queue_class(&"assassin")
 	await t.place(SPOT)
 	items.clear()
 	_test_font()
@@ -141,15 +141,20 @@ func _test_every_card() -> void:
 func _is_complete(card: ItemCard) -> bool:
 	var bonuses: StatBonuses = card.item.bonuses()
 	var wanted: int = 0
+	var written: int = 0
 	if bonuses != null:
 		for field: StringName in StatBonuses.LABELS:
-			wanted += 0 if is_zero_approx(bonuses.value_of(field)) else 1
+			# Downsides (the Budget Phylactery's) are shown with a minus; effects are written out.
+			if field in StatBonuses.WRITTEN:
+				written += 1 if bonuses.value_of(field) > 0.0 else 0
+			else:
+				wanted += 1 if bonuses.value_of(field) > 0.0 else 0
 		for kind: AttributeValues.Kind in AttributeValues.NAMES:
 			wanted += 0 if is_zero_approx(bonuses.attribute(kind)) else 1
 	var shown: int = 0
 	for row: ItemCard.Row in card.rows:
 		shown += 1 if row.value.begins_with("+") else 0
-	var has_effect: bool = (card.item.data.effect != null) == (not card.effect_lines.is_empty())
+	var has_effect: bool = card.effect_lines.size() == written + (0 if card.item.data.effect == null else card.item.data.effect.describe(card.item.quality, null).size())
 	var has_moves: bool = not (card.item.data is WeaponData or card.item.data is SpecialData) or not card.moves.is_empty()
 	# Buffs of specials and consumables are lines with a plus as well.
 	var gives_more: bool = card.item.data is SpecialData or card.item.data is ConsumableData
@@ -184,7 +189,7 @@ func _problems(card: ItemCard) -> Array[String]:
 func _test_weapon_cards() -> void:
 	items.clear()
 	t.use_config(load("res://resources/attribute_config.tres") as AttributeConfig)
-	t.player.queue_class(&"brute")
+	t.player.queue_class(&"tank")
 	await t.place(SPOT)
 	items.clear()
 	t.player.attributes.total = AttributeValues.new()
@@ -205,44 +210,48 @@ func _test_weapon_cards() -> void:
 	t.player.attributes.total.viscosity = 50.0
 	var staff: ItemCard = ItemCard.of(ItemInstance.create(ItemTests.load_item("staff")), t.player)
 	t.check("magic weapons say what a shot costs", staff.moves[0].title == "Fire shot" and staff.moves[0].gloop == 9.0 and staff.row("Damage").icon == &"fire" and staff.kind_text == "Two-handed weapon", staff.moves[0].gloop)
-	t.check("and what happens without gloop", staff.moves[1].title == "Bonk, no gloop" and staff.moves[1].value == "3" and staff.moves[1].gloop == 0.0, [staff.moves[1].title, staff.moves[1].value])
-	t.check("ranged weapons zoom", staff.moves[2].title == "Zoom" and staff.moves[2].value.is_empty(), staff.moves[2].title)
+	var titles: Array = staff.moves.map(func(move: ItemCard.Move) -> String: return move.title.strip_edges())
+	var bonk: ItemCard.Move = staff.moves[titles.find("Bonk, no gloop")] if "Bonk, no gloop" in titles else null
+	var zoom: ItemCard.Move = staff.moves[titles.find("Zoom")] if "Zoom" in titles else null
+	t.check("and what happens without gloop", bonk != null and bonk.value == "3" and bonk.gloop == 0.0, titles)
+	t.check("ranged weapons zoom", zoom != null and zoom.value.is_empty(), titles)
+	t.check("and the Fire Staff says that it burns", "Burning" in titles, titles)
 	var bow: ItemCard = ItemCard.of(ItemInstance.create(ItemTests.load_item("crossbow")), t.player)
 	t.check("others have no such line", bow.moves.size() == 2 and bow.moves[0].gloop == 0.0, bow.moves.size())
 	t.player.refresh_stats()
 	t.use_config(TestRunner.neutral_config())
-	t.player.queue_class(&"rogue")
+	t.player.queue_class(&"assassin")
 	await t.place(SPOT)
 	items.clear()
 
 
 func _test_special_card() -> void:
-	inventory.character_class = &"wizard"
+	inventory.character_class = &"caster"
 	var scroll: ItemInstance = ItemInstance.create(ItemTests.load_item("scroll_of_fireball"), tiers[6])
 	var card: ItemCard = ItemCard.of(scroll, t.player)
 	var spell: ItemCard.Move = card.moves[0]
 	t.check("spells show their command, damage and cost", spell.buttons == (ItemTests.load_item("scroll_of_fireball") as ConsumableData).spell.command and spell.title == "Fireball" and spell.gloop == 25.0 and spell.icon == &"fire" and spell.value == str(roundi(35.0 * tiers[6].multiplier)), [spell.title, spell.value, spell.gloop])
 	t.check("scrolls are for everyone", card.class_text.is_empty() and card.is_usable and card.kind_text == "Scroll", card.class_text)
-	card = ItemCard.of(ItemInstance.create(ItemTests.load_item("chalice")), t.player)
-	t.check("and who can use the others", card.class_text == "Wizard" and card.is_usable, card.class_text)
-	inventory.character_class = &"rogue"
+	card = ItemCard.of(ItemInstance.create(ItemTests.load_item("arcane_focus")), t.player)
+	t.check("and who can use the others", card.class_text == "Caster" and card.is_usable, card.class_text)
+	inventory.character_class = &"assassin"
 	card = ItemCard.of(card.item, t.player)
-	t.check("others see that they cannot", not card.is_usable and card.class_text == "Wizard" and card.replaced.is_empty(), card.is_usable)
+	t.check("others see that they cannot", not card.is_usable and card.class_text == "Caster" and card.replaced.is_empty(), card.is_usable)
 	t.check("most items are for everyone", ItemCard.of(ItemInstance.create(ItemTests.load_item("maul")), t.player).class_text.is_empty(), "")
 
 
 func _test_shield_card() -> void:
 	var card: ItemCard = ItemCard.of(ItemInstance.create(ItemTests.load_item("shield")), t.player)
-	t.check("a shield says what it covers and how long it is broken", card.kind_text == "Shield" and card.row("Covers").value == "180°" and card.row("Broken for").value == "4 s" and card.row("Bash per gloop").value == "1", [card.row("Covers").value, card.row("Broken for").value])
-	t.check("and how to block", card.moves.size() == 1 and card.moves[0].title == "Block" and card.moves[0].buttons == [InputActions.ATTACK_ALT], card.moves.size())
+	t.check("a shield says what it covers and how long it is broken", card.kind_text == "Shield" and card.row("Covers").value == "180°" and card.row("Broken for").value == "4 s" and card.row("Bash").value == "15", [card.row("Covers").value, card.row("Broken for").value])
+	t.check("and how to block and bash, which every class can", card.moves.size() == 2 and card.moves[0].title == "Block" and card.moves[0].buttons == [InputActions.ATTACK_ALT] and card.moves[1].title == "Shield bash", card.moves.size())
 
 
 func _test_artifact_card() -> void:
 	var card: ItemCard = ItemCard.of(ItemInstance.create(ItemTests.load_item("baggy_skin"), tiers[6]), t.player)
 	t.check("artifacts say what they do", card.kind_text == "Armor, artifact" and card.effect_lines.size() == 1 and "twice as far" in card.effect_lines[0], card.effect_lines)
-	t.check("and give armor and a little reduction", card.row("Armor").value == "+56" and card.row("Damage reduction").value == "+1%", [card.row("Armor").value, card.row("Damage reduction").value])
+	t.check("and give armor and a little reduction", card.row("Armor").value == "+28" and card.row("Damage reduction").value == "+1%", [card.row("Armor").value, card.row("Damage reduction").value])
 	t.check("and their pattern", card.skin_text == "Pattern 000", card.skin_text)
-	t.check("set pieces say so", ItemCard.of(ItemInstance.create(ItemTests.load_item("rain_hood")), t.player).kind_text == "Hat, set piece", "")
+	t.check("set pieces say so", ItemCard.of(ItemInstance.create(ItemTests.load_item("cursed_finger")), t.player).kind_text == "Accessory, set piece", "")
 
 
 func _test_any_level() -> void:
@@ -258,9 +267,9 @@ func _test_any_level() -> void:
 			refused.append(item.data.id)
 	var for_others: Array[StringName] = []
 	for file: String in DirAccess.get_files_at(ItemTests.ITEM_FOLDER):
-		if file.ends_with(".tres") and not (load(ItemTests.ITEM_FOLDER + file) as ItemData).allows_class(&"rogue"):
+		if file.ends_with(".tres") and not (load(ItemTests.ITEM_FOLDER + file) as ItemData).allows_class(&"assassin"):
 			for_others.append((load(ItemTests.ITEM_FOLDER + file) as ItemData).id)
-	t.check("at level 1 everything can be worn, unless it is for another class", refused == for_others and refused.size() == 15, refused)
+	t.check("at level 1 everything can be worn, unless it is for another class", refused == for_others and refused.size() == 14, refused)
 	items.clear()
 
 
@@ -294,7 +303,7 @@ func _test_tiles() -> void:
 			if slot != Equipment.Slot.PET and (rect.size.x < size.x * InventoryPanel.CELL or rect.size.y < size.y * InventoryPanel.CELL):
 				t.check("every item fits its slot", false, [slot, size])
 	var bag: Rect2 = Rect2(InventoryPanel.BAG_POSITION, Vector2(inventory.bag.size * InventoryPanel.CELL))
-	t.check("the bag fits", Rect2(Vector2.ZERO, InventoryPanel.PANEL_SIZE).encloses(bag) and bag.end.y < InventoryPanel.HINTS_TOP and bag.position.y > InventoryPanel.HOTBAR_TOP + InventoryPanel.CELL, bag)
+	t.check("the bag fits", Rect2(Vector2.ZERO, InventoryPanel.PANEL_SIZE).encloses(bag) and bag.end.y < InventoryPanel.HOTBAR_TOP, bag)
 	screen.set_open(false)
 	await t.step(30)
 
@@ -420,10 +429,10 @@ func _test_item_panel() -> void:
 	var scroll: WorldItem = WorldItem.spawn(t.player.get_parent(), ItemInstance.create(ItemTests.load_item("chalice"), tiers[7]), SPOT + Vector3(1.0, 0.0, 0.0))
 	await t.step(4)
 	t.check("red for items of other classes", prompt.item == scroll.item and prompt.plate_color() == prompt.unusable_color and not prompt.card().is_usable and not prompt.entries().has(InputActions.EQUIP), prompt.entries())
-	t.player.queue_class(&"wizard")
+	t.player.queue_class(&"tank")
 	await t.step(3)
 	t.check("not any more after changing the class", prompt.plate_color() == prompt.back_color and prompt.card().is_usable, "")
-	t.player.queue_class(&"rogue")
+	t.player.queue_class(&"assassin")
 	await t.step(3)
 	t.check("which can be taken anyway", prompt.plate_edge() == tiers[7].color, "")
 	t.player.trading.session = TradeSession.new(t.player, t.player)

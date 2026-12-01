@@ -29,6 +29,8 @@ class Move extends RefCounted:
 	var icon: StringName = &""
 	var value: String = ""
 	var gloop: float = 0.0
+	## Gloop each second while it is held, like a tome's stream.
+	var gloop_per_second: float = 0.0
 	## Tier of the scroll it comes from. Null if it is the item's own.
 	var tier: ItemQuality
 
@@ -123,7 +125,7 @@ static func _damage_per_second(instance: ItemInstance, player: Player) -> float:
 	if weapon == null or weapon.style == WeaponData.Style.SHIELD or weapon.primary == null:
 		return 0.0
 	var count: int = weapon.primary.projectile_count if weapon.primary.projectile != null else 1
-	return player.combat.total_damage(weapon.primary, instance) * count * WeaponData.PACE_RATES[weapon.pace]
+	return player.combat.total_damage(weapon.primary, instance) * count * weapon.hit_rate()
 
 
 static func _own_bonuses(instance: ItemInstance) -> StatBonuses:
@@ -172,11 +174,16 @@ func _kind_text() -> String:
 	var scroll: ConsumableData = item.data as ConsumableData
 	if scroll != null and scroll.spell != null:
 		text = "Cantrip" if scroll.keeps else "Scroll"
+	var special: SpecialData = item.data as SpecialData
+	if special != null and not special.subclass.is_empty():
+		text += ", " + special.subclass
 	match item.data.category:
 		ItemData.Category.SET:
 			text += ", set piece"
 		ItemData.Category.ARTIFACT:
 			text += ", artifact"
+		ItemData.Category.BOSS:
+			text += ", boss item"
 	return text
 
 
@@ -189,6 +196,10 @@ func _collect_bonuses() -> void:
 		before.add(_bonuses_of(other))
 	var is_compared: bool = not is_worn and is_usable
 	for field: StringName in StatBonuses.LABELS:
+		if field in StatBonuses.WRITTEN:
+			if not is_zero_approx(own.value_of(field)):
+				effect_lines.append(StatBonuses.sentence(field, own.value_of(field)) + ".")
+			continue
 		_add_bonus(field, StatBonuses.NAMES[field], own.value_of(field), before.value_of(field), is_compared)
 	for kind: AttributeValues.Kind in AttributeValues.NAMES:
 		_add_bonus(StatIcon.of_attribute(kind), AttributeValues.NAMES[kind], own.attribute(kind), before.attribute(kind), is_compared)
@@ -212,8 +223,9 @@ func _collect_weapon(weapon: WeaponData) -> void:
 	if weapon.style == WeaponData.Style.SHIELD:
 		rows.append(_make_row(&"shield", "Covers", "%d°" % roundi(weapon.block_arc)))
 		rows.append(_make_row(&"attack_speed", "Broken for", "%s s" % AttributeValues.number(weapon.break_cooldown, 1)))
-		rows.append(_make_row(&"damage", "Bash per gloop", AttributeValues.number(weapon.bash_ratio_for(item.quality), 2)))
+		rows.append(_make_row(&"damage", "Bash", AttributeValues.number(ClassActionRunner.bash_definition().damage * weapon.bash_ratio_for(item.quality), 1)))
 		moves.append(_make_move([InputActions.ATTACK_ALT], "Block"))
+		moves.append(_make_move(ClassActionRunner.bash_definition().command, ClassActionRunner.bash_definition().display_name))
 		return
 	var combat: CombatController = _player.combat
 	var total: float = combat.total_damage(weapon.primary, item)
@@ -288,7 +300,7 @@ func _collect_status(status: StatusData, duration_scale: float = 1.0) -> void:
 
 
 func _speed_of(weapon: WeaponData) -> float:
-	return _player.stats.total_attack_speed() * WeaponData.PACE_RATES[weapon.pace]
+	return _player.stats.total_attack_speed() * weapon.hit_rate()
 
 
 ## One line per attribute an attack grows with: the damage a point adds at this tier and what the
@@ -372,6 +384,7 @@ func _add_scaling(section: Section, scaling: AttributeValues, quality: ItemQuali
 func _attack_move(button: StringName, attack: AttackData, title: String, has_value: bool) -> Move:
 	var move: Move = _make_move([button], title)
 	move.gloop = attack.gloop_cost
+	move.gloop_per_second = attack.gloop_per_second
 	if has_value:
 		move.icon = StatIcon.of_damage(attack.total_type())
 		move.value = str(roundi(_player.combat.total_damage(attack, item)))

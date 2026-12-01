@@ -40,6 +40,8 @@ signal body_changed
 @export var max_scale: float = 1.6
 
 @export_group("Lean")
+## How far below the feet the ground still tilts the body, in m.
+@export var ground_reach: float = 0.5
 ## Lean at walk speed, in degrees.
 @export var lean_angle: float = 10.0
 @export var lean_smoothing: float = 12.0
@@ -186,10 +188,21 @@ func _update_lean(delta: float) -> void:
 	_poke = _poke.lerp(Vector2.ZERO, 1.0 - exp(-lean_smoothing * delta))
 	var lean: Vector2 = (motor.horizontal_velocity() + _poke) / motor.config.walk_speed
 	lean = lean.limit_length(1.5) * tan(deg_to_rad(lean_angle))
-	# Around world up, not the floor: edges, step lips and ramps give floor normals that tilt it at random.
-	var target: Vector3 = (Vector3.UP + Vector3(lean.x, 0.0, lean.y)).normalized()
+	var target: Vector3 = (_ground_up() + Vector3(lean.x, 0.0, lean.y)).normalized()
 	_up = _up.lerp(target, 1.0 - exp(-lean_smoothing * delta)).normalized()
 	_lean.quaternion = Quaternion(Vector3.UP, _up)
+
+
+## The up of the ground straight below the middle while standing, so the body stands square on slopes;
+## world up in the air or with no ground right below. Not the collider's floor normal: on edges and
+## step lips that points away from what the body stands on, which tilted it the wrong way.
+func _ground_up() -> Vector3:
+	if not player.movement.motor.on_floor:
+		return Vector3.UP
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		global_position + Vector3.UP * ground_reach, global_position + Vector3.DOWN * ground_reach, HitQuery.WORLD_MASK, [player.get_rid()])
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	return hit["normal"] if not hit.is_empty() else Vector3.UP
 
 
 func _update_glow(delta: float) -> void:

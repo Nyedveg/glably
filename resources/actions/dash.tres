@@ -1,9 +1,17 @@
-[gd_resource type="Resource" script_class="DashAction" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="DashAction" format=3]
 
 [ext_resource type="Script" path="res://scripts/actions/dash_action.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+
+[sub_resource type="Resource" id="pass_scaling"]
+script = ExtResource("values")
+dexterity = 0.4
 
 [resource]
 script = ExtResource("1")
 display_name = "Dash"
 description = "Dashes in any direction."
 command = Array[StringName]([&"move_up", &"move_up"])
+upgrade_names = Array[String](["Longer, cheaper dash", "Dash through enemies"])
+pass_scaling = SubResource("pass_scaling")
+upgrade_descriptions = Array[String](["A dash costs 10 gloop instead of 20 and goes about half again as far.", "A dash goes through the enemies it meets and hurts each once: 12, plus 0.4 per Dexterity."])

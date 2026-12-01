@@ -94,9 +94,24 @@ func displaced_by(data: ItemData, slot: Slot) -> Array[ItemInstance]:
 	return result
 
 
+## Returns the accessory slot other than [param slot] that holds another copy of [param data] (not
+## [param moving]), or -1. Always -1 for other kinds: only accessories are worn once each.
+func twin_slot(data: ItemData, slot: int = -1, moving: ItemInstance = null) -> int:
+	if data.kind != ItemData.Kind.ACCESSORY:
+		return -1
+	for other: Slot in [Slot.ACCESSORY_1, Slot.ACCESSORY_2, Slot.ACCESSORY_3]:
+		var worn: ItemInstance = get_item(other)
+		if other != slot and worn != null and worn != moving and worn.data.id == data.id:
+			return other
+	return -1
+
+
 ## Returns the best slot for an item: a free one if possible, else the one whose item should be
-## replaced. -1 if none takes it.
+## replaced; for an accessory worn already, the slot of that copy. -1 if none takes it.
 func best_slot(data: ItemData, character_class: StringName) -> int:
+	var twin: int = twin_slot(data)
+	if twin >= 0:
+		return twin if accepts(twin as Slot, data, character_class) else -1
 	var candidates: Array[Slot] = []
 	for slot: Slot in KIND_OF:
 		if accepts(slot, data, character_class):

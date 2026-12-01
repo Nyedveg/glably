@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="line_bonuses"]
 script = ExtResource("b")
-max_armor = 15.0
+max_armor = 7.5
 unarmed_damage = 3.3333
 
 [sub_resource type="Resource" id="line_secondary_values"]

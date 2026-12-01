@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/visuals/spirit.gd" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/ghost.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e3"]
+
+[sub_resource type="SphereMesh" id="s1"]
+material = ExtResource("e2")
+radius = 0.3
+height = 0.6
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e2")
+top_radius = 0.28
+bottom_radius = 0.02
+height = 1.0
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e3")
+size = Vector3(0.08, 0.12, 0.04)
+
+[node name="Spirit" type="Node3D"]
+script = ExtResource("e1")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s1")
+
+[node name="Tail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.8253, 0.5646, 0, -0.5646, 0.8253, 0, -0.42, -0.3)
+mesh = SubResource("s2")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.04, 0.27)
+mesh = SubResource("s3")
+
+[node name="EyeRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.04, 0.27)
+mesh = SubResource("s3")
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(0.6, 1, 0.9, 1)
+light_energy = 0.6
+omni_range = 3.5
+shadow_enabled = false

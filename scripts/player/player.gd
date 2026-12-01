@@ -14,6 +14,9 @@ signal revived
 signal perishing
 ## The character is gone for good. A new one starts at level 1.
 signal perished
+## Wants to go to another map, like with a warp stone. Whoever runs the map takes it there, see
+## [GameShell].
+signal warp_requested(scene_path: String)
 
 ## All players are in this group.
 const GROUP: StringName = &"players"
@@ -49,6 +52,7 @@ var revive_progress: float = 0.0
 var is_giving_up: bool = false
 ## Where the player looks and faces, for visuals. From the last frame.
 var look: Vector3 = InputFrame.DEFAULT_LOOK
+var view: Vector3 = InputFrame.DEFAULT_LOOK
 var aim: Vector2 = InputFrame.DEFAULT_AIM
 
 var _spawn_transform: Transform3D
@@ -56,6 +60,7 @@ var _respawn_queued: bool = false
 var _commands: Array[InventoryCommand] = []
 var _merchant_commands: Array[MerchantCommand] = []
 var _queued_class: CharacterClass
+var _queued_special: SpecialData
 var _queued_save: CharacterSave
 var _perish_queued: bool = false
 var _is_helped: bool = false
@@ -114,6 +119,7 @@ func simulate(frame: InputFrame, delta: float) -> void:
 	_apply_commands()
 	_apply_merchant_commands()
 	look = frame.look
+	view = frame.view
 	aim = frame.aim
 	if is_downed():
 		_advance_downed(frame, delta)
@@ -150,13 +156,22 @@ func queue_trade(command: TradeCommand) -> void:
 
 
 ## Asks to become another class. Applied at the start of the next tick: a new character, with the
-## starting items of the class, at level 1, without oozes, records or builds. Returns false for an
-## unknown id.
-func queue_class(id: StringName) -> bool:
+## starting items of the class and the [param special] chosen from its
+## [member CharacterClass.starting_specials] (empty for none), at level 1, without oozes, records or
+## builds. Returns false for an unknown class or a special it cannot start with.
+func queue_class(id: StringName, special: StringName = &"") -> bool:
 	var found: CharacterClass = ClassRegistry.find(id)
-	if found != null:
-		_queued_class = found
-	return found != null
+	if found == null:
+		return false
+	var chosen: SpecialData = null
+	for offered: SpecialData in found.starting_specials:
+		if offered.id == special:
+			chosen = offered
+	if chosen == null and not special.is_empty():
+		return false
+	_queued_class = found
+	_queued_special = chosen
+	return true
 
 
 ## Asks to play a saved character instead. Applied at the start of the next tick: at the spawn, with
@@ -204,7 +219,8 @@ func refresh_stats() -> void:
 	stats.set_bonuses(total)
 	movement.motor.speed_multiplier = stats.total_move_speed()
 	movement.motor.jump_multiplier = stats.total_jump_height()
-	movement.motor.fall_multiplier = statuses.fall_scale()
+	movement.motor.fall_multiplier = statuses.fall_scale() * stats.total_fall()
+	movement.motor.gravity_multiplier = stats.total_gravity()
 	movement.motor.wall_jump_price = stats.total_wall_jump_price()
 
 
@@ -264,6 +280,7 @@ func _stunned_frame(frame: InputFrame) -> InputFrame:
 	still.tick = frame.tick
 	still.aim = frame.aim
 	still.look = frame.look
+	still.view = frame.view
 	return still
 
 
@@ -274,6 +291,7 @@ func _advance_downed(frame: InputFrame, delta: float) -> void:
 	still.tick = frame.tick
 	still.aim = frame.aim
 	still.look = frame.look
+	still.view = frame.view
 	movement.step(still, delta)
 	revive_progress = revive_progress + delta if _is_helped else 0.0
 	_is_helped = false
@@ -326,13 +344,17 @@ func _respawn() -> void:
 
 ## A new character of a class: level 1 and its starting items.
 func _become(new_class: CharacterClass) -> void:
+	var special: SpecialData = _queued_special
 	_queued_class = null
+	_queued_special = null
 	_start_character(new_class)
 	for starting: StartingItem in new_class.starting_items:
 		if starting.in_bag:
 			inventory.pick_up(ItemInstance.create(starting.item))
 		else:
 			inventory.wear_new(ItemInstance.create(starting.item), starting.slot)
+	if special != null:
+		inventory.wear_new(ItemInstance.create(special), Equipment.Slot.SPECIAL)
 	refresh_stats()
 	stats.reset()
 
@@ -348,6 +370,9 @@ func _play(save: CharacterSave) -> void:
 	records.monsters_killed = save.monsters_killed
 	records.bosses_killed = save.bosses_killed
 	records.distance_walked = save.distance_walked
+	records.kills = save.kills.duplicate()
+	records.drops = save.drops.duplicate()
+	records.consumables_dropped = save.consumables_dropped
 	inventory.restore(save.worn, save.bag)
 	refresh_stats()
 	stats.reset()

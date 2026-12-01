@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/blockout_box.gd" id="box"]
+[ext_resource type="Material" path="res://resources/materials/stone_wall.tres" id="stone"]
+[ext_resource type="Material" path="res://resources/materials/stone_dark.tres" id="dark"]
+[ext_resource type="Material" path="res://resources/materials/trunk.tres" id="trunk"]
+[ext_resource type="Material" path="res://resources/materials/flame.tres" id="flame"]
+[ext_resource type="Script" path="res://scripts/visuals/soul_flames.gd" id="flames"]
+[ext_resource type="Script" path="res://scripts/visuals/fire_light.gd" id="light"]
+
+[sub_resource type="BoxMesh" id="log"]
+material = ExtResource("trunk")
+size = Vector3(0.75, 0.13, 0.13)
+
+[node name="Fireplace" type="Node3D"]
+
+[node name="Base" type="StaticBody3D" parent="."]
+script = ExtResource("box")
+size = Vector3(1.8, 0.2, 0.9)
+material = ExtResource("stone")
+
+[node name="Back" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -0.35)
+script = ExtResource("box")
+size = Vector3(1.1, 1.2, 0.2)
+material = ExtResource("dark")
+
+[node name="SideLeft" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.2, -0.05)
+script = ExtResource("box")
+size = Vector3(0.36, 1.2, 0.8)
+material = ExtResource("stone")
+
+[node name="SideRight" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.2, -0.05)
+script = ExtResource("box")
+size = Vector3(0.36, 1.2, 0.8)
+material = ExtResource("stone")
+
+[node name="Mantel" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+script = ExtResource("box")
+size = Vector3(2.0, 0.22, 1.0)
+material = ExtResource("stone")
+
+[node name="Chimney" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, -0.15)
+script = ExtResource("box")
+size = Vector3(1.2, 2.8, 0.7)
+material = ExtResource("stone")
+
+[node name="LogA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, 0, 0.27, 0)
+mesh = SubResource("log")
+
+[node name="LogB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 0, 0.36, 0.02)
+mesh = SubResource("log")
+
+[node name="Fire" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+script = ExtResource("flames")
+area = Vector3(0.6, 0.2, 0.3)
+size = 0.1
+flame = ExtResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.45)
+light_color = Color(1, 0.6, 0.3, 1)
+light_energy = 2.5
+omni_range = 6.0
+script = ExtResource("light")

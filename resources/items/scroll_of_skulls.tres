@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ConsumableData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/consumable_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/scroll.tscn" id="2"]
+[ext_resource type="Resource" path="res://resources/spells/skulls.tres" id="3"]
+[ext_resource type="Resource" path="res://resources/qualities/c.tres" id="tier"]
+
+[resource]
+script = ExtResource("1")
+id = &"scroll_of_skulls"
+display_name = "Scroll of Skulls"
+description = "The next attack lets loose three flaming skulls that find what they hate."
+kind = 6
+category = 3
+boss_tier = ExtResource("tier")
+grid_size = Vector2i(1, 1)
+model = ExtResource("2")
+spell = ExtResource("3")

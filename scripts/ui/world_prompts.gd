@@ -93,6 +93,10 @@ func _update_enemy_bars() -> void:
 		if enemy != null and not _enemy_bars.has(enemy):
 			_add_enemy_bar(enemy)
 	for enemy: Node3D in _enemy_bars:
+		# A dungeon's sleepers do not process until they rise, and show no bar.
+		if not enemy.can_process():
+			_enemy_bars[enemy].active = false
+			continue
 		var bar: EnemyBar = _enemy_bars[enemy].content as EnemyBar
 		_enemy_bars[enemy].active = bar.is_shown()
 		if _enemy_bars[enemy].active:

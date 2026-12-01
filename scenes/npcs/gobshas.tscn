@@ -1,4 +1,4 @@
-[gd_scene load_steps=47 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/npcs/merchant.gd" id="e1"]
 [ext_resource type="Script" path="res://scripts/npcs/merchant_visual.gd" id="e2"]
@@ -12,79 +12,91 @@
 [ext_resource type="Material" path="res://resources/materials/leather.tres" id="e10"]
 [ext_resource type="Resource" path="res://resources/offers/red_jellies_for_leaf_pin.tres" id="e11"]
 [ext_resource type="Resource" path="res://resources/offers/green_jellies_for_brass_bell.tres" id="e12"]
-[ext_resource type="Resource" path="res://resources/offers/trophy_for_pill_bug.tres" id="e13"]
+[ext_resource type="Resource" path="res://resources/offers/fizzy_jellies_for_pill_bug.tres" id="e13"]
 [ext_resource type="Resource" path="res://resources/offers/oozes_for_lantern_moth.tres" id="e14"]
 [ext_resource type="Resource" path="res://resources/loot/dummy_loot.tres" id="e15"]
 [ext_resource type="Script" path="res://scripts/npcs/merchant_offer.gd" id="e16"]
+[ext_resource type="Resource" path="res://resources/offers/green_jellies_for_warp_stone.tres" id="e18"]
+[ext_resource type="Material" path="res://resources/materials/carpet.tres" id="e19"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="e20"]
+[ext_resource type="PackedScene" path="res://scenes/items/red_jelly.tscn" id="e21"]
+[ext_resource type="PackedScene" path="res://scenes/items/short_sword.tscn" id="e22"]
+[ext_resource type="PackedScene" path="res://scenes/items/warp_stone.tscn" id="e23"]
+[ext_resource type="PackedScene" path="res://scenes/items/green_jelly.tscn" id="e24"]
 
 [sub_resource type="CapsuleShape3D" id="s1"]
 radius = 0.38
 height = 1.7
 
-[sub_resource type="CapsuleMesh" id="s2"]
-radius = 0.1
+[sub_resource type="TorusMesh" id="coil0"]
+inner_radius = 0.2
+outer_radius = 0.44
+rings = 14
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="coil1"]
+inner_radius = 0.15
+outer_radius = 0.37
+rings = 12
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="coil2"]
+inner_radius = 0.1
+outer_radius = 0.3
+rings = 12
+ring_segments = 6
+
+[sub_resource type="CapsuleMesh" id="neck0"]
+radius = 0.13
+height = 0.62
+
+[sub_resource type="CapsuleMesh" id="neck1"]
+radius = 0.11
 height = 0.5
 
-[sub_resource type="SphereMesh" id="s3"]
-radius = 0.1
-height = 0.12
-radial_segments = 12
-rings = 6
-
-[sub_resource type="CapsuleMesh" id="s4"]
-radius = 0.1
-height = 0.5
-
-[sub_resource type="SphereMesh" id="s5"]
-radius = 0.1
-height = 0.12
-radial_segments = 12
-rings = 6
-
-[sub_resource type="CapsuleMesh" id="s6"]
-radius = 0.32
-height = 1
-
-[sub_resource type="SphereMesh" id="s7"]
-radius = 0.27
-height = 0.54
-radial_segments = 12
-rings = 6
-
-[sub_resource type="CapsuleMesh" id="s8"]
-radius = 0.07
-height = 0.5
-
-[sub_resource type="CapsuleMesh" id="s9"]
-radius = 0.07
-height = 0.5
-
-[sub_resource type="SphereMesh" id="s10"]
-radius = 0.075
-height = 0.15
-radial_segments = 12
-rings = 6
+[sub_resource type="CapsuleMesh" id="throat"]
+radius = 0.08
+height = 0.66
 
 [sub_resource type="SphereMesh" id="s11"]
-radius = 0.44
-height = 0.9
+radius = 0.36
+height = 0.66
 radial_segments = 12
 rings = 6
 
 [sub_resource type="CylinderMesh" id="s12"]
-top_radius = 0.08
-bottom_radius = 0.13
-height = 0.16
+top_radius = 0.07
+bottom_radius = 0.11
+height = 0.14
 radial_segments = 10
 
 [sub_resource type="CylinderMesh" id="s13"]
-top_radius = 0.11
-bottom_radius = 0.11
-height = 0.04
+top_radius = 0.095
+bottom_radius = 0.095
+height = 0.035
 radial_segments = 10
 
-[sub_resource type="BoxMesh" id="s14"]
-size = Vector3(0.06, 0.95, 0.05)
+[sub_resource type="BoxMesh" id="rag"]
+size = Vector3(1.7, 0.015, 1.05)
+
+[sub_resource type="BoxMesh" id="box_big"]
+size = Vector3(0.3, 0.24, 0.26)
+
+[sub_resource type="BoxMesh" id="box_small"]
+size = Vector3(0.2, 0.16, 0.2)
+
+[sub_resource type="SphereMesh" id="pouch"]
+radius = 0.1
+height = 0.15
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="pouch_neck"]
+top_radius = 0.025
+bottom_radius = 0.045
+height = 0.07
+radial_segments = 6
+rings = 1
 
 [sub_resource type="SphereMesh" id="s15"]
 radius = 0.19
@@ -167,13 +179,14 @@ height = 0.09
 radial_segments = 12
 rings = 6
 
-[node name="Gobsas" type="StaticBody3D"]
+[node name="Gobshas" type="StaticBody3D" node_paths=PackedStringArray("face")]
 script = ExtResource("e1")
-prompt = "Talk to Gobšas"
+prompt = "Talk to Gobshas"
 reach = 2.6
-display_name = "Gobšas"
-greeting = "Gobšas takes no coinss. Gobšas takes thingss, and gives better thingss."
-offers = Array[ExtResource("e16")]([ExtResource("e11"), ExtResource("e12"), ExtResource("e13"), ExtResource("e14")])
+display_name = "Gobshas"
+greeting = "Gobshas takes no coinss. Gobshas takes thingss, and gives better thingss."
+face = NodePath("Model/Head")
+offers = Array[ExtResource("e16")]([ExtResource("e11"), ExtResource("e12"), ExtResource("e13"), ExtResource("e14"), ExtResource("e18")])
 trade_up_pool = ExtResource("e15")
 random_seed = 41
 
@@ -183,73 +196,53 @@ shape = SubResource("s1")
 
 [node name="Model" type="Node3D" parent="."]
 
-[node name="LegLeft" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 0.9903, 0.1392, 0, -0.1392, 0.9903, 0.17, 0.24, 0.02)
-mesh = SubResource("s2")
+[node name="Coil0" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+mesh = SubResource("coil0")
 surface_material_override/0 = ExtResource("e3")
 
-[node name="FootLeft" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.6, 0.17, 0.04, 0.12)
-mesh = SubResource("s3")
+[node name="Coil1" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, 0.02, 0.32, -0.02)
+mesh = SubResource("coil1")
 surface_material_override/0 = ExtResource("e3")
 
-[node name="LegRight" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 0.9903, 0.1392, 0, -0.1392, 0.9903, -0.17, 0.24, 0.02)
-mesh = SubResource("s4")
+[node name="Coil2" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("coil2")
 surface_material_override/0 = ExtResource("e3")
 
-[node name="FootRight" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.6, -0.17, 0.04, 0.12)
-mesh = SubResource("s5")
+[node name="Neck0" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0.9848, 0.1736, 0, -0.1736, 0.9848, 0, 0.72, 0)
+mesh = SubResource("neck0")
 surface_material_override/0 = ExtResource("e3")
 
-[node name="Body" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 0.9703, -0.2419, 0, 0.2419, 0.9703, 0, 0.82, 0)
-mesh = SubResource("s6")
+[node name="Neck1" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0.9397, 0.342, 0, -0.342, 0.9397, 0, 1.04, 0.08)
+mesh = SubResource("neck1")
 surface_material_override/0 = ExtResource("e3")
 
-[node name="Belly" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(0.9, 0, 0, 0, 1.3099, -0.1331, 0, 0.3266, 0.5337, 0, 0.78, 0.16)
-mesh = SubResource("s7")
+[node name="Throat" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0.9659, 0.2588, 0, -0.2588, 0.9659, 0, 0.9, 0.1)
+mesh = SubResource("throat")
 surface_material_override/0 = ExtResource("e4")
 
-[node name="ArmLeft" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(0.9063, -0.4226, 0, 0.3237, 0.6943, 0.6428, -0.2717, -0.5826, 0.766, 0.33, 1.12, 0.12)
-mesh = SubResource("s8")
-surface_material_override/0 = ExtResource("e3")
-
-[node name="ArmRight" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(0.9781, 0.2079, 0, -0.2048, 0.9633, -0.1736, -0.0361, 0.1699, 0.9848, -0.34, 0.9, 0.1)
-mesh = SubResource("s9")
-surface_material_override/0 = ExtResource("e3")
-
-[node name="Hand" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.66, 0.16)
-mesh = SubResource("s10")
-surface_material_override/0 = ExtResource("e3")
-
-[node name="Sack" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1.0398, -0.1392, 0, 0.1439, 0.9752, 0.1563, -0.0254, -0.172, 0.8863, 0.08, 1.12, -0.42)
+[node name="Sack" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, -0.62, 0.3, -0.42)
 mesh = SubResource("s11")
 surface_material_override/0 = ExtResource("e8")
 
-[node name="SackNeck" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(0.9903, -0.1392, 0, 0.1371, 0.9752, 0.1736, -0.0242, -0.172, 0.9848, 0.14, 1.6, -0.46)
+[node name="SackNeck" type="MeshInstance3D" parent="Sack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
 mesh = SubResource("s12")
 surface_material_override/0 = ExtResource("e8")
 
-[node name="SackTie" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(0.9903, -0.1392, 0, 0.1371, 0.9752, 0.1736, -0.0242, -0.172, 0.9848, 0.14, 1.55, -0.46)
+[node name="SackTie" type="MeshInstance3D" parent="Sack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0)
 mesh = SubResource("s13")
 surface_material_override/0 = ExtResource("e9")
 
-[node name="Rope" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(0.788, -0.6157, 0, 0.5855, 0.7494, -0.309, 0.1902, 0.2435, 0.9511, 0.02, 1.05, 0.2)
-mesh = SubResource("s14")
-surface_material_override/0 = ExtResource("e10")
-
 [node name="Head" type="Node3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.36, 0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.24, 0.16)
 
 [node name="Skull" type="MeshInstance3D" parent="Model/Head"]
 transform = Transform3D(1, 0, 0, 0, 0.9, 0, 0, 0, 1.6, 0, 0.04, 0.1)
@@ -305,7 +298,7 @@ mesh = SubResource("s24")
 surface_material_override/0 = ExtResource("e7")
 
 [node name="Tail" type="Node3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.24)
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 0.28, 0.1, -0.28)
 
 [node name="Piece0" type="Node3D" parent="Model/Tail"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -316,7 +309,7 @@ mesh = SubResource("s25")
 surface_material_override/0 = ExtResource("e3")
 
 [node name="Piece1" type="Node3D" parent="Model/Tail/Piece0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, -0.2)
 
 [node name="Scale1" type="MeshInstance3D" parent="Model/Tail/Piece0/Piece1"]
 transform = Transform3D(1, 0, 0, 0, 0.85, 0, 0, 0, 1.4, 0, 0, 0)
@@ -324,7 +317,7 @@ mesh = SubResource("s26")
 surface_material_override/0 = ExtResource("e3")
 
 [node name="Piece2" type="Node3D" parent="Model/Tail/Piece0/Piece1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -0.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, -0.18)
 
 [node name="Scale2" type="MeshInstance3D" parent="Model/Tail/Piece0/Piece1/Piece2"]
 transform = Transform3D(1, 0, 0, 0, 0.85, 0, 0, 0, 1.4, 0, 0, 0)
@@ -332,7 +325,7 @@ mesh = SubResource("s27")
 surface_material_override/0 = ExtResource("e3")
 
 [node name="Piece3" type="Node3D" parent="Model/Tail/Piece0/Piece1/Piece2"]
-transform = Transform3D(0.9703, 0, 0.2419, 0, 1, 0, -0.2419, 0, 0.9703, 0, -0.05, -0.16)
+transform = Transform3D(0.9703, 0, 0.2419, 0, 1, 0, -0.2419, 0, 0.9703, 0, -0.01, -0.16)
 
 [node name="Scale3" type="MeshInstance3D" parent="Model/Tail/Piece0/Piece1/Piece2/Piece3"]
 transform = Transform3D(1, 0, 0, 0, 0.85, 0, 0, 0, 1.4, 0, 0, 0)
@@ -340,7 +333,7 @@ mesh = SubResource("s28")
 surface_material_override/0 = ExtResource("e3")
 
 [node name="Piece4" type="Node3D" parent="Model/Tail/Piece0/Piece1/Piece2/Piece3"]
-transform = Transform3D(0.9703, 0, 0.2419, 0, 1, 0, -0.2419, 0, 0.9703, 0, -0.05, -0.14)
+transform = Transform3D(0.9703, 0, 0.2419, 0, 1, 0, -0.2419, 0, 0.9703, 0, -0.01, -0.14)
 
 [node name="Scale4" type="MeshInstance3D" parent="Model/Tail/Piece0/Piece1/Piece2/Piece3/Piece4"]
 transform = Transform3D(1, 0, 0, 0, 0.85, 0, 0, 0, 1.4, 0, 0, 0)
@@ -348,20 +341,87 @@ mesh = SubResource("s29")
 surface_material_override/0 = ExtResource("e3")
 
 [node name="Piece5" type="Node3D" parent="Model/Tail/Piece0/Piece1/Piece2/Piece3/Piece4"]
-transform = Transform3D(0.9703, 0, 0.2419, 0, 1, 0, -0.2419, 0, 0.9703, 0, -0.05, -0.12)
+transform = Transform3D(0.9703, 0, 0.2419, 0, 1, 0, -0.2419, 0, 0.9703, 0, -0.01, -0.12)
 
 [node name="Scale5" type="MeshInstance3D" parent="Model/Tail/Piece0/Piece1/Piece2/Piece3/Piece4/Piece5"]
 transform = Transform3D(1, 0, 0, 0, 0.85, 0, 0, 0, 1.4, 0, 0, 0)
 mesh = SubResource("s30")
 surface_material_override/0 = ExtResource("e3")
 
+[node name="Wares" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.95)
+
+[node name="Rag" type="MeshInstance3D" parent="Wares"]
+transform = Transform3D(0.9962, 0, 0.0872, 0, 1, 0, -0.0872, 0, 0.9962, 0, 0.008, 0)
+instance_shader_parameters/depth_layer = 2.0
+mesh = SubResource("rag")
+surface_material_override/0 = ExtResource("e19")
+
+[node name="BoxBig" type="MeshInstance3D" parent="Wares"]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, -0.58, 0.135, -0.2)
+mesh = SubResource("box_big")
+surface_material_override/0 = ExtResource("e20")
+
+[node name="BoxSmall" type="MeshInstance3D" parent="Wares"]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -0.56, 0.335, -0.18)
+mesh = SubResource("box_small")
+surface_material_override/0 = ExtResource("e20")
+
+[node name="Pouch1" type="MeshInstance3D" parent="Wares"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.08, -0.22)
+mesh = SubResource("pouch")
+surface_material_override/0 = ExtResource("e10")
+
+[node name="Neck" type="MeshInstance3D" parent="Wares/Pouch1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
+mesh = SubResource("pouch_neck")
+surface_material_override/0 = ExtResource("e10")
+
+[node name="Pouch2" type="MeshInstance3D" parent="Wares"]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0.66, 0.065, 0.06)
+mesh = SubResource("pouch")
+surface_material_override/0 = ExtResource("e8")
+
+[node name="Neck" type="MeshInstance3D" parent="Wares/Pouch2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
+mesh = SubResource("pouch_neck")
+surface_material_override/0 = ExtResource("e9")
+
+[node name="Jelly" parent="Wares" instance=ExtResource("e21")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.1, 0.2)
+
+[node name="GreenJelly" parent="Wares" instance=ExtResource("e24")]
+transform = Transform3D(0.88, 0, 0, 0, 0.88, 0, 0, 0, 0.88, -0.05, 0.09, 0.32)
+
+[node name="Sword" parent="Wares" instance=ExtResource("e22")]
+transform = Transform3D(0.5, -0.0389, 0.8651, 0, 0.999, 0.0449, -0.866, -0.0225, 0.4995, 0.25, 0.0725, 0.15)
+
+[node name="Blade" parent="Wares/Sword"]
+instance_shader_parameters/depth_layer = 3.0
+
+[node name="Tip" parent="Wares/Sword"]
+instance_shader_parameters/depth_layer = 3.0
+
+[node name="Guard" parent="Wares/Sword"]
+instance_shader_parameters/depth_layer = 3.0
+
+[node name="Handle" parent="Wares/Sword"]
+instance_shader_parameters/depth_layer = 3.0
+
+[node name="Pommel" parent="Wares/Sword"]
+instance_shader_parameters/depth_layer = 3.0
+
+[node name="WarpStone" parent="Wares" instance=ExtResource("e23")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.1, -0.2)
+
 [node name="Name" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+layers = 4
 pixel_size = 0.016
 billboard = 1
 texture_filter = 0
 modulate = Color(0.86, 0.72, 1, 1)
-text = "Gobšas"
+text = "Gobshas"
 font_size = 28
 outline_size = 8
 

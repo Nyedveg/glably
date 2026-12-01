@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="e2"]
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = ExtResource("e1")
+top_radius = 0.09
+bottom_radius = 0.09
+height = 0.1
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e2")
+top_radius = 0.095
+bottom_radius = 0.095
+height = 0.015
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s3"]
+material = ExtResource("e2")
+top_radius = 0.095
+bottom_radius = 0.095
+height = 0.015
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("e1")
+size = Vector3(0.015, 0.16, 0.015)
+
+[node name="WarDrum" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.055, 0)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.055, 0)
+cast_shadow = 0
+mesh = SubResource("s3")
+
+[node name="StickLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8776, -0.4794, 0, 0.4794, 0.8776, 0, 0, 0, 1, -0.04, 0.12, 0.02)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="StickRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8776, 0.4794, 0, -0.4794, 0.8776, 0, 0, 0, 1, 0.04, 0.12, -0.02)
+cast_shadow = 0
+mesh = SubResource("s4")

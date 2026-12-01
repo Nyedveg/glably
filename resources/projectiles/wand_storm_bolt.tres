@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ProjectileData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/projectile_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/wand_bolt_storm.tscn" id="model"]
+
+[resource]
+script = ExtResource("1")
+damage_type = 3
+damage = 4.4
+speed = 60.0
+radius = 0.1
+lifetime = 1.5
+model = ExtResource("model")
+trail_color = Color(0.98, 0.95, 0.45, 1)
+pierce = 2

@@ -10,3 +10,4 @@ speed = 60.0
 radius = 0.08
 model = ExtResource("2")
 trail_color = Color(0.92, 0.95, 1, 1)
+stick_time = 8.0

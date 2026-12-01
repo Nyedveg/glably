@@ -12,6 +12,8 @@ extends Node3D
 @export var arrival: Marker3D
 ## The area the map display explores.
 @export var map_bounds: Rect2 = Rect2(-60.0, -60.0, 120.0, 120.0)
+## Shown in large letters when someone arrives through a door (see [AreaTransition]).
+@export var area_name: String = ""
 ## Optional, for choosing characters on pedestals: the view of them, and one pedestal per slot.
 @export var selection_view: Camera3D
 @export var pedestals: Array[Pedestal] = []
@@ -27,15 +29,22 @@ func _enter_tree() -> void:
 	var player: Player = get_node("Player") as Player
 	var start: Marker3D = arrival if arrival != null and Travel.slot >= 0 else spawn
 	if start != null:
-		player.transform = start.transform
+		# Only the place: the top-level visuals keep the player's turn from here, and a turned
+		# marker leaned and tilted the body the wrong way.
+		player.position = start.position
 	(get_node("MapDisplay") as MapDisplay).bounds = map_bounds
 
 
 func _ready() -> void:
+	# Drawn once per map, as a server would: every visit drops differently, and every roll after it is
+	# seeded.
+	LootDropper.world_seed = randi()
 	var slots: CharacterSlots = get_node("CharacterSlots") as CharacterSlots
 	slots.selection_view = selection_view
 	slots.pedestals = pedestals
 	(get_node("Player") as Player).interactor.interacted.connect(_on_interacted)
+	# Deferred: the warp stone is used up first, so it is not saved and taken along.
+	(get_node("Player") as Player).warp_requested.connect(_on_warp_requested, CONNECT_DEFERRED)
 	var arriving: int = Travel.take_slot()
 	if arriving >= 0:
 		if not Travel.save_path.is_empty():
@@ -50,3 +59,11 @@ func _on_interacted(target: Interactable) -> void:
 		Travel.go(get_tree(), slots, door.destination)
 	elif target is Pedestal:
 		slots.open(true)
+	elif target is LootChest:
+		(target as LootChest).open()
+	elif target is DugGrave:
+		(target as DugGrave).search(get_node("Player") as Player)
+
+
+func _on_warp_requested(scene_path: String) -> void:
+	Travel.go(get_tree(), get_node("CharacterSlots") as CharacterSlots, scene_path)

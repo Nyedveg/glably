@@ -23,11 +23,11 @@ rings = 1
 
 [sub_resource type="BoxMesh" id="Head"]
 material = ExtResource("2")
-size = Vector3(0.34, 0.62, 0.36)
+size = Vector3(0.62, 0.34, 0.36)
 
 [sub_resource type="BoxMesh" id="Band"]
 material = ExtResource("3")
-size = Vector3(0.38, 0.1, 0.4)
+size = Vector3(0.1, 0.38, 0.4)
 
 [node name="Maul" type="Node3D"]
 
@@ -47,11 +47,11 @@ cast_shadow = 0
 mesh = SubResource("Head")
 
 [node name="BandA" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, -0.86)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0, -0.86)
 cast_shadow = 0
 mesh = SubResource("Band")
 
 [node name="BandB" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, -0.86)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0, -0.86)
 cast_shadow = 0
 mesh = SubResource("Band")

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/projectiles/flaming_skull.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Resource" path="res://resources/sounds/magic.tres" id="sound"]
+
+[sub_resource type="Resource" id="scaling"]
+script = ExtResource("values")
+viscosity = 0.4
+
+[resource]
+script = ExtResource("1")
+display_name = "Skulls"
+windup = 0.15
+active = 0.0
+recovery = 0.35
+projectile = ExtResource("2")
+motion = &"throw"
+projectile_count = 3
+spread = 40.0
+scaling = SubResource("scaling")
+sound = ExtResource("sound")

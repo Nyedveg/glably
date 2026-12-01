@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ProjectileData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/projectile_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/necro_bolt.tscn" id="model"]
+
+[resource]
+script = ExtResource("1")
+damage = 14.0
+damage_type = 1
+speed = 24.0
+radius = 0.2
+lifetime = 3.0
+model = ExtResource("model")
+trail_color = Color(0.35, 1, 0.45, 1)
+colors = PackedColorArray(0.9, 1, 0.9, 1, 0.35, 1, 0.45, 1, 0.1, 0.25, 0.12, 1)
+explosion_radius = 1.4
+knockback = 8.0

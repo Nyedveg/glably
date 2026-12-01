@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/loot/loot_dropper.gd" id="8"]
 [ext_resource type="Resource" path="res://resources/loot/dummy_loot.tres" id="9"]
 [ext_resource type="Script" path="res://scripts/status/statuses.gd" id="statuses"]
+[ext_resource type="Script" path="res://scripts/visuals/status_effects.gd" id="status_effects"]
 
 [sub_resource type="CylinderMesh" id="post"]
 material = ExtResource("3")
@@ -50,6 +51,7 @@ script = ExtResource("2")
 team = &"enemies"
 health_regen = 0.0
 gloop_regen = 0.0
+undying = true
 
 [node name="Statuses" type="Node" parent="." node_paths=PackedStringArray("stats")]
 script = ExtResource("statuses")
@@ -85,3 +87,7 @@ script = ExtResource("7")
 [node name="LootDropper" type="Node" parent="."]
 script = ExtResource("8")
 table = ExtResource("9")
+
+[node name="StatusEffects" type="Node3D" parent="."]
+script = ExtResource("status_effects")
+head_height = 1.5

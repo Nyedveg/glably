@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="BuildSpell" format=3]
 
 [ext_resource type="Script" path="res://scripts/casting/build_spell.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/builds/mending_post.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/builds/campfire.tscn" id="2"]
 
 [resource]
 script = ExtResource("1")
-display_name = "Build mending post"
-description = "Heals allies within 6 m for 45 s. Two builds at a time."
+display_name = "Build campfire"
+description = "Allies within 6 m regenerate 4 health and 4 gloop more a second, for 45 s. Two builds at a time."
 icon = &"gear"
 gloop_cost = 30.0
 command = Array[StringName]([&"move_down", &"move_up", &"move_down"])

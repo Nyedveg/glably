@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/bead.tres" id="e2"]
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = ExtResource("e1")
+top_radius = 0.05
+bottom_radius = 0.04
+height = 0.08
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereMesh" id="s2"]
+material = ExtResource("e2")
+radius = 0.022
+height = 0.044
+radial_segments = 6
+rings = 3
+
+[sub_resource type="SphereMesh" id="s3"]
+material = ExtResource("e2")
+radius = 0.016
+height = 0.032
+radial_segments = 6
+rings = 3
+
+[sub_resource type="SphereMesh" id="s4"]
+material = ExtResource("e2")
+radius = 0.012
+height = 0.024
+radial_segments = 6
+rings = 3
+
+[sub_resource type="SphereMesh" id="s5"]
+material = ExtResource("e2")
+radius = 0.009
+height = 0.018
+radial_segments = 6
+rings = 3
+
+[node name="FizzyCork" type="Node3D"]
+
+[node name="Cork" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Bubble1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Bubble2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 0.08, 0)
+cast_shadow = 0
+mesh = SubResource("s3")
+
+[node name="Bubble3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Bubble4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0.13, 0)
+cast_shadow = 0
+mesh = SubResource("s5")

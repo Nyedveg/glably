@@ -1,0 +1,69 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="m0"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="m1"]
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="m2"]
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="m3"]
+
+[sub_resource type="CylinderMesh" id="mesh0"]
+material = ExtResource("m0")
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.34
+radial_segments = 7
+rings = 1
+
+[sub_resource type="SphereMesh" id="mesh1"]
+material = ExtResource("m1")
+radius = 0.06
+height = 0.12
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="mesh2"]
+material = ExtResource("m1")
+size = Vector3(0.42, 0.07, 0.08)
+
+[sub_resource type="BoxMesh" id="mesh3"]
+material = ExtResource("m2")
+size = Vector3(0.14, 0.04, 0.85)
+
+[sub_resource type="BoxMesh" id="mesh4"]
+material = ExtResource("m3")
+size = Vector3(0.03, 0.045, 0.6)
+
+[sub_resource type="PrismMesh" id="mesh5"]
+material = ExtResource("m2")
+size = Vector3(0.14, 0.16, 0.04)
+
+[node name="Greatsword" type="Node3D"]
+
+[node name="Grip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, -1.0, 0, 1.0, 0, 0, 0, 0.08)
+cast_shadow = 0
+mesh = SubResource("mesh0")
+
+[node name="Pommel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0, 0, 0.28)
+cast_shadow = 0
+mesh = SubResource("mesh1")
+
+[node name="Guard" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0, 0, -0.13)
+cast_shadow = 0
+mesh = SubResource("mesh2")
+
+[node name="Blade" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0, 0, -0.595)
+cast_shadow = 0
+mesh = SubResource("mesh3")
+
+[node name="Fuller" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0, 0, -0.5)
+cast_shadow = 0
+mesh = SubResource("mesh4")
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -1.1)
+cast_shadow = 0
+mesh = SubResource("mesh5")

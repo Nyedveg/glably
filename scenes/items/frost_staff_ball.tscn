@@ -1,0 +1,59 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/snow.tres" id="snow"]
+[ext_resource type="Material" path="res://resources/materials/frost.tres" id="frost"]
+
+[sub_resource type="SphereMesh" id="Core"]
+material = ExtResource("snow")
+radius = 0.16
+height = 0.32
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Shard"]
+material = ExtResource("frost")
+top_radius = 0.0
+bottom_radius = 0.06
+height = 0.3
+radial_segments = 5
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Point"]
+material = ExtResource("frost")
+top_radius = 0.0
+bottom_radius = 0.08
+height = 0.22
+radial_segments = 5
+rings = 1
+
+[node name="FrostStaffBall" type="Node3D"]
+
+[node name="Core" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Core")
+
+[node name="Point" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.2)
+cast_shadow = 0
+mesh = SubResource("Point")
+
+[node name="Shard1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8686, 0.4341, -0.2389, -0.4341, 0.4341, -0.7893, -0.2389, 0.7893, 0.5656, 0.0738, 0.0738, 0.1342)
+cast_shadow = 0
+mesh = SubResource("Shard")
+
+[node name="Shard2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8686, -0.4341, 0.2389, 0.4341, 0.4341, -0.7893, 0.2389, 0.7893, 0.5656, -0.0738, 0.0738, 0.1342)
+cast_shadow = 0
+mesh = SubResource("Shard")
+
+[node name="Shard3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.6669, 0.4341, -0.6056, -0.4341, -0.4341, -0.7893, -0.6056, 0.7893, -0.1011, 0.0738, -0.0738, 0.1342)
+cast_shadow = 0
+mesh = SubResource("Shard")
+
+[node name="Shard4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.6669, -0.4341, 0.6056, 0.4341, -0.4341, -0.7893, 0.6056, 0.7893, -0.1011, -0.0738, -0.0738, 0.1342)
+cast_shadow = 0
+mesh = SubResource("Shard")

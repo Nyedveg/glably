@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/damage.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/water.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/storm.tres" id="e4"]
+
+[sub_resource type="SphereMesh" id="s1"]
+material = ExtResource("e1")
+radius = 0.36
+height = 0.36
+radial_segments = 10
+rings = 5
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("e2")
+size = Vector3(0.36, 0.03, 0.22)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e3")
+size = Vector3(0.04, 0.16, 0.04)
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("e4")
+size = Vector3(0.7, 0.02, 0.1)
+
+[sub_resource type="BoxMesh" id="s5"]
+material = ExtResource("e2")
+size = Vector3(0.7, 0.02, 0.1)
+
+[node name="PropellerHat" type="Node3D"]
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Peak" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Stalk" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+cast_shadow = 0
+mesh = SubResource("s3")
+
+[node name="BladeA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9553, 0, 0.2955, 0, 1, 0, -0.2955, 0, 0.9553, 0, 0.37, 0)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="BladeB" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.2955, 0, 0.9553, 0, 1, 0, -0.9553, 0, -0.2955, 0, 0.37, 0)
+cast_shadow = 0
+mesh = SubResource("s5")

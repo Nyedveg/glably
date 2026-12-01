@@ -37,6 +37,7 @@
 [ext_resource type="Resource" path="res://resources/items/salve.tres" id="salve"]
 [ext_resource type="Resource" path="res://resources/items/feather.tres" id="feather"]
 [ext_resource type="Resource" path="res://resources/items/pact.tres" id="pact"]
+[ext_resource type="Resource" path="res://resources/items/whistle.tres" id="whistle"]
 [ext_resource type="Resource" path="res://resources/items/scroll_of_frost.tres" id="scroll_of_frost"]
 [ext_resource type="Resource" path="res://resources/items/scroll_of_sparks.tres" id="scroll_of_sparks"]
 [ext_resource type="Resource" path="res://resources/items/cloak.tres" id="cloak"]
@@ -52,13 +53,64 @@
 [ext_resource type="Resource" path="res://resources/items/quiver.tres" id="quiver"]
 [ext_resource type="Resource" path="res://resources/items/ammo_pouch.tres" id="ammo_pouch"]
 [ext_resource type="Resource" path="res://resources/items/manual_of_bolts.tres" id="manual_of_bolts"]
-[ext_resource type="Resource" path="res://resources/items/manual_of_mending.tres" id="manual_of_mending"]
+[ext_resource type="Resource" path="res://resources/items/survival_manual.tres" id="survival_manual"]
 [ext_resource type="Resource" path="res://resources/items/twig_bow.tres" id="twig_bow"]
 [ext_resource type="Resource" path="res://resources/items/flintlock.tres" id="flintlock"]
 [ext_resource type="Resource" path="res://resources/items/blunderbuss.tres" id="blunderbuss"]
 [ext_resource type="Resource" path="res://resources/items/red_jelly.tres" id="red_jelly"]
 [ext_resource type="Resource" path="res://resources/items/green_jelly.tres" id="green_jelly"]
 [ext_resource type="Resource" path="res://resources/items/fizzy_jelly.tres" id="fizzy_jelly"]
+[ext_resource type="Resource" path="res://resources/items/greatsword.tres" id="greatsword"]
+[ext_resource type="Resource" path="res://resources/items/battle_axe.tres" id="battle_axe"]
+[ext_resource type="Resource" path="res://resources/items/morning_star.tres" id="morning_star"]
+[ext_resource type="Resource" path="res://resources/items/spear.tres" id="spear"]
+[ext_resource type="Resource" path="res://resources/items/club.tres" id="club"]
+[ext_resource type="Resource" path="res://resources/items/rapier.tres" id="rapier"]
+[ext_resource type="Resource" path="res://resources/items/handaxe.tres" id="handaxe"]
+[ext_resource type="Resource" path="res://resources/items/mace.tres" id="mace"]
+[ext_resource type="Resource" path="res://resources/items/claws.tres" id="claws"]
+[ext_resource type="Resource" path="res://resources/items/throwing_knives.tres" id="throwing_knives"]
+[ext_resource type="Resource" path="res://resources/items/musket.tres" id="musket"]
+[ext_resource type="Resource" path="res://resources/items/frost_staff.tres" id="frost_staff"]
+[ext_resource type="Resource" path="res://resources/items/storm_staff.tres" id="storm_staff"]
+[ext_resource type="Resource" path="res://resources/items/arcane_staff.tres" id="arcane_staff"]
+[ext_resource type="Resource" path="res://resources/items/fire_wand.tres" id="fire_wand"]
+[ext_resource type="Resource" path="res://resources/items/frost_wand.tres" id="frost_wand"]
+[ext_resource type="Resource" path="res://resources/items/storm_wand.tres" id="storm_wand"]
+[ext_resource type="Resource" path="res://resources/items/arcane_wand.tres" id="arcane_wand"]
+[ext_resource type="Resource" path="res://resources/items/fire_tome.tres" id="fire_tome"]
+[ext_resource type="Resource" path="res://resources/items/frost_tome.tres" id="frost_tome"]
+[ext_resource type="Resource" path="res://resources/items/storm_tome.tres" id="storm_tome"]
+[ext_resource type="Resource" path="res://resources/items/arcane_tome.tres" id="arcane_tome"]
+[ext_resource type="Resource" path="res://resources/items/war_drum.tres" id="item_war_drum"]
+[ext_resource type="Resource" path="res://resources/items/evil_eye.tres" id="item_evil_eye"]
+[ext_resource type="Resource" path="res://resources/items/hourglass.tres" id="item_hourglass"]
+[ext_resource type="Resource" path="res://resources/items/vampire_fang.tres" id="item_vampire_fang"]
+[ext_resource type="Resource" path="res://resources/items/leech_locket.tres" id="item_leech_locket"]
+[ext_resource type="Resource" path="res://resources/items/eel_scale.tres" id="item_eel_scale"]
+[ext_resource type="Resource" path="res://resources/items/dandelion.tres" id="item_dandelion"]
+[ext_resource type="Resource" path="res://resources/items/cracked_heart.tres" id="item_cracked_heart"]
+[ext_resource type="Resource" path="res://resources/items/barbed_gloves.tres" id="item_barbed_gloves"]
+[ext_resource type="Resource" path="res://resources/items/ember_gloves.tres" id="item_ember_gloves"]
+[ext_resource type="Resource" path="res://resources/items/venom_gloves.tres" id="item_venom_gloves"]
+[ext_resource type="Resource" path="res://resources/items/rainbow_marble.tres" id="item_rainbow_marble"]
+[ext_resource type="Resource" path="res://resources/items/fizzy_cork.tres" id="item_fizzy_cork"]
+[ext_resource type="Resource" path="res://resources/items/brimstone.tres" id="item_brimstone"]
+[ext_resource type="Resource" path="res://resources/items/plague_bell.tres" id="item_plague_bell"]
+[ext_resource type="Resource" path="res://resources/items/bloodstone.tres" id="item_bloodstone"]
+[ext_resource type="Resource" path="res://resources/items/wizard_hat.tres" id="item_wizard_hat"]
+[ext_resource type="Resource" path="res://resources/items/propeller_hat.tres" id="item_propeller_hat"]
+[ext_resource type="Resource" path="res://resources/items/hardhat.tres" id="item_hardhat"]
+[ext_resource type="Resource" path="res://resources/items/cowboy_hat.tres" id="item_cowboy_hat"]
+[ext_resource type="Resource" path="res://resources/items/viking_helm.tres" id="item_viking_helm"]
+[ext_resource type="Resource" path="res://resources/items/crown.tres" id="item_crown"]
+[ext_resource type="Resource" path="res://resources/items/chefs_hat.tres" id="item_chefs_hat"]
+[ext_resource type="Resource" path="res://resources/items/top_hat.tres" id="item_top_hat"]
+[ext_resource type="Resource" path="res://resources/items/beanie.tres" id="item_beanie"]
+[ext_resource type="Resource" path="res://resources/items/tricorn.tres" id="item_tricorn"]
+[ext_resource type="Resource" path="res://resources/items/iron_helm.tres" id="item_iron_helm"]
+[ext_resource type="Resource" path="res://resources/items/flower_crown.tres" id="item_flower_crown"]
+[ext_resource type="Resource" path="res://resources/items/jesters_cap.tres" id="item_jesters_cap"]
 
 [sub_resource type="Resource" id="entry_leaf_pin"]
 script = ExtResource("entry")
@@ -225,6 +277,11 @@ script = ExtResource("entry")
 item = ExtResource("pact")
 weight = 1.0
 
+[sub_resource type="Resource" id="entry_whistle"]
+script = ExtResource("entry")
+item = ExtResource("whistle")
+weight = 1.0
+
 [sub_resource type="Resource" id="entry_scroll_of_frost"]
 script = ExtResource("entry")
 item = ExtResource("scroll_of_frost")
@@ -300,9 +357,9 @@ script = ExtResource("entry")
 item = ExtResource("manual_of_bolts")
 weight = 1.0
 
-[sub_resource type="Resource" id="entry_manual_of_mending"]
+[sub_resource type="Resource" id="entry_survival_manual"]
 script = ExtResource("entry")
-item = ExtResource("manual_of_mending")
+item = ExtResource("survival_manual")
 weight = 1.0
 
 [sub_resource type="Resource" id="entry_twig_bow"]
@@ -345,7 +402,262 @@ script = ExtResource("entry")
 item = ExtResource("lantern_moth")
 weight = 0.2
 
+[sub_resource type="Resource" id="entry_greatsword"]
+script = ExtResource("entry")
+item = ExtResource("greatsword")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_battle_axe"]
+script = ExtResource("entry")
+item = ExtResource("battle_axe")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_morning_star"]
+script = ExtResource("entry")
+item = ExtResource("morning_star")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_spear"]
+script = ExtResource("entry")
+item = ExtResource("spear")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_club"]
+script = ExtResource("entry")
+item = ExtResource("club")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_rapier"]
+script = ExtResource("entry")
+item = ExtResource("rapier")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_handaxe"]
+script = ExtResource("entry")
+item = ExtResource("handaxe")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_mace"]
+script = ExtResource("entry")
+item = ExtResource("mace")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_claws"]
+script = ExtResource("entry")
+item = ExtResource("claws")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_throwing_knives"]
+script = ExtResource("entry")
+item = ExtResource("throwing_knives")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_musket"]
+script = ExtResource("entry")
+item = ExtResource("musket")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_frost_staff"]
+script = ExtResource("entry")
+item = ExtResource("frost_staff")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_storm_staff"]
+script = ExtResource("entry")
+item = ExtResource("storm_staff")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_arcane_staff"]
+script = ExtResource("entry")
+item = ExtResource("arcane_staff")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_fire_wand"]
+script = ExtResource("entry")
+item = ExtResource("fire_wand")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_frost_wand"]
+script = ExtResource("entry")
+item = ExtResource("frost_wand")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_storm_wand"]
+script = ExtResource("entry")
+item = ExtResource("storm_wand")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_arcane_wand"]
+script = ExtResource("entry")
+item = ExtResource("arcane_wand")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_fire_tome"]
+script = ExtResource("entry")
+item = ExtResource("fire_tome")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_frost_tome"]
+script = ExtResource("entry")
+item = ExtResource("frost_tome")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_storm_tome"]
+script = ExtResource("entry")
+item = ExtResource("storm_tome")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_arcane_tome"]
+script = ExtResource("entry")
+item = ExtResource("arcane_tome")
+weight = 1.0
+
+[sub_resource type="Resource" id="entry_war_drum"]
+script = ExtResource("entry")
+item = ExtResource("item_war_drum")
+weight = 1
+
+[sub_resource type="Resource" id="entry_evil_eye"]
+script = ExtResource("entry")
+item = ExtResource("item_evil_eye")
+weight = 1
+
+[sub_resource type="Resource" id="entry_hourglass"]
+script = ExtResource("entry")
+item = ExtResource("item_hourglass")
+weight = 1
+
+[sub_resource type="Resource" id="entry_vampire_fang"]
+script = ExtResource("entry")
+item = ExtResource("item_vampire_fang")
+weight = 1
+
+[sub_resource type="Resource" id="entry_leech_locket"]
+script = ExtResource("entry")
+item = ExtResource("item_leech_locket")
+weight = 1
+
+[sub_resource type="Resource" id="entry_eel_scale"]
+script = ExtResource("entry")
+item = ExtResource("item_eel_scale")
+weight = 1
+
+[sub_resource type="Resource" id="entry_dandelion"]
+script = ExtResource("entry")
+item = ExtResource("item_dandelion")
+weight = 1
+
+[sub_resource type="Resource" id="entry_cracked_heart"]
+script = ExtResource("entry")
+item = ExtResource("item_cracked_heart")
+weight = 1
+
+[sub_resource type="Resource" id="entry_barbed_gloves"]
+script = ExtResource("entry")
+item = ExtResource("item_barbed_gloves")
+weight = 1
+
+[sub_resource type="Resource" id="entry_ember_gloves"]
+script = ExtResource("entry")
+item = ExtResource("item_ember_gloves")
+weight = 1
+
+[sub_resource type="Resource" id="entry_venom_gloves"]
+script = ExtResource("entry")
+item = ExtResource("item_venom_gloves")
+weight = 1
+
+[sub_resource type="Resource" id="entry_rainbow_marble"]
+script = ExtResource("entry")
+item = ExtResource("item_rainbow_marble")
+weight = 1
+
+[sub_resource type="Resource" id="entry_fizzy_cork"]
+script = ExtResource("entry")
+item = ExtResource("item_fizzy_cork")
+weight = 1
+
+[sub_resource type="Resource" id="entry_brimstone"]
+script = ExtResource("entry")
+item = ExtResource("item_brimstone")
+weight = 1
+
+[sub_resource type="Resource" id="entry_plague_bell"]
+script = ExtResource("entry")
+item = ExtResource("item_plague_bell")
+weight = 1
+
+[sub_resource type="Resource" id="entry_bloodstone"]
+script = ExtResource("entry")
+item = ExtResource("item_bloodstone")
+weight = 1
+
+[sub_resource type="Resource" id="entry_wizard_hat"]
+script = ExtResource("entry")
+item = ExtResource("item_wizard_hat")
+weight = 1
+
+[sub_resource type="Resource" id="entry_propeller_hat"]
+script = ExtResource("entry")
+item = ExtResource("item_propeller_hat")
+weight = 1
+
+[sub_resource type="Resource" id="entry_hardhat"]
+script = ExtResource("entry")
+item = ExtResource("item_hardhat")
+weight = 1
+
+[sub_resource type="Resource" id="entry_cowboy_hat"]
+script = ExtResource("entry")
+item = ExtResource("item_cowboy_hat")
+weight = 1
+
+[sub_resource type="Resource" id="entry_viking_helm"]
+script = ExtResource("entry")
+item = ExtResource("item_viking_helm")
+weight = 1
+
+[sub_resource type="Resource" id="entry_crown"]
+script = ExtResource("entry")
+item = ExtResource("item_crown")
+weight = 1
+
+[sub_resource type="Resource" id="entry_chefs_hat"]
+script = ExtResource("entry")
+item = ExtResource("item_chefs_hat")
+weight = 1
+
+[sub_resource type="Resource" id="entry_top_hat"]
+script = ExtResource("entry")
+item = ExtResource("item_top_hat")
+weight = 1
+
+[sub_resource type="Resource" id="entry_beanie"]
+script = ExtResource("entry")
+item = ExtResource("item_beanie")
+weight = 1
+
+[sub_resource type="Resource" id="entry_tricorn"]
+script = ExtResource("entry")
+item = ExtResource("item_tricorn")
+weight = 1
+
+[sub_resource type="Resource" id="entry_iron_helm"]
+script = ExtResource("entry")
+item = ExtResource("item_iron_helm")
+weight = 1
+
+[sub_resource type="Resource" id="entry_flower_crown"]
+script = ExtResource("entry")
+item = ExtResource("item_flower_crown")
+weight = 1
+
+[sub_resource type="Resource" id="entry_jesters_cap"]
+script = ExtResource("entry")
+item = ExtResource("item_jesters_cap")
+weight = 1
+
 [resource]
 script = ExtResource("table")
-entries = Array[ExtResource("entry")]([SubResource("entry_leaf_pin"), SubResource("entry_brass_bell"), SubResource("entry_glow_bead"), SubResource("entry_mushroom_cap"), SubResource("entry_bark_vest"), SubResource("entry_stone_fists"), SubResource("entry_dagger"), SubResource("entry_short_sword"), SubResource("entry_shield"), SubResource("entry_crossbow"), SubResource("entry_staff"), SubResource("entry_maul"), SubResource("entry_scroll_of_fireball"), SubResource("entry_dented_bucket"), SubResource("entry_flower_pot"), SubResource("entry_borrowed_shell"), SubResource("entry_birds_nest"), SubResource("entry_frying_pan"), SubResource("entry_candle_stub"), SubResource("entry_weather_vane"), SubResource("entry_paper_boat"), SubResource("entry_bed_spring"), SubResource("entry_stump_and_axe"), SubResource("entry_arcane_focus"), SubResource("entry_mote"), SubResource("entry_salve"), SubResource("entry_feather"), SubResource("entry_pact"), SubResource("entry_scroll_of_frost"), SubResource("entry_scroll_of_sparks"), SubResource("entry_cloak"), SubResource("entry_poison_flask"), SubResource("entry_horn"), SubResource("entry_reliquary"), SubResource("entry_totem_of_giants"), SubResource("entry_quiver"), SubResource("entry_ammo_pouch"), SubResource("entry_manual_of_bolts"), SubResource("entry_manual_of_mending"), SubResource("entry_twig_bow"), SubResource("entry_flintlock"), SubResource("entry_blunderbuss"), SubResource("entry_red_jelly"), SubResource("entry_green_jelly"), SubResource("entry_fizzy_jelly"), SubResource("entry_chalice"), SubResource("entry_marked_deck"), SubResource("entry_banner"), SubResource("entry_chain"), SubResource("entry_grapnel"), SubResource("entry_tin_barrel"), SubResource("entry_moss_shawl"), SubResource("entry_spiked_mitts"), SubResource("entry_oven_mitts"), SubResource("entry_rubber_band"), SubResource("entry_pill_bug"), SubResource("entry_lantern_moth")])
+entries = Array[ExtResource("entry")]([SubResource("entry_leaf_pin"), SubResource("entry_brass_bell"), SubResource("entry_glow_bead"), SubResource("entry_mushroom_cap"), SubResource("entry_bark_vest"), SubResource("entry_stone_fists"), SubResource("entry_dagger"), SubResource("entry_short_sword"), SubResource("entry_shield"), SubResource("entry_crossbow"), SubResource("entry_staff"), SubResource("entry_maul"), SubResource("entry_scroll_of_fireball"), SubResource("entry_dented_bucket"), SubResource("entry_flower_pot"), SubResource("entry_borrowed_shell"), SubResource("entry_birds_nest"), SubResource("entry_frying_pan"), SubResource("entry_candle_stub"), SubResource("entry_weather_vane"), SubResource("entry_paper_boat"), SubResource("entry_bed_spring"), SubResource("entry_stump_and_axe"), SubResource("entry_arcane_focus"), SubResource("entry_mote"), SubResource("entry_salve"), SubResource("entry_feather"), SubResource("entry_pact"), SubResource("entry_scroll_of_frost"), SubResource("entry_scroll_of_sparks"), SubResource("entry_cloak"), SubResource("entry_poison_flask"), SubResource("entry_horn"), SubResource("entry_reliquary"), SubResource("entry_totem_of_giants"), SubResource("entry_quiver"), SubResource("entry_ammo_pouch"), SubResource("entry_manual_of_bolts"), SubResource("entry_survival_manual"), SubResource("entry_twig_bow"), SubResource("entry_flintlock"), SubResource("entry_blunderbuss"), SubResource("entry_red_jelly"), SubResource("entry_green_jelly"), SubResource("entry_fizzy_jelly"), SubResource("entry_chalice"), SubResource("entry_marked_deck"), SubResource("entry_banner"), SubResource("entry_chain"), SubResource("entry_grapnel"), SubResource("entry_tin_barrel"), SubResource("entry_moss_shawl"), SubResource("entry_spiked_mitts"), SubResource("entry_oven_mitts"), SubResource("entry_rubber_band"), SubResource("entry_pill_bug"), SubResource("entry_lantern_moth"), SubResource("entry_greatsword"), SubResource("entry_battle_axe"), SubResource("entry_morning_star"), SubResource("entry_spear"), SubResource("entry_club"), SubResource("entry_rapier"), SubResource("entry_handaxe"), SubResource("entry_mace"), SubResource("entry_claws"), SubResource("entry_throwing_knives"), SubResource("entry_musket"), SubResource("entry_frost_staff"), SubResource("entry_storm_staff"), SubResource("entry_arcane_staff"), SubResource("entry_fire_wand"), SubResource("entry_frost_wand"), SubResource("entry_storm_wand"), SubResource("entry_arcane_wand"), SubResource("entry_fire_tome"), SubResource("entry_frost_tome"), SubResource("entry_storm_tome"), SubResource("entry_arcane_tome"), SubResource("entry_whistle"), SubResource("entry_war_drum"), SubResource("entry_evil_eye"), SubResource("entry_hourglass"), SubResource("entry_vampire_fang"), SubResource("entry_leech_locket"), SubResource("entry_eel_scale"), SubResource("entry_dandelion"), SubResource("entry_cracked_heart"), SubResource("entry_barbed_gloves"), SubResource("entry_ember_gloves"), SubResource("entry_venom_gloves"), SubResource("entry_rainbow_marble"), SubResource("entry_fizzy_cork"), SubResource("entry_brimstone"), SubResource("entry_plague_bell"), SubResource("entry_bloodstone"), SubResource("entry_wizard_hat"), SubResource("entry_propeller_hat"), SubResource("entry_hardhat"), SubResource("entry_cowboy_hat"), SubResource("entry_viking_helm"), SubResource("entry_crown"), SubResource("entry_chefs_hat"), SubResource("entry_top_hat"), SubResource("entry_beanie"), SubResource("entry_tricorn"), SubResource("entry_iron_helm"), SubResource("entry_flower_crown"), SubResource("entry_jesters_cap")])
 amount = 0.5

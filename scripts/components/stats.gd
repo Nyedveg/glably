@@ -32,12 +32,18 @@ const NO_SOURCE: Vector3 = Vector3.INF
 @export_range(0.0, 2.0, 0.01) var armor_regen_share: float = 0.15
 ## Seconds without taking or dealing a hit until combat is over.
 @export_range(0.0, 60.0, 0.5) var combat_time: float = 5.0
+## Health and gloop come back this many times faster outside of combat. Players get theirs from
+## [member AttributeConfig.resting_regen].
+@export_range(1.0, 10.0, 0.5) var resting_regen: float = 1.0
 ## Chance of a critical hit, before bonuses.
 @export_range(0.0, 1.0, 0.01) var critical_chance: float = 0.05
 ## Damage of a critical hit relative to a normal one, before bonuses.
 @export_range(1.0, 5.0, 0.05) var critical_damage: float = 1.5
 ## Seed for dodges. Same seed and same hits give the same rolls on every machine.
 @export var random_seed: int = 1
+## Never goes down, like a training dummy: a hit that would finish it fills health and armor up again.
+## The hit still counts in full for whoever dealt it.
+@export var undying: bool = false
 
 @export_group("Limits")
 ## Damage reduction, dodge and the resistances have no hard limit: each gives less the more there is
@@ -48,6 +54,16 @@ const NO_SOURCE: Vector3 = Vector3.INF
 @export_range(0.0, 10.0, 0.01) var magic_resistance_half: float = 1.0
 ## Share of a hit that flat reduction always leaves.
 @export_range(0.0, 1.0, 0.01) var min_hit_share: float = 0.2
+## Most of a hit that [member StatBonuses.status_guard] ignores, whatever the attacker carries.
+@export_range(0.0, 1.0, 0.01) var status_guard_cap: float = 0.5
+## Least gravity [member StatBonuses.lightness] leaves.
+@export_range(0.05, 1.0, 0.05) var lightest: float = 0.3
+## Seconds in combat until [member StatBonuses.fight_damage] is whole.
+@export var fight_ramp_time: float = 10.0
+## Seconds [member StatBonuses.kill_regen] lasts after a kill.
+@export var feast_time: float = 5.0
+## Most of a spell's cost that [member StatBonuses.spell_discount] takes off.
+@export_range(0.0, 1.0, 0.01) var spell_discount_cap: float = 0.6
 
 var health: float = 0.0
 ## Takes damage before health does. One point takes [method total_armor_strength] damage.
@@ -59,6 +75,18 @@ var combat_left: float = 0.0
 var guard: BlockController
 ## Set while blocking.
 var gloop_regen_paused: bool = false
+## Nothing that costs gloop can be paid for while set; [Statuses] set it for a silence.
+var silenced: bool = false
+## Damage that gets past armor takes gloop instead of health while there is gloop (the Lich set's
+## buff, see [GloopBodyEffect]).
+var gloop_body: bool = false
+## Optional: called with the health a hit would leave (0 or less if it kills), returns the health to
+## keep instead. Set by the Undying Emblem's effect ([UndyingEffect]).
+var last_stand: Callable
+## Seconds since combat began, 0 outside of it.
+var fighting_for: float = 0.0
+## Seconds of [member StatBonuses.kill_regen] left.
+var feast_left: float = 0.0
 
 var _bonuses: StatBonuses = StatBonuses.new()
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -71,19 +99,38 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if is_dead():
+	if is_dead() or _is_idle():
 		return
-	heal(health_regen_rate() * delta)
 	combat_left = maxf(combat_left - delta, 0.0)
+	fighting_for = fighting_for + delta if is_in_combat() else 0.0
+	feast_left = maxf(feast_left - delta, 0.0)
+	var rest: float = rest_factor()
+	heal(health_regen_rate() * rest * delta)
 	if not is_in_combat():
 		_set_armor(armor + armor_regen_rate() * delta)
 	if not gloop_regen_paused:
-		add_gloop(gloop_regen_rate() * delta)
+		add_gloop(gloop_regen_rate() * rest * delta)
+
+
+## Nothing to count down and nothing to fill up: out of combat, full of health, armor and gloop. Most
+## things stand like this (pots, sleeping enemies), so they skip the tick.
+func _is_idle() -> bool:
+	return combat_left <= 0.0 and feast_left <= 0.0 and health >= total_max_health() and armor >= total_max_armor() and gloop >= total_max_gloop()
+
+
+## How much faster health and gloop come back now: [member resting_regen] outside of combat, else 1.
+func rest_factor() -> float:
+	return 1.0 if is_in_combat() else resting_regen
 
 
 ## Health gained per second.
 func health_regen_rate() -> float:
-	return maxf(health_regen + _bonuses.health_regen, 0.0)
+	return maxf(health_regen + _bonuses.health_regen + feast_regen(), 0.0)
+
+
+## Health and gloop per second that a recent kill adds.
+func feast_regen() -> float:
+	return _bonuses.kill_regen if feast_left > 0.0 else 0.0
 
 
 ## Armor gained per second outside of combat.
@@ -93,7 +140,27 @@ func armor_regen_rate() -> float:
 
 ## Gloop gained per second.
 func gloop_regen_rate() -> float:
-	return maxf(gloop_regen + _bonuses.gloop_regen, 0.0)
+	return maxf(gloop_regen + _bonuses.gloop_regen + feast_regen(), 0.0)
+
+
+## Returns one bonus as the sum of everything worn and running, by its name in [StatBonuses].
+func bonus(field: StringName) -> float:
+	return _bonuses.value_of(field)
+
+
+## Returns the factor of gravity: less with lightness, never below [member lightest].
+func total_gravity() -> float:
+	return maxf(1.0 - _bonuses.lightness, lightest)
+
+
+## Returns the factor of falls (gravity while falling and the highest fall speed), never below [member lightest].
+func total_fall() -> float:
+	return maxf(1.0 - _bonuses.slow_fall, lightest)
+
+
+## Returns the share of a spell's gloop cost that is paid.
+func spell_cost_factor() -> float:
+	return 1.0 - clampf(_bonuses.spell_discount, 0.0, spell_discount_cap)
 
 
 ## Returns the chance of a critical hit including bonuses.
@@ -185,11 +252,12 @@ func total_magic_damage() -> float:
 	return maxf(1.0 + _bonuses.magic_damage, 0.0)
 
 
-## Returns the factor for damage of a type dealt: all damage, and physical or magic damage.
+## Returns the factor for damage of a type dealt: all damage, more with health missing, and physical
+## (more the longer the fight) or magic damage.
 func dealt_factor(type: DamageType.Kind) -> float:
-	var factor: float = total_damage_dealt()
+	var factor: float = total_damage_dealt() * (1.0 + _bonuses.wounded_damage * (1.0 - health / total_max_health()))
 	if type == DamageType.Kind.PHYSICAL:
-		factor *= total_physical_damage()
+		factor *= total_physical_damage() + _bonuses.fight_damage * minf(fighting_for / maxf(fight_ramp_time, 0.01), 1.0)
 	elif DamageType.is_magic(type):
 		factor *= total_magic_damage()
 	return factor
@@ -198,6 +266,23 @@ func dealt_factor(type: DamageType.Kind) -> float:
 ## Returns the factor for all damage taken.
 func total_damage_taken() -> float:
 	return maxf(1.0 + _bonuses.damage_taken, 0.0)
+
+
+## Returns the factor of every heal received.
+func total_healing_taken() -> float:
+	return maxf(1.0 + _bonuses.healing_taken, 0.0)
+
+
+## Returns the share of magic damage dealt that comes back as health.
+func total_magic_lifesteal() -> float:
+	return clampf(_bonuses.magic_lifesteal, 0.0, 1.0)
+
+
+## Returns the share of damage of a type dealt that comes back as health: magic or physical.
+func lifesteal_of(type: DamageType.Kind) -> float:
+	if DamageType.is_magic(type):
+		return total_magic_lifesteal()
+	return clampf(_bonuses.physical_lifesteal, 0.0, 1.0) if type == DamageType.Kind.PHYSICAL else 0.0
 
 
 ## Returns how much more drops from things killed, 0.5 is half as much again.
@@ -268,7 +353,7 @@ func take_damage(amount: float, source: Vector3 = NO_SOURCE, type: DamageType.Ki
 
 ## Removes armor and health, unless the hit comes from the own team or is dodged. Resistances come
 ## first, then whatever the guard blocks, then armor. Never has anything to do with knockback: a
-## dodged hit still pushes. Emits [signal died] once when health reaches zero.
+## dodged hit still pushes. Emits [signal died] once when health reaches zero, unless [member undying].
 func take_hit(hit: Hit) -> void:
 	if hit.amount <= 0.0 or is_dead() or is_ally(hit.team):
 		return
@@ -284,17 +369,32 @@ func take_hit(hit: Hit) -> void:
 	if is_instance_valid(hit.attacker):
 		_last_attacker = hit.attacker
 	var absorbed: float = _absorb_with_armor(remaining)
+	var to_health: float = remaining - absorbed
+	var drained: float = minf(gloop, to_health) if gloop_body else 0.0
+	_set_gloop(gloop - drained)
 	var before: float = health
-	_set_health(health - (remaining - absorbed))
+	var left: float = health - (to_health - drained)
+	var taken: float = absorbed + drained + before - maxf(left, 0.0)
+	if last_stand.is_valid():
+		left = last_stand.call(left)
+	_set_health(left)
+	if undying and is_dead():
+		_set_health(total_max_health())
+		_set_armor(total_max_armor())
 	var records: Records = Records.find_in(hit.attacker) if is_instance_valid(hit.attacker) else null
 	if records != null:
-		records.dealt(absorbed + before - health)
+		records.dealt(taken)
+	var thief: Stats = find_in(hit.attacker) if is_instance_valid(hit.attacker) else null
+	if thief != null and thief.lifesteal_of(hit.type) > 0.0 and not thief.is_dead():
+		thief._set_health(thief.health + taken * thief.lifesteal_of(hit.type))
 	damaged.emit(remaining, hit.type, hit.is_critical)
 	if hit.source != NO_SOURCE:
 		struck.emit(hit.source, hit.type, hit.is_critical)
 	if is_dead():
 		if records != null:
 			records.killed(get_parent())
+		if thief != null:
+			thief.feast_left = thief.feast_time
 		died.emit()
 	elif hit.status != null:
 		var statuses: Statuses = Statuses.find_in(get_parent())
@@ -302,6 +402,8 @@ func take_hit(hit: Hit) -> void:
 			statuses.apply(hit.status, get_last_attacker(), hit.status_power)
 	if hit.chain_count > 0:
 		hit.chain_from(get_parent())
+	if hit.rider != null:
+		take_hit(hit.rider)
 
 
 ## Returns true if a team is the own one.
@@ -314,15 +416,17 @@ func get_last_attacker() -> Node3D:
 	return _last_attacker if is_instance_valid(_last_attacker) else null
 
 
-## Restores health. Does not revive; use [method reset] for that.
+## Restores health, more or less by [method total_healing_taken]. Does not revive; use [method reset]
+## for that.
 func heal(amount: float) -> void:
 	if amount > 0.0 and not is_dead():
-		_set_health(health + amount)
+		_set_health(health + amount * total_healing_taken())
 
 
-## Spends gloop if there is enough. Returns false and changes nothing otherwise.
+## Spends gloop if there is enough and it is not [member silenced] (a cost of 0 is still paid).
+## Returns false and changes nothing otherwise.
 func spend_gloop(amount: float) -> bool:
-	if amount < 0.0 or gloop < amount:
+	if amount < 0.0 or gloop < amount or (silenced and amount > 0.0):
 		return false
 	_set_gloop(gloop - amount)
 	return true
@@ -338,6 +442,8 @@ func add_gloop(amount: float) -> void:
 func reset() -> void:
 	_last_attacker = null
 	combat_left = 0.0
+	fighting_for = 0.0
+	feast_left = 0.0
 	_set_health(total_max_health())
 	_set_armor(total_max_armor())
 	_set_gloop(total_max_gloop())
@@ -347,6 +453,8 @@ func reset() -> void:
 func revive(share: float) -> void:
 	_last_attacker = null
 	combat_left = 0.0
+	fighting_for = 0.0
+	feast_left = 0.0
 	_set_health(total_max_health() * share)
 	_set_armor(0.0)
 
@@ -393,6 +501,9 @@ func _after_resistances(hit: Hit) -> float:
 		remaining *= 1.0 - total_physical_resistance()
 	if DamageType.is_hit(hit.type) and not hit.over_time:
 		remaining = maxf(remaining - total_flat_reduction(), remaining * min_hit_share)
+	var cursed: Statuses = Statuses.find_in(hit.attacker) if _bonuses.status_guard > 0.0 and is_instance_valid(hit.attacker) else null
+	if cursed != null:
+		remaining *= 1.0 - minf(_bonuses.status_guard * cursed.all().size(), status_guard_cap)
 	return remaining * total_damage_taken()
 
 

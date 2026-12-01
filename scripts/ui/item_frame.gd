@@ -1,7 +1,8 @@
 class_name ItemFrame
 extends RefCounted
 ## Draws what is around an item and its name. The colour is the tier; the shape is the kind of gear:
-## a plain frame, a frame with one dot per piece of the set, or a wobbling one for artifacts.
+## a plain frame, a wobbling one for artifacts, or two strands twisting round it for a boss's own
+## items and for set pieces, which also have one dot per piece of the set at the top.
 
 const DOT_RADIUS: float = 1.5
 const DOT_STEP: float = 4.5
@@ -10,6 +11,11 @@ const EMPTY_DOT: Color = Color(0.10, 0.09, 0.18)
 const WOBBLE_STEP: float = 4.0
 const WOBBLE_HEIGHT: float = 1.0
 const WOBBLE_SPEED: float = 4.0
+## How tightly the strands of a boss item's frame twist, how far they swing out and how fast they run.
+const SWIRL_STEP: float = 2.0
+const SWIRL_TURNS: float = 0.6
+const SWIRL_HEIGHT: float = 1.2
+const SWIRL_SPEED: float = 5.0
 const PLATE_PADDING: float = 2.0
 const PLATE_TEXT: Color = Color(0.08, 0.07, 0.15)
 
@@ -20,8 +26,10 @@ static func draw(canvas: CanvasItem, rect: Rect2, item: ItemInstance, worn: int,
 	match item.data.category:
 		ItemData.Category.ARTIFACT:
 			canvas.draw_polyline(wobbling(rect, Time.get_ticks_msec() / 1000.0), color, 1.5)
+		ItemData.Category.BOSS:
+			_draw_swirl(canvas, rect, color, alpha)
 		ItemData.Category.SET:
-			_draw_plain(canvas, rect, color)
+			_draw_swirl(canvas, rect, color, alpha)
 			var item_set: ItemSet = ItemSetRegistry.find_for(item.data.id)
 			if item_set != null:
 				_draw_dots(canvas, rect, item_set.pieces.size(), worn, color)
@@ -51,6 +59,25 @@ static func draw_text(canvas: CanvasItem, item: ItemInstance, text: String, base
 static func name_width(item: ItemInstance) -> float:
 	var width: float = PixelFont.width_of(item.title())
 	return width + PLATE_PADDING * 2.0 - 1.0 if item.data.category == ItemData.Category.ARTIFACT else width
+
+
+## Closed outline that swings in and out along the edge, a strand of a twisted rope running round;
+## [param phase] PI gives the other strand.
+static func swirling(rect: Rect2, time: float, phase: float) -> PackedVector2Array:
+	var corners: Array[Vector2] = [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]
+	var points: PackedVector2Array = []
+	var along: float = 0.0
+	for i: int in 4:
+		var from: Vector2 = corners[i]
+		var to: Vector2 = corners[(i + 1) % 4]
+		var out: Vector2 = (to - from).normalized().orthogonal() * -1.0
+		var steps: int = maxi(1, ceili(from.distance_to(to) / SWIRL_STEP))
+		for j: int in steps:
+			var point: Vector2 = from.lerp(to, float(j) / steps)
+			points.append(point + out * sin(along * SWIRL_TURNS - time * SWIRL_SPEED + phase) * SWIRL_HEIGHT)
+			along += from.distance_to(to) / steps
+	points.append(points[0])
+	return points
 
 
 ## Closed outline that wobbles like slime.
@@ -84,6 +111,12 @@ static func _draw_dots(canvas: CanvasItem, rect: Rect2, count: int, worn: int, c
 		canvas.draw_circle(points[i], DOT_RADIUS + 0.5, color)
 		if i >= worn:
 			canvas.draw_circle(points[i], DOT_RADIUS - 0.5, Color(EMPTY_DOT, color.a))
+
+
+static func _draw_swirl(canvas: CanvasItem, rect: Rect2, color: Color, alpha: float) -> void:
+	var time: float = Time.get_ticks_msec() / 1000.0
+	canvas.draw_polyline(swirling(rect, time, 0.0), Color(color.lightened(0.45), alpha), 1.0)
+	canvas.draw_polyline(swirling(rect, time, PI), color, 1.0)
 
 
 static func _draw_plain(canvas: CanvasItem, rect: Rect2, color: Color) -> void:

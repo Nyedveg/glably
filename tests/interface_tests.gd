@@ -20,7 +20,7 @@ func _init(runner: TestRunner) -> void:
 
 
 func run() -> void:
-	t.player.queue_class(&"wizard")
+	t.player.queue_class(&"caster")
 	await t.place(SPOT)
 	items.clear()
 	_test_best_slot()
@@ -46,9 +46,10 @@ func _test_best_slot() -> void:
 	inventory.apply(InventoryCommand.to_slot(fresh))
 	t.check("the accessory with the lowest tier is replaced", inventory.equipment.slot_of(fresh) == Equipment.Slot.ACCESSORY_2 and inventory.bag.find(low.uid) != null, inventory.equipment.slot_of(fresh))
 	items.clear()
-	for slot: Equipment.Slot in [Equipment.Slot.ACCESSORY_1, Equipment.Slot.ACCESSORY_2, Equipment.Slot.ACCESSORY_3]:
-		items.wear("brass_bell", slot)
-	fresh = items.give("leaf_pin")
+	items.wear("brass_bell", Equipment.Slot.ACCESSORY_1)
+	items.wear("glow_bead", Equipment.Slot.ACCESSORY_2)
+	items.wear("leaf_pin", Equipment.Slot.ACCESSORY_3)
+	fresh = items.give("rubber_band")
 	inventory.apply(InventoryCommand.to_slot(fresh))
 	t.check("on a tie the first slot is replaced", inventory.equipment.slot_of(fresh) == Equipment.Slot.ACCESSORY_1, inventory.equipment.slot_of(fresh))
 	items.clear()
@@ -71,7 +72,7 @@ func _test_best_slot() -> void:
 	items.wear("shield", Equipment.Slot.WEAPON_RIGHT)
 	items.wear("short_sword", Equipment.Slot.WEAPON_LEFT)
 	var maul: ItemInstance = items.wear("maul")
-	t.check("two-handed weapons go to the right hand, whatever they replace", inventory.equipment.slot_of(maul) == Equipment.Slot.WEAPON_RIGHT and inventory.equipment.get_item(Equipment.Slot.WEAPON_LEFT) == null and not inventory.equipment.accepts(Equipment.Slot.WEAPON_LEFT, maul.data, &"brute"), inventory.equipment.slot_of(maul))
+	t.check("two-handed weapons go to the right hand, whatever they replace", inventory.equipment.slot_of(maul) == Equipment.Slot.WEAPON_RIGHT and inventory.equipment.get_item(Equipment.Slot.WEAPON_LEFT) == null and not inventory.equipment.accepts(Equipment.Slot.WEAPON_LEFT, maul.data, &"tank"), inventory.equipment.slot_of(maul))
 	items.clear()
 	items.wear("shield")
 	var staff: ItemInstance = items.wear("staff")
@@ -137,7 +138,7 @@ func _test_sheet() -> void:
 	var sheet: Dictionary[String, CharacterSheet.Row] = _sheet()
 	t.check("health", sheet["Health"].value.ends_with("/ 120") and sheet["Health"].gear == "+20", [sheet["Health"].value, sheet["Health"].gear])
 	t.check("regeneration stands beside it", sheet["Health"].extra == "+1.0/s" and sheet["Gloop"].extra == "+4.0/s", [sheet["Health"].extra, sheet["Gloop"].extra])
-	t.check("armor", sheet["Armor"].value.ends_with("/ 45") and sheet["Armor"].gear == "+45" and sheet["Armor"].extra == "x1.00", [sheet["Armor"].value, sheet["Armor"].gear, sheet["Armor"].extra])
+	t.check("armor", sheet["Armor"].value.ends_with("/ 23") and sheet["Armor"].gear == "+23" and sheet["Armor"].extra == "x1.00", [sheet["Armor"].value, sheet["Armor"].gear, sheet["Armor"].extra])
 	t.check("move speed", sheet["Move speed"].value == "7.0 m/s", sheet["Move speed"].value)
 	t.check("weapons", sheet["Right hand"].value == str(roundi(CombatTests.hit_of("staff"))) and sheet["Right hand"].icon == &"fire" and sheet["Left hand"].value == "-", [sheet["Right hand"].value, sheet["Left hand"].value])
 	items.clear()
@@ -247,8 +248,8 @@ func _test_map_view() -> void:
 func _test_map_keys() -> void:
 	var display: MapDisplay = _display()
 	var small: MapView = display.view()
-	t.check("there is one map, and it is square", display.get_child_count() == 1 and not small.is_round and is_equal_approx(small.size.x, small.size.y), display.get_child_count())
-	t.check("no key opens a large map", not InputMap.has_action(&"map"), "")
+	t.check("the minimap is square, the large map hidden", not small.is_round and is_equal_approx(small.size.x, small.size.y) and not display.large_view().visible, small.size)
+	t.check("M opens the large map", InputMap.has_action(&"map"), "")
 	var reach: float = small.reach
 	_press(display, &"map_zoom_in")
 	t.check("+ zooms in", small.reach < reach, small.reach)

@@ -57,13 +57,13 @@ func _test_definitions() -> void:
 		body.free()
 		t.check("%s has three accessory points" % definition.id, definition.accessory_points.size() == 3, definition.accessory_points.size())
 		t.check("%s is found by its id" % definition.id, ClassRegistry.find(definition.id) == definition, "")
-	t.check("five classes with five shapes", shapes.size() == 5 and not shapes.any(func(shape: PackedScene) -> bool: return shapes.count(shape) > 1), shapes.size())
+	t.check("four classes with four shapes", shapes.size() == 4 and not shapes.any(func(shape: PackedScene) -> bool: return shapes.count(shape) > 1), shapes.size())
 	await t.step(1)
 
 
 func _test_becoming() -> void:
 	var expected: Dictionary[StringName, Array] = {
-		&"wizard": [&"staff", &""], &"rogue": [&"dagger", &""], &"knight": [&"short_sword", &"shield"], &"brute": [&"maul", &""], &"marksman": [&"twig_bow", &""],
+		&"caster": [&"staff", &""], &"assassin": [&"dagger", &""], &"tank": [&"short_sword", &"shield"], &"ranger": [&"twig_bow", &""],
 	}
 	await t.place(ARENA)
 	var capsule: CapsuleShape3D = t.player.movement.collider.shape as CapsuleShape3D
@@ -71,7 +71,7 @@ func _test_becoming() -> void:
 		items.give("leaf_pin")
 		stats.take_damage(20.0)
 		var accepted: bool = t.player.queue_class(id)
-		t.check("%s waits for the tick" % id, accepted and t.player.character_class.id != id or id == &"rogue", "")
+		t.check("%s waits for the tick" % id, accepted and t.player.character_class.id != id or id == &"assassin", "")
 		await t.step(2)
 		t.check("becomes %s" % id, t.player.character_class.id == id and t.player.inventory.character_class == id, t.player.character_class.id)
 		t.check("%s starts with the right weapons" % id, [_id_in(Equipment.Slot.WEAPON_RIGHT), _id_in(Equipment.Slot.WEAPON_LEFT)] == expected[id], [_id_in(Equipment.Slot.WEAPON_RIGHT), _id_in(Equipment.Slot.WEAPON_LEFT)])
@@ -81,11 +81,11 @@ func _test_becoming() -> void:
 		var visual: BlobVisual = t.player.get_node("BlobVisual") as BlobVisual
 		var hand: FloatingHand = t.player.get_node("HandRight") as FloatingHand
 		t.check("%s hands copy the body" % id, (hand._model as MeshInstance3D).mesh == visual.body_mesh.mesh, "")
-	t.player.queue_class(&"wizard")
+	t.player.queue_class(&"caster")
 	await t.step(2)
 	items.wear("scroll_of_fireball")
 	t.check("a wizard can use the scroll", not t.player.casting.spells.is_empty(), "")
-	t.player.queue_class(&"knight")
+	t.player.queue_class(&"tank")
 	await t.step(2)
 	t.check("changing class takes the moves away", t.player.casting.spells.is_empty(), "")
 
@@ -98,17 +98,20 @@ func _test_unknown_class() -> void:
 
 
 func _test_staff() -> void:
-	await _as(&"wizard")
+	await _as(&"caster")
 	var dummy: Node3D = _add_dummy(ARENA + Vector3(0.0, 0.0, -6.0))
+	# The first hit is the shot; the burning it leaves hurts later (round 25).
+	var hits: Array[float] = []
+	(dummy.get_node("Stats") as Stats).damaged.connect(func(amount: float, _type: DamageType.Kind, _critical: bool) -> void: hits.append(amount))
 	await t.step(2)
 	t.input.look = (dummy.global_position + Vector3.UP * 0.7 - CombatController.muzzle_position(t.player.position, t.input.aim)).normalized()
 	t.input.attack = true
 	await t.step(2)
 	t.input.attack = false
 	await t.step(50)
-	var dealt: float = 100.0 - (dummy.get_node("Stats") as Stats).health
+	var dealt: float = hits[0] if not hits.is_empty() else 0.0
 	var staff: WeaponData = ItemTests.load_item("staff") as WeaponData
-	t.check("the staff shoots fireballs", absf(dealt - CombatTests.hit_of("staff")) < 1.0, dealt)
+	t.check("the staff shoots fireballs, which burn", absf(dealt - CombatTests.hit_of("staff")) < 1.0 and Statuses.find_in(dummy).has(&"burning"), dealt)
 	t.check("for some gloop", absf(stats.gloop - (100.0 - staff.primary.gloop_cost) - 52.0 * 4.0 / 60.0) < 0.2, stats.gloop)
 	t.input.attack_alt = true
 	await t.step(2)
@@ -251,10 +254,11 @@ func _test_block_reduction() -> void:
 	bonus.damage_reduction = 0.1
 	stats.set_bonuses(bonus)
 	# Damage reduction has diminishing returns: 10% before the curve.
-	var kept: float = 20.0 * (1.0 - Stats.soft(0.1, stats.damage_reduction_half))
-	stats.take_damage(20.0, t.player.position + FRONT)
+	# Less than the vest's armor (halved in round 25), so it all goes into the armor.
+	var kept: float = 10.0 * (1.0 - Stats.soft(0.1, stats.damage_reduction_half))
+	stats.take_damage(10.0, t.player.position + FRONT)
 	t.check("reductions count before the shield, armor after it", is_equal_approx(stats.gloop, 100.0 - kept) and stats.armor == stats.total_max_armor(), [stats.gloop, stats.armor])
-	stats.take_damage(20.0, t.player.position - FRONT)
+	stats.take_damage(10.0, t.player.position - FRONT)
 	t.check("hits from behind go into the armor", is_equal_approx(stats.gloop, 100.0 - kept) and is_equal_approx(stats.armor, stats.total_max_armor() - kept) and stats.health == stats.total_max_health(), [stats.gloop, stats.armor])
 	t.player.refresh_stats()
 
@@ -279,7 +283,7 @@ func _test_shield_without_weapon() -> void:
 
 
 func _test_turret() -> void:
-	await _as(&"knight")
+	await _as(&"tank")
 	var turret: Node3D = t.map.get_node("PracticeTurret") as Node3D
 	await t.place(turret.position + Vector3(0.0, 0.05, 6.0))
 	await t.step(150)
@@ -305,7 +309,7 @@ func _test_knockback_direction() -> void:
 
 
 func _test_rocket_jump() -> void:
-	await _as(&"wizard")
+	await _as(&"caster")
 	items.wear("scroll_of_fireball")
 	await t.place(ARENA)
 	t.player.combat.prime((t.player.casting.spells[0] as PrimeAttackSpell).attack)
@@ -329,7 +333,7 @@ func _test_rocket_jump() -> void:
 
 
 func _test_push_objects() -> void:
-	await _as(&"wizard")
+	await _as(&"caster")
 	var near: RigidBody3D = _add_crate(ARENA + Vector3(0.0, 0.46, -6.0))
 	var hidden: RigidBody3D = _add_crate(ARENA + Vector3(0.0, 0.46, -7.6))
 	var wall: BlockoutBox = BlockoutBox.new()
@@ -354,7 +358,7 @@ func _test_push_objects() -> void:
 
 
 func _test_bolts_do_not_push() -> void:
-	await _as(&"rogue")
+	await _as(&"assassin")
 	items.wear("crossbow")
 	var crate: RigidBody3D = _add_crate(ARENA + Vector3(0.0, 0.46, -5.0))
 	await t.step(20)
@@ -372,7 +376,7 @@ func _test_bolts_do_not_push() -> void:
 
 
 func _test_nudge() -> void:
-	await _as(&"rogue")
+	await _as(&"assassin")
 	await t.place(ARENA)
 	var crate: RigidBody3D = _add_crate(ARENA + Vector3(2.0, 0.46, 0.0))
 	await t.step(10)
@@ -398,7 +402,7 @@ func _test_prop_returns() -> void:
 # --- Regeneration ---
 
 func _test_regeneration() -> void:
-	await _as(&"rogue")
+	await _as(&"assassin")
 	await t.place(ARENA)
 	stats.take_damage(50.0)
 	stats.spend_gloop(50.0)
@@ -434,7 +438,7 @@ func _as(id: StringName) -> void:
 
 ## A knight with a raised shield, looking north, at full health and gloop.
 func _guard() -> void:
-	await _as(&"knight")
+	await _as(&"tank")
 	t.input.attack_alt = true
 	await t.step(3)
 

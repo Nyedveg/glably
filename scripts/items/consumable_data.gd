@@ -5,17 +5,18 @@ extends ItemData
 ## gives more, a larger ooze more points. Scrolls and cantrips are the exception: they hold a
 ## [member spell], keep their tier, which scales it, and have no size.
 
-## How many lie on top of each other: one, so every consumable carried takes room (stacks made them
-## hard to balance). Above one, equal ones of the same size would stack again.
-const MAX_STACK: int = 1
-## What a stack held in older save files, which come back as that many single ones.
-const OLD_STACK: int = 6
 ## By size. The regular size has no name.
 const SIZE_NAMES: Array[String] = ["Small", "", "Large", "XL", "XXL", "Refined", "Pure"]
 ## How large the model of each size is.
 const SIZE_SCALES: Array[float] = [0.75, 0.88, 1.0, 1.12, 1.25, 1.25, 1.25]
 const BAND: Material = preload("res://resources/materials/brass.tres")
 const GLOW: Material = preload("res://resources/materials/bead.tres")
+
+## How many lie on top of each other in one cell or slot: one for most, so every jelly carried takes
+## room (stacks made them hard to balance). The warp stone stacks.
+@export_range(1, 99) var max_stack: int = 1
+## Always the same, whatever it drops at: no tier and no size, and never better (the warp stone).
+@export var rankless: bool = false
 
 @export_group("Use")
 ## Health and gloop given at once, for the smallest size.
@@ -31,6 +32,10 @@ const GLOW: Material = preload("res://resources/materials/bead.tres")
 ## A cantrip: never used up, it only costs gloop.
 @export var keeps: bool = false
 
+@export_group("Warp")
+## Takes whoever uses it to this map, like a warp stone to Glably's Estate. Not needed there.
+@export_file("*.tscn") var warp_to: String = ""
+
 @export_group("Ooze")
 ## Raises an attribute for good (until the character is gone), up to what the class reaches at the
 ## highest level: one point for Small, one more for every size above. What does not fit is lost.
@@ -44,7 +49,7 @@ func is_useful(player: Player) -> bool:
 	var heals: bool = health > 0.0 and stats.health < stats.total_max_health()
 	var fills: bool = gloop > 0.0 and stats.gloop < stats.total_max_gloop()
 	var grows: bool = is_ooze and player.attributes.ooze_room(attribute) >= 1.0
-	return heals or fills or status != null or grows
+	return heals or fills or status != null or grows or (not warp_to.is_empty() and map_of(player) != warp_to)
 
 
 ## Gives everything it has. Larger sizes heal and fill more, and their statuses last longer.
@@ -56,6 +61,14 @@ func use(player: Player, quality: ItemQuality) -> void:
 		player.statuses.apply(status, player, 1.0, null, factor)
 	if is_ooze and player.attributes.eat_ooze(attribute, points_of(quality)):
 		player.refresh_stats()
+	if not warp_to.is_empty():
+		player.warp_requested.emit(warp_to)
+
+
+## The scene file of the map a player is in: the map holds the [GameShell], which holds the player.
+static func map_of(player: Player) -> String:
+	var shell: Node = player.get_parent()
+	return shell.get_parent().scene_file_path if shell != null and shell.get_parent() != null else ""
 
 
 ## Returns the size a tier makes, 0 for Small.
@@ -83,9 +96,9 @@ static func tier_of_points(points: int) -> ItemQuality:
 	return tier_of_size(points - 1)
 
 
-## Returns false for scrolls and cantrips, which keep their tier instead.
+## Returns false for scrolls and cantrips, which keep their tier instead, and for rankless ones.
 func has_size() -> bool:
-	return spell == null
+	return spell == null and warp_to.is_empty() and not rankless
 
 
 ## Returns the name of a copy, e.g. "XL Red Jelly".

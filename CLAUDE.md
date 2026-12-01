@@ -1,7 +1,7 @@
 # Glably
 
 Hub-based online action RPG in Godot 4.5.1 (Forward Plus, GDScript). Third person, modern PS1 look, no texture files. The player is a slime whose shape is its class: octahedron (wizard), sphere (rogue), cube (knight), torus (brute), cone (marksman).
-Current stage: a playable prototype (systems listed in STATUS under Done). The game starts in Glably's Estate, the lobby, with doors to a test map. It has a practice enemy and boss, a second player for testing, and no real enemies or networking yet.
+Current stage: a playable prototype (systems listed in STATUS under Done). The game starts in Glably's Estate, the lobby, with doors to a test map and the Haunted Graveyard. The graveyard has three kinds of skeleton that come back after a while; there is a second player for testing, no boss and no networking yet.
 
 @docs/PROJECT_STRUCTURE.md
 @docs/STATUS.md
@@ -47,7 +47,7 @@ Read when relevant:
 - Scenes and resources are text (`.tscn`, `.tres`). Keep the `.uid` files next to scripts and shaders.
 - Opaque meshes use `shaders/toon.gdshader` through a material in `resources/materials/` (exceptions: artifact skins and metal bodies). New spatial shaders include `shaders/ps1.gdshaderinc` and snap their vertices. No texture files; patterns are procedural.
 - Groups: `players`, `world_items`, `map_targets`, `map_patches`, `builds`, `interactables`.
-- Physics layers: 1 world, 2 players, 3 triggers, 4 hittable, 5 physics objects. Render layers: 1 world, 2 own character, 3 items on the ground, 4 other players; everything is on exactly one (`VisualLayers`).
+- Physics layers: 1 world, 2 players, 3 triggers, 4 hittable, 5 physics objects, 6 bounds (invisible map edges only bodies meet). Render layers: 1 world, 2 own character, 3 items on the ground, 4 other players; everything is on exactly one (`VisualLayers`).
 - The colour of an item's frame, name and mark always means its tier. A red background means "not for your class", and nothing else does. The kind of gear is a shape (`ItemFrame`). Tiers are drawn with `TierMark`. Consumables have a size instead of a tier, in the colour of its pair of tiers; oozes have neither.
 - Items are made on a value budget: three lines (`bonuses`, `secondary`, `tertiary`), each worth the slot's budget in `ItemValues` points (see PROJECT_STRUCTURE). A test checks every item at every tier.
 - The game renders at 640 x 360. Size UI for that. Text uses `PixelFont`, stats have a `StatIcon`. Button commands are always drawn with `CommandArrows`, never written out.

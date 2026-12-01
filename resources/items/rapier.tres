@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/weapon_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/weapons/rapier.tres" id="primitive"]
+[ext_resource type="PackedScene" path="res://scenes/items/rapier.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="bonus_script"]
+
+[sub_resource type="Resource" id="scaling"]
+script = ExtResource("values")
+dexterity = 0.22
+might = 0.12
+
+[sub_resource type="Resource" id="line_secondary_values"]
+script = ExtResource("values")
+dexterity = 6.0
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("bonus_script")
+attributes = SubResource("line_secondary_values")
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("bonus_script")
+critical_chance = 0.05
+
+[resource]
+script = ExtResource("1")
+id = &"rapier"
+display_name = "Rapier"
+description = "Points first, questions later."
+kind = 3
+grid_size = Vector2i(1, 3)
+model = ExtResource("2")
+icon_rotation = Vector3(90, 0, 0)
+primitive = ExtResource("primitive")
+pace = 3
+scaling = SubResource("scaling")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")

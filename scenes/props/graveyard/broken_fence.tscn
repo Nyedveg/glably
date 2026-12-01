@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="e1"]
+
+[sub_resource type="BoxMesh" id="s1"]
+material = ExtResource("e1")
+size = Vector3(0.08, 2, 0.08)
+
+[node name="BrokenFence" type="Node3D"]
+
+[node name="BarA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9801, 0.1987, 0, 0, 0, -1, -0.1987, 0.9801, 0, 0, 0.05, 0)
+mesh = SubResource("s1")
+
+[node name="BarB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8776, -0.4794, 0, 0, 0, -1, 0.4794, 0.8776, 0, 0.5, 0.05, 0.3)
+mesh = SubResource("s1")
+
+[node name="BarC" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8776, -0.4794, 0, 0.4794, 0.8776, 0, 0, 0, 1, -0.6, 0.75, 0)
+mesh = SubResource("s1")
+
+[node name="Rail" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.3624, 1.3049, 0, 0, 0, -1, -0.932, 0.5073, 0, 0.1, 0.05, -0.4)
+mesh = SubResource("s1")

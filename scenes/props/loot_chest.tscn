@@ -1,0 +1,68 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_chest.gd" id="chest"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="wood"]
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="iron"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="brass"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(1.1, 0.85, 0.75)
+
+[sub_resource type="BoxMesh" id="body"]
+material = ExtResource("wood")
+size = Vector3(1.1, 0.55, 0.75)
+
+[sub_resource type="BoxMesh" id="lid"]
+material = ExtResource("wood")
+size = Vector3(1.12, 0.26, 0.77)
+
+[sub_resource type="BoxMesh" id="band"]
+material = ExtResource("iron")
+size = Vector3(0.08, 0.57, 0.79)
+
+[sub_resource type="BoxMesh" id="lid_band"]
+material = ExtResource("iron")
+size = Vector3(0.08, 0.28, 0.81)
+
+[sub_resource type="BoxMesh" id="lock"]
+material = ExtResource("brass")
+size = Vector3(0.14, 0.16, 0.06)
+
+[node name="LootChest" type="StaticBody3D"]
+script = ExtResource("chest")
+prompt = "Open"
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
+shape = SubResource("shape")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, 0)
+mesh = SubResource("body")
+
+[node name="BandLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.275, 0)
+mesh = SubResource("band")
+
+[node name="BandRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.275, 0)
+mesh = SubResource("band")
+
+[node name="Lid" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0.375)
+
+[node name="Top" type="MeshInstance3D" parent="Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, -0.375)
+mesh = SubResource("lid")
+
+[node name="BandLeft" type="MeshInstance3D" parent="Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.13, -0.375)
+mesh = SubResource("lid_band")
+
+[node name="BandRight" type="MeshInstance3D" parent="Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.13, -0.375)
+mesh = SubResource("lid_band")
+
+[node name="Lock" type="MeshInstance3D" parent="Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.78)
+mesh = SubResource("lock")

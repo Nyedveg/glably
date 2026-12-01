@@ -1,0 +1,86 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/bone.tres" id="bone"]
+[ext_resource type="Material" path="res://resources/materials/skin.tres" id="skin"]
+[ext_resource type="Material" path="res://resources/materials/soul_fire.tres" id="fire"]
+[ext_resource type="Script" path="res://scripts/visuals/soul_flames.gd" id="flames"]
+
+[sub_resource type="CylinderMesh" id="femur"]
+material = ExtResource("bone")
+top_radius = 0.04
+bottom_radius = 0.045
+height = 1.15
+radial_segments = 6
+rings = 1
+
+[sub_resource type="SphereMesh" id="knob"]
+material = ExtResource("bone")
+radius = 0.065
+height = 0.12
+radial_segments = 6
+rings = 3
+
+[sub_resource type="SphereMesh" id="skull"]
+material = ExtResource("skin")
+radius = 0.2
+height = 0.38
+radial_segments = 8
+rings = 5
+
+[sub_resource type="CylinderMesh" id="vertebra"]
+material = ExtResource("skin")
+top_radius = 0.16
+bottom_radius = 0.18
+height = 0.12
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="jaw"]
+material = ExtResource("bone")
+size = Vector3(0.24, 0.08, 0.16)
+
+[sub_resource type="SphereMesh" id="eye"]
+material = ExtResource("fire")
+radius = 0.045
+height = 0.09
+radial_segments = 6
+rings = 3
+
+[node name="BoneCrusher" type="Node3D"]
+
+[node name="Femur" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.32)
+mesh = SubResource("femur")
+
+[node name="KnobGrip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.26)
+mesh = SubResource("knob")
+
+[node name="Skull" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.15, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.9)
+mesh = SubResource("skull")
+
+[node name="VertebraBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.27, 0, -0.9)
+mesh = SubResource("vertebra")
+
+[node name="VertebraNeck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.63)
+mesh = SubResource("vertebra")
+
+[node name="Jaw" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 1, 0, 0, 0, 1, 0, 0.14, 0, -0.8)
+mesh = SubResource("jaw")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -0.075, -0.94)
+mesh = SubResource("eye")
+
+[node name="EyeRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.075, -0.94)
+mesh = SubResource("eye")
+
+[node name="Flames" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+script = ExtResource("flames")
+area = Vector3(0.5, 0.4, 0.4)

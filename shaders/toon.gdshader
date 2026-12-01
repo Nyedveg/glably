@@ -23,6 +23,13 @@ uniform bool faceted = false;
 uniform int pattern : hint_range(0, 3) = 0;
 /** Texels per metre. */
 uniform float texel_density : hint_range(1.0, 32.0) = 8.0;
+/** How many surfaces this one lies on, like a carpet on a floor on the ground. Each is drawn a
+step in front of what is under it, since vertex snapping makes surfaces a few cm apart fight. */
+instance uniform float depth_layer = 0.0;
+
+// Depth bias per layer. In view space it grows with the square of the distance, as the snapping's
+// depth error does, so it is a few cm at the character and never more than a pixel on screen.
+const float DEPTH_STEP = 0.0001;
 
 varying vec3 world_position;
 varying vec3 affine_position;
@@ -36,6 +43,10 @@ void vertex() {
 	affine_position = world_position * clip.w;
 	affine_w = clip.w;
 	POSITION = ps1_snap(clip, PROJECTION_MATRIX);
+	// Reversed depth: larger is nearer. Orthographic passes (sun shadows, icons) snap nothing either.
+	if (PROJECTION_MATRIX[3][3] < 0.5) {
+		POSITION.z += depth_layer * DEPTH_STEP * POSITION.w;
+	}
 }
 
 void fragment() {

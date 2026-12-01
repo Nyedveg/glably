@@ -2,7 +2,7 @@ class_name Round19Tests
 extends RefCounted
 ## Round 19: the swing streak at the blade, pets that find the ground and float in the air, pet cards
 ## in parts, the level on the line's bottom, gold attributes, particles of class actions, pot pieces at
-## the pot, using from the bag, one dash in the air, Gobšas's swaps, and Glably's Estate with its
+## the pot, using from the bag, one dash in the air, Gobshas's trades, and Glably's Estate with its
 ## pedestals and doors. The estate is played last, with the test map out of the tree.
 
 const SPOT: Vector3 = Vector3(-30.0, 0.05, 46.0)
@@ -34,7 +34,7 @@ func run() -> void:
 	await _test_merchant()
 	await _test_estate()
 	items.clear()
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.step(2)
 
 
@@ -42,7 +42,7 @@ func run() -> void:
 
 func _test_swing_trail() -> void:
 	items.clear()
-	player.queue_class(&"knight")
+	player.queue_class(&"tank")
 	await t.place(SPOT)
 	var trail: SwingTrail = player.get_node("SwingTrail") as SwingTrail
 	var farthest: float = -1.0
@@ -58,7 +58,7 @@ func _test_swing_trail() -> void:
 
 func _test_pets() -> void:
 	items.clear()
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	var block: BlockoutBox = BlockoutBox.new()
 	block.size = Vector3(3.0, 2.0, 3.0)
 	player.get_parent().add_child(block)
@@ -122,12 +122,12 @@ func _test_interface() -> void:
 
 func _test_action_trails() -> void:
 	var trail: ActionTrail = player.get_node("ActionTrail") as ActionTrail
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(TestRunner.OPEN_GROUND)
 	await t.double_tap(InputActions.MOVE_LEFT)
 	t.check("a dash leaves a sheet of air", await _shows(trail, 10), player.movement.current)
 	await t.step(40)
-	player.queue_class(&"wizard")
+	player.queue_class(&"caster")
 	await t.place(TestRunner.OPEN_GROUND)
 	t.input.jump = true
 	await t.step(2)
@@ -138,7 +138,7 @@ func _test_action_trails() -> void:
 	t.input.jump = false
 	t.check("a double jump a ring and a streak", await _shows(trail, 10) and trail.ring.emitting, "")
 	await t.step_until(func() -> bool: return t.motor.on_floor, 120)
-	player.queue_class(&"brute")
+	player.queue_class(&"tank")
 	await t.place(TestRunner.OPEN_GROUND)
 	t.input.crouch = true
 	await t.step(70)
@@ -151,7 +151,7 @@ func _test_action_trails() -> void:
 
 
 func _test_air_dash() -> void:
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(TestRunner.OPEN_GROUND + Vector3.UP * 12.0, false)
 	await t.double_tap(InputActions.MOVE_LEFT)
 	await t.step(1)
@@ -189,31 +189,42 @@ func _test_use_command() -> void:
 	items.clear()
 
 
-# --- Gobšas ---
+# --- Gobshas ---
 
 func _test_merchant() -> void:
 	items.clear()
-	var gobsas: Merchant = (load("res://scenes/npcs/gobsas.tscn") as PackedScene).instantiate() as Merchant
-	player.get_parent().add_child(gobsas)
-	gobsas.global_position = MERCHANT_SPOT
+	var gobshas: Merchant = (load("res://scenes/npcs/gobshas.tscn") as PackedScene).instantiate() as Merchant
+	player.get_parent().add_child(gobshas)
+	gobshas.global_position = MERCHANT_SPOT
 	await t.place(MERCHANT_SPOT + Vector3(2.0, 0.05, 0.0))
 	await t.step(3)
-	t.check("a merchant can be talked to", player.interactor.candidate == gobsas, player.interactor.candidate)
+	t.check("a merchant can be talked to", player.interactor.candidate == gobshas, player.interactor.candidate)
 	var screen: InventoryScreen = player.get_parent().get_node("InventoryScreen") as InventoryScreen
 	var shown: MerchantPanel = screen.get_node("Merchant") as MerchantPanel
+	var talk: MerchantDialogue = player.get_parent().get_node("MerchantDialogue") as MerchantDialogue
 	t.input.interact = true
 	await t.step(2)
 	t.input.interact = false
 	await t.step(2)
-	t.check("which opens his offers beside the inventory", screen.is_open and shown.merchant == gobsas, screen.is_open)
+	t.check("which starts a talk with his portrait and two choices, named apart", talk.visible and talk.merchant == gobshas and MerchantDialogue.CHOICES == ["Barter", "Combine"] and not screen.is_open, [talk.visible, screen.is_open])
+	talk.choose(MerchantPanel.Mode.BARTER)
+	await t.step(2)
+	t.check("bartering opens his swaps beside the inventory, without the box", not talk.visible and screen.is_open and shown.merchant == gobshas and shown.mode == MerchantPanel.Mode.BARTER and shown.item_at(shown.want_rect(0, 0).get_center()) != null and not shown.pick(items.give("leaf_pin")), screen.is_open)
+	items.clear()
+	screen.set_open(false)
+	await t.step(2)
+	screen.open_merchant(gobshas, MerchantPanel.Mode.COMBINE)
+	await t.step(2)
+	t.check("combining opens only the box for three of a tier", shown.mode == MerchantPanel.Mode.COMBINE and shown.item_at(shown.want_rect(0, 0).get_center()) == null and shown.pick(items.give("leaf_pin")), shown.mode)
+	items.clear()
 	var jellies: ItemInstance = items.give("red_jelly")
 	jellies.count = 2
-	t.check("he wants all of an offer", not gobsas.can_offer(player, 0), "")
-	player.queue_merchant(MerchantCommand.take_offer(gobsas, 0))
+	t.check("he wants all of an offer", not gobshas.can_offer(player, 0), "")
+	player.queue_merchant(MerchantCommand.take_offer(gobshas, 0))
 	await t.step(2)
 	t.check("or nothing changes hands", jellies.count == 2 and player.inventory.bag.items().size() == 1, player.inventory.bag.items().size())
 	jellies.count = 4
-	player.queue_merchant(MerchantCommand.take_offer(gobsas, 0))
+	player.queue_merchant(MerchantCommand.take_offer(gobshas, 0))
 	await t.step(2)
 	var got: Array[ItemInstance] = player.inventory.bag.items().filter(func(item: ItemInstance) -> bool: return item.data.id == &"leaf_pin")
 	t.check("a swap takes what he wants and gives what he offers", jellies.count == 1 and got.size() == 1 and got[0].quality.label == "C", [jellies.count, got.size()])
@@ -223,16 +234,16 @@ func _test_merchant() -> void:
 	t.check("three of one tier can be traded up", Merchant.trade_up_problem(three).is_empty(), Merchant.trade_up_problem(three))
 	t.check("not of mixed tiers", not Merchant.trade_up_problem([three[0], three[1], ItemInstance.create(ItemTests.load_item("glow_bead"), tiers[1])]).is_empty(), "")
 	t.check("nor consumables", not Merchant.trade_up_problem([three[0], three[1], ItemInstance.create(ItemTests.load_item("red_jelly"))]).is_empty(), "")
-	gobsas._random.seed = 5
-	player.queue_merchant(MerchantCommand.trade_up(gobsas, three))
+	gobshas._random.seed = 5
+	player.queue_merchant(MerchantCommand.trade_up(gobshas, three))
 	await t.step(2)
 	var after: Array[ItemInstance] = player.inventory.bag.items()
 	t.check("for one random item of the next tier", after.size() == 1 and after[0].quality.rank == 1 and three.all(func(item: ItemInstance) -> bool: return player.inventory.find(item.uid) == null), after.map(func(item: ItemInstance) -> String: return item.title()))
 	var first: StringName = after[0].data.id if after.size() == 1 else &""
 	items.clear()
 	three = [items.give("leaf_pin"), items.give("brass_bell"), items.give("mushroom_cap")]
-	gobsas._random.seed = 5
-	player.queue_merchant(MerchantCommand.trade_up(gobsas, three))
+	gobshas._random.seed = 5
+	player.queue_merchant(MerchantCommand.trade_up(gobshas, three))
 	await t.step(2)
 	after = player.inventory.bag.items()
 	t.check("the same every time from the same seed", after.size() == 1 and after[0].data.id == first, first)
@@ -242,23 +253,23 @@ func _test_merchant() -> void:
 	jellies.count = 4
 	while player.inventory.pick_up(ItemInstance.create(ItemTests.load_item("leaf_pin"))):
 		pass
-	player.queue_merchant(MerchantCommand.take_offer(gobsas, 0))
+	player.queue_merchant(MerchantCommand.take_offer(gobshas, 0))
 	await t.step(2)
 	t.check("with a full bag nothing changes hands", jellies.count == 4, jellies.count)
 	items.clear()
 	jellies = items.give("red_jelly")
 	jellies.count = 3
 	await t.place(MERCHANT_SPOT + Vector3(9.0, 0.05, 0.0))
-	player.queue_merchant(MerchantCommand.take_offer(gobsas, 0))
+	player.queue_merchant(MerchantCommand.take_offer(gobshas, 0))
 	await t.step(2)
 	t.check("nor from far away", jellies.count == 3, jellies.count)
 	t.check("bad requests are refused", MerchantCommand.from_dict({"type": 1, "uids": [1, 2]}) == null and MerchantCommand.from_dict({"type": 1, "uids": [1, 1, 2]}) == null and MerchantCommand.from_dict({"type": 7}) == null and MerchantCommand.from_dict({"type": 0, "offer": -1}) == null, "")
-	var copy: MerchantCommand = MerchantCommand.from_dict(MerchantCommand.trade_up(gobsas, three).to_dict())
+	var copy: MerchantCommand = MerchantCommand.from_dict(MerchantCommand.trade_up(gobshas, three).to_dict())
 	t.check("good ones can be sent", copy != null and copy.type == MerchantCommand.Type.TRADE_UP and copy.uids.size() == 3, "")
 	screen.set_open(false)
 	await t.step(20)
 	items.clear()
-	gobsas.queue_free()
+	gobshas.queue_free()
 	await t.step(2)
 
 
@@ -268,7 +279,7 @@ func _test_estate() -> void:
 	t.check("the test map shares its player and menus through the shell", t.map.get_node_or_null("Shell/Player") == player and t.map.get_node("EstateDoor") is TeleportDoor, "")
 	t.check("its door leads to the estate", (t.map.get_node("EstateDoor") as TeleportDoor).destination == ESTATE and ResourceLoader.exists(ESTATE), "")
 	items.clear()
-	player.queue_class(&"knight")
+	player.queue_class(&"tank")
 	await t.step(3)
 	SaveSlots.write(TestRunner.SAVE_FILE, 0, CharacterSave.dict_of(player))
 	var runner: Node = t.map.get_parent()
@@ -280,6 +291,8 @@ func _test_estate() -> void:
 	var slots: CharacterSlots = shell.get_node("CharacterSlots") as CharacterSlots
 	t.check("the estate has a pedestal for each slot", shell.pedestals.size() == SaveSlots.COUNT and shell.selection_view != null, shell.pedestals.size())
 	t.check("its player waits at the spawn", guest.global_position.distance_to((estate.get_node("Spawn") as Node3D).global_position) < 1.0, guest.global_position)
+	var body: Node3D = guest.get_node("BlobVisual") as Node3D
+	t.check("unturned by the turned marker, so the body leans and tilts the right way", body.global_basis.is_equal_approx(Basis.IDENTITY) and (estate.get_node("Spawn") as Node3D).basis != Basis.IDENTITY, body.global_basis)
 	slots.open()
 	await t.step(3)
 	t.check("choosing a character looks at the pedestals", slots.visible and shell.selection_view.is_current(), "")
@@ -287,7 +300,7 @@ func _test_estate() -> void:
 	slots.choose(0)
 	await t.step(12)
 	var top: Vector3 = shell.pedestals[0].spawn_transform().origin
-	t.check("the one chosen starts on its pedestal", slots.active == 0 and guest.global_position.distance_to(top) < 0.6 and guest.character_class.id == &"knight", guest.global_position - top)
+	t.check("the one chosen starts on its pedestal", slots.active == 0 and guest.global_position.distance_to(top) < 0.6 and guest.character_class.id == &"tank", guest.global_position - top)
 	t.check("then the camera follows it again, and its statue makes room", (shell.get_node("FollowCamera") as Camera3D).is_current() and not shell.pedestals[0].has_statue(), "")
 	# The test opened the slots over the title screen, which Play would have closed.
 	(shell.get_node("StartMenu") as StartMenu).visible = false
@@ -302,18 +315,18 @@ func _test_estate() -> void:
 	slots._unhandled_input(cancel)
 	await t.step(2)
 	t.check("and Escape goes back to playing the same character", not slots.visible and slots.active == 0 and (shell.get_node("FollowCamera") as Camera3D).is_current() and not (shell.get_node("StartMenu") as StartMenu).visible and (guest.input_source as LocalInputSource).input_enabled, [slots.visible, slots.active])
-	var gobsas: Merchant = estate.get_node("Courtyard/Gobsas") as Merchant
-	await _stand(guest, gobsas.global_position + Vector3(-2.0, 0.1, 0.0))
+	var gobshas: Merchant = estate.get_node("Harbour/Gobshas") as Merchant
+	await _stand(guest, gobshas.global_position + Vector3(-2.0, 0.1, 0.0))
 	var prompts: WorldPrompts = shell.get_node("WorldPrompts") as WorldPrompts
-	t.check("Gobšas stands in the courtyard, to be talked to", guest.interactor.candidate == gobsas and prompts.talk_panel.active and (prompts.talk_panel.content as TalkPrompt).target == gobsas, guest.interactor.candidate)
-	var door: TeleportDoor = estate.get_node("Courtyard/TestingDoor") as TeleportDoor
+	t.check("Gobshas stands at the harbour, to be talked to", guest.interactor.candidate == gobshas and prompts.talk_panel.active and (prompts.talk_panel.content as TalkPrompt).target == gobshas, guest.interactor.candidate)
+	var door: TeleportDoor = estate.get_node("Castle/Rooms/GateHall/GraveyardDoor") as TeleportDoor
 	await _stand(guest, door.global_position + door.global_basis.z * 1.5 + Vector3.UP * 0.1)
-	t.check("so does the door", guest.interactor.candidate == door, guest.interactor.candidate)
+	t.check("so does the Gate Hall's portal", guest.interactor.candidate == door, guest.interactor.candidate)
 	Travel.dry_run = true
 	guest.interactor.interacted.emit(door)
 	Travel.dry_run = false
-	t.check("which leads to the testing grounds", Travel.last_destination == "res://scenes/maps/test_map.tscn", Travel.last_destination)
-	t.check("Pudding is there too", estate.get_node_or_null("Courtyard/Pudding") is Player, "")
+	t.check("which leads to the Haunted Graveyard", Travel.last_destination == "res://scenes/maps/graveyard.tscn", Travel.last_destination)
+	t.check("Pudding is there too, in the courtyard", estate.get_node_or_null("Courtyard/Pudding") is Player, "")
 	estate.queue_free()
 	await t.step(3)
 	Travel.slot = 0
@@ -323,7 +336,7 @@ func _test_estate() -> void:
 	var arrived: Player = second.get_node("Shell/Player") as Player
 	var second_slots: CharacterSlots = second.get_node("Shell/CharacterSlots") as CharacterSlots
 	var arrival: Vector3 = (second.get_node("Arrival") as Node3D).global_position
-	t.check("coming through a door goes on with the same character", second_slots.active == 0 and not (second.get_node("Shell/StartMenu") as StartMenu).visible and arrived.character_class.id == &"knight", second_slots.active)
+	t.check("coming through a door goes on with the same character", second_slots.active == 0 and not (second.get_node("Shell/StartMenu") as StartMenu).visible and arrived.character_class.id == &"tank", second_slots.active)
 	t.check("where the door leads in, reading the same save file", arrived.global_position.distance_to(arrival) < 1.0 and Travel.slot == -1 and second_slots.save_path == TestRunner.SAVE_FILE, arrived.global_position - arrival)
 	Travel.save_path = ""
 	second.queue_free()
@@ -338,6 +351,8 @@ func _open_estate(runner: Node) -> Node:
 	(estate.get_node("Shell/StartMenu") as StartMenu).loads_settings = false
 	(estate.get_node("Shell/CharacterSlots") as CharacterSlots).save_path = TestRunner.SAVE_FILE
 	runner.add_child(estate)
+	# Its shell draws a drop seed of its own; drops must stay the same in every run.
+	LootDropper.world_seed = 1
 	return estate
 
 

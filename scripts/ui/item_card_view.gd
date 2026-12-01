@@ -196,7 +196,7 @@ static func _change(canvas: CanvasItem, row: ItemCard.Row, corner: Vector2, base
 	arrow(canvas, end - Vector2(PixelFont.width_of(row.change) + 5.0, 3.5), row.direction, color)
 
 
-## What a button does: the button, its name, the damage, the gloop it costs.
+## What a button does: the button, its name, the damage, the gloop it costs (or costs each second).
 static func _move(canvas: CanvasItem, move: ItemCard.Move, corner: Vector2, y: float) -> float:
 	if canvas != null:
 		var baseline: float = y + 8.0
@@ -209,11 +209,21 @@ static func _move(canvas: CanvasItem, move: ItemCard.Move, corner: Vector2, y: f
 			var right: Vector2 = corner + Vector2(WIDTH - PADDING - CHANGE_WIDTH, baseline)
 			PixelFont.draw_right(canvas, right, move.value, TEXT)
 			StatIcon.draw_in(canvas, move.icon, right - Vector2(PixelFont.width_of(move.value) + 9.0, 7.0), StatIcon.OFFENCE)
-		if move.gloop > 0.0:
+		var cost: String = gloop_text(move)
+		if not cost.is_empty():
 			var end: Vector2 = corner + Vector2(WIDTH - PADDING, baseline)
-			PixelFont.draw_right(canvas, end, str(roundi(move.gloop)), StatIcon.GLOOP)
-			StatIcon.draw(canvas, &"max_gloop", end - Vector2(PixelFont.width_of(str(roundi(move.gloop))) + 9.0, 7.0))
+			PixelFont.draw_right(canvas, end, cost, StatIcon.GLOOP)
+			StatIcon.draw(canvas, &"max_gloop", end - Vector2(PixelFont.width_of(cost) + 9.0, 7.0))
 	return y + LINE
+
+
+## What a move costs, as written beside it: "9", or "9/s" for one that drains while held, or nothing.
+static func gloop_text(move: ItemCard.Move) -> String:
+	if move.gloop > 0.0:
+		return str(roundi(move.gloop))
+	if move.gloop_per_second > 0.0:
+		return "%d/s" % roundi(move.gloop_per_second)
+	return ""
 
 
 static func _set_part(canvas: CanvasItem, card: ItemCard, corner: Vector2, y: float, is_compact: bool) -> float:

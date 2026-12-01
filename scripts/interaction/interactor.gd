@@ -133,4 +133,4 @@ func _find_nearest() -> Node3D:
 
 
 func _on_dropped(item: ItemInstance) -> void:
-	WorldItem.spawn(body.get_parent(), item, DropPoint.find(body, _aim, drop_distance), drop_lifetime)
+	WorldItem.spawn(body.get_parent(), item, DropPoint.find(body, _aim, drop_distance), drop_lifetime, body.global_position + Vector3.UP * DropPoint.HEIGHT)

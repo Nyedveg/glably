@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/sounds/heavy_swing.tres" id="sound"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Cleave"
+damage = 14.0
+windup = 0.26
+active = 0.16
+recovery = 0.4
+reach = 1.5
+radius = 1.4
+motion = &"swing"
+sound = ExtResource("sound")

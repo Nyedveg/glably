@@ -38,7 +38,7 @@ func run() -> void:
 	await _test_charge()
 	await _test_charge_gloop()
 	await _test_charge_is_lost()
-	await _test_charge_only_brutes()
+	await _test_charge_only_tanks()
 	await _test_charge_scaling()
 	await _test_bash()
 	await _test_bash_needs()
@@ -48,30 +48,30 @@ func run() -> void:
 	await _test_bash_allies()
 	await _test_slam()
 	t.use_config(neutral)
-	t.player.queue_class(&"rogue")
+	t.player.queue_class(&"assassin")
 	await t.place(ARENA)
 	items.clear()
 
 
 func _test_own_copy() -> void:
-	await _as(&"knight")
-	t.check("every player has an own copy of the action", t.player.action.action != t.player.character_class.action and t.player.action.action is ShieldBashAction, "")
+	await _as(&"tank")
+	t.check("every player has an own copy of the action", t.player.action.action != t.player.character_class.action and t.player.action.action is ChargedJumpAction, "")
 
 
 # --- Dash ---
 
 func _test_only_rogues_dash() -> void:
-	for id: StringName in [&"wizard", &"knight", &"brute"]:
+	for id: StringName in [&"caster", &"tank"]:
 		await _as(id)
 		await t.double_tap(InputActions.MOVE_UP)
 		t.check("a %s does not dash" % id, t.state() != MovementState.DASH and stats.gloop == 100.0, t.state())
-	await _as(&"rogue")
+	await _as(&"assassin")
 	await t.double_tap(InputActions.MOVE_UP)
 	t.check("a rogue does", t.state() == MovementState.DASH, t.state())
 
 
 func _test_dash_after_respawn() -> void:
-	await _as(&"rogue")
+	await _as(&"assassin")
 	await t.tap(InputActions.MOVE_UP)
 	t.player.queue_respawn()
 	await t.step(2)
@@ -81,14 +81,19 @@ func _test_dash_after_respawn() -> void:
 
 func _test_dash_scaling() -> void:
 	var distances: Array[float] = []
+	# The same length at both levels, so only Elasticity differs (round 25 made level 10's dash longer).
+	var dash: DashAction = load("res://resources/actions/dash.tres") as DashAction
+	var long_duration: float = dash.long_duration
+	dash.long_duration = dash.duration
 	for level: int in [1, 20]:
 		t.use_config(real)
-		await _as(&"rogue", level)
+		await _as(&"assassin", level)
 		await t.place(TestRunner.OPEN_GROUND)
 		await t.double_tap(InputActions.MOVE_RIGHT)
 		var start: float = t.player.position.x
 		await t.step_until(func() -> bool: return t.state() != MovementState.DASH, 30)
 		distances.append(t.player.position.x - start)
+	dash.long_duration = long_duration
 	var wanted: float = (1.0 + 30.0 * 0.012) / (1.0 + 7.5 * 0.012)
 	t.check("elasticity dashes further", absf(distances[1] / distances[0] - wanted) < 0.06, [distances, wanted])
 	t.use_config(neutral)
@@ -97,7 +102,7 @@ func _test_dash_scaling() -> void:
 # --- Double jump ---
 
 func _test_double_jump() -> void:
-	await _as(&"wizard")
+	await _as(&"caster")
 	await t.place(TestRunner.OPEN_GROUND)
 	t.player.velocity = Vector3(5.0, 0.0, 0.0)
 	var used: Array[int] = [0]
@@ -118,7 +123,7 @@ func _test_double_jump() -> void:
 
 
 func _test_double_jump_adds_up() -> void:
-	await _as(&"wizard")
+	await _as(&"caster")
 	await t.place(TestRunner.OPEN_GROUND + Vector3.UP * 5.0, false)
 	t.player.velocity = Vector3(0.0, 9.0, 0.0)
 	await t.step(1)
@@ -127,7 +132,7 @@ func _test_double_jump_adds_up() -> void:
 
 
 func _test_double_jump_limits() -> void:
-	await _as(&"wizard")
+	await _as(&"caster")
 	await t.place(TestRunner.OPEN_GROUND)
 	await _jump_to_the_top()
 	await _jump()
@@ -152,7 +157,7 @@ func _test_double_jump_limits() -> void:
 	await _jump()
 	t.check("not while casting", t.player.velocity.y < 0.0 and absf(stats.gloop - 100.0) < 0.1, t.player.velocity.y)
 	t.input.release_all()
-	for id: StringName in [&"rogue", &"knight", &"brute"]:
+	for id: StringName in [&"assassin", &"tank"]:
 		await _as(id)
 		await t.place(TestRunner.OPEN_GROUND)
 		await _jump_to_the_top()
@@ -161,7 +166,7 @@ func _test_double_jump_limits() -> void:
 
 
 func _test_double_jump_comes_back() -> void:
-	await _as(&"wizard")
+	await _as(&"caster")
 	await t.place(TestRunner.OPEN_GROUND)
 	for i: int in 2:
 		await _jump_to_the_top()
@@ -184,7 +189,7 @@ func _test_double_jump_comes_back() -> void:
 
 
 func _test_double_jump_comes_last() -> void:
-	await _as(&"wizard")
+	await _as(&"caster")
 	await t.place(Vector3(28.95, 4.0, -23.0), false)
 	await t.step_until(func() -> bool: return t.state() == MovementState.WALL_SLIDE, 20)
 	await _jump()
@@ -201,7 +206,7 @@ func _test_double_jump_comes_last() -> void:
 
 
 func _test_double_jump_before_landing() -> void:
-	await _as(&"wizard")
+	await _as(&"caster")
 	await t.place(TestRunner.OPEN_GROUND + Vector3.UP * 2.0, false)
 	await t.step_until(func() -> bool: return t.player.position.y < 0.5, 60)
 	t.input.jump = true
@@ -212,7 +217,7 @@ func _test_double_jump_before_landing() -> void:
 
 func _test_double_jump_scaling() -> void:
 	t.use_config(real)
-	await _as(&"wizard", 20)
+	await _as(&"caster", 20)
 	await t.place(TestRunner.OPEN_GROUND + Vector3.UP * 5.0, false)
 	await t.step(6)
 	var start: float = t.player.position.y
@@ -225,7 +230,7 @@ func _test_double_jump_scaling() -> void:
 # --- Charged jump ---
 
 func _test_charge() -> void:
-	await _as(&"brute")
+	await _as(&"tank")
 	var normal: float = await _charged_apex(0)
 	t.check("a jump without crouching is normal", absf(normal - 2.2) < 0.1, normal)
 	t.check("and free", stats.gloop == 100.0, stats.gloop)
@@ -256,7 +261,7 @@ func _test_charge() -> void:
 
 
 func _test_charge_gloop() -> void:
-	await _as(&"brute")
+	await _as(&"tank")
 	await t.place(TestRunner.OPEN_GROUND)
 	t.input.crouch = true
 	await t.step(70)
@@ -285,7 +290,7 @@ func _test_charge_gloop() -> void:
 
 
 func _test_charge_is_lost() -> void:
-	await _as(&"brute")
+	await _as(&"tank")
 	await t.place(TestRunner.OPEN_GROUND)
 	t.input.crouch = true
 	await t.step(60)
@@ -315,8 +320,8 @@ func _test_charge_is_lost() -> void:
 	t.input.release_all()
 
 
-func _test_charge_only_brutes() -> void:
-	for id: StringName in [&"rogue", &"wizard", &"knight"]:
+func _test_charge_only_tanks() -> void:
+	for id: StringName in [&"assassin", &"caster", &"ranger"]:
 		await _as(id)
 		var apex: float = await _charged_apex(70)
 		t.check("a %s does not charge" % id, absf(apex - 2.2) < 0.1 and stats.gloop == 100.0, apex)
@@ -324,9 +329,9 @@ func _test_charge_only_brutes() -> void:
 
 func _test_charge_scaling() -> void:
 	t.use_config(real)
-	await _as(&"brute", 20)
+	await _as(&"tank", 20)
 	var apex: float = await _charged_apex(70)
-	var wanted: float = 2.2 * (1.0 + 24.0 * 0.008) * (1.0 + 2.0 * (1.0 + 24.0 * 0.012))
+	var wanted: float = 2.2 * (1.0 + 20.0 * 0.008) * (1.0 + 2.0 * (1.0 + 20.0 * 0.012))
 	t.check("elasticity charges higher", absf(apex - wanted) < 0.3, [apex, wanted])
 	t.use_config(neutral)
 
@@ -336,9 +341,10 @@ func _test_charge_scaling() -> void:
 func _test_bash() -> void:
 	var dummy: Node3D = await _guard_against_dummy()
 	stats.spend_gloop(40.0)
+	var bash: ShieldBashAction = t.player.action.bash
 	await _attack()
-	t.check("a bash hurts by the gloop spent", absf(_dealt(dummy) - 60.0) < 0.6, _dealt(dummy))
-	t.check("and spends all of it", stats.gloop < 0.5, stats.gloop)
+	t.check("a bash hurts by its own damage, not by the gloop there is", absf(_dealt(dummy) - bash.damage_for(t.player.block.find_shield_item())) < 0.01 and _dealt(dummy) > 0.0, _dealt(dummy))
+	t.check("and costs a flat amount", is_equal_approx(stats.gloop, 60.0 - bash.gloop_cost), stats.gloop)
 	t.check("it is not an attack", t.player.combat.current == null, "")
 	t.check("the knight is not thrown", t.player.velocity.length() < 1.0, t.player.velocity)
 	t.check("the block stays up", t.player.block.is_blocking, "")
@@ -352,13 +358,13 @@ func _test_bash() -> void:
 
 func _test_bash_needs() -> void:
 	var dummy: Node3D = await _guard_against_dummy()
-	stats.spend_gloop(92.0)
+	stats.spend_gloop(100.0 - t.player.action.bash.gloop_cost + 1.0)
 	var failures: Array[int] = [0]
 	var count: Callable = func() -> void: failures[0] += 1
 	t.player.action.failed.connect(count)
 	await _attack()
 	t.player.action.failed.disconnect(count)
-	t.check("needs some gloop", _dealt(dummy) == 0.0 and stats.gloop > 7.0 and failures[0] == 1, [_dealt(dummy), stats.gloop, failures[0]])
+	t.check("needs its gloop", _dealt(dummy) == 0.0 and stats.gloop > 1.0 and failures[0] == 1, [_dealt(dummy), stats.gloop, failures[0]])
 	t.input.release_all()
 	await t.step(20)
 	stats.reset()
@@ -373,13 +379,16 @@ func _test_bash_needs() -> void:
 	t.check("not while casting", is_equal_approx(_dealt(dummy), CombatTests.hit_of("short_sword")) and stats.gloop == 100.0, _dealt(dummy))
 	t.input.release_all()
 	await t.step(3)
-	await _as(&"rogue")
+	await _as(&"assassin")
 	items.wear("shield")
 	Stats.find_in(dummy).reset()
 	t.input.attack_alt = true
 	await t.step(3)
 	await _attack()
-	t.check("other classes cannot bash", t.player.block.is_blocking and _dealt(dummy) == 0.0 and stats.gloop == 100.0, [_dealt(dummy), stats.gloop])
+	var same: ShieldBashAction = t.player.action.bash
+	t.check("every class bashes with a shield the same way", same != null and t.player.block.is_blocking and is_equal_approx(_dealt(dummy), same.damage_for(t.player.block.find_shield_item())) and is_equal_approx(stats.gloop, 100.0 - same.gloop_cost), [_dealt(dummy), stats.gloop])
+	await _as(&"tank")
+	t.check("the Tank's own action is the high jump, the bash runs beside it", t.player.action.action is ChargedJumpAction and t.player.action.bash != null, "")
 	t.input.release_all()
 	dummy.queue_free()
 	await t.step(2)
@@ -390,7 +399,7 @@ func _test_bash_area() -> void:
 	dummy.global_position = ARENA + Vector3(0.0, 0.0, 1.3)
 	await t.step(2)
 	await _attack()
-	t.check("nothing behind is hit", _dealt(dummy) == 0.0 and stats.gloop < 1.0, _dealt(dummy))
+	t.check("nothing behind is hit", _dealt(dummy) == 0.0 and stats.gloop < 100.0, _dealt(dummy))
 	stats.reset()
 	dummy.global_position = ARENA + Vector3(0.0, 0.0, -1.5)
 	var wall: BlockoutBox = BlockoutBox.new()
@@ -399,7 +408,7 @@ func _test_bash_area() -> void:
 	t.player.get_parent().add_child(wall)
 	await t.step(2)
 	await _attack()
-	t.check("nothing behind a wall is hit", _dealt(dummy) == 0.0 and stats.gloop < 1.0, _dealt(dummy))
+	t.check("nothing behind a wall is hit", _dealt(dummy) == 0.0 and stats.gloop < 100.0, _dealt(dummy))
 	wall.queue_free()
 	dummy.queue_free()
 	t.input.release_all()
@@ -408,13 +417,14 @@ func _test_bash_area() -> void:
 
 func _test_bash_pushes() -> void:
 	var speeds: Array[float] = []
-	for gloop: float in [30.0, 100.0]:
+	for rank: int in [0, 13]:
 		await _guard()
+		items.wear("shield", Equipment.Slot.WEAPON_LEFT, rank)
+		await t.step(2)
 		var crate: RigidBody3D = CRATE.instantiate() as RigidBody3D
 		crate.position = ARENA + Vector3(0.0, 0.46, -1.4)
 		t.player.get_parent().add_child(crate)
 		await t.step(15)
-		stats.spend_gloop(stats.gloop - gloop)
 		var start: Vector3 = crate.global_position
 		await _attack()
 		var fastest: float = 0.0
@@ -423,29 +433,26 @@ func _test_bash_pushes() -> void:
 			fastest = maxf(fastest, crate.linear_velocity.length())
 		speeds.append(fastest)
 		await t.step(20)
-		t.check("objects fly away from the shield, %d gloop" % gloop, crate.global_position.z < start.z - 1.0, crate.global_position - start)
+		t.check("objects fly away from the shield, tier %d" % rank, crate.global_position.z < start.z - 1.0, crate.global_position - start)
 		crate.queue_free()
 		t.input.release_all()
 		await t.step(2)
-	t.check("more gloop pushes harder", speeds[1] > speeds[0] * 1.5, speeds)
+	t.check("a harder bash, from a better shield, pushes harder", speeds[1] > speeds[0] * 1.3, speeds)
 
 
 func _test_bash_scaling() -> void:
 	t.use_config(real)
-	await _as(&"knight", 20)
-	var bash: ShieldBashAction = t.player.action.action as ShieldBashAction
+	await _as(&"tank", 20)
+	var bash: ShieldBashAction = t.player.action.bash
 	var shield: ItemInstance = t.player.block.find_shield_item()
-	t.check("might adds damage", is_equal_approx(bash.damage_for(50.0, shield), 50.0 + 40.0 * 0.4), bash.damage_for(50.0, shield))
+	var might: float = t.player.attributes.total.might
+	t.check("might adds damage", might > 30.0 and is_equal_approx(bash.damage_for(shield), 15.0 + might * 0.4), bash.damage_for(shield))
 	var better: ItemInstance = ItemInstance.create(shield.data, ItemQuality.all()[3])
-	t.check("a better shield multiplies the gloop", is_equal_approx(bash.damage_for(50.0, better), 50.0 * 1.17 + 16.0), bash.damage_for(50.0, better))
+	t.check("a better shield multiplies its damage", is_equal_approx(bash.damage_for(better), 15.0 * 1.17 + might * 0.4), bash.damage_for(better))
 	var strong: WeaponData = shield.data.duplicate() as WeaponData
 	strong.bash_ratio = 2.0
-	t.check("so does its ratio", is_equal_approx(bash.damage_for(50.0, ItemInstance.create(strong)), 116.0), "")
-	var push_high: float = bash.push_for(60.0)
-	t.check("never faster than any knockback", bash.push_for(5000.0) <= Knockback.MAX_SPEED, bash.push_for(5000.0))
-	await _as(&"knight", 1)
-	var push_low: float = (t.player.action.action as ShieldBashAction).push_for(60.0)
-	t.check("elasticity pushes harder", absf(push_high / push_low - 1.24 / 1.06) < 0.01, [push_low, push_high])
+	t.check("so does its ratio", is_equal_approx(bash.damage_for(ItemInstance.create(strong)), 30.0 + might * 0.4), "")
+	t.check("the push grows with the damage, never faster than any knockback", bash.push_for(40.0) > bash.push_for(15.0) and bash.push_for(5000.0) <= Knockback.MAX_SPEED, bash.push_for(5000.0))
 	t.use_config(neutral)
 
 
@@ -468,7 +475,9 @@ func _test_bash_allies() -> void:
 # --- Ground slam ---
 
 func _test_slam() -> void:
-	await _as(&"brute")
+	await _as(&"tank")
+	items.clear()
+	items.wear("maul")
 	var dummy: Node3D = _add_dummy(ARENA + Vector3(0.0, 0.0, 2.0))
 	var crate: RigidBody3D = CRATE.instantiate() as RigidBody3D
 	crate.position = ARENA + Vector3(1.8, 0.46, 0.0)
@@ -486,10 +495,11 @@ func _test_slam() -> void:
 		own = maxf(own, t.player.velocity.length())
 	t.check("it hits behind as well", is_equal_approx(_dealt(dummy), CombatTests.special_of("maul")), _dealt(dummy))
 	t.check("and throws what is around", fastest > 4.0, fastest)
-	t.check("but not the brute", own < 1.0, own)
+	t.check("but not the one who slams", own < 1.0, own)
 	dummy.queue_free()
 	crate.queue_free()
 	t.check("a maul takes both hands", t.player.inventory.equipment.is_two_handed(), "")
+	items.clear()
 	await t.step(2)
 
 
@@ -505,7 +515,7 @@ func _as(id: StringName, level: int = 1) -> void:
 
 ## A knight with a raised shield, looking north.
 func _guard() -> void:
-	await _as(&"knight")
+	await _as(&"tank")
 	t.input.attack_alt = true
 	await t.step(3)
 

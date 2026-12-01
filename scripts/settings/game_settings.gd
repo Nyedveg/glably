@@ -97,7 +97,7 @@ static func save(path: String = PATH) -> void:
 	file.save(path)
 
 
-## Hands everything on: sound buses, window, the PS1 look and the input map.
+## Hands everything on: sound buses, window and mouse pointer, the PS1 look and the input map.
 static func apply(tree: SceneTree) -> void:
 	for setting: StringName in BUSES:
 		var bus: int = AudioServer.get_bus_index(BUSES[setting])
@@ -109,6 +109,7 @@ static func apply(tree: SceneTree) -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 		Engine.max_fps = FRAME_CAPS[frame_cap]
+		MouseCursor.apply(DisplayServer.window_get_size().y)
 	var style: Ps1Style = tree.get_first_node_in_group(Ps1Style.GROUP) as Ps1Style if tree != null else null
 	if style != null:
 		style.dither = 1.0 if dither else 0.0

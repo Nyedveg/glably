@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/sounds/swing.tres" id="sound"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Stab"
+damage = 5.0
+windup = 0.08
+active = 0.08
+recovery = 0.16
+reach = 1.5
+radius = 0.55
+motion = &"stab"
+sound = ExtResource("sound")

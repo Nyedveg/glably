@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/loot_table.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/loot/loot_entry.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/items/undying_emblem.tres" id="3"]
+
+[sub_resource type="Resource" id="emblem"]
+script = ExtResource("2")
+item = ExtResource("3")
+
+[resource]
+script = ExtResource("1")
+entries = Array[ExtResource("2")]([SubResource("emblem")])
+amount = 0.04

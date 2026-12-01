@@ -7,6 +7,9 @@ extends Resource
 @export var display_name: String = ""
 @export_multiline var description: String = ""
 @export var starting_items: Array[StartingItem] = []
+## Specials a new character chooses one of before it starts (the class selection's second step), worn
+## from the start. Only those the class can use with its starting weapons.
+@export var starting_specials: Array[SpecialData] = []
 ## Attributes at the highest level, without gear.
 @export var max_attributes: AttributeValues
 ## The default ability.

@@ -1,15 +1,9 @@
 [gd_resource type="Resource" script_class="LootTable" format=3]
 
 [ext_resource type="Script" path="res://scripts/loot/loot_table.gd" id="1"]
-[ext_resource type="Resource" path="res://resources/items/turret_trophy.tres" id="2"]
 [ext_resource type="Script" path="res://scripts/loot/loot_entry.gd" id="3"]
 [ext_resource type="Resource" path="res://resources/items/red_jelly.tres" id="4"]
 [ext_resource type="Resource" path="res://resources/items/green_jelly.tres" id="5"]
-
-[sub_resource type="Resource" id="sub1"]
-script = ExtResource("3")
-item = ExtResource("2")
-weight = 1.0
 
 [sub_resource type="Resource" id="sub2"]
 script = ExtResource("3")
@@ -23,5 +17,5 @@ weight = 3.0
 
 [resource]
 script = ExtResource("1")
-entries = Array[ExtResource("3")]([SubResource("sub1"), SubResource("sub2"), SubResource("sub3")])
+entries = Array[ExtResource("3")]([SubResource("sub2"), SubResource("sub3")])
 amount = 0.7

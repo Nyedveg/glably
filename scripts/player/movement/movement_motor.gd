@@ -36,6 +36,10 @@ var speed_multiplier: float = 1.0
 var jump_multiplier: float = 1.0
 ## Gravity while falling and the highest fall speed, relative to normal. Below 1 floats.
 var fall_multiplier: float = 1.0
+## All gravity, rising and falling, relative to normal. Set by class actions; below 1 jumps higher.
+var gravity_scale: float = 1.0
+## Factor of gravity from the stats (lightness), set by [method Player.refresh_stats].
+var gravity_multiplier: float = 1.0
 ## Factor for the friction of slides. Set by class actions.
 var slide_friction: float = 1.0
 ## Jumps out of slides lose no speed. Set by class actions.
@@ -61,12 +65,8 @@ var dash_time_left: float = 0.0
 var vault: Ledge
 ## 0 at the start of a vault, 1 at the end.
 var vault_progress: float = 0.0
-## Seconds the body is still held up in the air by melee attacks, see [method note_air_attack].
-var air_float_left: float = 0.0
 
 var _vault_start: Vector3 = Vector3.ZERO
-## The first melee attack of this airtime, or an impulse, used up the float of a first attack.
-var _air_attack_used: bool = false
 var _vault_exit_speed: float = 0.0
 var _impulse: Vector3 = Vector3.ZERO
 var _dash_requested: bool = false
@@ -107,8 +107,6 @@ func reset() -> void:
 	_control_lock_left = 0.0
 	_jump_cut_available = false
 	_steep_push = Vector2.ZERO
-	air_float_left = 0.0
-	_air_attack_used = false
 
 
 ## Prepares a tick. Must run before any state logic.
@@ -117,7 +115,6 @@ func begin_tick(p_frame: InputFrame, p_delta: float) -> void:
 	delta = p_delta
 	facing = frame.aim
 	_control_lock_left = maxf(_control_lock_left - delta, 0.0)
-	air_float_left = maxf(air_float_left - delta, 0.0)
 	time_since_slide += delta
 	body.floor_max_angle = deg_to_rad(config.floor_max_angle)
 	body.floor_snap_length = config.floor_snap_length
@@ -297,35 +294,14 @@ func end_dash() -> void:
 		_set_horizontal(_dash_direction * _dash_exit_speed)
 
 
-# --- Floating on attacks ---
-
-## A melee attack starts. The first of each airtime holds the body up for
-## [member MovementConfig.air_attack_float]. Landing gives it back.
-func note_air_attack() -> void:
-	if on_floor or _air_attack_used:
-		return
-	_air_attack_used = true
-	air_float_left = maxf(air_float_left, config.air_attack_float)
-
-
-## A melee hit landed: in the air, it holds the body up for [member MovementConfig.air_hit_float].
-func note_air_hit() -> void:
-	if not on_floor:
-		air_float_left = maxf(air_float_left, config.air_hit_float)
-
-
-## Returns true while attacks hold the body up.
-func is_floating() -> bool:
-	return air_float_left > 0.0
-
-
 # --- Vaulting ---
 
 ## Starts a vault if jump is held and there is a ledge in reach, in the direction of movement
 ## or else of the view.
 func try_vault() -> bool:
 	# Not right after a wall jump, or it would end on the wall it started from.
-	if on_floor or _control_lock_left > 0.0 or not frame.is_held(InputActions.JUMP):
+	# Nor while crouch is held.
+	if on_floor or _control_lock_left > 0.0 or not frame.is_held(InputActions.JUMP) or frame.is_held(InputActions.CROUCH):
 		return false
 	var direction: Vector2 = frame.move if frame.move.length() > 0.1 else frame.aim
 	var ledge: Ledge = LedgeSensor.find(body, config, direction)
@@ -385,9 +361,6 @@ func apply_impulse() -> bool:
 	vault = null
 	_dash_requested = false
 	_jump_cut_available = false
-	# Thrown: no floating on attacks until the next hit lands, so the throw keeps all its strength.
-	air_float_left = 0.0
-	_air_attack_used = true
 	# Thrown: little control for a moment, and no grabbing the same ledge again at once.
 	_control_lock_left = maxf(_control_lock_left, config.push_lock_time)
 	return true
@@ -425,16 +398,9 @@ func accelerate_air() -> void:
 
 ## Applies gravity for [param seconds]. Call with half a tick before and after [method move]
 ## so that jump heights match the config exactly.
-## While attacks hold the body up, falling is slowed like [member fall_multiplier] does, the lower of
-## the two winning; rising is not.
 func apply_gravity(seconds: float) -> void:
-	var fall: float = fall_multiplier
-	var fastest: float = config.max_fall_speed * fall_multiplier
-	if is_floating():
-		fall = minf(fall, config.float_gravity_scale)
-		fastest = minf(fastest, config.float_max_fall_speed)
-	var multiplier: float = config.fall_gravity_multiplier * fall if body.velocity.y < 0.0 else 1.0
-	body.velocity.y = maxf(body.velocity.y - config.gravity * multiplier * seconds, -fastest)
+	var multiplier: float = config.fall_gravity_multiplier * fall_multiplier if body.velocity.y < 0.0 else 1.0
+	body.velocity.y = maxf(body.velocity.y - config.gravity * multiplier * gravity_scale * gravity_multiplier * seconds, -config.max_fall_speed * fall_multiplier)
 
 
 ## Moves the body and refreshes all sensors.
@@ -454,8 +420,6 @@ func move() -> void:
 		wall_jumps = 0
 		wall.reset()
 		_steep_push = Vector2.ZERO
-		air_float_left = 0.0
-		_air_attack_used = false
 		if not was_on_floor:
 			_jump_cut_available = false
 			landed.emit(maxf(-pre_move_velocity.y, 0.0))
@@ -476,12 +440,12 @@ func _step_up(start: Vector3) -> void:
 	var direction: Vector3 = wanted.normalized()
 	var gone: Vector3 = body.global_position - start
 	var left: float = wanted.length() - Vector3(gone.x, 0.0, gone.z).dot(direction)
-	var edge: float = _step_edge(direction)
-	if left < 0.001 or edge < 0.0:
+	var reach: float = _step_reach(direction)
+	if left < 0.001 or reach < 0.0:
 		return
 	var at: Transform3D = body.global_transform
 	var lift: Vector3 = Vector3.UP * (config.step_height + STEP_CLEARANCE)
-	var forward: Vector3 = direction * maxf(left, edge - config.collider_radius * 0.6)
+	var forward: Vector3 = direction * maxf(left, reach)
 	if body.test_move(at, lift) or body.test_move(at.translated(lift), forward):
 		return
 	var ahead: Transform3D = at.translated(lift + forward)
@@ -496,8 +460,10 @@ func _step_up(start: Vector3) -> void:
 		body.velocity = Vector3(pre_move_velocity.x, 0.0, pre_move_velocity.z)
 
 
-## How far ahead the face of a step is that the last move ran into, or -1 if it ran into none.
-func _step_edge(direction: Vector3) -> float:
+## How far along [param direction] the body must go to come down on the step the last move ran into,
+## with its middle 0.6 radii short of the face, or -1 if it ran into none. Measured across the face,
+## so a step met at an angle is reached as surely as one met head on.
+func _step_reach(direction: Vector3) -> float:
 	var steepest_floor: float = deg_to_rad(config.floor_max_angle)
 	for i: int in body.get_slide_collision_count():
 		var collision: KinematicCollision3D = body.get_slide_collision(i)
@@ -505,9 +471,12 @@ func _step_edge(direction: Vector3) -> float:
 			continue
 		for j: int in collision.get_collision_count():
 			var normal: Vector3 = collision.get_normal(j)
+			var into: Vector3 = -Vector3(normal.x, 0.0, normal.z).normalized()
+			var across: float = into.dot(direction)
 			var height: float = collision.get_position(j).y - body.global_position.y
-			if normal.angle_to(Vector3.UP) > steepest_floor and normal.dot(direction) < -0.3 and height > STEP_CLEARANCE and height <= config.step_height:
-				return maxf((collision.get_position(j) - body.global_position).dot(direction), 0.0)
+			if normal.angle_to(Vector3.UP) > steepest_floor and across > 0.3 and height > STEP_CLEARANCE and height <= config.step_height:
+				var depth: float = (collision.get_position(j) - body.global_position).dot(into)
+				return maxf(depth - config.collider_radius * 0.6, 0.0) / across
 	return -1.0
 
 

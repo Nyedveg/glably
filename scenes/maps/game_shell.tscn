@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/start_menu.gd" id="start_menu"]
 [ext_resource type="Script" path="res://scripts/ui/escape_menu.gd" id="escape_menu"]
@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/creative_menu.tscn" id="creative"]
 [ext_resource type="Script" path="res://scripts/maps/game_shell.gd" id="game_shell"]
 [ext_resource type="Script" path="res://scripts/ui/game_over_screen.gd" id="game_over"]
+[ext_resource type="PackedScene" path="res://scenes/ui/merchant_dialogue.tscn" id="merchant_dialogue"]
+[ext_resource type="Script" path="res://scripts/ui/remark_box.gd" id="remark_box"]
 
 [node name="Shell" type="Node3D"]
 script = ExtResource("game_shell")
@@ -87,6 +89,7 @@ camera = NodePath("../FollowCamera")
 class_select = NodePath("../ClassSelect")
 start_menu = NodePath("../StartMenu")
 game_over = NodePath("../GameOver")
+home_map = "res://scenes/maps/estate.tscn"
 
 [node name="CreativeLayer" parent="." instance=ExtResource("creative")]
 
@@ -94,3 +97,13 @@ game_over = NodePath("../GameOver")
 player = NodePath("../../Player")
 camera = NodePath("../../FollowCamera")
 inventory_screen = NodePath("../../InventoryScreen")
+
+[node name="RemarkBox" type="CanvasLayer" parent="." node_paths=PackedStringArray("player")]
+layer = 4
+script = ExtResource("remark_box")
+player = NodePath("../Player")
+
+[node name="MerchantDialogue" parent="." node_paths=PackedStringArray("player", "camera", "inventory_screen") instance=ExtResource("merchant_dialogue")]
+player = NodePath("../Player")
+camera = NodePath("../FollowCamera")
+inventory_screen = NodePath("../InventoryScreen")

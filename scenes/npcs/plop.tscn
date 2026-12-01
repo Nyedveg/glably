@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction/remark.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://scenes/player/bodies/sphere.tscn" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/plop_slime.tres" id="e3"]
+[ext_resource type="PackedScene" path="res://scenes/items/paper_boat.tscn" id="e4"]
+[ext_resource type="Script" path="res://scripts/npcs/merchant_visual.gd" id="e5"]
+
+[sub_resource type="CylinderShape3D" id="s1"]
+radius = 0.55
+height = 1.2
+
+[node name="Plop" type="StaticBody3D" node_paths=PackedStringArray("face")]
+script = ExtResource("e1")
+lines = PackedStringArray("Every time I fall off the edge, the portal spits me back in here. I've stopped trying to leave.", "It heals, and it tickles. I'm not getting out.", "Don't drink it. Gobshas tried to sell it back to me.")
+face = NodePath("Model/Face")
+speaker_name = "Plop"
+reach = 2.6
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("s1")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Body" parent="Model" instance=ExtResource("e2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Body" parent="Model/Body"]
+surface_material_override/0 = ExtResource("e3")
+
+[node name="Face" type="Node3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+
+[node name="Hat" parent="Model" instance=ExtResource("e4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0)
+
+[node name="Name" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+layers = 4
+pixel_size = 0.016
+billboard = 1
+texture_filter = 0
+modulate = Color(0.85, 0.95, 1, 1)
+text = "Plop"
+font_size = 28
+outline_size = 8
+
+[node name="Visual" type="Node" parent="." node_paths=PackedStringArray("model", "head")]
+script = ExtResource("e5")
+model = NodePath("../Model")
+head = NodePath("../Model")
+bob_height = 0.05

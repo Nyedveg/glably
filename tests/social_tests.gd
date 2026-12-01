@@ -21,7 +21,7 @@ func _init(runner: TestRunner) -> void:
 
 func run() -> void:
 	t.use_config(TestRunner.neutral_config())
-	me.queue_class(&"rogue")
+	me.queue_class(&"assassin")
 	await t.place(MEETING)
 	items.clear()
 	other = t.map.get_node("TestPlayer") as Player
@@ -53,7 +53,7 @@ func run() -> void:
 
 func _test_other_player() -> void:
 	t.check("another player is there", other != null and other.is_in_group(Player.GROUP) and other.username == "Pudding", other)
-	t.check("of a class, with a level and items", other.character_class.id == &"knight" and other.progression.level == 7 and other.inventory.equipment.items().size() >= 4 and other.inventory.bag.items().size() == 3, [other.progression.level, other.inventory.bag.items().size()])
+	t.check("of a class, with a level and items", other.character_class.id == &"tank" and other.progression.level == 7 and other.inventory.equipment.items().size() >= 4 and other.inventory.bag.items().size() == 3, [other.progression.level, other.inventory.bag.items().size()])
 	t.check("nobody at a keyboard controls it", other.input_source is PostInputSource, other.input_source)
 	var wrong: Array[String] = []
 	for player: Player in [me, other]:
@@ -469,7 +469,7 @@ func _test_endings() -> void:
 	await t.step(3)
 	t.check("of either side", session.is_over and me.trading.session == null, "")
 	session = await _begin()
-	me.queue_class(&"rogue")
+	me.queue_class(&"assassin")
 	await t.step(3)
 	t.check("and another class", session.is_over and other.trading.session == null, "")
 	items.clear()

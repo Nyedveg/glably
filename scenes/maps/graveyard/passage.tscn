@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/grave_fence.gd" id="e1"]
+[ext_resource type="Script" path="res://scripts/maps/blockout_patch.gd" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/slate.tres" id="e3"]
+[ext_resource type="PackedScene" path="res://scenes/props/graveyard/iron_gate.tscn" id="e4"]
+[ext_resource type="PackedScene" path="res://scenes/props/graveyard/lantern_post.tscn" id="e5"]
+
+[node name="Passage" type="Node3D"]
+
+[node name="Fence" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+script = ExtResource("e1")
+size = Vector2(4.5, 6)
+south = 2
+north = 2
+
+[node name="Path" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -3)
+script = ExtResource("e2")
+size = Vector2(3.6, 6)
+material = ExtResource("e3")
+
+[node name="Gate" parent="." instance=ExtResource("e4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+
+[node name="LanternLeft" parent="." instance=ExtResource("e5")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.9, 0, -0.8)
+
+[node name="LanternRight" parent="." instance=ExtResource("e5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0, -5.2)

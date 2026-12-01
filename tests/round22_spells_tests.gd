@@ -2,7 +2,7 @@ class_name Round22SpellsTests
 extends RefCounted
 ## Round 22: tomes are gone. Scrolls are consumables cast from a hotbar of nine, used up by a cast unless
 ## Arcane Focus is worn; cantrips for every class are never used up; a spell's key only says how to cast
-## it; old saves keep their scrolls.
+## it.
 
 const SPOT: Vector3 = Vector3(-8.0, 0.05, 40.0)
 const CANTRIPS: Array[String] = ["mote", "salve", "feather"]
@@ -34,12 +34,11 @@ func run() -> void:
 	_test_cantrip_commands()
 	await _test_key_notice()
 	_test_no_bonuses()
-	await _test_old_saves()
 	await _test_slots_saved()
 	_test_single_count()
 	_test_cast_panel()
 	items.clear()
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	items.clear()
 
@@ -69,7 +68,7 @@ func _test_slots() -> void:
 # --- Scrolls ---
 
 func _test_scroll_adds_command() -> void:
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	items.clear()
 	items.wear("cloak")
@@ -101,7 +100,7 @@ func _test_scroll_used_up() -> void:
 
 
 func _test_arcane_focus() -> void:
-	player.queue_class(&"wizard")
+	player.queue_class(&"caster", &"arcane_focus")
 	await t.place(SPOT)
 	var focus: ItemInstance = inventory.equipment.get_item(Equipment.Slot.SPECIAL)
 	var scroll: ItemInstance = inventory.equipment.get_item(Equipment.Slot.CONSUMABLE_1)
@@ -136,7 +135,7 @@ func _test_duplicates() -> void:
 # --- Cantrips ---
 
 func _test_cantrips() -> void:
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	items.clear()
 	for id: String in CANTRIPS:
@@ -227,36 +226,8 @@ func _test_no_bonuses() -> void:
 
 # --- Saves ---
 
-func _test_old_saves() -> void:
-	var save: CharacterSave = CharacterSave.from_dict({
-		"class": "wizard",
-		"worn": {"special": {"id": "scroll_of_sparks", "tier": 5}, "weapon_right": {"id": "staff"}},
-		"bag": [{"cell": [0, 0], "item": {"id": "wizards_tome", "tier": 3, "written": [{"id": "scroll_of_fireball", "tier": 2}, {"id": "scroll_of_frost", "tier": 7}]}}],
-	})
-	var found: Dictionary[StringName, int] = {}
-	for item: ItemInstance in save.bag:
-		found[item.data.id] = item.quality.rank
-	t.check("an old tome comes back as its scrolls, with their tiers, and is left out", found.get(&"scroll_of_fireball") == 2 and found.get(&"scroll_of_frost") == 7 and not found.has(&"wizards_tome"), found)
-	t.check("a scroll once worn as a special goes into the bag", not save.worn.has(Equipment.Slot.SPECIAL) and found.get(&"scroll_of_sparks") == 5 and save.worn.has(Equipment.Slot.WEAPON_RIGHT), save.worn.keys())
-	player.queue_character(save)
-	await t.step(2)
-	t.check("played, they lie in the bag and are not cast from there", inventory.bag.items().size() == 3 and player.casting.spells.is_empty(), inventory.bag.items().size())
-	var crowded: Array = []
-	for y: int in 5:
-		for x: int in 8:
-			crowded.append({"cell": [x, y], "item": {"id": "leaf_pin"}})
-	crowded.append({"item": {"id": "wizards_tome", "written": [{"id": "scroll_of_frost"}]}})
-	player.queue_character(CharacterSave.from_dict({"class": "rogue", "bag": crowded}))
-	await t.step(2)
-	var on_ground: bool = false
-	for node: Node in t.get_tree().get_nodes_in_group(WorldItem.GROUP):
-		on_ground = on_ground or (node as WorldItem).item.data.id == &"scroll_of_frost"
-	t.check("with a full bag the scroll lands at the feet, as old stacks do", inventory.bag.items().size() == 40 and on_ground, inventory.bag.items().size())
-	items.clear()
-
-
 func _test_slots_saved() -> void:
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	items.clear()
 	var placed: Dictionary[Equipment.Slot, ItemInstance] = {}

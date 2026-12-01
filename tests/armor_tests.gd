@@ -19,7 +19,7 @@ func _init(runner: TestRunner) -> void:
 func run() -> void:
 	t.use_config(TestRunner.neutral_config())
 	stats.critical_chance = 0.0
-	t.player.queue_class(&"rogue")
+	t.player.queue_class(&"assassin")
 	await t.place(SPOT)
 	items.clear()
 	_test_absorbing()
@@ -194,7 +194,7 @@ func _test_respawn() -> void:
 	stats.take_damage(10.0)
 	t.player.queue_respawn()
 	await t.step(2)
-	t.check("a respawn fills the armor", stats.armor == stats.total_max_armor() and stats.armor == 30.0 and not stats.is_in_combat(), stats.armor)
+	t.check("a respawn fills the armor", stats.armor == stats.total_max_armor() and stats.armor == 15.0 and not stats.is_in_combat(), stats.armor)
 	stats.take_damage(20.0)
 	var before: float = stats.armor
 	for i: int in 4:
@@ -206,21 +206,21 @@ func _test_respawn() -> void:
 
 func _test_hardness() -> void:
 	t.use_config(load("res://resources/attribute_config.tres") as AttributeConfig)
-	t.player.queue_class(&"knight")
+	t.player.queue_class(&"tank")
 	await t.place(SPOT)
 	items.clear()
-	t.check("a fresh knight's armor is a little stronger", is_equal_approx(stats.total_armor_strength(), 1.24), stats.total_armor_strength())
+	t.check("a fresh tank's armor is a little stronger", is_equal_approx(stats.total_armor_strength(), 1.22), stats.total_armor_strength())
 	t.check("but there is none without gear", stats.total_max_armor() == 0.0, stats.total_max_armor())
 	t.player.progression.queue_level(20)
 	await t.step(2)
 	items.wear("bark_vest", InventoryCommand.ANY_SLOT, 13)
 	stats.reset()
-	t.check("and more than twice as strong at level 20, gear included", is_equal_approx(stats.total_armor_strength(), 1.0 + 0.02 * (48.0 + 8.0 * 2.2)), stats.total_armor_strength())
+	t.check("and more than twice as strong at level 20, gear included", is_equal_approx(stats.total_armor_strength(), 1.0 + 0.02 * (44.0 + 8.0 * 2.2)), stats.total_armor_strength())
 	stats.take_damage(106.0, Stats.NO_SOURCE, DamageType.Kind.ENVIRONMENT)
 	t.check("so a hit costs less armor", is_equal_approx(stats.armor, stats.total_max_armor() - 106.0 / stats.total_armor_strength()) and stats.health == stats.total_max_health(), stats.armor)
 	items.clear()
 	t.player.progression.reset()
-	t.player.queue_class(&"rogue")
+	t.player.queue_class(&"assassin")
 	t.use_config(TestRunner.neutral_config())
 	await t.place(SPOT)
 	items.clear()

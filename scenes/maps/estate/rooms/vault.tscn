@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[node name="Vault" type="Node3D"]
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+light_color = Color(0.9, 0.8, 0.55, 1)
+light_energy = 0.6
+omni_range = 8

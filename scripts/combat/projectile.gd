@@ -10,6 +10,8 @@ const COLLISION_MASK: int = 1 | 2 | 8
 ## Seconds a piece of the trail is seen, and its width per metre of radius. Only looks.
 const TRAIL_TIME: float = 0.1
 const TRAIL_WIDTH: float = 0.6
+## The bang of a shockwave is lighter than an explosion's. Only sound.
+const SHOCKWAVE_PITCH: float = 1.4
 
 var data: ProjectileData
 var velocity: Vector3 = Vector3.ZERO
@@ -29,6 +31,10 @@ var _held: Node3D
 var _pierced: int = 0
 ## Looks only; stays behind to fade when it is gone.
 var _trail: Streak
+## What a homing shot flies at.
+var _target: Node3D
+## Where it was shot from, for its falloff (see [method ProjectileData.falloff_at]).
+var _start: Vector3 = Vector3.ZERO
 
 
 ## Sends a projectile from [param start] through [param muzzle] and on along
@@ -42,6 +48,7 @@ static func launch(parent: Node, projectile_data: ProjectileData, start: Vector3
 	projectile._shape.radius = projectile_data.radius
 	projectile._exclude = [shooter.get_rid()]
 	projectile._hit = hit if hit != null else Hit.make(projectile_data.damage, projectile_data.damage_type, start, shooter)
+	projectile._start = start
 	if projectile_data.model != null:
 		projectile.add_child(projectile_data.model.instantiate())
 	if projectile_data.tether:
@@ -76,8 +83,50 @@ func _physics_process(delta: float) -> void:
 		_impact(global_position, null, true)
 		return
 	velocity += Vector3.DOWN * data.gravity * delta
+	if data.homing > 0.0:
+		_home(delta)
 	_face(velocity)
 	_sweep(velocity * delta)
+
+
+## The hit as it lands at [param point]: less the further it flew.
+func _fallen(point: Vector3) -> Hit:
+	return _hit.with(_hit.amount * data.falloff_at(point.distance_to(_start)), _hit.source)
+
+
+## Turns towards the target, choosing the nearest enemy in sight when there is none, at the same speed.
+func _home(delta: float) -> void:
+	if not _can_home_on(_target):
+		_target = _nearest_enemy()
+	if _target == null:
+		return
+	var wanted: Vector3 = HitQuery.center_of(_target) - global_position
+	var angle: float = velocity.angle_to(wanted)
+	var axis: Vector3 = velocity.cross(wanted)
+	if angle < 0.001 or axis.length() < 0.0001:
+		return
+	velocity = velocity.rotated(axis.normalized(), minf(angle, data.homing * delta))
+
+
+func _nearest_enemy() -> Node3D:
+	var best: Node3D = null
+	var best_distance: float = INF
+	for body: Node3D in HitQuery.find(get_world_3d(), global_position, data.homing_range, global_position, _exclude):
+		var stats: Stats = Stats.find_in(body)
+		var distance: float = body.global_position.distance_to(global_position)
+		if _can_home_on(body) and not stats.is_ally(_hit.team) and distance < best_distance:
+			best = body
+			best_distance = distance
+	return best
+
+
+## Returns true for a target a homing shot may follow: there, up, not invisible, and no pot or
+## tombstone (those are left to whoever means to break them).
+func _can_home_on(body: Node3D) -> bool:
+	if not is_instance_valid(body) or body is Breakable or Stats.find_in(body) == null or Stats.find_in(body).is_dead():
+		return false
+	var statuses: Statuses = Statuses.find_in(body)
+	return statuses == null or not statuses.is_invisible()
 
 
 func _sweep(motion: Vector3) -> void:
@@ -114,14 +163,25 @@ func _sweep(motion: Vector3) -> void:
 		var rest: Dictionary = space.get_rest_info(query)
 		if not rest.is_empty():
 			victim = instance_from_id(rest["collider_id"]) as Node3D
+	if victim is Enemy and _is_friend(victim):
+		# Enemies shoot through each other, like casters in a ring or archers behind swordsmen. Players'
+		# shots still meet allies: a fireball throws them and a chain pulls them.
+		_exclude.append((victim as CollisionObject3D).get_rid())
+		_sweep(from + motion - global_position)
+		return
 	if _pierced < data.pierce and victim is CollisionObject3D and Stats.find_in(victim) != null:
 		# Through it, hitting it once, and on along the rest of the way.
 		_pierced += 1
 		_exclude.append((victim as CollisionObject3D).get_rid())
-		Stats.find_in(victim).take_hit(_hit)
+		Stats.find_in(victim).take_hit(_fallen(global_position))
 		_sweep(from + motion - global_position)
 		return
 	_impact(global_position, victim)
+
+
+func _is_friend(body: Node3D) -> bool:
+	var stats: Stats = Stats.find_in(body)
+	return stats != null and stats.is_ally(_hit.team)
 
 
 func _process(_delta: float) -> void:
@@ -147,15 +207,25 @@ func _impact(point: Vector3, direct: Node3D, is_timeout: bool = false) -> void:
 	if data.explosion_radius > 0.0:
 		victims = HitQuery.find(get_world_3d(), point, data.explosion_radius, point, _exclude)
 		for victim: Node3D in victims:
-			Stats.find_in(victim).take_hit(_hit.with(_hit.amount * _explosion_share(point, victim), point))
+			Stats.find_in(victim).take_hit(_hit.with(_hit.amount * _explosion_share(point, victim) * data.falloff_at(point.distance_to(_start)), point))
 		Knockback.explode(get_world_3d(), point, data.explosion_radius, data.knockback)
-		Explosion.spawn(get_parent(), point, data.explosion_radius)
+		if data.shockwave:
+			Pulse.spawn(get_parent(), point, data.explosion_radius, data.colors[1] if data.colors.size() > 1 else Color.WHITE)
+			Explosion.SOUND.play_at(get_parent(), point, SHOCKWAVE_PITCH)
+		else:
+			Explosion.spawn(get_parent(), point, data.explosion_radius, data.colors)
 	elif direct != null and Stats.find_in(direct) != null:
 		victims.append(direct)
-		Stats.find_in(direct).take_hit(_hit)
-	elif data.hitscan and not is_timeout:
-		# A bullet in a wall or the floor. What has Stats shows its own, see HitSounds.
-		Impact.spawn(get_parent(), _surface(point), _hit.source, DamageType.COLORS[_hit.type], false)
+		Stats.find_in(direct).take_hit(_fallen(point))
+	elif not is_timeout:
+		# A shot in a wall or the floor. What has Stats shows its own impact, see HitSounds.
+		var surface: Dictionary = _surface(point)
+		var at: Vector3 = surface.get("position", point)
+		if data.hitscan:
+			Impact.spawn(get_parent(), at, _hit.source, DamageType.COLORS[_hit.type], false)
+		# Not in what moves, like a crate.
+		if data.stick_time > 0.0 and direct is StaticBody3D and not surface.is_empty():
+			StuckShot.leave(get_parent(), data, global_transform, at, surface["normal"])
 	if _trail != null:
 		_trail.add_facing(point, data.radius * TRAIL_WIDTH)
 	if data.zone != null:
@@ -169,12 +239,12 @@ func _impact(point: Vector3, direct: Node3D, is_timeout: bool = false) -> void:
 	queue_free()
 
 
-## Where a shot that stopped at [param point] touches what stopped it. The sweep of a long shot stops
-## up to a hand's width short, which an impact on a wall would show.
-func _surface(point: Vector3) -> Vector3:
+## Where a shot that stopped at [param point] touches what stopped it, as a ray hit (position and
+## normal), or empty. The sweep of a long shot stops up to a hand's width short, which an impact on a
+## wall would show.
+func _surface(point: Vector3) -> Dictionary:
 	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(point, point + velocity.normalized() * 0.6, COLLISION_MASK, _exclude)
-	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(ray)
-	return hit["position"] if not hit.is_empty() else point
+	return get_world_3d().direct_space_state.intersect_ray(ray)
 
 
 ## Returns true while the line of a hook still holds after landing.

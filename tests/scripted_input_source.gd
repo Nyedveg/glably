@@ -5,6 +5,7 @@ extends InputSource
 var move: Vector2 = Vector2.ZERO
 var aim: Vector2 = InputFrame.DEFAULT_AIM
 var look: Vector3 = InputFrame.DEFAULT_LOOK
+var view: Vector3 = InputFrame.DEFAULT_LOOK
 var jump: bool = false
 var crouch: bool = false
 var cast: bool = false
@@ -26,6 +27,7 @@ func sample(tick: int) -> InputFrame:
 	frame.move = move
 	frame.aim = aim
 	frame.look = look
+	frame.view = view
 	_set_button(frame, InputActions.JUMP, jump)
 	_set_button(frame, InputActions.CROUCH, crouch)
 	_set_button(frame, InputActions.CAST, cast)
@@ -46,6 +48,7 @@ func release_all() -> void:
 	move = Vector2.ZERO
 	aim = InputFrame.DEFAULT_AIM
 	look = InputFrame.DEFAULT_LOOK
+	view = InputFrame.DEFAULT_LOOK
 	jump = false
 	crouch = false
 	cast = false

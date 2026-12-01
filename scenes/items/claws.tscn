@@ -1,0 +1,44 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="m0"]
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="m1"]
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="m2"]
+
+[sub_resource type="BoxMesh" id="mesh0"]
+material = ExtResource("m0")
+size = Vector3(0.18, 0.06, 0.08)
+
+[sub_resource type="PrismMesh" id="mesh1"]
+material = ExtResource("m1")
+size = Vector3(0.035, 0.2, 0.02)
+
+[sub_resource type="BoxMesh" id="mesh2"]
+material = ExtResource("m2")
+size = Vector3(0.14, 0.04, 0.1)
+
+[node name="Claws" type="Node3D"]
+
+[node name="Band" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0, 0, -0.04)
+cast_shadow = 0
+mesh = SubResource("mesh0")
+
+[node name="TalonA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, -0.06, 0, -0.17)
+cast_shadow = 0
+mesh = SubResource("mesh1")
+
+[node name="TalonB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -0.19)
+cast_shadow = 0
+mesh = SubResource("mesh1")
+
+[node name="TalonC" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0.06, 0, -0.17)
+cast_shadow = 0
+mesh = SubResource("mesh1")
+
+[node name="Strap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0, 0, 0.05)
+cast_shadow = 0
+mesh = SubResource("mesh2")

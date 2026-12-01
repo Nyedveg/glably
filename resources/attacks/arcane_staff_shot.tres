@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/projectiles/arcane_staff_ball.tres" id="projectile"]
+[ext_resource type="Resource" path="res://resources/sounds/magic.tres" id="sound"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Arcane shot"
+gloop_cost = 9.0
+windup = 0.12
+active = 0.0
+recovery = 0.55
+projectile = ExtResource("projectile")
+motion = &"shoot"
+sound = ExtResource("sound")

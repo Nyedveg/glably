@@ -5,6 +5,10 @@ extends RefCounted
 const ITEM_FOLDER: String = "res://resources/items/"
 const FAR_AWAY: Vector3 = Vector3(-5.0, 0.05, 36.0)
 
+## Pieces of [method test_set], by id; [method load_item] finds them too.
+static var made: Dictionary[String, ItemData] = {}
+static var _test_set: ItemSet
+
 var t: TestRunner
 var inventory: Inventory
 
@@ -33,9 +37,73 @@ func run() -> void:
 	await _test_kept_on_death()
 
 
-## Loads an item definition.
+## Loads an item definition, or a piece of [method test_set].
 static func load_item(id: String) -> ItemData:
-	return load(ITEM_FOLDER + id + ".tres") as ItemData
+	return made[id] if made.has(id) else load(ITEM_FOLDER + id + ".tres") as ItemData
+
+
+## A set made for the tests alone, as the game has none that can be completed yet: a hood (25 health),
+## a coat (10 armor, 40 gloop from S), a glove (2 unarmed damage) and a drop (22 gloop). Two pieces give
+## 15 gloop, three 2 gloop a second, all four the buff "Test Buff" (thrown twice as far), a golden body
+## and a trail. The registry knows it between [code]use_test_set(true)[/code] and [code](false)[/code].
+static func test_set() -> ItemSet:
+	if _test_set != null:
+		return _test_set
+	var pieces: Dictionary[String, Array] = {
+		"test_hood": [ItemData.Kind.HAT, Vector2i(2, 2), "mushroom_cap"],
+		"test_coat": [ItemData.Kind.ARMOR, Vector2i(2, 2), "bark_vest"],
+		"test_glove": [ItemData.Kind.HANDS, Vector2i(1, 1), "oven_mitts"],
+		"test_drop": [ItemData.Kind.ACCESSORY, Vector2i(1, 1), "glow_bead"],
+	}
+	for id: String in pieces:
+		var data: ItemData = ItemData.new()
+		data.id = StringName(id)
+		data.display_name = id.capitalize()
+		data.kind = pieces[id][0]
+		data.grid_size = pieces[id][1]
+		data.category = ItemData.Category.SET
+		data.model = load("res://scenes/items/%s.tscn" % pieces[id][2]) as PackedScene
+		data.bonuses = StatBonuses.new()
+		made[id] = data
+	made["test_hood"].bonuses.max_health = 25.0
+	made["test_coat"].bonuses.max_armor = 10.0
+	made["test_coat"].tertiary = StatBonuses.new()
+	made["test_coat"].tertiary.max_gloop = 40.0
+	made["test_glove"].bonuses.unarmed_damage = 2.0
+	made["test_drop"].bonuses.max_gloop = 22.0
+	_test_set = ItemSet.new()
+	_test_set.id = &"test"
+	_test_set.display_name = "Test"
+	_test_set.pieces.assign(pieces.keys().map(func(id: String) -> StringName: return StringName(id)))
+	for count: int in [2, 3]:
+		var bonus: SetBonus = SetBonus.new()
+		bonus.pieces = count
+		bonus.bonuses = StatBonuses.new()
+		if count == 2:
+			bonus.bonuses.max_gloop = 15.0
+		else:
+			bonus.bonuses.gloop_regen = 2.0
+		_test_set.bonuses.append(bonus)
+	var buff: LooseEffect = LooseEffect.new()
+	buff.display_name = "Test Buff"
+	buff.description = "Throws you twice as far."
+	_test_set.buff = buff
+	_test_set.appearance = SetAppearance.new()
+	_test_set.appearance.body_material = load("res://resources/materials/gold.tres") as ShaderMaterial
+	var trail: SetTrail = SetTrail.new()
+	_test_set.appearance.trail = PackedScene.new()
+	_test_set.appearance.trail.pack(trail)
+	trail.free()
+	return _test_set
+
+
+## Lets the registry know [method test_set], or forget it.
+static func use_test_set(on: bool) -> void:
+	var listed: Array[ItemSet] = ItemSetRegistry.all()
+	if on and not test_set() in listed:
+		listed.append(test_set())
+	elif not on:
+		listed.erase(test_set())
 
 
 ## Empties the inventory.
@@ -83,7 +151,7 @@ func _test_definitions() -> void:
 				is_right = weapon.primary == null and weapon.special == null
 			t.check("%s has the right attacks" % data.id, is_right, "")
 		_check_category(data)
-	t.check("76 items exist", count == 76, count)
+	t.check("125 items exist", count == 125, count)
 	var bad: ItemData = ItemData.new()
 	bad.kind = ItemData.Kind.HAT
 	bad.grid_size = Vector2i(1, 1)
@@ -93,7 +161,10 @@ func _test_definitions() -> void:
 func _check_category(data: ItemData) -> void:
 	var item_set: ItemSet = ItemSetRegistry.find_for(data.id)
 	t.check("%s is in a set or not" % data.id, (item_set != null) == (data.category == ItemData.Category.SET), "")
-	t.check("%s has an effect or not" % data.id, (data.effect != null) == (data.category == ItemData.Category.ARTIFACT or data.kind == ItemData.Kind.PET) or data is SpecialData, "")
+	# Artifacts and pets have one; specials, boss items and accessories may.
+	var needs: bool = data.category == ItemData.Category.ARTIFACT or data.kind == ItemData.Kind.PET
+	var may: bool = needs or data is SpecialData or data.category == ItemData.Category.BOSS or data.kind == ItemData.Kind.ACCESSORY
+	t.check("%s has an effect or not" % data.id, (data.effect != null or not needs) and (data.effect == null or may), "")
 	if data.effect != null:
 		t.check("%s says what it does" % data.id, not data.effect.description.is_empty(), "")
 	if data.category == ItemData.Category.ARTIFACT:
@@ -189,28 +260,28 @@ func _test_two_handed_full_bag() -> void:
 
 func _test_class() -> void:
 	clear()
-	inventory.character_class = &"knight"
-	var scroll: ItemInstance = give("chalice")
+	inventory.character_class = &"tank"
+	var scroll: ItemInstance = give("whistle")
 	var notices: Array[String] = []
 	var listen: Callable = func(text: String) -> void: notices.append(text)
 	inventory.message.connect(listen)
-	t.check("other classes cannot equip the chalice", not inventory.apply(InventoryCommand.to_slot(scroll)) and inventory.bag.find(scroll.uid) != null, "")
-	t.check("and are told why", notices.size() == 1 and notices[0].contains("Wizard"), notices)
+	t.check("other classes cannot equip the Whistle", not inventory.apply(InventoryCommand.to_slot(scroll)) and inventory.bag.find(scroll.uid) != null, "")
+	t.check("and are told why", notices.size() == 1 and notices[0].contains("Caster"), notices)
 	inventory.message.disconnect(listen)
 	var sword: ItemData = load_item("short_sword").duplicate() as ItemData
-	sword.classes = [&"brute", &"wizard"]
-	t.check("any item can be for certain classes", not inventory.equipment.accepts(Equipment.Slot.WEAPON_RIGHT, sword, &"knight") and inventory.equipment.accepts(Equipment.Slot.WEAPON_RIGHT, sword, &"brute") and inventory.equipment.accepts(Equipment.Slot.WEAPON_LEFT, sword, &"wizard"), "")
-	t.check("and names them", sword.class_names() == "Brute, Wizard" and load_item("dagger").class_names().is_empty(), sword.class_names())
+	sword.classes = [&"ranger", &"caster"]
+	t.check("any item can be for certain classes", not inventory.equipment.accepts(Equipment.Slot.WEAPON_RIGHT, sword, &"tank") and inventory.equipment.accepts(Equipment.Slot.WEAPON_RIGHT, sword, &"ranger") and inventory.equipment.accepts(Equipment.Slot.WEAPON_LEFT, sword, &"caster"), "")
+	t.check("and names them", sword.class_names() == "Ranger, Caster" and load_item("dagger").class_names().is_empty(), sword.class_names())
 	var limited: Array[StringName] = []
 	for file: String in DirAccess.get_files_at(ITEM_FOLDER):
 		if file.ends_with(".tres") and not (load(ITEM_FOLDER + file) as ItemData).classes.is_empty():
 			limited.append((load(ITEM_FOLDER + file) as ItemData).id)
-	var specials: bool = limited.size() == 18
+	var specials: bool = limited.size() == 17
 	for id: StringName in limited:
 		specials = specials and load_item(id) is SpecialData
 	t.check("so far only specials are, and all of them", specials, limited)
-	inventory.character_class = &"wizard"
-	t.check("wizards can", inventory.apply(InventoryCommand.to_slot(scroll)) and not t.player.casting.spells.is_empty(), "")
+	inventory.character_class = &"caster"
+	t.check("casters can", inventory.apply(InventoryCommand.to_slot(scroll)) and not t.player.casting.spells.is_empty(), "")
 	clear()
 	t.check("unequipping removes the moves", t.player.casting.spells.is_empty(), "")
 
@@ -282,7 +353,7 @@ func _test_full_bag() -> void:
 	await t.step(2)
 	t.input.interact = true
 	await t.step(2)
-	t.check("a full bag leaves the item on the ground", is_instance_valid(world_item) and not world_item.is_queued_for_deletion() and inventory.bag.items().size() == 40, inventory.bag.items().size())
+	t.check("a full bag leaves the item on the ground", is_instance_valid(world_item) and not world_item.is_queued_for_deletion() and inventory.bag.items().size() == inventory.bag.size.x * inventory.bag.size.y, inventory.bag.items().size())
 	t.input.release_all()
 	clear()
 	world_item.remove_from_group(WorldItem.GROUP)
@@ -317,7 +388,7 @@ func _test_wear_from_ground() -> void:
 		found = found or (node as WorldItem).item == worn
 	t.check("and can be taken again", found, "")
 	clear()
-	inventory.character_class = &"rogue"
+	inventory.character_class = &"assassin"
 	var scroll: WorldItem = _on_ground("chalice", 0)
 	await t.step(2)
 	t.input.equip = true
@@ -371,10 +442,10 @@ func _test_bonuses() -> void:
 	# The cap brings armor of its own, which the reset filled.
 	var armor_before: float = stats.armor
 	wear("bark_vest")
-	t.check("putting armor on does not fill it", stats.total_max_armor() == 45.0 and stats.armor == armor_before and armor_before == 15.0, [stats.armor, stats.total_max_armor()])
+	t.check("putting armor on does not fill it", stats.total_max_armor() == 22.5 and stats.armor == armor_before and armor_before == 7.5, [stats.armor, stats.total_max_armor()])
 	stats.reset()
 	stats.take_damage(10.0)
-	t.check("armor takes damage first", is_equal_approx(stats.health, 120.0) and is_equal_approx(stats.armor, 35.0), [stats.health, stats.armor])
+	t.check("armor takes damage first", is_equal_approx(stats.health, 120.0) and is_equal_approx(stats.armor, 12.5), [stats.health, stats.armor])
 	clear()
 	t.check("bonuses vanish exactly", stats.total_max_health() == 100.0 and stats.total_max_gloop() == 100.0 and stats.health == 100.0 and stats.total_max_armor() == 0.0 and stats.armor == 0.0, stats.health)
 	stats.take_damage(10.0)

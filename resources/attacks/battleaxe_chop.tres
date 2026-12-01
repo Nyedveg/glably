@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/statuses/bleeding.tres" id="status"]
+[ext_resource type="Resource" path="res://resources/sounds/heavy_swing.tres" id="sound"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Chop"
+damage = 14.5
+status = ExtResource("status")
+status_chance = 0.25
+windup = 0.3
+active = 0.14
+recovery = 0.42
+reach = 1.4
+radius = 1.0
+motion = &"swing"
+sound = ExtResource("sound")

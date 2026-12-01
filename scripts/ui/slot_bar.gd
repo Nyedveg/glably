@@ -102,7 +102,8 @@ func group_rect() -> Rect2:
 
 func _place() -> void:
 	var bar: float = Hotbar.SLOTS.size() * (SLOT + GAP) - GAP
-	var specials: float = SpecialData.MAX_MOVES * (SLOT + GAP) - GAP
+	# As many as the special has moves, at most [constant SpecialData.MAX_MOVES].
+	var specials: float = _special_moves().size() * (SLOT + GAP) - GAP
 	var slots: float = bar + SPACE + specials if has_specials() else bar
 	var total: float = slots + BLOB_GAP * 2.0 + (HEALTH_RADIUS + GLOOP_RADIUS) * 2.0
 	var sunk: float = (SLOT + MARGIN + 2.0) * cast_display.openness if cast_display != null else 0.0
@@ -134,9 +135,8 @@ func _draw() -> void:
 		return
 	for i: int in Hotbar.SLOTS.size():
 		_draw_item(i)
-	if has_specials():
-		for i: int in SpecialData.MAX_MOVES:
-			_draw_special(i)
+	for i: int in _special_moves().size():
+		_draw_special(i)
 
 
 func _draw_item(index: int) -> void:
@@ -162,10 +162,7 @@ static func count_text(item: ItemInstance) -> String:
 func _draw_special(index: int) -> void:
 	var rect: Rect2 = special_rect(index)
 	_draw_box(rect)
-	var moves: Array[Spell] = _special_moves()
-	if index >= moves.size():
-		return
-	var spell: Spell = moves[index]
+	var spell: Spell = _special_moves()[index]
 	var is_payable: bool = _player.stats.gloop >= spell.gloop_cost
 	StatIcon.draw_in(self, spell.icon, rect.position + Vector2(5.0, 2.0), text_color if is_payable else empty_color, 2.0)
 	var cost: String = str(roundi(spell.gloop_cost))

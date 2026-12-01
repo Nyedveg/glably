@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/components/stats.gd" id="stats"]
+[ext_resource type="Script" path="res://scripts/status/statuses.gd" id="statuses"]
+[ext_resource type="Script" path="res://scripts/components/damage_numbers.gd" id="numbers"]
+[ext_resource type="Script" path="res://scripts/audio/hit_sounds.gd" id="hit_sounds"]
+[ext_resource type="Script" path="res://scripts/attributes/xp_reward.gd" id="xp"]
+[ext_resource type="Script" path="res://scripts/loot/loot_dropper.gd" id="dropper"]
+[ext_resource type="Resource" path="res://resources/loot/dummy_loot.tres" id="loot"]
+[ext_resource type="Resource" path="res://resources/loot/skeleton_rares.tres" id="spoon"]
+[ext_resource type="Script" path="res://scripts/visuals/soul_flames.gd" id="flames"]
+[ext_resource type="Script" path="res://scripts/visuals/status_effects.gd" id="effects"]
+[ext_resource type="Script" path="res://scripts/visuals/skeleton_animator.gd" id="animator"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton_model.tscn" id="model"]
+[ext_resource type="PackedScene" path="res://scenes/items/short_sword.tscn" id="weapon"]
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.35
+height = 1.6
+
+[node name="Skeleton" type="CharacterBody3D"]
+collision_layer = 8
+collision_mask = 33
+script = ExtResource("script")
+record_name = "Skeleton"
+speed = 4.6
+damage = 15.0
+windup = 0.25
+recover_time = 15.0
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("stats")
+team = &"enemies"
+max_health = 80.0
+health_regen = 0.0
+gloop_regen = 0.0
+
+[node name="Statuses" type="Node" parent="." node_paths=PackedStringArray("stats")]
+script = ExtResource("statuses")
+stats = NodePath("../Stats")
+
+[node name="DamageNumbers" type="Node" parent="."]
+script = ExtResource("numbers")
+height = 1.9
+
+[node name="HitSounds" type="Node" parent="."]
+script = ExtResource("hit_sounds")
+
+[node name="XpReward" type="Node" parent="."]
+script = ExtResource("xp")
+amount = 35.0
+
+[node name="LootDropper" type="Node" parent="."]
+script = ExtResource("dropper")
+table = ExtResource("loot")
+highest_tier = 1
+
+[node name="SpoonDropper" type="Node" parent="."]
+script = ExtResource("dropper")
+table = ExtResource("spoon")
+highest_tier = 1
+random_seed = 5
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("shape")
+
+[node name="Pivot" type="Node3D" parent="."]
+
+[node name="Model" parent="Pivot" instance=ExtResource("model")]
+
+[node name="Weapon" parent="Pivot/Model/Hips/Torso/ShoulderRight/ElbowRight/HandRight" instance=ExtResource("weapon")]
+transform = Transform3D(1, 0, 0, 0, 0.766, -0.643, 0, 0.643, 0.766, 0, 0, 0)
+
+[node name="Flames" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+script = ExtResource("flames")
+area = Vector3(0.32, 0.55, 0.28)
+
+[node name="StatusEffects" type="Node3D" parent="."]
+script = ExtResource("effects")
+head_height = 1.6
+
+[node name="Animator" type="Node" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("animator")
+style = 0
+model = NodePath("../Pivot/Model")

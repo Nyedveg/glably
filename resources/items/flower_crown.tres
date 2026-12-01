@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/flower_crown.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+
+[sub_resource type="Resource" id="line_bonuses"]
+script = ExtResource("b")
+max_armor = 7.5
+health_regen = 0.4
+
+[sub_resource type="Resource" id="line_secondary_values"]
+script = ExtResource("values")
+viscosity = 5
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("b")
+attributes = SubResource("line_secondary_values")
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("b")
+health_regen = 1
+
+[resource]
+script = ExtResource("1")
+id = &"flower_crown"
+display_name = "Flower Crown"
+description = "Still growing."
+kind = 1
+grid_size = Vector2i(2, 2)
+model = ExtResource("2")
+icon_rotation = Vector3(20, 30, 0)
+bonuses = SubResource("line_bonuses")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")

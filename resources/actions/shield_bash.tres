@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1")
 display_name = "Shield bash"
-description = "Attacks while blocking."
+description = "Attacks while blocking with a shield, like every class."
 command = Array[StringName]([&"attack_alt", &"attack"])
-gloop_cost = 10.0
+gloop_cost = 15.0

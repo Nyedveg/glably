@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/dug_grave.gd" id="e1"]
+[ext_resource type="Resource" path="res://resources/loot/dummy_loot.tres" id="e2"]
+[ext_resource type="Resource" path="res://resources/loot/graveyard_finds.tres" id="e3"]
+[ext_resource type="Script" path="res://scripts/maps/blockout_patch.gd" id="e4"]
+[ext_resource type="Material" path="res://resources/materials/dirt.tres" id="e5"]
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e6"]
+[ext_resource type="Material" path="res://resources/materials/slate.tres" id="e7"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="e8"]
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="e9"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.9, 0.44, 1.7)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(0.7, 0.9, 0.2)
+
+[sub_resource type="SphereMesh" id="s3"]
+material = ExtResource("e5")
+radius = 0.55
+height = 0.9
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("e7")
+size = Vector3(0.66, 0.84, 0.16)
+
+[sub_resource type="BoxMesh" id="s5"]
+material = ExtResource("e8")
+size = Vector3(0.05, 1.05, 0.05)
+
+[sub_resource type="BoxMesh" id="s6"]
+material = ExtResource("e9")
+size = Vector3(0.24, 0.3, 0.03)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = ExtResource("e8")
+size = Vector3(0.62, 0.05, 1.7)
+
+[node name="DugGrave" type="StaticBody3D"]
+script = ExtResource("e1")
+loot = ExtResource("e2")
+rares = ExtResource("e3")
+
+[node name="HeapShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.22, 0)
+shape = SubResource("s1")
+
+[node name="StoneShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -1.25)
+shape = SubResource("s2")
+
+[node name="Dirt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+script = ExtResource("e4")
+size = Vector2(1.4, 2.3)
+material = ExtResource("e5")
+
+[node name="Pit" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+script = ExtResource("e4")
+size = Vector2(0.85, 1.8)
+material = ExtResource("e6")
+lies_on = 2
+
+[node name="Heap" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.95, 0, 0, 0, 1, 0, 0, 0, 1.65, 1.15, 0, 0)
+mesh = SubResource("s3")
+
+[node name="Stone" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9909, -0.0914, 0.0991, 0.0793, 0.9896, 0.1197, -0.109, -0.1108, 0.9878, 0, 0.42, -1.25)
+mesh = SubResource("s4")
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9218, 0.2615, 0.2863, -0.1925, 0.9496, -0.2474, -0.3366, 0.1729, 0.9256, 1.25, 0.95, 0.25)
+mesh = SubResource("s5")
+
+[node name="Blade" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9218, 0.2615, 0.2863, -0.1925, 0.9496, -0.2474, -0.3366, 0.1729, 0.9256, 1.14, 0.42, 0.13)
+mesh = SubResource("s6")
+
+[node name="Lid" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9619, -0.116, 0.2474, 0.1197, 0.9928, 0, -0.2456, 0.0296, 0.9689, -0.95, 0.06, 0.2)
+mesh = SubResource("s7")

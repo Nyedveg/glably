@@ -31,14 +31,14 @@ func run() -> void:
 	await _test_enemy_bars()
 	await _test_nameplate_pips()
 	await _test_sparks()
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.step(2)
 
 
 # --- Inventory ---
 
 func _test_camera_size() -> void:
-	player.queue_class(&"brute")
+	player.queue_class(&"tank")
 	await t.place(SPOT)
 	t.use_config(load("res://resources/attribute_config.tres") as AttributeConfig)
 	var screen: InventoryScreen = player.get_parent().get_node("InventoryScreen") as InventoryScreen
@@ -84,7 +84,8 @@ func _test_soft_caps() -> void:
 ## The user's slot rules for regular items, and the new ones.
 func _test_item_rules() -> void:
 	var wrong: Array[String] = []
-	var hand_stats: Array[StringName] = [&"unarmed_damage", &"attack_speed", &"physical_damage", &"magic_damage"]
+	# Gloves give a chance of a status first, with added damage of its kind from C.
+	var hand_stats: Array[StringName] = [&"unarmed_damage", &"attack_speed", &"physical_damage", &"magic_damage", &"bleed_chance", &"burn_chance", &"poison_chance"]
 	for file: String in DirAccess.get_files_at(ItemTests.ITEM_FOLDER):
 		var data: ItemData = load(ItemTests.ITEM_FOLDER + file) as ItemData
 		if data == null or data.category != ItemData.Category.REGULAR or data.bonuses == null:
@@ -97,7 +98,7 @@ func _test_item_rules() -> void:
 	var bucket: ItemData = ItemTests.load_item("dented_bucket")
 	var barrel: ItemData = ItemTests.load_item("tin_barrel")
 	var shawl: ItemData = ItemTests.load_item("moss_shawl")
-	t.check("pure armor keeps armor in its lines, light armor trades it", barrel.secondary.max_armor > 0.0 and is_equal_approx(barrel.bonuses.max_armor, 40.0) and shawl.bonuses.max_armor < 20.0 and bucket.bonuses.max_armor > ItemTests.load_item("mushroom_cap").bonuses.max_armor, "")
+	t.check("pure armor keeps armor in its lines, light armor trades it", barrel.secondary.max_armor > 0.0 and is_equal_approx(barrel.bonuses.max_armor, 20.0) and shawl.bonuses.max_armor < 10.0 and bucket.bonuses.max_armor > ItemTests.load_item("mushroom_cap").bonuses.max_armor, "")
 	var loot: LootTable = load("res://resources/loot/dummy_loot.tres") as LootTable
 	var dropped: Array[StringName] = []
 	for entry: LootEntry in loot.entries:
@@ -110,7 +111,7 @@ func _test_item_rules() -> void:
 
 
 func _test_damage_types() -> void:
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	items.clear()
 	items.wear("spiked_mitts")
@@ -133,7 +134,7 @@ func _test_damage_types() -> void:
 # --- Throwing ---
 
 func _test_primed_zoom() -> void:
-	player.queue_class(&"knight")
+	player.queue_class(&"tank")
 	await t.place(SPOT)
 	await t.step(2)
 	player.combat.prime(FLASK)
@@ -151,7 +152,7 @@ func _test_primed_zoom() -> void:
 
 
 func _test_throw_arc() -> void:
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	var arc: ThrowArc = player.get_node("ThrowArc") as ThrowArc
 	t.input.look = Vector3(0.0, 0.35, -1.0).normalized()
@@ -232,7 +233,7 @@ func _test_nameplate_pips() -> void:
 # --- Sparks ---
 
 func _test_sparks() -> void:
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	var looks: EquipmentVisual = player.get_node("EquipmentVisual") as EquipmentVisual
 	items.wear("mushroom_cap", Equipment.Slot.HAT, 5)

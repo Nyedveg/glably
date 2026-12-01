@@ -13,3 +13,5 @@ display_name = "Long stride"
 description = "Faster, slides far, keeps speed in slide jumps."
 gloop_cost = 0.0
 bonuses = SubResource("sub1")
+upgrade_names = Array[String](["Lower gravity", "More damage in the air"])
+upgrade_descriptions = Array[String](["Lower gravity: you jump higher and fall slower.", "Your attacks deal 25% more while you are in the air."])

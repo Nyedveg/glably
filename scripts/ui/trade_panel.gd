@@ -18,6 +18,9 @@ const GAP: float = 8.0
 @export var accepted_color: Color = Color(0.32, 0.62, 0.30)
 @export var text_color: Color = Color(0.95, 0.96, 1.0)
 @export var faint_color: Color = Color(0.62, 0.62, 0.80)
+## Accepting, and a click on Accept while the trade cannot be accepted yet.
+@export var confirm_sound: ChipSound = preload("res://resources/sounds/confirm.tres")
+@export var deny_sound: ChipSound = preload("res://resources/sounds/deny.tres")
 
 var player: Player
 
@@ -91,8 +94,11 @@ func click(point: Vector2) -> void:
 	elif accept_rect().has_point(point):
 		if _session.accepted[_own_side()]:
 			player.queue_trade(TradeCommand.reconsider())
-		else:
+		elif _session.can_accept():
 			player.queue_trade(TradeCommand.accept(_session.revision))
+			confirm_sound.play_flat(self)
+		else:
+			deny_sound.play_flat(self)
 	elif cancel_rect().has_point(point):
 		player.queue_trade(TradeCommand.cancel())
 

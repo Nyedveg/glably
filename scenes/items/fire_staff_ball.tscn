@@ -1,0 +1,62 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/ember.tres" id="ember"]
+[ext_resource type="Material" path="res://resources/materials/flame.tres" id="flame"]
+
+[sub_resource type="SphereMesh" id="Core"]
+material = ExtResource("ember")
+radius = 0.17
+height = 0.34
+radial_segments = 9
+rings = 5
+
+[sub_resource type="SphereMesh" id="Heart"]
+material = ExtResource("flame")
+radius = 0.1
+height = 0.2
+radial_segments = 7
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Tail"]
+material = ExtResource("ember")
+top_radius = 0.0
+bottom_radius = 0.13
+height = 0.38
+radial_segments = 6
+rings = 1
+
+[sub_resource type="BoxMesh" id="Ember"]
+material = ExtResource("flame")
+size = Vector3(0.06, 0.06, 0.06)
+
+[node name="FireStaffBall" type="Node3D"]
+
+[node name="Core" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Core")
+
+[node name="Heart" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.1)
+cast_shadow = 0
+mesh = SubResource("Heart")
+
+[node name="Tail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.26)
+cast_shadow = 0
+mesh = SubResource("Tail")
+
+[node name="Ember1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7071, 0.7071, 0, -0.7071, 0.7071, 0, 0, 0, 1, 0.12, 0.07, 0.3)
+cast_shadow = 0
+mesh = SubResource("Ember")
+
+[node name="Ember2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7887, -0.5774, 0.2113, 0.5774, 0.5774, -0.5774, 0.2113, 0.5774, 0.7887, -0.1, -0.05, 0.42)
+cast_shadow = 0
+mesh = SubResource("Ember")
+
+[node name="Ember3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.7071, -0.7071, 0, 0.7071, 0.7071, 0.03, 0.13, 0.52)
+cast_shadow = 0
+mesh = SubResource("Ember")

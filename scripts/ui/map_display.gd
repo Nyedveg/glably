@@ -1,7 +1,8 @@
 class_name MapDisplay
 extends CanvasLayer
-## Square minimap at the top right; + and - zoom it. Inside a [MapFloor] it shows that storey's map
-## over the explored map of the level.
+## Square minimap at the top right, turning with the camera, and a large map in the middle, north up,
+## that M opens and closes; + and - zoom whichever is shown. Inside a [MapFloor] they show that
+## storey's map over the explored map of the level.
 
 @export var player: Player
 @export var camera: FollowCamera
@@ -17,6 +18,9 @@ extends CanvasLayer
 @export var nearest: float = 10.0
 @export var furthest: float = 45.0
 @export_range(1.05, 2.0, 0.05) var zoom_step: float = 1.2
+## The same for the large map.
+@export var large_nearest: float = 25.0
+@export var large_furthest: float = 200.0
 
 var map: ExploredMap
 ## The storey the player is in, or null.
@@ -25,12 +29,14 @@ var current_floor: MapFloor
 var _floor_maps: Dictionary[MapFloor, ExploredMap] = {}
 
 @onready var _small: MapView = $Small
+@onready var _large: MapView = $Large
 
 
 func _ready() -> void:
 	map = ExploredMap.new(bounds)
-	_small.map = map
-	_small.player = player
+	for each: MapView in [_small, _large]:
+		each.map = map
+		each.player = player
 
 
 func _physics_process(_delta: float) -> void:
@@ -44,6 +50,7 @@ func _process(_delta: float) -> void:
 	var floor_map: ExploredMap = _floor_maps.get(current_floor) if current_floor != null else null
 	_small.yaw = camera.yaw
 	_small.floor_map = floor_map
+	_large.floor_map = floor_map
 
 
 ## Returns the map of a storey, made when first needed; the map of the level for null.
@@ -60,13 +67,30 @@ func view() -> MapView:
 	return _small
 
 
+## Returns the large map.
+func large_view() -> MapView:
+	return _large
+
+
+## Opens or closes the large map.
+func toggle_large() -> void:
+	_large.visible = not _large.visible
+	_small.visible = not _large.visible
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"map_zoom_in"):
+	if event.is_action_pressed(&"map"):
+		toggle_large()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"map_zoom_in"):
 		_zoom(1.0 / zoom_step)
 	elif event.is_action_pressed(&"map_zoom_out"):
 		_zoom(zoom_step)
 
 
 func _zoom(factor: float) -> void:
-	_small.reach = clampf(_small.reach * factor, nearest, furthest)
+	if _large.visible:
+		_large.reach = clampf(_large.reach * factor, large_nearest, large_furthest)
+	else:
+		_small.reach = clampf(_small.reach * factor, nearest, furthest)
 	get_viewport().set_input_as_handled()

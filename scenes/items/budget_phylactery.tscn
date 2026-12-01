@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/soul_fire.tres" id="e1"]
+
+[sub_resource type="SphereMesh" id="s1"]
+material = ExtResource("e1")
+radius = 0.07
+height = 0.14
+radial_segments = 10
+rings = 5
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e1")
+top_radius = 0
+bottom_radius = 0.03
+height = 0.1
+radial_segments = 5
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s3"]
+material = ExtResource("e1")
+top_radius = 0
+bottom_radius = 0.04
+height = 0.12
+radial_segments = 5
+rings = 1
+
+[node name="BudgetPhylactery" type="Node3D"]
+
+[node name="Orb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Flame1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9394, 0.3429, 0, -0.3429, 0.9394, 0, 0, 0, 1, 0.085, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Flame2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.4697, 0.1714, -0.866, -0.3429, 0.9394, 0, 0.8135, 0.297, 0.5, 0.0425, 0.02, 0.0736)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Flame3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.4697, -0.1714, -0.866, -0.3429, 0.9394, 0, 0.8135, 0.297, -0.5, -0.0425, 0.02, 0.0736)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Flame4" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.9394, -0.3429, 0, -0.3429, 0.9394, 0, 0, 0, -1, -0.085, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Flame5" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.4697, -0.1714, 0.866, -0.3429, 0.9394, 0, -0.8135, -0.297, -0.5, -0.0425, 0.02, -0.0736)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Flame6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.4697, 0.1714, 0.866, -0.3429, 0.9394, 0, -0.8135, -0.297, 0.5, 0.0425, 0.02, -0.0736)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Crown" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+cast_shadow = 0
+mesh = SubResource("s3")

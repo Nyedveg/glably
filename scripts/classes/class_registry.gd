@@ -3,11 +3,10 @@ extends RefCounted
 ## All playable classes, by id.
 
 const PATHS: Dictionary[StringName, String] = {
-	&"wizard": "res://resources/classes/wizard.tres",
-	&"rogue": "res://resources/classes/rogue.tres",
-	&"knight": "res://resources/classes/knight.tres",
-	&"brute": "res://resources/classes/brute.tres",
-	&"marksman": "res://resources/classes/marksman.tres",
+	&"caster": "res://resources/classes/caster.tres",
+	&"assassin": "res://resources/classes/assassin.tres",
+	&"tank": "res://resources/classes/tank.tres",
+	&"ranger": "res://resources/classes/ranger.tres",
 }
 
 

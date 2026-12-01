@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/skull.tres" id="e2"]
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = ExtResource("e1")
+top_radius = 0.035
+bottom_radius = 0.075
+height = 0.1
+radial_segments = 10
+rings = 1
+
+[sub_resource type="SphereMesh" id="s2"]
+material = ExtResource("e1")
+radius = 0.035
+height = 0.04
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="s3"]
+material = ExtResource("e2")
+radius = 0.02
+height = 0.04
+radial_segments = 6
+rings = 3
+
+[sub_resource type="TorusMesh" id="s4"]
+material = ExtResource("e1")
+inner_radius = 0.012
+outer_radius = 0.022
+rings = 10
+ring_segments = 4
+
+[node name="PlagueBell" type="Node3D"]
+
+[node name="Bell" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Clapper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.055, 0)
+cast_shadow = 0
+mesh = SubResource("s3")
+
+[node name="Loop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.08, 0)
+cast_shadow = 0
+mesh = SubResource("s4")

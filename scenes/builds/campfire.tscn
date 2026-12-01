@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/builds/mending_post.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/components/stats.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/status/statuses.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/builds/build.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/components/damage_numbers.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/audio/hit_sounds.gd" id="hit_sounds"]
+[ext_resource type="Resource" path="res://resources/statuses/warmed.tres" id="warmed"]
+[ext_resource type="Material" path="res://resources/materials/trunk.tres" id="trunk"]
+[ext_resource type="Material" path="res://resources/materials/rock.tres" id="rock"]
+[ext_resource type="Material" path="res://resources/materials/flame.tres" id="flame"]
+[ext_resource type="Script" path="res://scripts/visuals/soul_flames.gd" id="flames"]
+[ext_resource type="Script" path="res://scripts/visuals/fire_light.gd" id="light"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+height = 0.4
+radius = 0.55
+
+[sub_resource type="BoxMesh" id="stone"]
+material = ExtResource("rock")
+size = Vector3(0.22, 0.14, 0.18)
+
+[sub_resource type="BoxMesh" id="log"]
+material = ExtResource("trunk")
+size = Vector3(0.1, 0.55, 0.1)
+
+[node name="Campfire" type="StaticBody3D"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1")
+healing = 0.0
+status = ExtResource("warmed")
+color = Color(1, 0.62, 0.25, 1)
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("2")
+max_health = 60.0
+health_regen = 0.0
+gloop_regen = 0.0
+
+[node name="Statuses" type="Node" parent="." node_paths=PackedStringArray("stats")]
+script = ExtResource("3")
+stats = NodePath("../Stats")
+
+[node name="Build" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="DamageNumbers" type="Node" parent="."]
+script = ExtResource("5")
+
+[node name="HitSounds" type="Node" parent="."]
+script = ExtResource("hit_sounds")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("shape")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Stone0" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.9211, 0, -0.3894, 0, 1, 0, 0.3894, 0, 0.9211, 0.42, 0.06, 0)
+mesh = SubResource("stone")
+
+[node name="Stone1" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.2698, 0, -0.9629, 0, 1, 0, 0.9629, 0, 0.2698, 0.2619, 0.06, 0.3284)
+mesh = SubResource("stone")
+
+[node name="Stone2" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(-0.5846, 0, -0.8113, 0, 1, 0, 0.8113, 0, -0.5846, -0.0935, 0.06, 0.4095)
+mesh = SubResource("stone")
+
+[node name="Stone3" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(-0.9988, 0, -0.0488, 0, 1, 0, 0.0488, 0, -0.9988, -0.3784, 0.06, 0.1822)
+mesh = SubResource("stone")
+
+[node name="Stone4" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(-0.6609, 0, 0.7505, 0, 1, 0, -0.7505, 0, -0.6609, -0.3784, 0.06, -0.1822)
+mesh = SubResource("stone")
+
+[node name="Stone5" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.1747, 0, 0.9846, 0, 1, 0, -0.9846, 0, 0.1747, -0.0935, 0.06, -0.4095)
+mesh = SubResource("stone")
+
+[node name="Stone6" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.8787, 0, 0.4773, 0, 1, 0, -0.4773, 0, 0.8787, 0.2619, 0.06, -0.3284)
+mesh = SubResource("stone")
+
+[node name="Log0" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.5736, -0.8192, 0, 0.8192, 0.5736, 0, 0, 0, 1, 0.18, 0.2, 0)
+mesh = SubResource("log")
+
+[node name="Log1" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(-0.2868, 0.4096, -0.866, 0.8192, 0.5736, 0, 0.4967, -0.7094, -0.5, -0.09, 0.2, 0.1559)
+mesh = SubResource("log")
+
+[node name="Log2" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(-0.2868, 0.4096, 0.866, 0.8192, 0.5736, 0, -0.4967, 0.7094, -0.5, -0.09, 0.2, -0.1559)
+mesh = SubResource("log")
+
+[node name="Fire" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+script = ExtResource("flames")
+area = Vector3(0.35, 0.25, 0.35)
+size = 0.09
+flame = ExtResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+light_color = Color(1, 0.62, 0.32, 1)
+light_energy = 2.0
+omni_range = 5.0
+script = ExtResource("light")

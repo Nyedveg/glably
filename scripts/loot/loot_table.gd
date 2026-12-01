@@ -8,30 +8,43 @@ extends Resource
 
 
 ## Rolls for items. [param drop_amount] and [param drop_quality] come from the killer, see
-## [method Stats.total_drop_amount] and [method Stats.total_drop_quality].
-func roll(random: RandomNumberGenerator, drop_amount: float, drop_quality: float) -> Array[ItemInstance]:
+## [method Stats.total_drop_amount] and [method Stats.total_drop_quality]. Rolled tiers are at most
+## [param highest] (-1 for any) and never below [param lowest], by rank.
+func roll(random: RandomNumberGenerator, drop_amount: float, drop_quality: float, highest: int = -1, lowest: int = 0) -> Array[ItemInstance]:
 	var expected: float = amount * (1.0 + drop_amount)
 	var count: int = floori(expected)
 	if random.randf() < expected - count:
 		count += 1
 	var items: Array[ItemInstance] = []
 	for i: int in count:
-		var entry: LootEntry = _roll_entry(random)
-		if entry != null:
-			var tier: ItemQuality = entry.quality if entry.quality != null else roll_quality(random, drop_quality)
-			if entry.item is ConsumableData and (entry.item as ConsumableData).has_size():
-				# Equal sizes always stack.
-				tier = ConsumableData.tier_of_size(ConsumableData.size_of(tier))
-			var item: ItemInstance = ItemInstance.create(entry.item, tier)
-			item.roll_skin(random)
+		var item: ItemInstance = roll_one(random, drop_quality, highest, lowest)
+		if item != null:
 			items.append(item)
 	return merge_oozes(items)
+
+
+## Rolls exactly one item, its tier as in [method roll]; null for an empty table.
+func roll_one(random: RandomNumberGenerator, drop_quality: float, highest: int = -1, lowest: int = 0) -> ItemInstance:
+	var entry: LootEntry = _roll_entry(random)
+	if entry == null:
+		return null
+	var tier: ItemQuality = entry.quality if entry.quality != null else roll_quality(random, drop_quality, lowest)
+	if highest >= 0 and tier.rank > highest:
+		tier = ItemQuality.all()[highest]
+	if tier.rank > entry.item.top_rank():
+		tier = ItemQuality.all()[entry.item.top_rank()]
+	if entry.item is ConsumableData and (entry.item as ConsumableData).has_size():
+		# Equal sizes always stack.
+		tier = ConsumableData.tier_of_size(ConsumableData.size_of(tier))
+	var item: ItemInstance = ItemInstance.create(entry.item, tier)
+	item.roll_skin(random)
+	return item
 
 
 ## Oozes of one attribute become one, whose size holds all their points.
 static func merge_oozes(items: Array[ItemInstance]) -> Array[ItemInstance]:
 	var merged: Array[ItemInstance] = []
-	var first_of: Dictionary[ItemData, ItemInstance] = {}
+	var first_of: Dictionary[ConsumableData, ItemInstance] = {}
 	for item: ItemInstance in items:
 		var ooze: ConsumableData = item.data as ConsumableData
 		if ooze == null or not ooze.is_ooze:
@@ -58,10 +71,10 @@ func _roll_entry(random: RandomNumberGenerator) -> LootEntry:
 	return entries[random.rand_weighted(weights)] if not entries.is_empty() else null
 
 
-## Rolls for a tier.
-static func roll_quality(random: RandomNumberGenerator, drop_quality: float) -> ItemQuality:
+## Rolls for a tier, never below [param lowest] by rank.
+static func roll_quality(random: RandomNumberGenerator, drop_quality: float, lowest: int = 0) -> ItemQuality:
 	var qualities: Array[ItemQuality] = ItemQuality.all()
 	var weights: PackedFloat32Array = []
 	for quality: ItemQuality in qualities:
-		weights.append(quality.weight_with(drop_quality))
+		weights.append(quality.weight_with(drop_quality) if quality.rank >= lowest else 0.0)
 	return qualities[random.rand_weighted(weights)]

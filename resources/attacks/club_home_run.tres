@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/sounds/heavy_swing.tres" id="sound"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Home run"
+damage = 14.0
+knockback = 18.0
+gloop_cost = 20.0
+scaling_share = 1.1
+windup = 0.5
+active = 0.14
+recovery = 0.5
+reach = 1.4
+radius = 1.3
+motion = &"swing"
+sound = ExtResource("sound")
+sound_on_strike = true

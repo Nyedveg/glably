@@ -1,0 +1,59 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="m0"]
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="m1"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="m2"]
+[ext_resource type="Material" path="res://resources/materials/ember.tres" id="m3"]
+
+[sub_resource type="CylinderMesh" id="mesh0"]
+material = ExtResource("m0")
+top_radius = 0.018
+bottom_radius = 0.026
+height = 0.42
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="mesh1"]
+material = ExtResource("m1")
+top_radius = 0.032
+bottom_radius = 0.032
+height = 0.12
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="mesh2"]
+material = ExtResource("m2")
+top_radius = 0.035
+bottom_radius = 0.022
+height = 0.04
+radial_segments = 7
+rings = 1
+
+[sub_resource type="SphereMesh" id="mesh3"]
+material = ExtResource("m3")
+radius = 0.045
+height = 0.11
+radial_segments = 4
+rings = 1
+
+[node name="FireWand" type="Node3D"]
+
+[node name="Rod" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -0.17)
+cast_shadow = 0
+mesh = SubResource("mesh0")
+
+[node name="Grip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, -1.0, 0, 1.0, 0, 0, 0, 0.02)
+cast_shadow = 0
+mesh = SubResource("mesh1")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -0.37)
+cast_shadow = 0
+mesh = SubResource("mesh2")
+
+[node name="Gem" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -0.42)
+cast_shadow = 0
+mesh = SubResource("mesh3")

@@ -1,7 +1,7 @@
 [gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1"]
-[ext_resource type="Resource" path="res://resources/classes/knight.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/classes/tank.tres" id="2"]
 [ext_resource type="Script" path="res://scripts/input/post_input_source.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/maps/auto_trader.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/items/item_data.gd" id="5"]

@@ -4,12 +4,12 @@
 [ext_resource type="Script" path="res://scripts/npcs/offer_part.gd" id="part"]
 [ext_resource type="Resource" path="res://resources/items/pill_bug.tres" id="gives"]
 [ext_resource type="Resource" path="res://resources/qualities/b.tres" id="tier"]
-[ext_resource type="Resource" path="res://resources/items/strawman_trophy.tres" id="want0"]
+[ext_resource type="Resource" path="res://resources/items/fizzy_jelly.tres" id="want0"]
 
 [sub_resource type="Resource" id="part0"]
 script = ExtResource("part")
 item = ExtResource("want0")
-count = 1
+count = 4
 
 [resource]
 script = ExtResource("offer")

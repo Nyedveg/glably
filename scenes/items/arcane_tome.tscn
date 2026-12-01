@@ -1,0 +1,52 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/cloth.tres" id="m0"]
+[ext_resource type="Material" path="res://resources/materials/wax.tres" id="m1"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="m2"]
+[ext_resource type="Material" path="res://resources/materials/charm_mote.tres" id="m3"]
+
+[sub_resource type="BoxMesh" id="mesh0"]
+material = ExtResource("m0")
+size = Vector3(0.27, 0.34, 0.07)
+
+[sub_resource type="BoxMesh" id="mesh1"]
+material = ExtResource("m1")
+size = Vector3(0.25, 0.32, 0.055)
+
+[sub_resource type="BoxMesh" id="mesh2"]
+material = ExtResource("m2")
+size = Vector3(0.04, 0.35, 0.08)
+
+[sub_resource type="SphereMesh" id="mesh3"]
+material = ExtResource("m3")
+radius = 0.05
+height = 0.1
+radial_segments = 4
+rings = 1
+
+[node name="ArcaneTome" type="Node3D"]
+
+[node name="Cover" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0, 0.12, -0.12)
+cast_shadow = 0
+mesh = SubResource("mesh0")
+
+[node name="Pages" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0.02, 0.12, -0.12)
+cast_shadow = 0
+mesh = SubResource("mesh1")
+
+[node name="Spine" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, -0.13, 0.12, -0.12)
+cast_shadow = 0
+mesh = SubResource("mesh2")
+
+[node name="EmblemFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, -1.0, 0, 1.0, 0, 0, 0.14, -0.16)
+cast_shadow = 0
+mesh = SubResource("mesh3")
+
+[node name="EmblemBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 0, -1.0, 0, 1.0, 0, 0, 0.14, -0.08)
+cast_shadow = 0
+mesh = SubResource("mesh3")

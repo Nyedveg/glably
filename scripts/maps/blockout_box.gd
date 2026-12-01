@@ -11,6 +11,11 @@ extends StaticBody3D
 	set(value):
 		material = value
 		_rebuild()
+## How many surfaces it lies on, like a floor on the ground. See the toon shader's depth_layer.
+@export var lies_on: int = 0:
+	set(value):
+		lies_on = value
+		_rebuild()
 
 var _mesh_instance: MeshInstance3D
 var _collider: CollisionShape3D
@@ -29,6 +34,7 @@ func _rebuild() -> void:
 	if _collider == null:
 		return
 	_mesh_instance.mesh = _build_mesh()
+	_mesh_instance.set_instance_shader_parameter(&"depth_layer", float(lies_on))
 	var shape: BoxShape3D = BoxShape3D.new()
 	shape.size = size
 	_collider.shape = shape

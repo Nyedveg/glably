@@ -83,7 +83,7 @@ func _release() -> void:
 	_set_casting(false)
 	if spell == null:
 		return
-	if stats.spend_gloop(spell.gloop_cost):
+	if stats.spend_gloop(spell.gloop_cost * stats.spell_cost_factor()):
 		var player: Player = get_parent() as Player
 		var source: ItemInstance = _sources.get(spell)
 		spell.cast(player, source)
@@ -126,6 +126,7 @@ func _filtered_frame(frame: InputFrame) -> InputFrame:
 	filtered.tick = frame.tick
 	filtered.aim = frame.aim
 	filtered.look = frame.look
+	filtered.view = frame.view
 	filtered.held = _carried
 	filtered.is_casting = true
 	return filtered

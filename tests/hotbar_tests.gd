@@ -21,7 +21,7 @@ func _init(runner: TestRunner) -> void:
 
 func run() -> void:
 	t.use_config(TestRunner.neutral_config())
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	items.clear()
 	_test_stacking()
@@ -34,7 +34,7 @@ func run() -> void:
 	await _test_bar()
 	await _test_casting_panel()
 	items.clear()
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	items.clear()
 
@@ -44,7 +44,7 @@ func _test_stacking() -> void:
 	var first: ItemInstance = _give("red_jelly", 1)
 	var second: ItemInstance = _give("red_jelly", 1)
 	t.check("equal ones do not stack: each takes a cell of its own", inventory.bag.items() == [first, second] and first.count == 1 and second.count == 1, inventory.bag.items().size())
-	t.check("not even of the same size", not first.stacks_with(second) and ConsumableData.MAX_STACK == 1, "")
+	t.check("not even of the same size", not first.stacks_with(second) and first.stack_limit() == 1, "")
 	items.clear()
 	while inventory.pick_up(ItemInstance.create(ItemTests.load_item("leaf_pin"))):
 		pass
@@ -237,7 +237,7 @@ func _test_random() -> void:
 
 func _test_bar() -> void:
 	var bar: SlotBar = player.get_parent().get_node("Hud/SlotBar") as SlotBar
-	player.queue_class(&"rogue")
+	player.queue_class(&"assassin")
 	await t.place(SPOT)
 	items.clear()
 	await t.step(2)
@@ -246,8 +246,10 @@ func _test_bar() -> void:
 	t.check("without a special there are only these", not bar.has_specials(), "")
 	items.wear("cloak")
 	await t.step(2)
-	var last: int = SpecialData.MAX_MOVES - 1
+	var moves: int = (ItemTests.load_item("cloak") as SpecialData).moves.size()
+	var last: int = moves - 1
 	t.check("with one the specials stand beside them", bar.has_specials() and bar.special_rect(0).position.x > bar.item_rect(Hotbar.SLOTS.size() - 1).end.x and screen.encloses(bar.special_rect(last)), bar.special_rect(0))
+	t.check("one slot for each of its moves, no empty ones", moves < SpecialData.MAX_MOVES and is_equal_approx(bar.special_rect(last).end.x, bar.slots_span().y), [moves, bar.slots_span()])
 	t.check("all of it in the middle", absf(bar.group_rect().position.x + bar.group_rect().end.x - bar.size.x) < 4.0 and screen.encloses(bar.group_rect()), bar.group_rect())
 	var vitals: VitalsBar = player.get_parent().get_node("Hud/Vitals") as VitalsBar
 	await t.step(1)
@@ -299,7 +301,7 @@ func _test_bar() -> void:
 
 func _test_casting_panel() -> void:
 	var display: CastDisplay = player.get_parent().get_node("Hud/CastDisplay") as CastDisplay
-	player.queue_class(&"wizard")
+	player.queue_class(&"caster")
 	await t.place(SPOT)
 	items.clear()
 	for id: String in ["scroll_of_fireball", "scroll_of_frost", "scroll_of_sparks"]:

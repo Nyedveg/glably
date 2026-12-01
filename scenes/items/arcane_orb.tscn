@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/charm_mote.tres" id="m0"]
+
+[sub_resource type="SphereMesh" id="mesh0"]
+material = ExtResource("m0")
+radius = 0.17
+height = 0.34
+radial_segments = 8
+rings = 4
+
+[node name="ArcaneOrb" type="Node3D"]
+
+[node name="Orb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("mesh0")

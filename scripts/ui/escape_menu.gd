@@ -1,6 +1,6 @@
 class_name EscapeMenu
 extends CanvasLayer
-## Opens on Escape (or Start on a gamepad): resume, statistics, settings, main menu, quit. The game
+## Opens on Escape (or Start on a gamepad): resume, records, settings, main menu, quit. The game
 ## goes on underneath, since others may be playing; only this player's controls stop.
 
 @export var player: Player
@@ -27,7 +27,7 @@ func _ready() -> void:
 	_backdrop.draw.connect(_draw_backdrop)
 	_backdrop.add_child(_view)
 	_view.add_button("Resume", close)
-	_view.add_button("Statistics", _open_statistics)
+	_view.add_button("Records", _open_statistics)
 	_view.add_button("Settings", _open_settings)
 	_view.add_button("Main menu", _to_main_menu)
 	_view.add_button("Quit", _quit)

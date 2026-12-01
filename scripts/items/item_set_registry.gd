@@ -3,8 +3,7 @@ extends RefCounted
 ## All item sets. A new set is one file here.
 
 const PATHS: Array[String] = [
-	"res://resources/sets/rain.tres",
-	"res://resources/sets/trophy.tres",
+	"res://resources/sets/lich.tres",
 ]
 
 static var _all: Array[ItemSet] = []

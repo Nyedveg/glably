@@ -16,7 +16,7 @@ func _init(runner: TestRunner) -> void:
 
 
 func run() -> void:
-	t.player.queue_class(&"rogue")
+	t.player.queue_class(&"assassin")
 	await t.place(ARENA)
 	items.clear()
 	_test_table()
@@ -39,7 +39,7 @@ func run() -> void:
 # --- Loot ---
 
 func _test_table() -> void:
-	t.check("the table has every regular item and the pets", table.entries.size() == 57, table.entries.size())
+	t.check("the table has every regular item and the pets", table.entries.size() == 109, table.entries.size())
 	for entry: LootEntry in table.entries:
 		if entry.item == null or entry.weight <= 0.0 or entry.item.category != ItemData.Category.REGULAR:
 			t.check("every entry has a regular item and a weight", false, entry)
@@ -61,9 +61,10 @@ func _test_luck() -> void:
 	t.check("without luck half are better than F", absf(plain_share - 0.5) < 0.05, plain_share)
 	t.check("luck makes better ones likelier", absf(lucky_share - 0.6) < 0.04, lucky_share)
 	var kinds: Dictionary[StringName, bool] = {}
-	for item: ItemInstance in plain:
+	# Enough kills that the rarest (pets) turn up too.
+	for item: ItemInstance in _roll(7, 8000, 0.0, 0.0):
 		kinds[item.data.id] = true
-	t.check("everything in the table can drop", kinds.size() == 57, kinds.size())
+	t.check("everything in the table can drop", kinds.size() == table.entries.size(), kinds.size())
 	var golden: int = plain.filter(func(item: ItemInstance) -> bool: return item.quality.rank >= 6).size()
 	t.check("S and above is rare", golden > 0 and golden < 35, golden)
 	var several: LootTable = table.duplicate() as LootTable
@@ -84,6 +85,8 @@ func _test_luck() -> void:
 
 func _test_drops() -> void:
 	var dummy: Node3D = _add_dummy()
+	# Only a dummy that can go down drops anything.
+	Stats.find_in(dummy).undying = false
 	var dropper: LootDropper = dummy.get_node("LootDropper") as LootDropper
 	dropper.table = table.duplicate() as LootTable
 	dropper.table.amount = 3.0
@@ -141,16 +144,16 @@ func _test_replacing() -> void:
 	items.clear()
 	var inventory: Inventory = t.player.inventory
 	_wear_quality("brass_bell", 2, Equipment.Slot.ACCESSORY_1)
-	_wear_quality("brass_bell", 0, Equipment.Slot.ACCESSORY_2)
-	_wear_quality("brass_bell", 1, Equipment.Slot.ACCESSORY_3)
-	var fresh: ItemInstance = items.give("glow_bead")
+	_wear_quality("leaf_pin", 0, Equipment.Slot.ACCESSORY_2)
+	_wear_quality("glow_bead", 1, Equipment.Slot.ACCESSORY_3)
+	var fresh: ItemInstance = items.give("rubber_band")
 	inventory.apply(InventoryCommand.to_slot(fresh))
 	t.check("the lowest tier goes", inventory.equipment.slot_of(fresh) == Equipment.Slot.ACCESSORY_2, inventory.equipment.slot_of(fresh))
 	items.clear()
 	_wear_quality("glow_bead", 13, Equipment.Slot.ACCESSORY_1)
 	_wear_quality("leaf_pin", 12, Equipment.Slot.ACCESSORY_2)
 	_wear_quality("brass_bell", 13, Equipment.Slot.ACCESSORY_3)
-	fresh = items.give("glow_bead")
+	fresh = items.give("rubber_band")
 	inventory.apply(InventoryCommand.to_slot(fresh))
 	t.check("whatever item it is", inventory.equipment.slot_of(fresh) == Equipment.Slot.ACCESSORY_2, inventory.equipment.slot_of(fresh))
 	items.clear()
@@ -184,9 +187,10 @@ func _test_level_bar() -> void:
 	t.check("a straight line from the first slot to the last", is_equal_approx(line[0].x, slots.item_rect(0).position.x) and line[-1].x > slots.item_rect(4).end.x - 1.0 and is_equal_approx(line[0].y, line[-1].y), [line[0], line[-1]])
 	t.check("over the hotbar, between the blobs", line[0].y < slots.item_rect(0).position.y - 2.0 and line[0].x > vitals.shape.center.x + vitals.shape.radius and line[-1].x < vitals.gloop_shape.center.x - vitals.gloop_shape.radius, line[0])
 	t.check("as far along as the experience", is_equal_approx(bar.line_to(0.5)[-1].x, (line[0].x + line[-1].x) * 0.5), bar.line_to(0.5)[-1])
-	t.player.progression.add_xp(25.0)
+	var first: float = t.player.progression.needed()
+	t.player.progression.add_xp(first * 0.5)
 	t.check("it shows the experience", is_equal_approx(bar.xp.ratio(), 0.5) and bar._level == 1, bar.xp.ratio())
-	t.player.progression.add_xp(25.0)
+	t.player.progression.add_xp(first * 0.5)
 	t.check("and starts anew with a level", bar.xp.ratio() == 0.0 and bar._level == 2 and bar.xp.flash > 0.5, [bar.xp.ratio(), bar._level])
 	await t.step(60)
 	t.player.progression.queue_level(20)
@@ -197,7 +201,7 @@ func _test_level_bar() -> void:
 
 func _test_sheet() -> void:
 	var sheet: Dictionary[String, CharacterSheet.Row] = _sheet()
-	t.check("level", _records().has("Level 20") and _records()["Level 20"].value == "0 / 3085 xp" and _records()["Renown"].value == "0", _records().keys())
+	t.check("level", _records().has("Level 20") and _records()["Level 20"].value == "0 / 9254 xp" and _records()["Renown"].value == "0", _records().keys())
 	t.check("attributes against the class maximum", sheet["Dexterity"].value == "46 / 46" and is_equal_approx(sheet["Dexterity"].share, 1.0), sheet["Dexterity"].value)
 	t.check("dodge, attack speed and magic resistance", sheet["Dodge chance"].value == "19%" and sheet["Attack speed"].value == "146%" and sheet["Magic resistance"].value == "13%", [sheet["Dodge chance"].value, sheet["Attack speed"].value, sheet["Magic resistance"].value])
 	t.check("flat reduction and size", sheet["Flat reduction"].value == "0.6" and sheet["Size and reach"].value == "103%", [sheet["Flat reduction"].value, sheet["Size and reach"].value])
@@ -216,7 +220,7 @@ func _test_sheet() -> void:
 	items.clear()
 	t.player.progression.reset()
 	sheet = _sheet()
-	t.check("experience below the highest level", _records()["Level 1"].value == "0 / 50 xp" and sheet["Luck"].value == "10 / 38", [_records()["Level 1"].value, sheet["Luck"].value])
+	t.check("experience below the highest level", _records()["Level 1"].value == "0 / 150 xp" and sheet["Luck"].value == "10 / 38", [_records()["Level 1"].value, sheet["Luck"].value])
 	t.check("everything fits on the page", StatsPage.height_of(t.player) < InventoryPanel.PANEL_SIZE.y - 4.0, StatsPage.height_of(t.player))
 	var pictured: bool = true
 	var widest: float = 0.0
@@ -230,7 +234,7 @@ func _test_sheet() -> void:
 func _test_notice_and_prompt() -> void:
 	await t.place(ARENA)
 	var hud: Node = t.player.get_parent().get_node("Hud")
-	t.player.progression.add_xp(50.0)
+	t.player.progression.add_xp(t.player.progression.needed())
 	t.check("a level is announced", (hud.get_node("Notice") as Label).text == "Level 2", (hud.get_node("Notice") as Label).text)
 	var rare: ItemInstance = ItemInstance.create(ItemTests.load_item("dagger"), ItemQuality.all()[2])
 	var world_item: WorldItem = WorldItem.spawn(t.player.get_parent(), rare, t.player.position)
@@ -262,21 +266,37 @@ func _test_cards() -> void:
 	var cards: ClassCards = t.player.get_parent().get_node("ClassSelect/Cards") as ClassCards
 	var screen: Rect2 = Rect2(Vector2.ZERO, Vector2(640.0, 360.0))
 	var fits: bool = true
-	for i: int in 5:
+	for i: int in 4:
 		fits = fits and screen.encloses(cards.card_rect(i))
 		if i > 0:
 			fits = fits and not cards.card_rect(i).intersects(cards.card_rect(i - 1))
-	t.check("five cards fit on the screen", fits, cards.card_rect(0))
+	t.check("four cards fit on the screen", fits, cards.card_rect(0))
 	var chosen: Array[StringName] = []
-	var listen: Callable = func(id: StringName) -> void: chosen.append(id)
+	var listen: Callable = func(class_id: StringName, special_id: StringName) -> void: chosen.append_array([class_id, special_id])
 	cards.chosen.connect(listen)
-	for key: Key in [KEY_1, KEY_4, KEY_5, KEY_6]:
-		var event: InputEventKey = InputEventKey.new()
-		event.keycode = key
-		event.pressed = true
-		cards.handle_button(event)
+	cards.show_classes()
+	_press_card_key(cards, KEY_5)
+	t.check("keys 1 to 4 choose a class, and there are four", cards.shown_class() == null, "")
+	_press_card_key(cards, KEY_1)
+	t.check("then its specials are shown, three for the Caster", cards.shown_class() != null and cards.shown_class().id == &"caster" and cards.count() == 3 and chosen.is_empty(), cards.count())
+	var fits_specials: bool = true
+	for i: int in cards.count():
+		fits_specials = fits_specials and screen.encloses(cards.card_rect(i))
+	t.check("and they fit on the screen", fits_specials, cards.card_rect(0))
+	t.check("back returns to the classes", cards.back() and cards.shown_class() == null and not cards.back(), "")
+	_press_card_key(cards, KEY_4)
+	t.check("the Ranger has four, without the Ammo Pouch, which needs a gun", chosen.is_empty() and cards.count() == 4, cards.count())
+	_press_card_key(cards, KEY_2)
 	cards.chosen.disconnect(listen)
-	t.check("keys 1 to 5 choose", chosen == [&"wizard", &"brute", &"marksman"], chosen)
+	t.check("a number chooses the special too", chosen == [&"ranger", &"grapnel"], chosen)
+	cards.show_classes()
+
+
+func _press_card_key(cards: ClassCards, key: Key) -> void:
+	var event: InputEventKey = InputEventKey.new()
+	event.keycode = key
+	event.pressed = true
+	cards.handle_button(event)
 
 
 # --- Helpers ---

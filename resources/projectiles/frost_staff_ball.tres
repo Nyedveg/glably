@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ProjectileData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/projectile_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/frost_staff_ball.tscn" id="model"]
+
+[resource]
+script = ExtResource("1")
+damage_type = 6
+damage = 10.4
+speed = 36.0
+radius = 0.2
+lifetime = 3.0
+model = ExtResource("model")
+explosion_radius = 1.8
+knockback = 6.0
+trail_color = Color(0.92, 0.97, 1, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.86, 0.94, 1, 1, 0.56, 0.64, 0.75, 1)
+flash = true

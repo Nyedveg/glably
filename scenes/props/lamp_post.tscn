@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/flame.tres" id="e3"]
+[ext_resource type="Script" path="res://scripts/visuals/fire_light.gd" id="e4"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.16, 3, 0.16)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("e1")
+size = Vector3(0.12, 3, 0.12)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e1")
+size = Vector3(0.36, 0.3, 0.36)
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("e2")
+size = Vector3(0.36, 0.44, 0.36)
+
+[sub_resource type="BoxMesh" id="s5"]
+material = ExtResource("e3")
+size = Vector3(0.2, 0.3, 0.2)
+
+[sub_resource type="CylinderMesh" id="s6"]
+material = ExtResource("e1")
+top_radius = 0.0
+bottom_radius = 0.3
+height = 0.22
+radial_segments = 4
+rings = 1
+
+[node name="LampPost" type="StaticBody3D"]
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("s1")
+
+[node name="Post" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("s2")
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("s3")
+
+[node name="Cage" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("s4")
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+mesh = SubResource("s5")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.47, 0)
+mesh = SubResource("s6")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 1.1
+omni_range = 9
+script = ExtResource("e4")
+flicker = 0.1
