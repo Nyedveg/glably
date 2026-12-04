@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/dug_grave.gd" id="e1"]
+[ext_resource type="Resource" path="res://resources/loot/pot_loot.tres" id="e2"]
+[ext_resource type="Resource" path="res://resources/loot/graveyard_finds.tres" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="e4"]
+[ext_resource type="Material" path="res://resources/materials/stone_dark.tres" id="e5"]
+
+[sub_resource type="CylinderShape3D" id="s1"]
+radius = 0.28
+height = 0.74
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e4")
+top_radius = 0.14
+bottom_radius = 0.16
+height = 0.08
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereMesh" id="s3"]
+material = ExtResource("e4")
+radius = 0.26
+height = 0.5
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="s4"]
+material = ExtResource("e4")
+top_radius = 0.13
+bottom_radius = 0.16
+height = 0.16
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s5"]
+material = ExtResource("e5")
+top_radius = 0.05
+bottom_radius = 0.15
+height = 0.09
+radial_segments = 8
+rings = 1
+
+[node name="Urn" type="StaticBody3D"]
+script = ExtResource("e1")
+loot = ExtResource("e2")
+rares = ExtResource("e3")
+item_chance = 1.0
+out_distance = 0.9
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
+shape = SubResource("s1")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("s2")
+
+[node name="Belly" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
+mesh = SubResource("s3")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+mesh = SubResource("s4")
+
+[node name="Lid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
+mesh = SubResource("s5")

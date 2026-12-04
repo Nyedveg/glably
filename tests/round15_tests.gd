@@ -148,10 +148,10 @@ func _test_round_trip() -> void:
 	var inventory: Inventory = player.inventory
 	var jelly: ItemInstance = items.give("red_jelly", 2)
 	inventory.apply(InventoryCommand.to_slot(jelly, Equipment.Slot.CONSUMABLE_2))
-	var stone: ItemInstance = items.give("downhill_stone", 9)
+	var stone: ItemInstance = items.give("baggy_skin", 9)
 	stone.pattern = 417
 	stone.version = 1
-	inventory.apply(InventoryCommand.to_slot(stone, Equipment.Slot.ACCESSORY_2))
+	inventory.apply(InventoryCommand.to_slot(stone, Equipment.Slot.ACCESSORY_3))
 	var cap: ItemInstance = items.give("mushroom_cap", 6)
 	inventory.apply(InventoryCommand.to_bag(cap, Vector2i(5, 3)))
 	player.refresh_stats()
@@ -176,8 +176,8 @@ func _test_round_trip() -> void:
 	var focus_back: ItemInstance = worn.get_item(Equipment.Slot.SPECIAL)
 	var scroll_back: ItemInstance = worn.get_item(Equipment.Slot.CONSUMABLE_1)
 	t.check("the special and the scroll in the hotbar come back, and the spell is known", focus_back != null and focus_back.data.id == &"arcane_focus" and scroll_back != null and scroll_back.data.id == &"scroll_of_fireball" and player.casting.spells.size() == 1, player.casting.spells.size())
-	var stone_back: ItemInstance = worn.get_item(Equipment.Slot.ACCESSORY_2)
-	t.check("worn items keep slot, tier and skin", stone_back != null and stone_back.data.id == &"downhill_stone" and stone_back.quality == ItemQuality.all()[9] and stone_back.pattern == 417 and stone_back.version == 1 and worn.get_item(Equipment.Slot.WEAPON_RIGHT).data.id == &"staff", "")
+	var stone_back: ItemInstance = worn.get_item(Equipment.Slot.ACCESSORY_3)
+	t.check("worn items keep slot, tier and skin", stone_back != null and stone_back.data.id == &"baggy_skin" and stone_back.quality == ItemQuality.all()[9] and stone_back.pattern == 417 and stone_back.version == 1 and worn.get_item(Equipment.Slot.WEAPON_RIGHT).data.id == &"staff", "")
 	var jelly_back: ItemInstance = worn.get_item(Equipment.Slot.CONSUMABLE_2)
 	t.check("a jelly in the hotbar comes back with its size", jelly_back != null and jelly_back.count == 1 and jelly_back.quality == ItemQuality.all()[2], jelly_back.count if jelly_back != null else -1)
 	var cap_back: ItemInstance = player.inventory.bag.item_at(Vector2i(5, 3))
@@ -314,8 +314,7 @@ func _test_slot_layout() -> void:
 		fits = fits and screen.encloses(cards.card_rect(i)) and cards.card_rect(i).encloses(cards.delete_rect(i))
 		if i > 0:
 			fits = fits and not cards.card_rect(i).intersects(cards.card_rect(i - 1))
-	var gear: float = SlotCards.GEAR_SLOTS.size() * SlotCards.TILE
-	t.check("three cards fit on the screen, with their gear and buttons", fits and gear <= SlotCards.CARD_SIZE.x - 8.0, cards.card_rect(0))
+	t.check("three cards fit on the screen, with their buttons", fits, cards.card_rect(0))
 
 
 # --- Helpers ---

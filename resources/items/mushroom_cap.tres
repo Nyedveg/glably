@@ -26,7 +26,6 @@ jump_height = 0.125
 script = ExtResource("1")
 id = &"mushroom_cap"
 display_name = "Mushroom Cap"
-description = "Smells of rain."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

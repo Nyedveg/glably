@@ -21,7 +21,6 @@ critical_damage = 0.22
 script = ExtResource("1")
 id = &"cracked_heart"
 display_name = "Cracked Heart"
-description = "The more it hurts, the harder you hit."
 kind = 0
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

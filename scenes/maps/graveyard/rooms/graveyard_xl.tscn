@@ -16,7 +16,11 @@
 [ext_resource type="PackedScene" path="res://scenes/props/graveyard/bones.tscn" id="e14"]
 [ext_resource type="PackedScene" path="res://scenes/props/graveyard/coffin.tscn" id="e15"]
 [ext_resource type="PackedScene" path="res://scenes/props/graveyard/broken_fence.tscn" id="e16"]
-[ext_resource type="Script" path="res://scripts/maps/awakening.gd" id="e17"]
+[ext_resource type="PackedScene" path="res://scenes/props/graveyard/sealed_coffin.tscn" id="e17"]
+[ext_resource type="PackedScene" path="res://scenes/maps/pot.tscn" id="e18"]
+[ext_resource type="Script" path="res://scripts/loot/loot_dropper.gd" id="e19"]
+[ext_resource type="Resource" path="res://resources/loot/graveyard_finds.tres" id="e20"]
+[ext_resource type="Script" path="res://scripts/maps/awakening.gd" id="e21"]
 
 [node name="XLGraveyardRoom" type="Node3D"]
 script = ExtResource("e1")
@@ -590,6 +594,60 @@ transform = Transform3D(-0.1941, 0, -0.981, 0, 1, 0, 0.981, 0, -0.1941, -19.8662
 [node name="BrokenFence3" parent="Props" instance=ExtResource("e16")]
 transform = Transform3D(0.171, 0, -0.9853, 0, 1, 0, 0.9853, 0, 0.171, 21.4907, 0, 25.1933)
 
+[node name="SealedCoffin1" parent="Props" instance=ExtResource("e17")]
+transform = Transform3D(-0.3488, 0, -0.9372, 0, 1, 0, 0.9372, 0, -0.3488, 12.5558, 0, 18.8384)
+
+[node name="SealedCoffin2" parent="Props" instance=ExtResource("e17")]
+transform = Transform3D(0.9997, 0, 0.025, 0, 1, 0, -0.025, 0, 0.9997, 26.3625, 0, 6.1065)
+
+[node name="Pot1" parent="Props" instance=ExtResource("e18")]
+transform = Transform3D(0.684, 0, -0.7295, 0, 1, 0, 0.7295, 0, 0.684, -26.8307, 0, -13.11)
+
+[node name="RareDropper" type="Node" parent="Props/Pot1"]
+script = ExtResource("e19")
+table = ExtResource("e20")
+random_seed = 7
+
+[node name="Pot2" parent="Props" instance=ExtResource("e18")]
+transform = Transform3D(0.7508, 0, -0.6606, 0, 1, 0, 0.6606, 0, 0.7508, 32.96, 0, 28.8452)
+
+[node name="RareDropper" type="Node" parent="Props/Pot2"]
+script = ExtResource("e19")
+table = ExtResource("e20")
+random_seed = 7
+
+[node name="Pot3" parent="Props" instance=ExtResource("e18")]
+transform = Transform3D(0.5812, 0, 0.8137, 0, 1, 0, -0.8137, 0, 0.5812, -1.9737, 0, 17.8155)
+
+[node name="RareDropper" type="Node" parent="Props/Pot3"]
+script = ExtResource("e19")
+table = ExtResource("e20")
+random_seed = 7
+
+[node name="Pot4" parent="Props" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0.0091, 0, 1, 0, -0.0091, 0, 1, -12.3926, 0, -26.4118)
+
+[node name="RareDropper" type="Node" parent="Props/Pot4"]
+script = ExtResource("e19")
+table = ExtResource("e20")
+random_seed = 7
+
+[node name="Pot5" parent="Props" instance=ExtResource("e18")]
+transform = Transform3D(0.6873, 0, 0.7264, 0, 1, 0, -0.7264, 0, 0.6873, -6.687, 0, 27.0101)
+
+[node name="RareDropper" type="Node" parent="Props/Pot5"]
+script = ExtResource("e19")
+table = ExtResource("e20")
+random_seed = 7
+
+[node name="Pot6" parent="Props" instance=ExtResource("e18")]
+transform = Transform3D(-0.9747, 0, 0.2234, 0, 1, 0, -0.2234, 0, -0.9747, -6.5534, 0, 15.9807)
+
+[node name="RareDropper" type="Node" parent="Props/Pot6"]
+script = ExtResource("e19")
+table = ExtResource("e20")
+random_seed = 7
+
 [node name="Awakening" type="Node3D" parent="." node_paths=PackedStringArray("sleepers")]
-script = ExtResource("e17")
+script = ExtResource("e21")
 sleepers = NodePath("../Enemies")

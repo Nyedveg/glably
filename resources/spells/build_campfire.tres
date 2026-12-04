@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1")
 display_name = "Build campfire"
-description = "Allies within 6 m regenerate 4 health and 4 gloop more a second, for 45 s. Two builds at a time."
+description = "Allies within 6 m regenerate 4 health and 4 gloop more a second, for 45 s."
 icon = &"gear"
 gloop_cost = 30.0
-command = Array[StringName]([&"move_down", &"move_up", &"move_down"])
+command = Array[StringName]([&"move_down", &"move_down", &"move_right"])
 scene = ExtResource("2")

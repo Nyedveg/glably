@@ -8,7 +8,7 @@
 script = ExtResource("1")
 damage = 0.0
 damage_type = 5
-speed = 22.5
+speed = 28.5
 gravity = 40.5
 radius = 0.15
 lifetime = 4.0

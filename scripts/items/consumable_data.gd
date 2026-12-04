@@ -3,7 +3,8 @@ extends ItemData
 ## Something that is used up. Consumables have no tier but a size: two tiers make one size, whose
 ## colours already come in pairs. Each takes a cell of its own; they do not stack. A larger jelly
 ## gives more, a larger ooze more points. Scrolls and cantrips are the exception: they hold a
-## [member spell], keep their tier, which scales it, and have no size.
+## [member spell], keep their tier, which scales it, and have no size. Letters (scrap) are never used: the
+## Blacksmith melts gear into them and takes them to raise gear (see [Merchant]).
 
 ## By size. The regular size has no name.
 const SIZE_NAMES: Array[String] = ["Small", "", "Large", "XL", "XXL", "Refined", "Pure"]
@@ -36,6 +37,15 @@ const GLOW: Material = preload("res://resources/materials/bead.tres")
 ## Takes whoever uses it to this map, like a warp stone to Glably's Estate. Not needed there.
 @export_file("*.tscn") var warp_to: String = ""
 
+@export_group("Scrap")
+## A letter: only for the Blacksmith, never used and never moved into the hotbar on its own. A tiered one
+## keeps the tier it was melted from and is that tier's letter; only equal tiers stack.
+@export var is_scrap: bool = false
+## The letter of one without a tier, e.g. "Ω". Empty for the tier's own.
+@export var letter: String = ""
+## What its letter is cut from.
+@export var letter_material: Material
+
 @export_group("Ooze")
 ## Raises an attribute for good (until the character is gone), up to what the class reaches at the
 ## highest level: one point for Small, one more for every size above. What does not fit is lost.
@@ -45,6 +55,8 @@ const GLOW: Material = preload("res://resources/materials/bead.tres")
 
 ## Returns false if using it now would be a waste.
 func is_useful(player: Player) -> bool:
+	if is_scrap:
+		return false
 	var stats: Stats = player.stats
 	var heals: bool = health > 0.0 and stats.health < stats.total_max_health()
 	var fills: bool = gloop > 0.0 and stats.gloop < stats.total_max_gloop()
@@ -96,13 +108,15 @@ static func tier_of_points(points: int) -> ItemQuality:
 	return tier_of_size(points - 1)
 
 
-## Returns false for scrolls and cantrips, which keep their tier instead, and for rankless ones.
+## Returns false for scrolls, cantrips and letters, which keep their tier instead, and for rankless ones.
 func has_size() -> bool:
-	return spell == null and warp_to.is_empty() and not rankless
+	return spell == null and warp_to.is_empty() and not rankless and not is_scrap
 
 
-## Returns the name of a copy, e.g. "XL Red Jelly".
+## Returns the name of a copy, e.g. "XL Red Jelly" or "C Letter".
 func name_of(quality: ItemQuality) -> String:
+	if is_scrap and not rankless:
+		return "%s %s" % [quality.label, display_name]
 	if not has_size():
 		return display_name
 	var size: String = SIZE_NAMES[size_of(quality)]
@@ -110,7 +124,11 @@ func name_of(quality: ItemQuality) -> String:
 
 
 ## Gives a model the look of a size: larger, and a band for Refined and Pure, a glowing bead for Pure.
+## A letter's model is cut here: the letter of its tier, or its own.
 func dress(built: Node3D, quality: ItemQuality) -> void:
+	if is_scrap:
+		LetterModel.cut(built, letter if not letter.is_empty() else LetterModel.glyph_of(quality), letter_material)
+		return
 	if not has_size():
 		return
 	var size: int = size_of(quality)

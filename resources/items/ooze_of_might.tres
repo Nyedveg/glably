@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"ooze_of_might"
 display_name = "Ooze of Might"
-description = "Thick, warm, and it moves when nobody looks."
+description = "Used up: raises the attribute for good, until the character is gone."
 kind = 6
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

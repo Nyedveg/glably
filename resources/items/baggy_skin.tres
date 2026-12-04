@@ -14,11 +14,11 @@ factor = 2.0
 
 [sub_resource type="Resource" id="line_bonuses"]
 script = ExtResource("b")
-max_armor = 15.0
+max_armor = 11.0
 
 [sub_resource type="Resource" id="line_secondary_values"]
 script = ExtResource("values")
-elasticity = 6.0
+elasticity = 4.4
 
 [sub_resource type="Resource" id="line_secondary"]
 script = ExtResource("b")
@@ -26,16 +26,16 @@ attributes = SubResource("line_secondary_values")
 
 [sub_resource type="Resource" id="line_tertiary"]
 script = ExtResource("b")
-damage_reduction = 0.03
+damage_reduction = 0.022
 
 [resource]
 script = ExtResource("1")
 id = &"baggy_skin"
 display_name = "Baggy Skin"
 description = "Two sizes too large."
-kind = 2
+kind = 0
 category = 2
-grid_size = Vector2i(2, 2)
+grid_size = Vector2i(1, 1)
 effect = SubResource("effect")
 model = ExtResource("2")
 icon_rotation = Vector3(0, 0, 0)

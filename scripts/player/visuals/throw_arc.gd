@@ -60,7 +60,7 @@ func _process(_delta: float) -> void:
 
 ## Works out the arc of a thrown attack from where the player stands and looks.
 func trace(attack: AttackData) -> void:
-	var data: ProjectileData = attack.projectile
+	var data: ProjectileData = player.combat.ability_projectile(attack)
 	var tint: Color = data.zone.color if data.zone != null else color
 	_material.set_shader_parameter(&"dust_color", tint)
 	_ring.modulate = Color(tint, 0.9)

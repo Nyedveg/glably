@@ -38,6 +38,8 @@ class Move extends RefCounted:
 ## A part of the card with a title of its own, like one attack of a pet.
 class Section extends RefCounted:
 	var title: String = ""
+	## Drawn instead of the title, if set.
+	var move: Move
 	var rows: Array[Row] = []
 
 
@@ -60,7 +62,7 @@ const KIND_NAMES: Dictionary[ItemData.Kind, String] = {
 }
 
 var item: ItemInstance
-## E.g. "Two-handed weapon, artifact".
+## E.g. "Two-handed weapon, relic" or "Legendary accessory".
 var kind_text: String = ""
 var skin_text: String = ""
 var is_rare_skin: bool = false
@@ -68,8 +70,12 @@ var rows: Array[Row] = []
 var moves: Array[Move] = []
 ## Parts with a title of their own, after the buttons.
 var sections: Array[Section] = []
-## What an artifact does.
+## The long form of its abilities ([SpellDetails]), shown while the cast button is held.
+var details: Array[Section] = []
+## What a relic, an effect trinket or a special does.
 var effect_lines: PackedStringArray = []
+## Its [GearScore], shown last; 0 for consumables.
+var gear_score: float = 0.0
 ## Statuses already listed, so two moves with the same one do not list it twice.
 var _statuses_shown: Array[StatusData] = []
 ## Null if it belongs to none.
@@ -97,40 +103,19 @@ static func of(shown: ItemInstance, player: Player) -> ItemCard:
 	return card
 
 
-## Returns true if wearing an item of the bag would be better than what it replaces, where nothing
-## counts as 0. Weapons by the damage per second of their normal attack, everything else by the points
-## of its lines ([ItemValues]). Never for consumables, specials, worn items or those of other classes.
-static func is_upgrade(shown: ItemInstance, player: Player) -> bool:
+## Returns 1 if wearing an item of the bag would raise the wearer's gear score ([GearScore], as the Character
+## page shows it), -1 if it would lower it, 0 if nothing changes or it cannot be compared: consumables, what is
+## worn and what is for other classes.
+static func upgrade_direction(shown: ItemInstance, player: Player) -> int:
 	var inventory: Inventory = player.inventory
-	if shown.data is ConsumableData or shown.data is SpecialData or inventory.equipment.slot_of(shown) >= 0:
-		return false
-	if not shown.data.allows_class(inventory.character_class):
-		return false
-	var displaced: Array[ItemInstance] = inventory.replaced_by(shown)
-	if _damage_per_second(shown, player) > 0.0:
-		var best: float = 0.0
-		for other: ItemInstance in displaced:
-			best = maxf(best, _damage_per_second(other, player))
-		return _damage_per_second(shown, player) > best + 0.01
-	var values: ItemValues = ItemValues.get_values()
-	var before: float = 0.0
-	for other: ItemInstance in displaced:
-		before += values.points_of(_own_bonuses(other))
-	return values.points_of(_own_bonuses(shown)) > before + 0.01
-
-
-## Damage per second of a weapon's normal attack, before attack speed. 0 for shields and other items.
-static func _damage_per_second(instance: ItemInstance, player: Player) -> float:
-	var weapon: WeaponData = instance.data as WeaponData
-	if weapon == null or weapon.style == WeaponData.Style.SHIELD or weapon.primary == null:
-		return 0.0
-	var count: int = weapon.primary.projectile_count if weapon.primary.projectile != null else 1
-	return player.combat.total_damage(weapon.primary, instance) * count * weapon.hit_rate()
-
-
-static func _own_bonuses(instance: ItemInstance) -> StatBonuses:
-	var bonuses: StatBonuses = instance.bonuses()
-	return bonuses if bonuses != null else StatBonuses.new()
+	if shown.data is ConsumableData or inventory.equipment.slot_of(shown) >= 0 or not shown.data.allows_class(inventory.character_class):
+		return 0
+	var after: Inventory.Preview = inventory.preview_wearing(shown)
+	if after == null:
+		return 0
+	var change: float = after.gear_score - GearScore.of_equipment(inventory.equipment)
+	# A tenth of a point less than the page would show does not count.
+	return 0 if absf(change) < 0.05 else int(signf(change))
 
 
 ## Returns the row with a label, or null.
@@ -160,10 +145,15 @@ func _collect() -> void:
 	_collect_bonuses()
 	if item.data.effect is PetEffect:
 		_collect_pet(item.data.effect as PetEffect)
+	if item.data.effect is CritStatusEffect:
+		_collect_status((item.data.effect as CritStatusEffect).status)
 	if item.data.effect != null:
 		effect_lines.append_array(item.data.effect.describe(item.quality, _player.attributes.total))
 	_collect_set()
 	_collect_other_changes()
+	gear_score = GearScore.of_item(item)
+	details = SpellDetails.of(item, _player, moves)
+	# A pet's attacks have it in lines of their own.
 
 
 func _kind_text() -> String:
@@ -180,10 +170,10 @@ func _kind_text() -> String:
 	match item.data.category:
 		ItemData.Category.SET:
 			text += ", set piece"
-		ItemData.Category.ARTIFACT:
-			text += ", artifact"
-		ItemData.Category.BOSS:
-			text += ", boss item"
+		ItemData.Category.RELIC:
+			text += ", relic"
+		ItemData.Category.LEGENDARY:
+			text = "Legendary " + text.left(1).to_lower() + text.substr(1)
 	return text
 
 
@@ -213,7 +203,7 @@ func _bonuses_of(instance: ItemInstance) -> StatBonuses:
 func _add_bonus(field: StringName, label: String, value: float, before: float, is_compared: bool) -> void:
 	if is_zero_approx(value) and is_zero_approx(before):
 		return
-	var new_row: Row = _make_row(field, label, "-" if is_zero_approx(value) else StatBonuses.text_of(field, value, true))
+	var new_row: Row = make_row(field, label, "-" if is_zero_approx(value) else StatBonuses.text_of(field, value, true))
 	if is_compared:
 		_set_change(new_row, StatBonuses.text_of(field, absf(value - before), false), value - before)
 	rows.append(new_row)
@@ -221,34 +211,38 @@ func _add_bonus(field: StringName, label: String, value: float, before: float, i
 
 func _collect_weapon(weapon: WeaponData) -> void:
 	if weapon.style == WeaponData.Style.SHIELD:
-		rows.append(_make_row(&"shield", "Covers", "%d°" % roundi(weapon.block_arc)))
-		rows.append(_make_row(&"attack_speed", "Broken for", "%s s" % AttributeValues.number(weapon.break_cooldown, 1)))
-		rows.append(_make_row(&"damage", "Bash", AttributeValues.number(ClassActionRunner.bash_definition().damage * weapon.bash_ratio_for(item.quality), 1)))
+		rows.append(make_row(&"shield", "Covers", "%d°" % roundi(weapon.block_arc)))
+		rows.append(make_row(&"attack_speed", "Broken for", "%s s" % AttributeValues.number(weapon.break_cooldown, 1)))
+		rows.append(make_row(&"damage", "Bash", AttributeValues.number(ClassActionRunner.bash_definition().damage * weapon.bash_ratio_for(item.quality), 1)))
 		moves.append(_make_move([InputActions.ATTACK_ALT], "Block"))
 		moves.append(_make_move(ClassActionRunner.bash_definition().command, ClassActionRunner.bash_definition().display_name))
 		return
 	var combat: CombatController = _player.combat
-	var total: float = combat.total_damage(weapon.primary, item)
+	var total: float = combat.shown_damage(weapon.primary, item)
 	# Several shots at once, like pellets, show one shot and "x7"; comparisons count all of them.
 	var count: int = weapon.primary.projectile_count if weapon.primary.projectile != null else 1
-	var damage: Row = _make_row(StatIcon.of_damage(weapon.primary.total_type()), "Damage", str(roundi(total)))
+	var damage: Row = make_row(StatIcon.of_damage(weapon.primary.total_type()), "Damage", str(roundi(total)))
 	damage.is_large = true
 	if count > 1:
 		damage.note = "x%d" % count
 	damage.parts = _scaling_parts(weapon.primary, weapon.scaling)
-	var speed: Row = _make_row(&"attack_speed", "Attacks per second", "%.1f" % _speed_of(weapon))
+	var bonus: float = _player.stats.lasting_factor(weapon.primary.total_type())
+	if not is_equal_approx(bonus, 1.0):
+		var field: StringName = &"magic_damage" if DamageType.is_magic(weapon.primary.total_type()) else &"physical_damage"
+		damage.parts.append(make_row(field, StatBonuses.NAMES[field], "×%s" % AttributeValues.number(bonus, 2)))
+	var speed: Row = make_row(&"attack_speed", "Attacks per second", "%.1f" % _speed_of(weapon))
 	var other: ItemInstance = _replaced_weapon()
 	if other != null:
 		var other_attack: AttackData = (other.data as WeaponData).primary
 		var other_count: int = other_attack.projectile_count if other_attack.projectile != null else 1
-		var before: int = roundi(combat.total_damage(other_attack, other)) * other_count
+		var before: int = roundi(combat.shown_damage(other_attack, other)) * other_count
 		var change: int = roundi(total) * count - before
 		_set_change(damage, str(absi(change)), change)
 		var faster: float = _speed_of(weapon) - _speed_of(other.data as WeaponData)
 		_set_change(speed, "%.1f" % absf(faster), faster)
 	rows.append(damage)
 	rows.append(speed)
-	rows.append(_make_row(&"attack_speed", "Pace", WeaponData.PACE_NAMES[weapon.pace]))
+	rows.append(make_row(&"attack_speed", "Pace", WeaponData.PACE_NAMES[weapon.pace]))
 	moves.append(_attack_move(InputActions.ATTACK, weapon.primary, weapon.primary.display_name, false))
 	_add_traits(weapon.primary)
 	if weapon.fallback != null:
@@ -266,18 +260,19 @@ func _collect_consumable(consumable: ConsumableData) -> void:
 		_collect_spell(consumable.spell)
 		effect_lines.append("Cast from the hotbar. Never used up" if consumable.keeps else "Cast from the hotbar, then it is gone")
 		return
-	moves.append(_make_move([InputActions.CAST, InputActions.ATTACK], "Use it from the bag"))
+	if not consumable.is_scrap:
+		moves.append(_make_move([InputActions.CAST, InputActions.ATTACK], "Use it from the bag"))
 	if consumable.health > 0.0:
-		rows.append(_make_row(&"max_health", "Health", "+%d" % roundi(consumable.health * consumable.factor_of(item.quality))))
+		rows.append(make_row(&"max_health", "Health", "+%d" % roundi(consumable.health * consumable.factor_of(item.quality))))
 	if consumable.gloop > 0.0:
-		rows.append(_make_row(&"max_gloop", "Gloop", "+%d" % roundi(consumable.gloop * consumable.factor_of(item.quality))))
+		rows.append(make_row(&"max_gloop", "Gloop", "+%d" % roundi(consumable.gloop * consumable.factor_of(item.quality))))
 	_collect_status(consumable.status, consumable.factor_of(item.quality))
 	if consumable.is_ooze:
 		var kind: AttributeValues.Kind = consumable.attribute
 		var eaten: float = _player.attributes.oozes.get_value(kind)
 		var most: float = _player.character_class.max_attributes.get_value(kind)
-		rows.append(_make_row(StatIcon.of_attribute(kind), AttributeValues.NAMES[kind], "+%d for good" % ConsumableData.points_of(item.quality)))
-		rows.append(_make_row(StatIcon.of_attribute(kind), "Eaten", "%d / %d" % [roundi(eaten), roundi(most)]))
+		rows.append(make_row(StatIcon.of_attribute(kind), AttributeValues.NAMES[kind], "+%d for good" % ConsumableData.points_of(item.quality)))
+		rows.append(make_row(StatIcon.of_attribute(kind), "Eaten", "%d / %d" % [roundi(eaten), roundi(most)]))
 
 
 ## What a status gives, and for how long. [param duration_scale] for longer ones, e.g. of a larger jelly.
@@ -288,15 +283,15 @@ func _collect_status(status: StatusData, duration_scale: float = 1.0) -> void:
 	if status.bonuses != null:
 		for field: StringName in StatBonuses.LABELS:
 			if not is_zero_approx(status.bonuses.value_of(field)):
-				rows.append(_make_row(field, StatBonuses.NAMES[field], StatBonuses.text_of(field, status.bonuses.value_of(field), true)))
+				rows.append(make_row(field, StatBonuses.NAMES[field], StatBonuses.text_of(field, status.bonuses.value_of(field), true)))
 		for kind: AttributeValues.Kind in AttributeValues.NAMES:
 			if not is_zero_approx(status.bonuses.attribute(kind)):
-				rows.append(_make_row(StatIcon.of_attribute(kind), AttributeValues.NAMES[kind], StatBonuses.text_of(StatIcon.of_attribute(kind), status.bonuses.attribute(kind), true)))
+				rows.append(make_row(StatIcon.of_attribute(kind), AttributeValues.NAMES[kind], StatBonuses.text_of(StatIcon.of_attribute(kind), status.bonuses.attribute(kind), true)))
 	if status.damage > 0.0:
-		rows.append(_make_row(StatIcon.of_damage(status.damage_type), "Damage per second", AttributeValues.number(status.damage * item.quality.multiplier, 1)))
+		rows.append(make_row(StatIcon.of_damage(status.damage_type), "Damage per second", AttributeValues.number(status.damage * item.quality.multiplier, 1)))
 	if status.healing > 0.0:
-		rows.append(_make_row(&"health_regen", "Health per second", AttributeValues.number(status.healing * item.quality.multiplier, 1)))
-	rows.append(_make_row(&"attack_speed", "%s for" % status.display_name, "%s s" % AttributeValues.number(status.duration * duration_scale, 1)))
+		rows.append(make_row(&"health_regen", "Health per second", AttributeValues.number(status.healing * item.quality.multiplier, 1)))
+	rows.append(make_row(&"attack_speed", "%s for" % status.display_name, "%s s" % AttributeValues.number(status.duration * duration_scale, 1)))
 
 
 func _speed_of(weapon: WeaponData) -> float:
@@ -313,7 +308,7 @@ func _scaling_parts(attack: AttackData, weapon_scaling: AttributeValues) -> Arra
 	for kind: AttributeValues.Kind in AttributeValues.NAMES:
 		var per_point: float = attack.scaling_per_point(weapon_scaling, kind) * factor
 		if not is_zero_approx(per_point):
-			var part: Row = _make_row(StatIcon.of_attribute(kind), AttributeValues.NAMES[kind], "×%s" % AttributeValues.number(per_point, 2))
+			var part: Row = make_row(StatIcon.of_attribute(kind), AttributeValues.NAMES[kind], "×%s" % AttributeValues.number(per_point, 2))
 			part.note = "(+%d)" % roundi(per_point * attributes.get_value(kind))
 			parts.append(part)
 	return parts
@@ -333,37 +328,52 @@ func _replaced_weapon() -> ItemInstance:
 	return best
 
 
+## What a status a pet gives its wearer does, in a part of the card.
+func _add_given_status(section: Section, status: StatusData, quality: ItemQuality) -> void:
+	section.rows.append(make_row(&"attack_speed", "You get %s for" % status.display_name, "%s s" % AttributeValues.number(status.duration, 1)))
+	if status.bonuses != null:
+		for field: StringName in StatBonuses.LABELS:
+			var value: float = status.bonuses.value_of(field)
+			if not is_zero_approx(value):
+				section.rows.append(make_row(field, StatBonuses.NAMES[field], StatBonuses.text_of(field, value, true)))
+	if status.healing > 0.0:
+		section.rows.append(make_row(&"health_regen", "Health per second", AttributeValues.number(status.healing * quality.multiplier, 1)))
+
+
 ## Each attack of a pet in a part of its own: what it deals, how often or how likely, and what of the
 ## wearer it grows with.
 func _collect_pet(pet: PetEffect) -> void:
 	var attributes: AttributeValues = _player.attributes.total
 	var quality: ItemQuality = item.quality
-	var normal: Section = _make_section("Normal: %s" % pet.attack_name)
+	var normal: Section = make_section("Normal: %s" % pet.attack_name)
 	normal.rows.append(_damage_row(pet.damage_type, pet.damage * quality.multiplier, pet.damage_for(quality, attributes)))
 	var speed: float = _player.stats.total_attack_speed()
-	var rate: Row = _make_row(&"attack_speed", "Rate", AttributeValues.number(pet.attack_rate * speed, 2))
+	var rate: Row = make_row(&"attack_speed", "Rate", AttributeValues.number(pet.attack_rate * speed, 2))
 	rate.note = "%s x %d%%" % [AttributeValues.number(pet.attack_rate, 1), roundi(speed * 100.0)]
 	normal.rows.append(rate)
-	normal.rows.append(_make_row(&"size", "Reach", "%s m" % AttributeValues.number(pet.reach, 1)))
+	normal.rows.append(make_row(&"size", "Reach", "%s m" % AttributeValues.number(pet.reach, 1)))
 	_add_scaling(normal, pet.scaling, quality)
 	sections.append(normal)
-	var special: Section = _make_section("Special: %s" % pet.special_name)
-	special.rows.append(_damage_row(pet.special_type, pet.special_damage * quality.multiplier, pet.special_damage_for(quality, attributes)))
+	var special: Section = make_section("Special: %s" % pet.special_name)
+	if pet.special_status != null:
+		_add_given_status(special, pet.special_status, quality)
+	else:
+		special.rows.append(_damage_row(pet.special_type, pet.special_damage * quality.multiplier, pet.special_damage_for(quality, attributes)))
 	var viscosity: AttributeValues.Kind = AttributeValues.Kind.VISCOSITY
-	var chance: Row = _make_row(StatIcon.of_attribute(viscosity), "Chance", "%d%%" % roundi(pet.special_chance(attributes) * 100.0))
+	var chance: Row = make_row(StatIcon.of_attribute(viscosity), "Chance", "%d%%" % roundi(pet.special_chance(attributes) * 100.0))
 	chance.note = "%d %s" % [roundi(attributes.get_value(viscosity)), AttributeValues.NAMES[viscosity]]
 	special.rows.append(chance)
 	if pet.special_radius > 0.0:
-		special.rows.append(_make_row(&"size", "Hits around", "%s m" % AttributeValues.number(pet.special_radius, 1)))
+		special.rows.append(make_row(&"size", "Hits around", "%s m" % AttributeValues.number(pet.special_radius, 1)))
 	if pet.special_knockback > 0.0:
-		special.rows.append(_make_row(&"move_speed", "Throws", "%s m/s" % AttributeValues.number(pet.special_knockback, 1)))
+		special.rows.append(make_row(&"move_speed", "Throws", "%s m/s" % AttributeValues.number(pet.special_knockback, 1)))
 	_add_scaling(special, pet.special_scaling, quality)
 	sections.append(special)
 
 
 ## Damage, and how much of it comes from attributes.
 func _damage_row(type: DamageType.Kind, base: float, total: float) -> Row:
-	var damage: Row = _make_row(StatIcon.of_damage(type), "Damage", str(roundi(total)))
+	var damage: Row = make_row(StatIcon.of_damage(type), "Damage", str(roundi(total)))
 	if roundi(total) != roundi(base):
 		damage.note = "%d + %d" % [roundi(base), roundi(total) - roundi(base)]
 	return damage
@@ -376,7 +386,7 @@ func _add_scaling(section: Section, scaling: AttributeValues, quality: ItemQuali
 	var mix: AttributeValues = scaling.scaled(quality.multiplier)
 	for kind: AttributeValues.Kind in AttributeValues.NAMES:
 		if not is_zero_approx(mix.get_value(kind)):
-			section.rows.append(_make_row(StatIcon.of_attribute(kind), "Per %s" % AttributeValues.NAMES[kind], AttributeValues.number(mix.get_value(kind), 2)))
+			section.rows.append(make_row(StatIcon.of_attribute(kind), "Per %s" % AttributeValues.NAMES[kind], AttributeValues.number(mix.get_value(kind), 2)))
 
 
 # --- Buttons ---
@@ -424,7 +434,7 @@ func _collect_spell(spell: Spell) -> void:
 	if gives != null:
 		_collect_status(gives.status, gives.duration_scale(item.quality))
 		if gives.target != StatusSpell.Target.SELF:
-			rows.append(_make_row(&"size", "Reaches", "%s m" % AttributeValues.number(gives.reach, 1)))
+			rows.append(make_row(&"size", "Reaches", "%s m" % AttributeValues.number(gives.reach, 1)))
 	var primes: PrimeAttackSpell = spell as PrimeAttackSpell
 	if primes != null:
 		_collect_status(primes.attack.status)
@@ -488,7 +498,7 @@ func _collect_other_changes() -> void:
 	for field: StringName in StatBonuses.LABELS:
 		var value: float = rest.value_of(field)
 		if not is_zero_approx(value):
-			var changed: Row = _make_row(field, StatBonuses.NAMES[field], "")
+			var changed: Row = make_row(field, StatBonuses.NAMES[field], "")
 			_set_change(changed, StatBonuses.text_of(field, absf(value), false), value)
 			other_changes.append(changed)
 	var buff_before: ItemEffect = _buff_of(inventory.complete_set())
@@ -496,7 +506,7 @@ func _collect_other_changes() -> void:
 	if buff_before != buff_after:
 		for effect: ItemEffect in [buff_before, buff_after]:
 			if effect != null:
-				var changed: Row = _make_row(&"action_strength", effect.display_name, "")
+				var changed: Row = make_row(&"action_strength", effect.display_name, "")
 				_set_change(changed, "lost" if effect == buff_before else "gained", -1.0 if effect == buff_before else 1.0)
 				other_changes.append(changed)
 
@@ -507,7 +517,8 @@ func _buff_of(worn_set: ItemSet) -> ItemEffect:
 
 # --- Helpers ---
 
-func _make_row(icon: StringName, label: String, value: String) -> Row:
+## Makes a line of a card.
+static func make_row(icon: StringName, label: String, value: String) -> Row:
 	var made: Row = Row.new()
 	made.icon = icon
 	made.label = label
@@ -515,7 +526,8 @@ func _make_row(icon: StringName, label: String, value: String) -> Row:
 	return made
 
 
-func _make_section(title: String) -> Section:
+## Makes a part of a card with a title.
+static func make_section(title: String) -> Section:
 	var made: Section = Section.new()
 	made.title = title
 	return made

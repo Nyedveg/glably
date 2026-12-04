@@ -10,7 +10,7 @@
 [ext_resource type="Script" path="res://scripts/items/special_data.gd" id="special_script"]
 [ext_resource type="Resource" path="res://resources/items/arcane_focus.tres" id="special0"]
 [ext_resource type="Resource" path="res://resources/items/pact.tres" id="special1"]
-[ext_resource type="Resource" path="res://resources/items/whistle.tres" id="special2"]
+[ext_resource type="Resource" path="res://resources/items/paintbrush.tres" id="special2"]
 
 [sub_resource type="Resource" id="item0"]
 script = ExtResource("3")

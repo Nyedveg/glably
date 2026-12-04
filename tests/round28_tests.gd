@@ -4,7 +4,7 @@ extends RefCounted
 ## Blacksmith in the catacombs, the fountain (no ring, rising water, heal motes), the testing grounds'
 ## angles hidden in the architecture and no turret or labels, the chimney and the rune stones within
 ## reach of each other, the chatty slimes, floor where players stand, healing, and the catch that drops
-## a faller back into the fountain. Stage 2: the ghost ships, Gobshas aboard, the vault's chests behind
+## a faller back into the fountain. Stage 2: the airships (ghost ships until round 30), Gobshas aboard, the vault's chests behind
 ## bars, the turning crystal.
 
 const ESTATE: String = "res://scenes/maps/estate.tscn"
@@ -36,18 +36,20 @@ func _test_layout() -> void:
 		doors.append((node as TeleportDoor).destination)
 	t.check("the only open portal leads to the graveyard, from the Gate Hall", doors.filter(func(path: String) -> bool: return not path.is_empty()) == ["res://scenes/maps/graveyard.tscn"]
 		and rooms.get_node_or_null("GateHall/GraveyardDoor") is TeleportDoor, doors)
-	var wilderness: TeleportDoor = estate.get_node_or_null("Harbour/BigShip/WildernessDoor") as TeleportDoor
-	t.check("the big ghost ship carries the way to the Wilderness, not open yet", wilderness != null and wilderness.destination.is_empty() and wilderness.sign_text.begins_with("The Wilderness")
-		and (estate.get_node("Harbour/BigShip/Deck") as BlockoutBox).material.resource_path.ends_with("ghost.tres"), "")
+	var wilderness: TeleportDoor = estate.get_node_or_null("Harbour/BigBalloon/WildernessDoor") as TeleportDoor
+	t.check("the big airship carries the way to the Wilderness, not open yet, on a wooden deck under an envelope that bobs", wilderness != null and wilderness.destination.is_empty()
+		and wilderness.sign_text.begins_with("The Wilderness") and (estate.get_node("Harbour/BigBalloon/Deck") as BlockoutBox).material.resource_path.ends_with("wood.tres")
+		and estate.get_node("Harbour/BigBalloon/Envelope") is Hover, "")
+	t.check("no sea plane under the rock: the sky paints the sea", estate.get_node_or_null("Rock/Sea") == null, "")
 	var gobshas: Node3D = estate.get_node("Harbour/Gobshas") as Node3D
-	var deck: BlockoutBox = estate.get_node("Harbour/SmallShip/Deck") as BlockoutBox
+	var deck: BlockoutBox = estate.get_node("Harbour/SmallBalloon/Deck") as BlockoutBox
 	var aboard: bool = absf(gobshas.position.x - deck.position.x) < deck.size.x * 0.5 and absf(gobshas.position.z - deck.position.z) < deck.size.z * 0.5
-	var wares: int = estate.get_node("Harbour/SmallShip").get_children().filter(func(node: Node) -> bool: return node.name.begins_with("Ware")).size()
-	t.check("Gobshas sells from the small ghost ship, its deck piled with gear, his rag gone", gobshas is Merchant and aboard and wares >= 10
+	var wares: int = estate.get_node("Harbour/SmallBalloon").get_children().filter(func(node: Node) -> bool: return node.name.begins_with("Ware")).size()
+	t.check("Gobshas sells from the small airship, its deck piled with gear, his rag gone", gobshas is Merchant and aboard and wares >= 10
 		and not (gobshas.get_node("Wares") as Node3D).visible, [aboard, wares])
 	var chests: int = rooms.get_node("Forge/Chests").get_child_count()
-	var bars: int = rooms.get_node("Forge/VaultBars").get_children().filter(func(node: Node) -> bool: return node is BlockoutBox).size()
-	t.check("the vault's chests stand behind bars too close to pass", chests >= 6 and bars >= 8 and rooms.get_node("Forge/Chests/Chest1").scene_file_path.ends_with("vault_chest.tscn"), [chests, bars])
+	var bars: int = rooms.get_node("Forge/VaultGate").get_children().filter(func(node: Node) -> bool: return node is BlockoutBox).size()
+	t.check("the vault's chests stand behind a gate of bars (open since round 34)", chests >= 6 and bars >= 8 and rooms.get_node("Forge/Chests/Chest1").scene_file_path.ends_with("vault_chest.tscn"), [chests, bars])
 	t.check("the crystal at the Spire's top turns and bobs", rooms.get_node("Crystal/Crystal") is Hover, "")
 	var smith: Node3D = rooms.get_node_or_null("Forge/Blacksmith") as Node3D
 	var forge: Node3D = rooms.get_node("Forge") as Node3D

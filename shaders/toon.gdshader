@@ -1,7 +1,8 @@
 shader_type spatial;
 // Shared world shader: cel light bands plus the PS1 treatment (vertex snapping, affine
 // procedural texels, vertex colours). Every opaque mesh uses it with a different colour.
-// No texture files.
+// No texture files. The step between two bands and the rim are dithered, not blended. Things that
+// glow (glow 0.5 and up) give roughness 0, which the outline pass reads as "no outline".
 render_mode specular_disabled;
 
 #include "res://shaders/ps1.gdshaderinc"
@@ -9,8 +10,8 @@ render_mode specular_disabled;
 uniform vec3 base_color : source_color = vec3(0.6, 0.8, 0.6);
 /** Number of light bands, including the darkest one. */
 uniform int bands : hint_range(2, 3) = 3;
-/** Width of the blend between two bands. 0 is a hard edge. */
-uniform float band_softness : hint_range(0.0, 0.5) = 0.06;
+/** Width of the dithered step between two bands. 0 is a hard edge. */
+uniform float band_softness : hint_range(0.0, 0.5) = 0.14;
 uniform vec3 rim_color : source_color = vec3(1.0, 0.98, 0.92);
 uniform float rim_strength : hint_range(0.0, 1.0) = 0.18;
 /** Higher is a thinner rim. */
@@ -26,6 +27,9 @@ uniform float texel_density : hint_range(1.0, 32.0) = 8.0;
 /** How many surfaces this one lies on, like a carpet on a floor on the ground. Each is drawn a
 step in front of what is under it, since vertex snapping makes surfaces a few cm apart fight. */
 instance uniform float depth_layer = 0.0;
+/** 1 for an item lying on the ground: a hard light rim, so it stands out to be picked up. */
+instance uniform float highlight = 0.0;
+uniform vec3 highlight_color : source_color = vec3(1.0, 0.95, 0.75);
 
 // Depth bias per layer. In view space it grows with the square of the distance, as the snapping's
 // depth error does, so it is a few cm at the character and never more than a pixel on screen.
@@ -64,16 +68,19 @@ void fragment() {
 		color *= mix(1.0, ps1_texel_shade(pattern, uv, texel_density), ps1_texel * visible);
 	}
 	ALBEDO = color;
-	ROUGHNESS = 1.0;
-	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), rim_power);
-	EMISSION = rim_color * color * rim * rim_strength + color * glow;
+	// Read by the outline pass: glowing things are light, not outlined.
+	ROUGHNESS = glow >= 0.5 ? 0.0 : 1.0;
+	float edge = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	float rim = step(ps1_bayer(FRAGCOORD.xy), pow(edge, rim_power));
+	EMISSION = rim_color * color * rim * rim_strength + color * glow + highlight_color * step(0.5, edge) * highlight * 0.6;
 }
 
 void light() {
 	float lambert = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION;
 	float steps = float(bands - 1);
 	float scaled = lambert * steps;
-	float edge = smoothstep(0.5 - band_softness, 0.5 + band_softness, fract(scaled));
-	float band = min((floor(scaled) + edge) / steps, 1.0);
+	// Between two bands a share of the pixels is already in the brighter one, in the dither's pattern.
+	float share = smoothstep(0.5 - band_softness, 0.5 + band_softness, fract(scaled));
+	float band = min((floor(scaled) + step(ps1_bayer(FRAGCOORD.xy), share)) / steps, 1.0);
 	DIFFUSE_LIGHT += band * LIGHT_COLOR / PI;
 }

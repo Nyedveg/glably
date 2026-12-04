@@ -1,5 +1,5 @@
 shader_type spatial;
-// Skin of an artifact: one piece of an endless procedural pattern, in chunky texels. Light bands
+// Skin of a relic: one piece of an endless procedural pattern, in chunky texels. Light bands
 // and vertex snapping like the world shader. No texture files.
 render_mode specular_disabled;
 
@@ -18,6 +18,9 @@ uniform vec4 cut = vec4(0.0);
 /** Texels per metre. */
 uniform float texel_density = 36.0;
 instance uniform vec3 part_offset = vec3(0.0);
+/** 1 for an item lying on the ground: the same hard light rim as the toon shader's. */
+instance uniform float highlight = 0.0;
+uniform vec3 highlight_color : source_color = vec3(1.0, 0.95, 0.75);
 
 varying vec3 local_position;
 
@@ -82,8 +85,9 @@ void fragment() {
 	NORMAL = dot(face_normal, VIEW) < 0.0 ? -face_normal : face_normal;
 	ALBEDO = color;
 	ROUGHNESS = 1.0;
-	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	EMISSION = color * rim * 0.25 + color_c * glow * step(0.68, value);
+	float edge = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	float rim = pow(edge, 3.0);
+	EMISSION = color * rim * 0.25 + color_c * glow * step(0.68, value) + highlight_color * step(0.5, edge) * highlight * 0.6;
 }
 
 void light() {

@@ -1,6 +1,7 @@
 class_name CharacterSave
 extends RefCounted
-## One character as data, for its slot on disk: class, level, oozes, records and items. Nothing that
+## One character as data, for its slot on disk: class, level, oozes, records and items, also those in its own
+## chests of the vault (the shared ones are kept by [SaveSlots] beside the slots). Nothing that
 ## only lasts a life is kept (health, statuses, builds, the place). [method dict_of] writes a player
 ## down, [method from_dict] reads it back, [method Player.queue_character] plays it.
 ##
@@ -29,6 +30,8 @@ var consumables_dropped: int = 0
 var worn: Dictionary[Equipment.Slot, ItemInstance] = {}
 ## Items in the bag and their top left cells.
 var bag: Dictionary[ItemInstance, Vector2i] = {}
+## The same for each of its own chests in the vault.
+var chests: Array[Dictionary] = []
 
 
 ## Writes down the character a player plays. Changes nothing.
@@ -40,11 +43,12 @@ static func dict_of(player: Player) -> Dictionary:
 	for slot: Equipment.Slot in Equipment.KIND_OF:
 		var item: ItemInstance = player.inventory.equipment.get_item(slot)
 		if item != null:
-			worn_items[_slot_key(slot)] = _item_dict(item)
-	var bag_items: Array = []
-	for item: ItemInstance in player.inventory.bag.items():
-		var cell: Vector2i = player.inventory.bag.cell_of(item)
-		bag_items.append({"cell": [cell.x, cell.y], "item": _item_dict(item)})
+			worn_items[_slot_key(slot)] = item_dict(item)
+	var bag_items: Array = grid_list(player.inventory.bag)
+	# A trade with another machine may have some in its hands for a moment.
+	var held: Dictionary[ItemInstance, Vector2i] = player.trading.held()
+	for item: ItemInstance in held:
+		bag_items.append(_bag_entry(item, held[item]))
 	var records: Records = player.records
 	return {
 		"version": VERSION,
@@ -64,7 +68,19 @@ static func dict_of(player: Player) -> Dictionary:
 		},
 		"worn": worn_items,
 		"bag": bag_items,
+		"vault": player.inventory.personal.map(func(chest: InventoryGrid) -> Array: return grid_list(chest)),
 	}
+
+
+## What others see of a character, in the same form: class, level, oozes and what it wears. No bag, no
+## vault, no hotbar, no records.
+static func look_of(player: Player) -> Dictionary:
+	var look: Dictionary = dict_of(player)
+	for part: String in ["bag", "vault", "records", "xp"]:
+		look.erase(part)
+	for slot: Equipment.Slot in Hotbar.SLOTS:
+		(look["worn"] as Dictionary).erase(_slot_key(slot))
+	return look
 
 
 ## Reads a character back, or returns null if its class is unknown. Items get new ids.
@@ -90,17 +106,40 @@ static func from_dict(data: Dictionary) -> CharacterSave:
 	save._read_tallies(records)
 	var worn_items: Dictionary = _dict(data.get("worn"))
 	for slot: Equipment.Slot in Equipment.KIND_OF:
-		var item: ItemInstance = _item_from(worn_items.get(_slot_key(slot)))
+		var item: ItemInstance = item_from(worn_items.get(_slot_key(slot)))
 		if item != null and item.data.kind == Equipment.KIND_OF[slot]:
 			save.worn[slot] = item
-	var bag_items: Array = data.get("bag") as Array if data.get("bag") is Array else []
-	for entry: Variant in bag_items:
-		var item: ItemInstance = _item_from(_dict(entry).get("item"))
+	save.bag = bag_from(data.get("bag") as Array if data.get("bag") is Array else [])
+	save.chests = chests_from(data.get("vault"))
+	return save
+
+
+## Chests of a vault as data, and back: at most [constant InventoryCommand.MOST_CHESTS], what is no item left out.
+static func chests_from(value: Variant) -> Array[Dictionary]:
+	var chests_read: Array[Dictionary] = []
+	for entries: Variant in (value as Array if value is Array else []).slice(0, InventoryCommand.MOST_CHESTS):
+		chests_read.append(bag_from(entries as Array if entries is Array else []))
+	return chests_read
+
+
+## A grid of items as data, and back: what is no item is left out.
+static func grid_list(grid: InventoryGrid) -> Array:
+	return grid.items().map(func(item: ItemInstance) -> Dictionary: return _bag_entry(item, grid.cell_of(item)))
+
+
+static func bag_from(entries: Array) -> Dictionary[ItemInstance, Vector2i]:
+	var items_at: Dictionary[ItemInstance, Vector2i] = {}
+	for entry: Variant in entries:
+		var item: ItemInstance = item_from(_dict(entry).get("item"))
 		var cell: Array = _dict(entry).get("cell") as Array if _dict(entry).get("cell") is Array else []
 		if item != null:
 			# The inventory puts an item without a valid cell anywhere.
-			save.bag[item] = Vector2i(_int(cell[0], -1), _int(cell[1], -1)) if cell.size() == 2 else InventoryGrid.NO_CELL
-	return save
+			items_at[item] = Vector2i(_int(cell[0], -1), _int(cell[1], -1)) if cell.size() == 2 else InventoryGrid.NO_CELL
+	return items_at
+
+
+static func _bag_entry(item: ItemInstance, cell: Vector2i) -> Dictionary:
+	return {"cell": [cell.x, cell.y], "item": item_dict(item)}
 
 
 ## Kills by kind and drops by tier, every key and count checked: at most [constant MAX_KINDS] kinds
@@ -140,7 +179,8 @@ func items() -> Array[ItemInstance]:
 	return result
 
 
-static func _item_dict(item: ItemInstance) -> Dictionary:
+## One item as data.
+static func item_dict(item: ItemInstance) -> Dictionary:
 	return {
 		"id": String(item.data.id),
 		"tier": ItemQuality.all().find(item.quality),
@@ -150,8 +190,8 @@ static func _item_dict(item: ItemInstance) -> Dictionary:
 	}
 
 
-## Returns the item, or null if it is unknown.
-static func _item_from(value: Variant) -> ItemInstance:
+## Returns the item, with a new id, or null if it is unknown or nonsense.
+static func item_from(value: Variant) -> ItemInstance:
 	var data: Dictionary = _dict(value)
 	var id: String = str(data.get("id", ""))
 	var path: String = ITEM_FOLDER + id + ".tres"

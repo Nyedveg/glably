@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/flitter_bat.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Script" path="res://scripts/items/effects/pet_effect.gd" id="pet"]
+[ext_resource type="PackedScene" path="res://scenes/player/effects/pet_flitter_bat.tscn" id="visual"]
+[ext_resource type="Resource" path="res://resources/statuses/blurred.tres" id="status"]
+
+[sub_resource type="Resource" id="normal_scaling"]
+script = ExtResource("values")
+dexterity = 0.25
+
+[sub_resource type="Resource" id="line_bonuses_values"]
+script = ExtResource("values")
+dexterity = 4
+
+[sub_resource type="Resource" id="line_bonuses"]
+script = ExtResource("b")
+dodge_chance = 0.04
+attributes = SubResource("line_bonuses_values")
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("b")
+move_speed = 0.12
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("b")
+dodge_chance = 0.06
+attack_speed = 0.075
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("pet")
+flies = true
+visual = ExtResource("visual")
+description = "Flits round you and flicks at what comes near; now and then it blurs, and so do you."
+count = 1
+height = 1.25
+follow_smoothing = 5.0
+reach = 3.0
+damage = 3.0
+damage_type = 0
+attack_rate = 1.6
+follow_offset = Vector2(-0.7, -0.6)
+attack_name = "Flick"
+special_name = "Blur"
+scaling = SubResource("normal_scaling")
+special_status = ExtResource("status")
+
+[resource]
+script = ExtResource("1")
+id = &"flitter_bat"
+display_name = "Flitter Bat"
+description = "Fights only while you are in combat."
+kind = 7
+grid_size = Vector2i(3, 3)
+effect = SubResource("effect")
+model = ExtResource("2")
+icon_rotation = Vector3(20, 140, 0)
+bonuses = SubResource("line_bonuses")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")

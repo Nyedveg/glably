@@ -28,6 +28,7 @@ var _back_left: float = 0.0
 func _ready() -> void:
 	_layers = collision_layer
 	_stats.died.connect(_on_died)
+	add_to_group(WorldLink.STATE_GROUP)
 	# Only something broken that comes back has anything to count.
 	set_physics_process(false)
 
@@ -60,8 +61,20 @@ func _on_died() -> void:
 	_back_left = respawn_time
 	set_physics_process(respawn_time > 0.0)
 	_burst()
-	if stray != null:
+	if stray != null and NetSession.decides(self):
 		_release_stray()
+
+
+func net_state() -> Array:
+	return [true] if is_broken() else []
+
+
+## For someone who comes when it lies in pieces already.
+func take_net_state(state: Array) -> void:
+	if not state.is_empty() and not is_broken():
+		_stats.show_values(0.0, 0.0, 0.0, false)
+		collision_layer = 0
+		_model.visible = false
 
 
 func _release_stray() -> void:

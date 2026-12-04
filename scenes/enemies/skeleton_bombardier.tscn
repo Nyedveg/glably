@@ -1,0 +1,202 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/skeleton_bombardier.gd" id="e1"]
+[ext_resource type="Script" path="res://scripts/components/stats.gd" id="e2"]
+[ext_resource type="Script" path="res://scripts/status/statuses.gd" id="e3"]
+[ext_resource type="Script" path="res://scripts/components/damage_numbers.gd" id="e4"]
+[ext_resource type="Script" path="res://scripts/audio/hit_sounds.gd" id="e5"]
+[ext_resource type="Script" path="res://scripts/attributes/xp_reward.gd" id="e6"]
+[ext_resource type="Script" path="res://scripts/loot/loot_dropper.gd" id="e7"]
+[ext_resource type="Resource" path="res://resources/loot/dummy_loot.tres" id="e8"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton_model.tscn" id="e9"]
+[ext_resource type="Script" path="res://scripts/visuals/soul_flames.gd" id="e10"]
+[ext_resource type="Script" path="res://scripts/visuals/status_effects.gd" id="e11"]
+[ext_resource type="Script" path="res://scripts/visuals/skeleton_animator.gd" id="e12"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="e13"]
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="e14"]
+[ext_resource type="Material" path="res://resources/materials/straw.tres" id="e15"]
+[ext_resource type="Material" path="res://resources/materials/ember.tres" id="e16"]
+[ext_resource type="Material" path="res://resources/materials/flame.tres" id="e17"]
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="e18"]
+
+[sub_resource type="CapsuleShape3D" id="s1"]
+radius = 0.32
+height = 1.2
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e13")
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.46
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s3"]
+material = ExtResource("e13")
+top_radius = 0.25
+bottom_radius = 0.25
+height = 0.2
+radial_segments = 10
+rings = 1
+
+[sub_resource type="TorusMesh" id="s4"]
+material = ExtResource("e14")
+inner_radius = 0.2
+outer_radius = 0.24
+rings = 12
+ring_segments = 4
+
+[sub_resource type="TorusMesh" id="s5"]
+material = ExtResource("e14")
+inner_radius = 0.2
+outer_radius = 0.262
+rings = 12
+ring_segments = 4
+
+[sub_resource type="TorusMesh" id="s6"]
+material = ExtResource("e14")
+inner_radius = 0.2
+outer_radius = 0.262
+rings = 12
+ring_segments = 4
+
+[sub_resource type="TorusMesh" id="s7"]
+material = ExtResource("e14")
+inner_radius = 0.2
+outer_radius = 0.24
+rings = 12
+ring_segments = 4
+
+[sub_resource type="BoxMesh" id="s8"]
+material = ExtResource("e15")
+size = Vector3(0.025, 0.14, 0.025)
+
+[sub_resource type="CylinderMesh" id="s9"]
+material = ExtResource("e16")
+top_radius = 0.272
+bottom_radius = 0.272
+height = 0.47
+radial_segments = 10
+rings = 1
+
+[sub_resource type="SphereMesh" id="s10"]
+material = ExtResource("e17")
+radius = 0.05
+height = 0.1
+radial_segments = 6
+rings = 3
+
+[sub_resource type="SphereMesh" id="s11"]
+material = ExtResource("e18")
+radius = 0.16
+height = 0.17
+radial_segments = 8
+rings = 4
+
+[node name="SkeletonBombardier" type="CharacterBody3D" node_paths=PackedStringArray("glow")]
+collision_layer = 8
+collision_mask = 33
+script = ExtResource("e1")
+record_name = "Skeleton Bombardier"
+speed = 5.8
+sight = 14.0
+reach = 1.0
+recover_time = 15.0
+glow = NodePath("Pivot/Model/Hips/Torso/Glow")
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("e2")
+team = &"enemies"
+max_health = 45
+health_regen = 0.0
+gloop_regen = 0.0
+
+[node name="Statuses" type="Node" parent="." node_paths=PackedStringArray("stats")]
+script = ExtResource("e3")
+stats = NodePath("../Stats")
+
+[node name="DamageNumbers" type="Node" parent="."]
+script = ExtResource("e4")
+height = 1.406
+
+[node name="HitSounds" type="Node" parent="."]
+script = ExtResource("e5")
+
+[node name="XpReward" type="Node" parent="."]
+script = ExtResource("e6")
+amount = 45
+
+[node name="LootDropper" type="Node" parent="."]
+script = ExtResource("e7")
+table = ExtResource("e8")
+highest_tier = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("s1")
+
+[node name="Pivot" type="Node3D" parent="."]
+transform = Transform3D(0.74, 0, 0, 0, 0.74, 0, 0, 0, 0.74, 0, 0, 0)
+
+[node name="Model" parent="Pivot" instance=ExtResource("e9")]
+
+[node name="Flames" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.888, 0)
+script = ExtResource("e10")
+area = Vector3(0.2368, 0.407, 0.2072)
+
+[node name="StatusEffects" type="Node3D" parent="."]
+script = ExtResource("e11")
+head_height = 1.184
+
+[node name="Animator" type="Node" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("e12")
+model = NodePath("../Pivot/Model")
+
+[node name="Barrel" type="MeshInstance3D" parent="Pivot/Model/Hips/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -0.01)
+mesh = SubResource("s2")
+
+[node name="Belly" type="MeshInstance3D" parent="Pivot/Model/Hips/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -0.01)
+mesh = SubResource("s3")
+
+[node name="Hoop1" type="MeshInstance3D" parent="Pivot/Model/Hips/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1.6, 0, 0, 0, 1, 0, 0.12, -0.01)
+mesh = SubResource("s4")
+
+[node name="Hoop2" type="MeshInstance3D" parent="Pivot/Model/Hips/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1.6, 0, 0, 0, 1, 0, 0.2, -0.01)
+mesh = SubResource("s5")
+
+[node name="Hoop3" type="MeshInstance3D" parent="Pivot/Model/Hips/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1.6, 0, 0, 0, 1, 0, 0.4, -0.01)
+mesh = SubResource("s6")
+
+[node name="Hoop4" type="MeshInstance3D" parent="Pivot/Model/Hips/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1.6, 0, 0, 0, 1, 0, 0.48, -0.01)
+mesh = SubResource("s7")
+
+[node name="Fuse" type="MeshInstance3D" parent="Pivot/Model/Hips/Torso"]
+transform = Transform3D(0.9211, 0.3894, 0, -0.3894, 0.9211, 0, 0, 0, 1, 0.1, 0.56, 0.06)
+mesh = SubResource("s8")
+
+[node name="Glow" type="Node3D" parent="Pivot/Model/Hips/Torso"]
+visible = false
+
+[node name="Light" type="MeshInstance3D" parent="Pivot/Model/Hips/Torso/Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -0.01)
+mesh = SubResource("s9")
+cast_shadow = 0
+
+[node name="Spark" type="MeshInstance3D" parent="Pivot/Model/Hips/Torso/Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.64, 0.06)
+mesh = SubResource("s10")
+cast_shadow = 0
+
+[node name="Skullcap" type="MeshInstance3D" parent="Pivot/Model/Hips/Torso/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+mesh = SubResource("s11")
+
+[editable path="Pivot/Model"]

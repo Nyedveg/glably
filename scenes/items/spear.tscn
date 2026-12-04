@@ -45,26 +45,26 @@ size = Vector3(0.13, 0.32, 0.035)
 [node name="Spear" type="Node3D"]
 
 [node name="Shaft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -0.4)
+transform = Transform3D(0, 0, 1, -1, 0, 0, 0, -1, 0, 0, 0, -0.4)
 cast_shadow = 0
 mesh = SubResource("mesh0")
 
 [node name="Wrap" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.0, 0, 0, 0, 0, -1.0, 0, 1.0, 0, 0, 0, 0)
+transform = Transform3D(0, 0, -1, -1, 0, 0, 0, 1, 0, 0, 0, 0)
 cast_shadow = 0
 mesh = SubResource("mesh1")
 
 [node name="Butt" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.0, 0, 0, 0, 0, -1.0, 0, 1.0, 0, 0, 0, 0.47)
+transform = Transform3D(0, 0, -1, -1, 0, 0, 0, 1, 0, 0, 0, 0.47)
 cast_shadow = 0
 mesh = SubResource("mesh2")
 
 [node name="Socket" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -1.25)
+transform = Transform3D(0, 0, 1, -1, 0, 0, 0, -1, 0, 0, 0, -1.25)
 cast_shadow = 0
 mesh = SubResource("mesh3")
 
 [node name="Head" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -1.47)
+transform = Transform3D(0, 0, 1, -1, 0, 0, 0, -1, 0, 0, 0, -1.47)
 cast_shadow = 0
 mesh = SubResource("mesh4")

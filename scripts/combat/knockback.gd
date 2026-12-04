@@ -14,12 +14,12 @@ const SPIN: float = 0.6
 
 
 ## Pushes everything around a point, whatever team it is on. The one who caused it is pushed
-## as well, unless excluded.
-static func explode(world: World3D, point: Vector3, radius: float, speed: float, exclude: Array[RID] = []) -> void:
+## as well, unless excluded. [param sends]: see [method push].
+static func explode(world: World3D, point: Vector3, radius: float, speed: float, exclude: Array[RID] = [], sends: bool = true) -> void:
 	if speed <= 0.0:
 		return
 	for body: Node3D in HitQuery.find_bodies(world, point, radius, point, HitQuery.PUSH_MASK, exclude):
-		push(body, velocity_for(HitQuery.center_of(body) - point, radius, speed))
+		push(body, velocity_for(HitQuery.center_of(body) - point, radius, speed), sends)
 
 
 ## Velocity gained at an offset from the centre of an explosion.
@@ -34,6 +34,9 @@ static func velocity_for(offset: Vector3, radius: float, speed: float) -> Vector
 ## Throws a body so that it lands at [param target] after about [param time] seconds, whatever it
 ## was doing before. Chains and hooks use it.
 static func throw_to(body: Node3D, target: Vector3, time: float) -> void:
+	if not NetSession.decides(body):
+		WorldLink.ask(body, &"throw", [target, time])
+		return
 	var wanted: Vector3 = (target - body.global_position) / time + Vector3.UP * gravity_of(body) * time * 0.5
 	push(body, wanted.limit_length(MAX_SPEED) - velocity_of(body))
 
@@ -60,8 +63,15 @@ static func velocity_of(body: Node3D) -> Vector3:
 
 
 ## Adds velocity to a player, an enemy or a physics object. Anything else stays where it is. Worn effects may
-## only make a push stronger.
-static func push(body: Node3D, velocity: Vector3) -> void:
+## only make a push stronger. What another machine decides about is pushed there: it is asked to, unless
+## every machine does this same push itself ([param sends] is off), like for a fireball of an enemy.
+static func push(body: Node3D, velocity: Vector3, sends: bool = true) -> void:
+	if not (body is Player or body is Enemy or body is RigidBody3D):
+		return
+	if not NetSession.decides(body):
+		if sends:
+			WorldLink.ask(body, &"push", [velocity])
+		return
 	if body is Player:
 		var player: Player = body as Player
 		player.movement.motor.queue_impulse(velocity * player.effects.push_factor())

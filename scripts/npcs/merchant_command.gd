@@ -1,20 +1,22 @@
 class_name MerchantCommand
 extends RefCounted
-## A request to a merchant: take one of its offers, or trade three items of a tier up. Queued on the
-## player and carried out inside the tick, so a server can check it like any other input.
+## A request to a merchant: take one of its offers, combine six pieces of gear, or melt or raise one item
+## at the Blacksmith. Queued on the player and carried out inside the tick, so a server can check it like
+## any other input.
 
 ## Appended only: the order is part of what is sent.
-enum Type { OFFER, TRADE_UP }
+enum Type { OFFER, TRADE_UP, MELT, TEMPER }
 
-## Items traded up at once.
-const TRADE_UP_COUNT: int = 3
+## Items combined at once: six, so there is always room for what comes back, or nearly.
+const TRADE_UP_COUNT: int = 6
 
 ## Whom it is for. Not sent; a server finds the merchant itself.
 var merchant: Merchant
 var type: Type = Type.OFFER
 ## Which offer, for [constant Type.OFFER].
 var offer: int = 0
-## The items to trade up, for [constant Type.TRADE_UP].
+## The items to combine, for [constant Type.TRADE_UP]; the one item to melt or raise, for
+## [constant Type.MELT] and [constant Type.TEMPER].
 var uids: Array[int] = []
 
 
@@ -32,6 +34,24 @@ static func trade_up(to: Merchant, items: Array[ItemInstance]) -> MerchantComman
 	command.type = Type.TRADE_UP
 	for item: ItemInstance in items:
 		command.uids.append(item.uid)
+	return command
+
+
+## Melts one item of the bag into letters.
+static func melt(to: Merchant, item: ItemInstance) -> MerchantCommand:
+	return _for_one(to, Type.MELT, item)
+
+
+## Raises one item of the bag by a tier, for letters.
+static func temper(to: Merchant, item: ItemInstance) -> MerchantCommand:
+	return _for_one(to, Type.TEMPER, item)
+
+
+static func _for_one(to: Merchant, kind: Type, item: ItemInstance) -> MerchantCommand:
+	var command: MerchantCommand = MerchantCommand.new()
+	command.merchant = to
+	command.type = kind
+	command.uids.append(item.uid)
 	return command
 
 
@@ -59,5 +79,7 @@ static func from_dict(data: Dictionary) -> MerchantCommand:
 			return null
 		command.uids.append(uid as int)
 	if command.type == Type.TRADE_UP and command.uids.size() != TRADE_UP_COUNT:
+		return null
+	if (command.type == Type.MELT or command.type == Type.TEMPER) and command.uids.size() != 1:
 		return null
 	return command

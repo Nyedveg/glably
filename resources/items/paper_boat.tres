@@ -26,7 +26,6 @@ max_gloop = 25.0
 script = ExtResource("1")
 id = &"paper_boat"
 display_name = "Paper Boat"
-description = "Once a letter."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

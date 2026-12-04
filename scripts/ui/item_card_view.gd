@@ -2,8 +2,9 @@ class_name ItemCardView
 extends RefCounted
 ## Draws an [ItemCard]: what it is at the top, then one line per value with its change beside it (a
 ## weapon's damage large, with what each attribute adds beside it), then
-## buttons, parts with titles (attacks of pets), effects, the set, who can wear it, and last the
-## description. The same order on every card: numbers first, words last.
+## buttons, parts with titles (attacks of pets), effects, the set, who can wear it, the description, what it
+## grows with and the gear score. The same order on every card: numbers first, words last. A detailed card has the long form of
+## its abilities ([member ItemCard.details]) instead of the short one.
 
 const WIDTH: float = 158.0
 const PADDING: float = 7.0
@@ -38,8 +39,8 @@ const ARROWS: Color = Color(0.75, 0.90, 1.0)
 
 ## Draws a card with its upper left corner at a point. [param tab] is written above it. Returns the
 ## height used.
-static func draw(canvas: CanvasItem, card: ItemCard, corner: Vector2, icons: ItemIcons, tab: String = "") -> float:
-	var height: float = height_of(card)
+static func draw(canvas: CanvasItem, card: ItemCard, corner: Vector2, icons: ItemIcons, tab: String = "", is_detailed: bool = false) -> float:
+	var height: float = height_of(card, is_detailed)
 	var back: Color = BACK if card.is_usable else BACK_UNUSABLE
 	var line: Color = LINE_COLOR if card.is_usable else LINE_UNUSABLE
 	if not tab.is_empty():
@@ -49,13 +50,13 @@ static func draw(canvas: CanvasItem, card: ItemCard, corner: Vector2, icons: Ite
 	if not tab.is_empty():
 		canvas.draw_rect(Rect2(corner + Vector2(7.0, -1.0), Vector2(PixelFont.width_of(tab) + 8.0, 3.0)), back)
 		PixelFont.draw(canvas, corner + Vector2(11.0, -2.0), tab, FAINT)
-	_layout(canvas, card, corner, icons)
+	_layout(canvas, card, corner, icons, false, is_detailed)
 	return height
 
 
 ## Returns the height of a card.
-static func height_of(card: ItemCard) -> float:
-	return _layout(null, card, Vector2.ZERO, null)
+static func height_of(card: ItemCard, is_detailed: bool = false) -> float:
+	return _layout(null, card, Vector2.ZERO, null, false, is_detailed)
 
 
 ## Draws what a card says without picture, description and background. Returns the height used.
@@ -69,22 +70,27 @@ static func compact_height_of(card: ItemCard) -> float:
 
 
 ## Goes through the card from top to bottom. Without a canvas it only measures. Returns the height.
-static func _layout(canvas: CanvasItem, card: ItemCard, corner: Vector2, icons: ItemIcons, is_compact: bool = false) -> float:
+static func _layout(canvas: CanvasItem, card: ItemCard, corner: Vector2, icons: ItemIcons, is_compact: bool = false, is_detailed: bool = false) -> float:
 	var y: float = _compact_header(canvas, card, corner) if is_compact else _header(canvas, card, corner, icons)
 	if not card.rows.is_empty():
 		y = _divider(canvas, card, corner, y)
 		for row: ItemCard.Row in card.rows:
 			y = _row(canvas, row, corner, y)
-	if not card.moves.is_empty():
+	var has_details: bool = is_detailed and not card.details.is_empty()
+	# In the details each move stands above what it does.
+	if not card.moves.is_empty() and not has_details:
 		y = _divider(canvas, card, corner, y)
 		for move: ItemCard.Move in card.moves:
 			y = _move(canvas, move, corner, y)
-	for section: ItemCard.Section in card.sections:
+	for section: ItemCard.Section in card.sections + (card.details if has_details else ([] as Array[ItemCard.Section])):
 		y = _divider(canvas, card, corner, y)
-		y = _text_line(canvas, section.title, corner, y, HEADING)
+		y = _move(canvas, section.move, corner, y) if section.move != null else _text_line(canvas, section.title, corner, y, HEADING)
 		for row: ItemCard.Row in section.rows:
-			y = _row(canvas, row, corner, y)
-	if not card.effect_lines.is_empty():
+			# Nothing in a part is compared, so its values use the whole width.
+			y = _row(canvas, row, corner, y, 0.0)
+	# The details say what the moves do, in numbers.
+	var says_all: bool = has_details and (card.item.data.effect == null or card.item.data.effect is MarkEffect)
+	if not card.effect_lines.is_empty() and not says_all:
 		y = _divider(canvas, card, corner, y)
 		y = _text_line(canvas, "Special effect", corner, y, HEADING)
 		for line: String in card.effect_lines:
@@ -97,12 +103,16 @@ static func _layout(canvas: CanvasItem, card: ItemCard, corner: Vector2, icons: 
 		y = _text_line(canvas, "Also, through sets", corner, y, HEADING)
 		for row: ItemCard.Row in card.other_changes:
 			y = _row(canvas, row, corner, y)
-	if not card.class_text.is_empty():
+	# No room for it above the long form; the card and its tile are red for other classes anyway.
+	if not card.class_text.is_empty() and not has_details:
 		y = _divider(canvas, card, corner, y)
 		y = _class_part(canvas, card, corner, y)
 	if not is_compact and not card.item.data.description.is_empty():
 		y = _divider(canvas, card, corner, y)
 		y = paragraph(canvas, card.item.data.description, corner, y, FAINT)
+	if not is_compact and card.gear_score > 0.0:
+		y = _divider(canvas, card, corner, y)
+		y = score_line(canvas, "Gear score", card.gear_score, corner + Vector2(PADDING, 0.0), WIDTH - PADDING * 2.0, y)
 	return y + PADDING - 3.0
 
 
@@ -148,14 +158,14 @@ static func _compact_header(canvas: CanvasItem, card: ItemCard, corner: Vector2)
 	return PADDING + 18.0
 
 
-static func _row(canvas: CanvasItem, row: ItemCard.Row, corner: Vector2, y: float) -> float:
+static func _row(canvas: CanvasItem, row: ItemCard.Row, corner: Vector2, y: float, change_room: float = CHANGE_WIDTH) -> float:
 	if row.is_large:
 		return _large_row(canvas, row, corner, y)
 	if canvas != null:
 		var baseline: float = y + 8.0
 		StatIcon.draw(canvas, row.icon, corner + Vector2(PADDING, y + 1.0))
 		PixelFont.draw(canvas, corner + Vector2(PADDING + 11.0, baseline), row.label, LABEL)
-		var right: float = WIDTH - PADDING - CHANGE_WIDTH
+		var right: float = WIDTH - PADDING - change_room
 		PixelFont.draw_right(canvas, corner + Vector2(right, baseline), row.value, TEXT)
 		if not row.note.is_empty():
 			PixelFont.draw_right(canvas, corner + Vector2(right - PixelFont.width_of(row.value) - 5.0, baseline), row.note, FAINT)
@@ -274,11 +284,25 @@ static func _text_line(canvas: CanvasItem, text: String, corner: Vector2, y: flo
 	return y + LINE
 
 
-## Draws text wrapped to the width of a card. Returns where the next line goes.
+## Draws a gear score as a line: the label at the left, the number and the mark of its tier at the
+## right of [param width]. Returns where the next line goes.
+static func score_line(canvas: CanvasItem, label: String, score: float, left: Vector2, width: float, y: float) -> float:
+	if canvas != null:
+		var tier: ItemQuality = GearScore.tier_of(score)
+		var number: String = str(roundi(score))
+		var right: Vector2 = left + Vector2(width, y + 8.0)
+		PixelFont.draw(canvas, left + Vector2(0.0, y + 8.0), label, LABEL)
+		PixelFont.draw_right(canvas, right, number, tier.color)
+		var mark: float = TierMark.width_of(tier, 8.0)
+		TierMark.draw(canvas, tier, right - Vector2(PixelFont.width_of(number) + mark + 4.0, 3.5), 8.0, tier.color)
+	return y + LINE
+
+
+## Draws text wrapped to the width of a card, its [Keywords] in colour. Returns where the next line goes.
 static func paragraph(canvas: CanvasItem, text: String, corner: Vector2, y: float, color: Color) -> float:
 	for line: String in PixelFont.wrap(text, WIDTH - PADDING * 2.0):
 		if canvas != null:
-			PixelFont.draw(canvas, corner + Vector2(PADDING, y + 8.0), line, color)
+			Keywords.draw(canvas, corner + Vector2(PADDING, y + 8.0), line, color)
 		y += TEXT_LINE
 	return y
 

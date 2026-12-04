@@ -53,7 +53,7 @@ func _test_definitions() -> void:
 			continue
 		t.check("%s: a status has an own id, a name and a time" % file, found.id not in seen and String(found.id) == file.get_basename() and not found.display_name.is_empty() and found.duration > 0.0, found.id)
 		seen.append(found.id)
-	t.check("twenty-eight statuses", seen.size() == 28, seen.size())
+	t.check("thirty-eight statuses", seen.size() == 38, seen.size())
 
 
 func _test_running() -> void:
@@ -197,11 +197,17 @@ func _test_player() -> void:
 
 
 func _test_effects() -> void:
-	player.statuses.apply(status("called_pill_bug"), player, 1.0, ItemQuality.all()[6])
+	# No status of the game runs an effect like a pet's now.
+	var called: StatusData = StatusData.new()
+	called.id = &"called_pill_bug"
+	called.duration = 20.0
+	called.is_good = true
+	called.effect = ItemTests.load_item("pill_bug").effect
+	player.statuses.apply(called, player, 1.0, ItemQuality.all()[6])
 	var running: Array[ItemEffect] = player.effects.all()
 	t.check("a status can run an effect", running.size() == 1 and running[0] is MinionEffect and running[0].quality.rank == 6, running.size())
 	t.check("which is no set buff", player.effects.buffs().is_empty(), "")
-	items.wear("downhill_stone")
+	items.wear("fizzy_cork")
 	t.check("beside those of items", player.effects.all().size() == 2 and player.effects.all().has(running[0]), player.effects.all().size())
 	player.statuses.remove(&"called_pill_bug")
 	t.check("until it ends", player.effects.all().size() == 1 and not player.effects.all()[0] is MinionEffect, player.effects.all().size())

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/projectiles/pellet.tres" id="2"]
-[ext_resource type="Resource" path="res://resources/sounds/gun.tres" id="sound"]
+[ext_resource type="Resource" path="res://resources/sounds/blunderbuss.tres" id="sound"]
 
 [resource]
 script = ExtResource("1")

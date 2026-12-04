@@ -18,6 +18,9 @@
 [ext_resource type="Script" path="res://scripts/ui/game_over_screen.gd" id="game_over"]
 [ext_resource type="PackedScene" path="res://scenes/ui/merchant_dialogue.tscn" id="merchant_dialogue"]
 [ext_resource type="Script" path="res://scripts/ui/remark_box.gd" id="remark_box"]
+[ext_resource type="Script" path="res://scripts/ui/boss_intro.gd" id="boss_intro"]
+[ext_resource type="Script" path="res://scripts/ui/chat_box.gd" id="chat_box"]
+[ext_resource type="Script" path="res://scripts/ui/ping_marks.gd" id="ping_marks"]
 
 [node name="Shell" type="Node3D"]
 script = ExtResource("game_shell")
@@ -68,13 +71,15 @@ character_slots = NodePath("../CharacterSlots")
 inventory_screen = NodePath("../InventoryScreen")
 game_over = NodePath("../GameOver")
 
-[node name="GameOver" type="CanvasLayer" parent="." node_paths=PackedStringArray("player", "camera", "start_menu", "character_slots")]
+[node name="GameOver" type="CanvasLayer" parent="." node_paths=PackedStringArray("player", "camera", "start_menu", "character_slots", "hud", "map_display")]
 layer = 7
 script = ExtResource("game_over")
 player = NodePath("../Player")
 camera = NodePath("../FollowCamera")
 start_menu = NodePath("../StartMenu")
 character_slots = NodePath("../CharacterSlots")
+hud = NodePath("../Hud")
+map_display = NodePath("../MapDisplay")
 
 [node name="StartMenu" type="CanvasLayer" parent="." node_paths=PackedStringArray("player", "camera", "character_slots")]
 layer = 8
@@ -83,7 +88,8 @@ player = NodePath("../Player")
 camera = NodePath("../FollowCamera")
 character_slots = NodePath("../CharacterSlots")
 
-[node name="CharacterSlots" parent="." node_paths=PackedStringArray("player", "camera", "class_select", "start_menu", "game_over") instance=ExtResource("character_slots")]
+[node name="CharacterSlots" parent="." node_paths=PackedStringArray("player", "camera", "class_select", "start_menu", "game_over", "hidden_layers") instance=ExtResource("character_slots")]
+hidden_layers = [NodePath("../Hud"), NodePath("../MapDisplay")]
 player = NodePath("../Player")
 camera = NodePath("../FollowCamera")
 class_select = NodePath("../ClassSelect")
@@ -103,7 +109,29 @@ layer = 4
 script = ExtResource("remark_box")
 player = NodePath("../Player")
 
+[node name="BossIntro" type="CanvasLayer" parent="." node_paths=PackedStringArray("player", "camera", "inventory_screen", "escape_menu", "hidden_nodes")]
+layer = 4
+script = ExtResource("boss_intro")
+player = NodePath("../Player")
+camera = NodePath("../FollowCamera")
+inventory_screen = NodePath("../InventoryScreen")
+escape_menu = NodePath("../EscapeMenu")
+hidden_nodes = [NodePath("../Hud"), NodePath("../MapDisplay"), NodePath("../WorldPrompts")]
+
 [node name="MerchantDialogue" parent="." node_paths=PackedStringArray("player", "camera", "inventory_screen") instance=ExtResource("merchant_dialogue")]
 player = NodePath("../Player")
 camera = NodePath("../FollowCamera")
 inventory_screen = NodePath("../InventoryScreen")
+
+[node name="PingMarks" type="Node3D" parent="." node_paths=PackedStringArray("player", "camera")]
+script = ExtResource("ping_marks")
+player = NodePath("../Player")
+camera = NodePath("../FollowCamera")
+
+[node name="ChatBox" type="CanvasLayer" parent="." node_paths=PackedStringArray("player", "game_over")]
+layer = 7
+script = ExtResource("chat_box")
+player = NodePath("../Player")
+game_over = NodePath("../GameOver")
+
+[editable path="CreativeLayer"]

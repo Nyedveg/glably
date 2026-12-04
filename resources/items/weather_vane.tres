@@ -26,7 +26,6 @@ attack_speed = 0.125
 script = ExtResource("1")
 id = &"weather_vane"
 display_name = "Weather Vane"
-description = "Always points where you are going."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

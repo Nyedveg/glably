@@ -215,7 +215,10 @@ func _test_gone_for_good() -> void:
 	await t.step(2)
 	player.down_left = 0.05
 	await t.step(4)
-	t.check("after the time the character is gone", player.progression.level == 1 and player.attributes.oozes.sum() == 0.0 and player.records.damage_dealt == 0.0, [player.progression.level, player.attributes.oozes.sum()])
+	t.check("after the time the character is gone, dead where it was", player.is_gone and player.stats.is_dead(), "")
+	player.queue_respawn()
+	await t.step(3)
+	t.check("a new one starts with nothing of it", player.progression.level == 1 and player.attributes.oozes.sum() == 0.0 and player.records.damage_dealt == 0.0, [player.progression.level, player.attributes.oozes.sum()])
 	t.check("with all items, only the starting ones are back", player.inventory.bag.items().is_empty() and player.combat.weapon_in(CombatController.Hand.RIGHT).id == &"short_sword", "")
 	t.check("builds go too", Build.all_of(player).is_empty(), "")
 	var over: GameOverScreen = player.get_parent().get_node("GameOver") as GameOverScreen

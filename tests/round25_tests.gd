@@ -509,7 +509,7 @@ func _test_graveyard() -> void:
 		made.free()
 	var door: TeleportDoor = graveyard.get_node("EstateDoor") as TeleportDoor
 	var spawn: Node3D = graveyard.get_node("Spawn") as Node3D
-	t.check("the Haunted Graveyard rolls skeletons, archers, bulls and casters", kinds == ["Skeleton", "Skeleton Archer", "Skeleton Bull", "Skeleton Caster"], kinds)
+	t.check("the Haunted Graveyard rolls skeletons, archers, bulls, casters and brutes", kinds == ["Skeleton", "Skeleton Archer", "Skeleton Bull", "Skeleton Caster", "Skeleton Brute"], kinds)
 	t.check("players start by a door back to the estate", door.destination == "res://scenes/maps/estate.tscn" and door.position.distance_to(spawn.position) < 8.0
 		and graveyard.get_node_or_null("Shell") is GameShell, door.destination)
 	graveyard.free()
@@ -530,7 +530,7 @@ func _test_chase_and_aggro() -> void:
 	var skeleton: Enemy = _add_scene(SKELETON, Vector3(0.0, 0.05, -6.0)) as Enemy
 	await t.step(20)
 	# Out of sight, but within the leash: it keeps after the player for a while.
-	await t.place(SPOT + Vector3(0.0, 0.0, 16.0))
+	await t.place(SPOT + Vector3(18.0, 0.0, 0.0))
 	var start: float = _flat_distance(skeleton.global_position, player.global_position)
 	await t.step(60)
 	var after: float = _flat_distance(skeleton.global_position, player.global_position)
@@ -642,9 +642,9 @@ func _test_new_stats() -> void:
 	for id: String in ["budget_phylactery", "scroll_of_skulls", "bone_crusher"]:
 		var data: ItemData = ItemTests.load_item(id)
 		var at_f: ItemInstance = ItemInstance.create(data, ItemQuality.lowest())
-		if data.category == ItemData.Category.BOSS and data.boss_tier != null and data.boss_tier.label == "C" and at_f.quality == data.boss_tier:
+		if data.category == ItemData.Category.RELIC and data.boss_tier != null and data.boss_tier.label == "C" and at_f.quality == data.boss_tier:
 			boss_items.append(id)
-	t.check("the boss's own items are C, whatever makes them, with a swirling frame", boss_items.size() == 3 and ItemFrame.swirling(Rect2(0, 0, 24, 24), 0.0, 0.0).size() > 40, boss_items)
+	t.check("the boss's own items are relics at C, whatever makes them, with a wobbling frame", boss_items.size() == 3 and ItemFrame.wobbling(Rect2(0, 0, 24, 24), 0.0).size() > 20, boss_items)
 	var crusher: WeaponData = ItemTests.load_item("bone_crusher") as WeaponData
 	t.check("the Bone Crusher: a greathammer of bones with a patterned skin", crusher.primitive.resource_path.ends_with("greathammer.tres") and crusher.skin != null
 		and crusher.skin.versions.size() >= 3, crusher.display_name)
@@ -666,6 +666,17 @@ func _test_homing() -> void:
 	t.check("a homing skull turns to the nearest enemy and bursts on it", Stats.find_in(dummy).health < 100.0, Stats.find_in(dummy).health)
 	dummy.queue_free()
 	await t.step(2)
+	dummy = _add_dummy(Vector3(4.0, 0.0, -6.0))
+	var other: Node3D = _add_dummy(Vector3(-4.0, 0.0, -10.0))
+	await t.step(2)
+	var chaser: Projectile = Projectile.launch(player.get_parent(), skull, from, from, Vector3.FORWARD, player, Hit.make(10.0, DamageType.Kind.FIRE, from, player))
+	await t.step(3)
+	var chased: bool = chaser._target == dummy
+	dummy.free()
+	await t.step(160)
+	t.check("and to the next one when that is suddenly gone", chased and Stats.find_in(other).health < 100.0, Stats.find_in(other).health)
+	other.queue_free()
+	await t.step(2)
 
 
 func _test_necromancer() -> void:
@@ -674,18 +685,18 @@ func _test_necromancer() -> void:
 	var necro: Necromancer = _add_scene(NECROMANCER, Vector3(0.0, 0.05, -9.0)) as Necromancer
 	t.check("the Novice Necromancer is a boss that does not come back", necro.is_in_group(Records.BOSS_GROUP) and not necro.respawns
 		and necro.record_name == "Novice Necromancer", necro.record_name)
-	necro._cooldowns = {Necromancer.Action.BOLT: 0.0, Necromancer.Action.SKULLS: 99.0, Necromancer.Action.SUMMON: 99.0}
+	necro._cooldowns = {Necromancer.Action.BOLT: 0.0, Necromancer.Action.SKULLS: 99.0, Necromancer.Action.SUMMON: 99.0, Necromancer.Action.FIREBALL: 99.0}
 	var burned: bool = await t.step_until(func() -> bool: return player.statuses.has(&"burning"), 120)
 	t.check("its green bolt sets its target burning", burned, "")
 	player.stats.reset()
 	player.statuses.clear()
-	necro._cooldowns = {Necromancer.Action.BOLT: 99.0, Necromancer.Action.SKULLS: 0.0, Necromancer.Action.SUMMON: 99.0}
+	necro._cooldowns = {Necromancer.Action.BOLT: 99.0, Necromancer.Action.SKULLS: 0.0, Necromancer.Action.SUMMON: 99.0, Necromancer.Action.FIREBALL: 99.0}
 	var skulls: int = 0
 	for i: int in 70:
 		await t.step(1)
 		skulls = maxi(skulls, player.get_parent().get_children().filter(func(node: Node) -> bool: return node is Projectile and (node as Projectile).data.homing > 0.0).size())
 	t.check("it lets loose three homing skulls", skulls == 3, skulls)
-	necro._cooldowns = {Necromancer.Action.BOLT: 99.0, Necromancer.Action.SKULLS: 99.0, Necromancer.Action.SUMMON: 0.0}
+	necro._cooldowns = {Necromancer.Action.BOLT: 99.0, Necromancer.Action.SKULLS: 99.0, Necromancer.Action.SUMMON: 0.0, Necromancer.Action.FIREBALL: 99.0}
 	await t.step_until(func() -> bool: return necro.minions().size() == 3, 120)
 	var raised: Array[Enemy] = necro.minions()
 	t.check("and raises three skeletons that drop nothing and do not come back", raised.size() == 3
@@ -751,7 +762,7 @@ func _test_encounter() -> void:
 	await t.step_until(func() -> bool: return encounter.kills == 1, 240)
 	t.check("a boss waits for enough wisps", encounter.boss == null and encounter.kills == 1, encounter.kills)
 	Stats.find_in(watched[1]).take_damage(1000.0)
-	await t.step_until(func() -> bool: return encounter.boss != null, 240)
+	await t.step_until(func() -> bool: return encounter.boss != null, 400)
 	var boss: Enemy = encounter.boss
 	t.check("then it rises", boss != null and boss.is_inside_tree(), "")
 	var bar: BossBar = player.get_parent().get_node("Hud/BossBar") as BossBar
@@ -1007,6 +1018,7 @@ func _test_boss_after_forest() -> void:
 	await t.step(2)
 	encounter._raise()
 	var boss: Enemy = encounter.boss
+	await t.step_until(func() -> bool: return not boss.is_entering(), 300)
 	var before: Vector3 = boss.velocity
 	boss.throw(Vector3(10.0, 0.0, 0.0))
 	var taken: float = boss.velocity.x - before.x
@@ -1040,17 +1052,18 @@ func _test_drops_after_forest() -> void:
 		var rank: int = mini(LootTable.roll_quality(random, 0.0, gear.lowest_tier).rank, gear.highest_tier)
 		ranks[rank] = ranks.get(rank, 0) + 1
 	t.check("its gear is never F: half E, half D", gear.lowest_tier == 1 and not ranks.has(0) and absi(ranks.get(1, 0) - 200) < 40, ranks)
-	t.check("and its own items drop more often", rares.table.amount >= 0.5, rares.table.amount)
+	t.check("and its own items drop one kill in four (halved in round 34)", is_equal_approx(rares.table.amount, 0.25), rares.table.amount)
 	necro.free()
 	var config: AttributeConfig = load("res://resources/attribute_config.tres") as AttributeConfig
-	t.check("levels take three times the experience", config.xp_for_level(1) == 150.0, config.xp_for_level(1))
+	t.check("levels take six times the experience", config.xp_for_level(1) == 300.0, config.xp_for_level(1))
 	var fireball: AttackData = load("res://resources/attacks/fireball_throw.tres") as AttackData
 	t.check("the Scroll of Fireball sets what it hits burning", fireball.status == load("res://resources/statuses/burning.tres") and fireball.status_chance == 1.0, "")
 	var crusher: Node3D = (load("res://scenes/items/bone_crusher.tscn") as PackedScene).instantiate() as Node3D
 	var maul: Node3D = (load("res://scenes/items/maul.tscn") as PackedScene).instantiate() as Node3D
 	var head: BoxMesh = (maul.get_node("Head") as MeshInstance3D).mesh as BoxMesh
-	t.check("greathammers strike with their +X side, which is held to the front: the skull looks ahead", (crusher.get_node("EyeLeft") as Node3D).position.x > 0.15
-		and (crusher.get_node("Jaw") as Node3D).position.x > 0.0 and head.size.x > head.size.y, head.size)
+	var long_axis: Vector3 = (maul.get_node("Head") as Node3D).basis * Vector3.RIGHT
+	t.check("greathammers strike with their -Y side, which faces the front when held: the skull looks ahead", (crusher.get_node("EyeLeft") as Node3D).position.y < -0.15
+		and (crusher.get_node("Jaw") as Node3D).position.y < 0.0 and head.size.x > head.size.y and absf(long_axis.y) > 0.99, [head.size, long_axis])
 	crusher.free()
 	maul.free()
 	var room: Node3D = (load("res://scenes/maps/graveyard/rooms/ritual.tscn") as PackedScene).instantiate() as Node3D

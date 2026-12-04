@@ -60,3 +60,5 @@ script = ExtResource("e6")
 model = NodePath("../Model")
 head = NodePath("../Model")
 bob_height = 0.05
+
+[editable path="Model/Body"]

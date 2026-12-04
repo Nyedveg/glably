@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ConsumableData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/consumable_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/letter.tscn" id="2"]
+[ext_resource type="Material" path="res://resources/materials/rune_glow.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"omega_letter"
+display_name = "Ω Letter"
+description = "Melted from a relic or a boss's item at the Blacksmith, one for every tier from F. Raising one of those takes as many as the new tier would give."
+kind = 6
+category = 2
+grid_size = Vector2i(1, 1)
+model = ExtResource("2")
+max_stack = 50
+rankless = true
+is_scrap = true
+letter = "Ω"
+letter_material = ExtResource("3")

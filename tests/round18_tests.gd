@@ -81,6 +81,10 @@ func _test_slide_sound() -> void:
 
 func _test_landing_sound() -> void:
 	var motor: MovementMotor = player.movement.motor
+	# The last landing may still sound: it ends in real time, which headless ticks outrun.
+	var until: int = Time.get_ticks_msec() + 3000
+	while _playing(player, sounds.land) != null and Time.get_ticks_msec() < until:
+		await t.step(1)
 	motor.landed.emit(2.0)
 	t.check("a soft step makes no sound", _playing(player, sounds.land) == null, "")
 	await t.step(1)
@@ -301,6 +305,7 @@ func _test_pets() -> void:
 	var dummy: Node3D = _dummy_near(player.global_position)
 	var bitten: Array[Node3D] = []
 	Stats.find_in(dummy).damaged.connect(func(_amount: float, _type: DamageType.Kind, _critical: bool) -> void: bitten.append(Stats.find_in(dummy).get_last_attacker()))
+	player.stats.enter_combat()
 	await t.step(150)
 	t.check("it bites what is near, for its wearer", not bitten.is_empty() and bitten[0] == player, bitten.size())
 	var before: int = bitten.size()
@@ -386,7 +391,7 @@ func _test_creative() -> void:
 	var hats: Array[ItemData] = creative.shown_items()
 	t.check("tabs show one kind", hats.size() >= 10 and hats.all(func(data: ItemData) -> bool: return data.kind == ItemData.Kind.HAT), hats.size())
 	creative.choose_tab(CreativeMenu.TAB_KINDS.find(ItemData.Kind.PET) + 1)
-	t.check("pets have one", creative.shown_items().size() == 2, creative.shown_items().size())
+	t.check("pets have one", creative.shown_items().size() == 4, creative.shown_items().size())
 	creative.choose_tier(13)
 	items.clear()
 	creative.give(ItemTests.load_item("dagger"), false)

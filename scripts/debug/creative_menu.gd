@@ -3,9 +3,12 @@ extends Control
 ## For testing (F9): every item there is, of any tier. A click puts one into the bag, a right click puts
 ## it on at once. Tabs choose a kind of item and a row of marks the tier; consumables take the size of
 ## that tier. Only debug code gives items like this, and still through [method Inventory.pick_up] and
-## [method Inventory.wear_from_ground], in the physics tick.
+## [method Inventory.wear_from_ground], in the physics tick. The last tab lists every enemy there is: a click
+## puts it, or its whole bunch, [member enemy_distance] metres ahead.
 
 const ITEM_FOLDER: String = "res://resources/items"
+const ENEMY_FOLDER: String = "res://scenes/enemies"
+const ENEMY_ROW: float = 18.0
 const CELL: int = 24
 const COLUMNS: int = 15
 const ROWS: int = 9
@@ -21,8 +24,9 @@ const TAB_KINDS: Array[ItemData.Kind] = [
 	ItemData.Kind.WEAPON, ItemData.Kind.HAT, ItemData.Kind.ARMOR, ItemData.Kind.HANDS, ItemData.Kind.ACCESSORY,
 	ItemData.Kind.SPECIAL, ItemData.Kind.PET, ItemData.Kind.CONSUMABLE,
 ]
-const TAB_NAMES: Array[String] = ["Everything", "Weapons", "Hats", "Armor", "Hands", "Accessories", "Specials", "Pets", "Consumables"]
+const TAB_NAMES: Array[String] = ["Everything", "Weapons", "Hats", "Armor", "Hands", "Accessories", "Specials", "Pets", "Consumables", "Enemies"]
 
+@export var enemy_distance: float = 8.0
 @export var player: Player
 @export var camera: FollowCamera
 @export var icons: ItemIcons
@@ -42,7 +46,12 @@ var rank: int = 0
 ## Rows scrolled down.
 var scroll: int = 0
 
+## Every enemy, by the name its kills are counted as.
+var enemies: Dictionary[String, PackedScene] = {}
+
 var _all: Array[ItemData] = []
+## Enemies waiting for the next tick.
+var _called: Array[PackedScene] = []
 var _shown: Array[ItemData] = []
 ## One copy of every item at the chosen tier, for icons and cards.
 var _copies: Dictionary[ItemData, ItemInstance] = {}
@@ -62,9 +71,18 @@ func _ready() -> void:
 			_all.append(data)
 	_all.sort_custom(func(a: ItemData, b: ItemData) -> bool: return a.kind < b.kind or (a.kind == b.kind and a.display_name < b.display_name))
 	_filter()
+	for file: String in ResourceLoader.list_directory(ENEMY_FOLDER):
+		var scene: PackedScene = load(ENEMY_FOLDER.path_join(file)) as PackedScene
+		var state: SceneState = scene.get_state() if scene != null else null
+		for i: int in state.get_node_property_count(0) if state != null else 0:
+			if state.get_node_property_name(0, i) == &"record_name":
+				enemies[state.get_node_property_value(0, i)] = scene
 
 
 func _physics_process(_delta: float) -> void:
+	for scene: PackedScene in _called:
+		_place(scene)
+	_called.clear()
 	for i: int in _gifts.size():
 		_give(_gifts[i], _wear[i])
 	_gifts.clear()
@@ -96,7 +114,7 @@ func set_open(open: bool) -> void:
 
 ## Chooses a tab: 0 for everything, else one of [constant TAB_KINDS] plus one.
 func choose_tab(index: int) -> void:
-	tab = clampi(index, 0, TAB_KINDS.size())
+	tab = clampi(index, 0, TAB_KINDS.size() + 1)
 	scroll = 0
 	_filter()
 
@@ -141,6 +159,47 @@ func tier_rect(index: int) -> Rect2:
 	return Rect2(_origin() + Vector2(12.0 + index * TIER_STEP, TIER_TOP), Vector2(TIER_STEP - 2.0, 16.0))
 
 
+## Returns true while the enemies are listed.
+func shows_enemies() -> bool:
+	return tab == TAB_KINDS.size() + 1
+
+
+## Where an enemy of the list is on the screen, in two columns.
+func enemy_rect(index: int) -> Rect2:
+	var rows: int = ceili(enemies.size() * 0.5)
+	return Rect2(_origin() + Vector2(12.0 + floori(float(index) / rows) * 182.0, GRID_TOP + (index % rows) * ENEMY_ROW), Vector2(176.0, ENEMY_ROW - 2.0))
+
+
+## Puts an enemy ahead of the player in the next tick.
+func call_enemy(scene: PackedScene) -> void:
+	_called.append(scene)
+
+
+func _place(scene: PackedScene) -> void:
+	var ahead: Vector2 = player.movement.motor.facing
+	var at: Vector3 = DropPoint.find(player, ahead, enemy_distance)
+	if NetSession.is_guest():
+		WorldLink.ask(null, &"enemy", [scene.resource_path, at])
+	else:
+		put_enemy(player.get_parent(), scene.resource_path, at)
+
+
+## Puts an enemy, or its whole bunch, at a point. Nothing happens for what is no scene of one.
+static func put_enemy(parent: Node, path: String, at: Vector3) -> void:
+	var count: int = 1
+	var i: int = 0
+	while i < count:
+		var enemy: Enemy = NetCheck.enemy_of(path) as Enemy
+		if enemy == null:
+			return
+		enemy.respawns = false
+		count = enemy.bunch
+		parent.add_child(enemy)
+		enemy.global_position = at + Vector3.UP * 0.1 + (Enemy.beside(i, count) if i > 0 else Vector3.ZERO)
+		enemy.reset_physics_interpolation()
+		i += 1
+
+
 ## Returns the item under a point, or null.
 func item_at(point: Vector2) -> ItemData:
 	for i: int in _shown.size():
@@ -168,10 +227,15 @@ func _click(point: Vector2, button: MouseButton) -> void:
 		scroll = clampi(scroll + (1 if button == MOUSE_BUTTON_WHEEL_DOWN else -1), 0, maxi(rows - ROWS, 0))
 		queue_redraw()
 		return
-	for i: int in TAB_KINDS.size() + 1:
+	for i: int in TAB_NAMES.size():
 		if tab_rect(i).has_point(point):
 			choose_tab(i)
 			return
+	if shows_enemies():
+		for i: int in enemies.size():
+			if enemy_rect(i).has_point(point):
+				call_enemy(enemies.values()[i])
+		return
 	for i: int in ItemQuality.all().size():
 		if tier_rect(i).has_point(point):
 			choose_tier(i)
@@ -190,7 +254,7 @@ func _give(item: ItemInstance, wear: bool) -> void:
 
 
 func _filter() -> void:
-	_shown = _all.filter(func(data: ItemData) -> bool: return tab == 0 or data.kind == TAB_KINDS[tab - 1])
+	_shown = _all.filter(func(data: ItemData) -> bool: return tab == 0 or (not shows_enemies() and data.kind == TAB_KINDS[tab - 1]))
 	queue_redraw()
 
 
@@ -214,13 +278,21 @@ func _draw() -> void:
 	draw_rect(Rect2(origin, PANEL_SIZE), line_color, false, 1.0)
 	PixelFont.draw(self, origin + Vector2(12.0, 15.0), "Creative", text_color)
 	PixelFont.draw_right(self, origin + Vector2(PANEL_SIZE.x - 12.0, 15.0), TAB_NAMES[tab], faint_color)
-	for i: int in TAB_KINDS.size() + 1:
+	for i: int in TAB_NAMES.size():
 		var rect: Rect2 = tab_rect(i)
 		draw_rect(rect, lit_color if i == tab else line_color)
 		if i == 0:
 			PixelFont.draw(self, rect.position + Vector2(6.0, 13.0), "All", text_color)
+		elif i > TAB_KINDS.size():
+			StatIcon.draw_in(self, &"person", rect.get_center() - Vector2.ONE * StatIcon.PIXELS * 0.5, text_color)
 		else:
 			StatIcon.draw_in(self, StatIcon.OF_KIND[TAB_KINDS[i - 1]], rect.get_center() - Vector2.ONE * StatIcon.PIXELS * 0.5, text_color)
+	if shows_enemies():
+		for i: int in enemies.size():
+			var rect: Rect2 = enemy_rect(i)
+			draw_rect(rect, lit_color if rect.has_point(_mouse) else line_color)
+			PixelFont.draw(self, rect.position + Vector2(6.0, 11.0), enemies.keys()[i], text_color)
+		return
 	var tiers: Array[ItemQuality] = ItemQuality.all()
 	for i: int in tiers.size():
 		var rect: Rect2 = tier_rect(i)

@@ -51,7 +51,9 @@ func _bash(aim: Vector2, shield: ItemInstance) -> void:
 	var amount: float = damage_for(shield)
 	for victim: Node3D in HitQuery.find(world, center, radius * size, origin, exclude):
 		var critical: float = player.combat.roll_critical()
-		Stats.find_in(victim).take_hit(Hit.make(amount * critical, DamageType.Kind.PHYSICAL, origin, player, critical > 1.0))
+		var hit: Hit = Hit.make(amount * critical, DamageType.Kind.PHYSICAL, origin, player, critical > 1.0)
+		hit.is_melee = true
+		Stats.find_in(victim).take_hit(hit)
 	var push: Vector3 = (forward + Vector3.UP * lift).normalized() * push_for(amount)
 	for body: Node3D in HitQuery.find_bodies(world, center, radius * size, origin, HitQuery.PUSH_MASK, exclude):
 		Knockback.push(body, push)

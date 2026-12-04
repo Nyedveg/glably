@@ -65,6 +65,40 @@ extends Resource
 @export var knockback: float = 0.0
 
 
+## The file this was made from by [method ranged], and with which factor; empty for the one in the file. Not the
+## resource itself: the two would hold each other forever.
+var origin: String = ""
+var origin_factor: float = 1.0
+
+## The last one made by [method ranged], and its factor.
+var _further: ProjectileData
+var _further_factor: float = 1.0
+
+
+## Returns this with everything it reaches [param factor] times as large: how far it flies or is thrown, its
+## explosion, its puddle and how far it finds enemies. For abilities, see [method Stats.total_effect_range].
+func ranged(factor: float) -> ProjectileData:
+	if is_equal_approx(factor, 1.0):
+		return self
+	if _further == null or not is_equal_approx(factor, _further_factor):
+		_further_factor = factor
+		_further = duplicate() as ProjectileData
+		_further.origin = resource_path
+		_further.origin_factor = factor
+		_further.explosion_radius = explosion_radius * factor
+		_further.homing_range = homing_range * factor
+		_further.reach = reach * factor
+		if gravity > 0.0:
+			# A throw's distance grows with the square of its speed.
+			_further.speed = speed * sqrt(factor)
+		else:
+			_further.lifetime = lifetime * factor
+		if zone != null:
+			_further.zone = zone.duplicate() as ZoneData
+			_further.zone.radius = zone.radius * factor
+	return _further
+
+
 ## Share of its damage left at [param distance] from where it was shot.
 func falloff_at(distance: float) -> float:
 	var past: float = clampf((distance - falloff_start) / maxf(falloff_end - falloff_start, 0.01), 0.0, 1.0)

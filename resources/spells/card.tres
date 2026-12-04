@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "Card"
-description = "The next attack throws a card that marks: +15% damage taken for 6 s."
+description = "The next attack throws a card that puts a mark on an enemy, up to 10 for 8 s."
 icon = &"card"
 gloop_cost = 6.0
 command = Array[StringName]([&"move_right", &"move_up"])

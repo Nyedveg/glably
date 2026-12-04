@@ -1,12 +1,13 @@
 class_name MenuView
 extends Control
-## A list of menu entries in the game's font: buttons, sliders, switches, choices and key bindings.
+## A list of menu entries in the game's font: buttons, sliders, switches, choices, key bindings and lines
+## to type into.
 ## Works with the mouse, the keys and a gamepad (through the ui_ actions). Draws nothing else.
 
 ## A setting changed.
 signal changed
 
-enum Kind { BUTTON, SLIDER, TOGGLE, CHOICE, KEY, NOTE }
+enum Kind { BUTTON, SLIDER, TOGGLE, CHOICE, KEY, NOTE, TEXT }
 
 const ROW: float = 15.0
 const CONTROL_X: float = 150.0
@@ -24,19 +25,21 @@ class Entry extends RefCounted:
 	var label: String = ""
 	## Buttons: called when chosen.
 	var action: Callable
-	## Sliders (0 to 1), switches (bool) and choices (index).
+	## Sliders (0 to 1), switches (bool), choices (index) and text.
 	var get_value: Callable
 	var set_value: Callable
 	var options: PackedStringArray = []
 	## Key bindings.
 	var input_action: StringName = &""
+	## Letters a text may have.
+	var max_length: int = 0
 
 
 var entries: Array[Entry] = []
 var selected: int = 0
 ## How far the list is scrolled down, when it is taller than this control.
 var scroll: float = 0.0
-## Set while a key binding waits for the next key.
+## Set while a key binding waits for the next key, or a text is typed into.
 var waiting: Entry
 
 var _is_sliding: bool = false
@@ -80,6 +83,14 @@ func add_key(action: StringName) -> void:
 	entry.input_action = action
 
 
+## Adds a line to type into, after choosing it: Enter or Escape ends it, and Ctrl+V pastes.
+func add_text(label: String, max_length: int, get_value: Callable, set_value: Callable) -> void:
+	var entry: Entry = _entry(Kind.TEXT, label)
+	entry.max_length = max_length
+	entry.get_value = get_value
+	entry.set_value = set_value
+
+
 ## Adds a line of text that cannot be chosen.
 func add_note(text: String) -> void:
 	_entry(Kind.NOTE, text)
@@ -99,10 +110,21 @@ func content_height() -> float:
 	return entries.size() * ROW
 
 
+## Height of the entries that fit into a space; the rest is scrolled to.
+func height_within(space: float) -> float:
+	return minf(content_height(), floorf(space / ROW) * ROW)
+
+
+## Scrolls back to where it was before the entries were made anew.
+func scroll_to(amount: float) -> void:
+	scroll = 0.0
+	_scroll_by(amount)
+
+
 ## Reacts to a key or gamepad button. Returns true if it was used.
 func handle(event: InputEvent) -> bool:
 	if waiting != null:
-		return _bind(event)
+		return _type(event) if waiting.kind == Kind.TEXT else _bind(event)
 	if not event.is_pressed() or event.is_echo() or entries.is_empty():
 		return false
 	if event.is_action(&"ui_down"):
@@ -126,6 +148,7 @@ func click(point: Vector2) -> void:
 	var index: int = index_at(point)
 	if index < 0:
 		return
+	waiting = null
 	selected = index
 	var entry: Entry = entries[index]
 	if entry.kind == Kind.SLIDER:
@@ -159,7 +182,7 @@ func _gui_input(event: InputEvent) -> void:
 		queue_redraw()
 	var button: InputEventMouseButton = event as InputEventMouseButton
 	if button != null:
-		if waiting != null and button.pressed:
+		if waiting != null and waiting.kind != Kind.TEXT and button.pressed:
 			_bind(button)
 		elif button.button_index == MOUSE_BUTTON_LEFT and button.pressed:
 			click(button.position)
@@ -204,7 +227,7 @@ func _activate(entry: Entry) -> void:
 			changed.emit()
 		Kind.CHOICE:
 			_change(entry, 1)
-		Kind.KEY:
+		Kind.KEY, Kind.TEXT:
 			waiting = entry
 
 
@@ -228,6 +251,30 @@ func _slide(entry: Entry, x: float) -> void:
 	if entry.kind == Kind.SLIDER:
 		entry.set_value.call(clampf((x - CONTROL_X) / SLIDER_WIDTH, 0.0, 1.0))
 		changed.emit()
+
+
+## A key for the text being typed. All keys are its own until it ends.
+func _type(event: InputEvent) -> bool:
+	var key: InputEventKey = event as InputEventKey
+	if key == null or not key.pressed:
+		return key != null
+	var text: String = waiting.get_value.call()
+	if key.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE, KEY_TAB]:
+		waiting = null
+		queue_redraw()
+		return true
+	if key.keycode == KEY_BACKSPACE:
+		text = text.left(-1)
+	elif key.keycode == KEY_V and key.is_command_or_control_pressed():
+		text += DisplayServer.clipboard_get().strip_edges()
+	elif key.unicode >= 32:
+		text += String.chr(key.unicode)
+	var kept: String = PixelFont.readable(text, waiting.max_length)
+	if kept != waiting.get_value.call():
+		waiting.set_value.call(kept)
+		changed.emit()
+	queue_redraw()
+	return true
 
 
 ## Takes the next key or mouse button for the waiting binding. Escape cancels.
@@ -285,6 +332,9 @@ func _draw_control(entry: Entry, top: float) -> void:
 		Kind.CHOICE:
 			var index: int = entry.get_value.call()
 			PixelFont.draw_centered(self, Vector2(CONTROL_X + SLIDER_WIDTH * 0.5, baseline), "<  %s  >" % entry.options[index], ItemCardView.TEXT)
+		Kind.TEXT:
+			var text: String = entry.get_value.call()
+			PixelFont.draw(self, Vector2(CONTROL_X, baseline), text + ("_" if entry == waiting else ""), ItemCardView.HEADING if entry == waiting else ItemCardView.TEXT)
 		Kind.KEY:
 			if entry == waiting:
 				PixelFont.draw(self, Vector2(CONTROL_X, baseline), "Press a key", ItemCardView.HEADING)

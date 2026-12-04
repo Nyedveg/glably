@@ -8,3 +8,4 @@ id = &"emblem_spent"
 display_name = "Emblem resting"
 icon = &"health_regen"
 duration = 600.0
+is_rest = true

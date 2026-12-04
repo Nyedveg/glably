@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/dug_grave.gd" id="e1"]
+[ext_resource type="Resource" path="res://resources/loot/dummy_loot.tres" id="e2"]
+[ext_resource type="Resource" path="res://resources/loot/graveyard_finds.tres" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="e4"]
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e5"]
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="e6"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.72, 0.5, 1.95)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("e4")
+size = Vector3(0.08, 0.44, 1.9)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e4")
+size = Vector3(0.56, 0.44, 0.08)
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("e5")
+size = Vector3(0.56, 0.08, 1.74)
+
+[sub_resource type="BoxMesh" id="s5"]
+material = ExtResource("e4")
+size = Vector3(0.76, 0.07, 2)
+
+[sub_resource type="BoxMesh" id="s6"]
+material = ExtResource("e6")
+size = Vector3(0.08, 0.03, 0.8)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = ExtResource("e6")
+size = Vector3(0.42, 0.03, 0.08)
+
+[node name="SealedCoffin" type="StaticBody3D" node_paths=PackedStringArray("lid")]
+script = ExtResource("e1")
+item_chance = 0.6
+loot = ExtResource("e2")
+rares = ExtResource("e3")
+out_distance = 1.5
+lid = NodePath("Lid")
+lid_moved = Vector3(0.62, -0.3, 0.1)
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("s1")
+
+[node name="WallLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 0.22, 0)
+mesh = SubResource("s2")
+
+[node name="WallRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.22, 0)
+mesh = SubResource("s2")
+
+[node name="WallHead" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, -0.91)
+mesh = SubResource("s3")
+
+[node name="WallFoot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0.91)
+mesh = SubResource("s3")
+
+[node name="Inside" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("s4")
+
+[node name="Lid" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
+
+[node name="Board" type="MeshInstance3D" parent="Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s5")
+
+[node name="Cross" type="MeshInstance3D" parent="Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, -0.35)
+mesh = SubResource("s6")
+
+[node name="CrossBar" type="MeshInstance3D" parent="Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, -0.5)
+mesh = SubResource("s7")

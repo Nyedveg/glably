@@ -2,8 +2,9 @@ class_name AreaTransition
 extends CanvasLayer
 ## The way from one map to the next, over everything: the screen goes dark, the next map loads in the
 ## background and takes over under the dark, and the dark fades out with the map's name in large
-## letters at the top (see [Travel] and [member GameShell.area_name]). Only looks. It lives under the
-## tree's root, so it outlasts the map it began in, and frees itself once the name has faded.
+## letters at the top (see [Travel] and [member GameShell.area_name]). Only looks, but in a game with friends the
+## dark stays, and the controls wait, until all are there (see [Party]). It lives under the tree's root, so it
+## outlasts the map it began in, and frees itself once the name has faded.
 
 signal went_dark
 
@@ -14,11 +15,12 @@ enum Phase { DARKENING, DARK, ARRIVING }
 ## Seconds the name stays, and the last of them it fades.
 @export var title_time: float = 2.5
 @export var title_fade: float = 0.6
-## Size 32 draws the pixel font four times as large.
-@export var title_size: int = 32
-@export var title_baseline: float = 52.0
+## Size 16 draws the pixel font twice as large.
+@export var title_size: int = 16
+@export var title_baseline: float = 44.0
 @export var title_color: Color = Color(0.92, 1.0, 0.9)
 @export var outline_color: Color = Color(0.04, 0.06, 0.05)
+@export var waiting_text: String = "Waiting for friends"
 
 var phase: Phase = Phase.DARKENING
 ## How dark the screen is, 0 to 1.
@@ -42,6 +44,8 @@ func _init() -> void:
 	_canvas = Control.new()
 	_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# The pixel font drawn four times as large stays sharp only without filtering.
+	_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_canvas.draw.connect(_draw_canvas)
 	add_child(_canvas)
 
@@ -72,7 +76,26 @@ func switch_to(scene_path: String) -> void:
 		await tree.process_frame
 	await tree.physics_frame
 	var shell: GameShell = tree.current_scene.get_node_or_null("Shell") as GameShell if tree.current_scene != null else null
+	await _wait_for_friends(shell)
 	arrive(shell.area_name if shell != null else "")
+
+
+## Nobody moves about in the dark.
+func _wait_for_friends(shell: GameShell) -> void:
+	var source: LocalInputSource = shell.get_player().input_source as LocalInputSource if shell != null and Party.is_waiting() else null
+	var could_move: bool = source != null and source.input_enabled
+	if could_move:
+		source.input_enabled = false
+	while Party.is_waiting():
+		await get_tree().process_frame
+	if could_move and is_instance_valid(source):
+		source.input_enabled = true
+
+
+## No menu opens there either.
+func _input(event: InputEvent) -> void:
+	if phase == Phase.DARK and Party.is_waiting() and not event is InputEventMouseMotion:
+		get_viewport().set_input_as_handled()
 
 
 ## Fades the dark out under [param area_name].
@@ -85,6 +108,8 @@ func arrive(area_name: String) -> void:
 func _draw_canvas() -> void:
 	var screen: Vector2 = _canvas.size
 	_canvas.draw_rect(Rect2(Vector2.ZERO, screen), Color(0.0, 0.0, 0.0, darkness))
+	if phase == Phase.DARK and Party.is_waiting():
+		PixelFont.draw_centered(_canvas, (screen * 0.5).floor(), waiting_text, title_color)
 	if phase != Phase.ARRIVING or _title_left <= 0.0:
 		return
 	var alpha: float = clampf(_title_left / title_fade, 0.0, 1.0)

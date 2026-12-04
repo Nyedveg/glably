@@ -17,7 +17,7 @@ func bind(player: Player) -> void:
 
 func _process(_delta: float) -> void:
 	var helped: Player = _helped()
-	visible = _player != null and (_player.is_downed() or helped != null)
+	visible = _player != null and not _player.is_gone and (_player.is_downed() or helped != null)
 	if visible:
 		queue_redraw()
 
@@ -25,7 +25,7 @@ func _process(_delta: float) -> void:
 ## Whoever this player is helping up now, or null.
 func _helped() -> Player:
 	var other: Player = _player.interactor.partner() if _player != null else null
-	return other if other != null and other.is_downed() and other.revive_progress > 0.0 else null
+	return other if other != null and other.is_downed() and not other.is_gone and other.revive_progress > 0.0 else null
 
 
 func _draw() -> void:

@@ -26,7 +26,6 @@ critical_chance = 0.075
 script = ExtResource("1")
 id = &"crossbow"
 display_name = "Crossbow"
-description = "Takes both hands."
 kind = 3
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

@@ -26,7 +26,6 @@ health_regen = 1
 script = ExtResource("1")
 id = &"flower_crown"
 display_name = "Flower Crown"
-description = "Still growing."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

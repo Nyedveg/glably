@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "Storm bolt"
-gloop_cost = 3.0
+gloop_cost = 5.0
 chain_count = 1
 chain_radius = 5.0
 chain_share = 0.5

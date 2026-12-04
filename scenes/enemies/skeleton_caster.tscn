@@ -94,6 +94,7 @@ transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
 surface_material_override/0 = ExtResource("soul_fire")
 
 [node name="Flames" type="CPUParticles3D" parent="."]
+cast_shadow = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 script = ExtResource("flames")
 area = Vector3(0.32, 0.55, 0.28)
@@ -106,3 +107,6 @@ head_height = 1.6
 script = ExtResource("animator")
 style = 2
 model = NodePath("../Pivot/Model")
+
+[editable path="Pivot/Model"]
+[editable path="Pivot/Model/Hips/Torso/ShoulderRight/ElbowRight/HandRight/Weapon"]

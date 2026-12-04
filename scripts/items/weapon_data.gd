@@ -29,22 +29,10 @@ const PACE_NAMES: Dictionary[Pace, String] = {
 }
 
 @export_group("Weapon")
-## What kind of weapon it is. Fills in [member primary], [member special], [member fallback] and
-## [member off_hand_point] where they are still empty, so the weapon's own values always win, in
-## whatever order they are loaded.
-@export var primitive: WeaponPrimitive:
-	set(value):
-		primitive = value
-		if value == null:
-			return
-		if primary == null:
-			primary = value.primary
-		if special == null:
-			special = value.special
-		if fallback == null:
-			fallback = value.fallback
-		if off_hand_point == Vector3.ZERO:
-			off_hand_point = value.off_hand_point
+## What kind of weapon it is. Its [member primary], [member special], [member fallback] and
+## [member off_hand_point] are read where the weapon's own are empty. Read, not copied while loading: an
+## exported game may set this before the primitive itself is loaded.
+@export var primitive: WeaponPrimitive
 ## Multiplies the base damage of all its attacks, and what attributes add to them.
 @export var damage_factor: float = 1.0
 ## Multiplies the reach and the radius of its melee attacks.
@@ -56,15 +44,23 @@ const PACE_NAMES: Dictionary[Pace, String] = {
 ## all of them, the special attack too, run as much faster or slower as the normal one needs.
 @export var pace: Pace = Pace.NORMAL
 ## Nothing for shields.
-@export var primary: AttackData
+@export var primary: AttackData:
+	get:
+		return primary if primary != null or primitive == null else primitive.primary
 ## Only used by melee weapons.
-@export var special: AttackData
+@export var special: AttackData:
+	get:
+		return special if special != null or primitive == null else primitive.special
 ## What [member primary] becomes without enough gloop. Free. Empty for nothing.
-@export var fallback: AttackData
+@export var fallback: AttackData:
+	get:
+		return fallback if fallback != null or primitive == null else primitive.fallback
 ## Damage added per point of each attribute. Empty for none.
 @export var scaling: AttributeValues
 ## Where the other hand grips a two-handed weapon, in the model's space. Zero leaves it free.
-@export var off_hand_point: Vector3 = Vector3.ZERO
+@export var off_hand_point: Vector3 = Vector3.ZERO:
+	get:
+		return off_hand_point if off_hand_point != Vector3.ZERO or primitive == null else primitive.off_hand_point
 
 @export_group("Shield")
 ## Angle in front of the body that is covered, in degrees.

@@ -9,6 +9,9 @@ extends Node3D
 ## The body or its material was replaced.
 signal body_changed
 
+## Emotes go on only in these states.
+const EMOTING: Array[StringName] = [MovementState.IDLE, MovementState.WALK, MovementState.CROUCH]
+
 @export var player: Player
 
 @export_group("Spring")
@@ -48,6 +51,14 @@ signal body_changed
 ## How fast the body turns to the view direction.
 @export var turn_smoothing: float = 20.0
 
+@export_group("Gone")
+## Seconds a character that is gone takes to melt into a puddle, how flat that gets and how wide.
+@export var melt_time: float = 1.6
+@export var puddle_height: float = 0.1
+@export var puddle_width: float = 1.5
+## Lumps of the same slime that run out of it.
+@export var puddle_lumps: int = 7
+
 @export_group("Casting")
 ## Slime glow in casting mode.
 @export_range(0.0, 1.0, 0.05) var casting_glow: float = 0.8
@@ -56,6 +67,9 @@ signal body_changed
 var body_mesh: MeshInstance3D
 ## Replaces the slime, or null. See [member SetAppearance.body_material].
 var body_material: ShaderMaterial
+## True on a frame the pose (squash, lean, turn) was shown anew, see [PoseClock]; the pose itself
+## moves on every frame. The hands follow it.
+var is_pose_frame: bool = true
 
 var _body: Node3D
 var _size: float = 1.0
@@ -67,6 +81,18 @@ var _glow: float = 0.0
 var _fade: float = 0.0
 ## Fades after a poke.
 var _poke: Vector2 = Vector2.ZERO
+var _facing_yaw: float = 0.0
+var _shown_height: float = 1.0
+## Where the player stands, which an emote may lift the body off.
+var _feet: Vector3 = Vector3.ZERO
+## The emote going on, or -1, for how long it is, and what it adds to the pose.
+var _emote: int = -1
+var _emote_age: float = 0.0
+var _gesture: Emote = Emote.new()
+var _shown_lift: float = 0.0
+## How far it has melted, 0 to 1, and the lumps around.
+var _melted: float = 0.0
+var _puddle: Node3D
 
 @onready var _lean: Node3D = $Lean
 @onready var _squash: Node3D = $Lean/Squash
@@ -78,6 +104,7 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	player.respawned.connect(_on_respawned)
 	player.class_changed.connect(_show_class)
+	player.emoted.connect(_on_emoted)
 	_show_class(player.character_class)
 	# The motor and the stats exist once the whole player is ready.
 	await player.ready
@@ -92,18 +119,74 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if player.movement == null or player.movement.motor == null:
 		return
-	global_position = player.get_global_transform_interpolated().origin
+	_feet = player.get_global_transform_interpolated().origin
+	_advance_emote(delta)
 	_size = lerpf(_size, player.stats.total_size(), 1.0 - exp(-size_smoothing * delta))
 	_update_height(minf(delta, 1.0 / 30.0))
 	_update_lean(delta)
 	var facing: Vector2 = player.movement.motor.facing
-	_facing.rotation.y = lerp_angle(_facing.rotation.y, atan2(facing.x, facing.y), 1.0 - exp(-turn_smoothing * delta))
+	_facing_yaw = lerp_angle(_facing_yaw, atan2(facing.x, facing.y), 1.0 - exp(-turn_smoothing * delta))
 	_update_glow(delta)
+	_melted = minf(_melted + delta / melt_time, 1.0) if player.is_gone else 0.0
+	if _puddle == null and _melted > 0.0:
+		_puddle = _make_puddle()
+	elif _puddle != null and _melted <= 0.0:
+		_puddle.queue_free()
+		_puddle = null
+	is_pose_frame = PoseClock.advance(delta)
+	if is_pose_frame:
+		_shown_lift = _gesture.lift * _size
+	global_position = _feet + Vector3.UP * _shown_lift
+	if is_pose_frame:
+		_show_pose()
 
 
-## Returns the current height relative to the resting shape.
+## Shows the pose as it is now: squash, lean and turn.
+func _show_pose() -> void:
+	_shown_height = _height * _gesture.stretch
+	var width: float = current_width()
+	var melt: float = smoothstep(0.0, 1.0, _melted)
+	# The body sinks into the puddle's middle and is gone.
+	_squash.scale = Vector3(width, _shown_height, width).lerp(Vector3(puddle_width * 0.6, puddle_height, puddle_width * 0.6), melt) * _size
+	body_mesh.visible = _melted < 1.0
+	if _puddle != null:
+		_puddle.scale = Vector3(melt, 1.0, melt) * _size + Vector3.ONE * 0.001
+	var tilt: Vector3 = Vector3(-_gesture.lean.x, 0.0, _gesture.lean.y).rotated(Vector3.UP, _facing_yaw)
+	_lean.quaternion = Quaternion(Vector3.UP, (_up + tilt).normalized())
+	_facing.rotation.y = _facing_yaw + _gesture.turn
+
+
+## What an emote adds to the pose now. Nothing without one.
+func gesture() -> Emote:
+	return _gesture
+
+
+func is_emoting() -> bool:
+	return _emote >= 0
+
+
+## Until it is over, or the player does anything but stand and walk.
+func _advance_emote(delta: float) -> void:
+	if _emote < 0:
+		return
+	_emote_age += delta
+	var is_busy: bool = player.is_downed() or player.combat.current != null or player.casting.is_casting or player.block.is_blocking
+	if is_busy or not player.movement.current in EMOTING or _emote_age >= Emote.LENGTHS[_emote as Emote.Kind]:
+		_emote = -1
+		_gesture = Emote.new()
+		return
+	# With the hand that holds nothing.
+	_gesture = Emote.at(_emote as Emote.Kind, _emote_age, player.combat.weapon_in(CombatController.Hand.RIGHT) != null)
+
+
+func _on_emoted(kind: Emote.Kind) -> void:
+	_emote = kind
+	_emote_age = 0.0
+
+
+## Returns the height shown, relative to the resting shape.
 func current_height() -> float:
-	return _height
+	return _shown_height
 
 
 ## Returns the size relative to normal. Only looks: the collider is always the same.
@@ -116,7 +199,7 @@ func current_size() -> float:
 func body_transform(point: Vector3) -> Transform3D:
 	var width: float = current_width()
 	var body_basis: Basis = _lean.global_basis * Basis(Vector3.UP, _facing.rotation.y)
-	var offset: Vector3 = Vector3(point.x * width, point.y * _height, point.z * width) * _size
+	var offset: Vector3 = Vector3(point.x * width, point.y * _shown_height, point.z * width) * _size
 	return Transform3D(body_basis.scaled(Vector3.ONE * _size), global_position + body_basis * offset)
 
 
@@ -127,7 +210,7 @@ func current_fade() -> float:
 
 ## Returns the current width relative to the resting shape.
 func current_width() -> float:
-	return 1.0 / sqrt(_height)
+	return 1.0 / sqrt(_shown_height)
 
 
 func _show_class(character_class: CharacterClass) -> void:
@@ -147,6 +230,39 @@ func set_body_material(material: ShaderMaterial) -> void:
 		_dress()
 
 
+## A flat middle and uneven lumps round it, of the body's own slime: the same shader, only tinted as much as
+## the thick body was, since so little slime would be clear as water.
+func _make_puddle() -> Node3D:
+	var puddle: Node3D = Node3D.new()
+	var material: ShaderMaterial = (body_mesh.material_override if body_mesh.material_override != null else body_mesh.mesh.surface_get_material(0)).duplicate() as ShaderMaterial
+	if material != null:
+		material.set_shader_parameter(&"full_depth", 0.12)
+		material.set_shader_parameter(&"near_tint", 0.6)
+		material.set_shader_parameter(&"faceted", false)
+	for i: int in puddle_lumps + 1:
+		var lump: MeshInstance3D = MeshInstance3D.new()
+		var ball: SphereMesh = SphereMesh.new()
+		ball.radius = 0.28 + 0.16 * absf(sin(i * 2.3))
+		ball.height = ball.radius * 2.0
+		ball.radial_segments = 12
+		ball.rings = 6
+		ball.material = material
+		lump.mesh = ball
+		var angle: float = TAU * i / puddle_lumps + 0.35 * sin(i * 5.1)
+		lump.position = Vector3(cos(angle), 0.0, sin(angle)) * (0.75 + 0.25 * sin(i * 3.7))
+		lump.rotation.y = -angle
+		if i == puddle_lumps:
+			lump.position = Vector3.ZERO
+			ball.radius = puddle_width * 0.5
+			ball.height = puddle_width
+		lump.position.y = 0.02
+		lump.scale = Vector3(1.25, puddle_height / ball.radius, 1.0)
+		puddle.add_child(lump)
+	_lean.add_child(puddle)
+	VisualLayers.mark_character(puddle, player)
+	return puddle
+
+
 func _dress() -> void:
 	body_mesh.material_override = fitted_material(body_material, body_mesh) if body_material != null else null
 	body_changed.emit()
@@ -164,9 +280,6 @@ func _update_height(delta: float) -> void:
 	var force: float = (_target_height() - _height) * stiffness - _height_velocity * damping
 	_height_velocity += force * delta
 	_height = clampf(_height + _height_velocity * delta, min_scale, max_scale)
-	# Keep the volume constant.
-	var width: float = current_width()
-	_squash.scale = Vector3(width, _height, width) * _size
 
 
 func _target_height() -> float:
@@ -190,7 +303,6 @@ func _update_lean(delta: float) -> void:
 	lean = lean.limit_length(1.5) * tan(deg_to_rad(lean_angle))
 	var target: Vector3 = (_ground_up() + Vector3(lean.x, 0.0, lean.y)).normalized()
 	_up = _up.lerp(target, 1.0 - exp(-lean_smoothing * delta)).normalized()
-	_lean.quaternion = Quaternion(Vector3.UP, _up)
 
 
 ## The up of the ground straight below the middle while standing, so the body stands square on slopes;
@@ -200,7 +312,7 @@ func _ground_up() -> Vector3:
 	if not player.movement.motor.on_floor:
 		return Vector3.UP
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		global_position + Vector3.UP * ground_reach, global_position + Vector3.DOWN * ground_reach, HitQuery.WORLD_MASK, [player.get_rid()])
+		_feet + Vector3.UP * ground_reach, _feet + Vector3.DOWN * ground_reach, HitQuery.WORLD_MASK, [player.get_rid()])
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 	return hit["normal"] if not hit.is_empty() else Vector3.UP
 

@@ -6,7 +6,7 @@ extends MeshInstance3D
 ## over the picture at the place of the thing, so that nothing in the world hides it (prompts).
 
 const SHADER: Shader = preload("res://shaders/world_panel.gdshader")
-## Further away than this it is not shown.
+## Further away than this it is not shown, unless [member max_distance] says otherwise.
 const MAX_DISTANCE: float = 40.0
 ## Pictures per second. What moves on them, moves slowly.
 const REFRESH_RATE: float = 12.0
@@ -27,6 +27,7 @@ var prefers_left: bool = false
 var keeps_on_screen: bool = true
 ## Pixels it floats up and down.
 var sway: float = 1.5
+var max_distance: float = MAX_DISTANCE
 ## Drawn over the picture instead of standing in the world. Set before it is added.
 var on_screen: bool = false
 
@@ -97,7 +98,7 @@ func refresh() -> void:
 
 
 func _is_near(camera: Camera3D) -> bool:
-	return not camera.is_position_behind(anchor) and camera.global_position.distance_to(anchor) < MAX_DISTANCE
+	return not camera.is_position_behind(anchor) and camera.global_position.distance_to(anchor) < max_distance
 
 
 ## Puts the quad, or the picture on the screen, exactly onto whole pixels.

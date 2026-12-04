@@ -42,7 +42,6 @@ func run() -> void:
 	_test_effects_run()
 	await _test_kick()
 	await _test_kick_in_the_air()
-	await _test_momentum()
 	await _test_loose()
 	_test_skin_rolls()
 	_test_skin_looks()
@@ -202,8 +201,8 @@ func _test_set_buff() -> void:
 	items.wear("test_hood", InventoryCommand.ANY_SLOT, 2)
 	t.check("a swapped piece changes the tier, not the buff", effects.buffs()[0] == buff and buff.quality.rank == 2, buff.quality.rank)
 	items.wear("leaf_pin")
-	items.wear("downhill_stone")
-	t.check("artifacts run beside it and are no buffs", effects.all().size() == 2 and effects.buffs().size() == 1, effects.all().size())
+	items.wear("fizzy_cork")
+	t.check("effects of items run beside it and are no buffs", effects.all().size() == 2 and effects.buffs().size() == 1, effects.all().size())
 	var shown_buffs: BuffList = t.player.get_parent().get_node("Hud/Buffs") as BuffList
 	t.check("the HUD names it", shown_buffs.names() == PackedStringArray(["Test Buff"]), shown_buffs.names())
 	inventory.apply(InventoryCommand.to_bag(drop))
@@ -247,17 +246,17 @@ func _test_golden_looks() -> void:
 func _test_effects_run() -> void:
 	items.clear()
 	var effects: EffectRunner = t.player.effects
-	t.check("no effects without artifacts", effects.all().is_empty() and effects.push_factor() == 1.0, effects.all().size())
-	var stone: ItemInstance = items.give("downhill_stone")
+	t.check("no effects without items that have one", effects.all().is_empty() and effects.push_factor() == 1.0, effects.all().size())
+	var stone: ItemInstance = items.give("fizzy_cork")
 	t.check("not while in the bag", effects.all().is_empty(), "")
 	inventory.apply(InventoryCommand.to_slot(stone))
 	var running: ItemEffect = effects.all()[0]
-	t.check("worn artifacts have an effect", running is MomentumEffect and running.player == t.player and running.item == stone, running)
+	t.check("worn items have their effect", running is KillStatusEffect and running.player == t.player and running.item == stone, running)
 	t.check("as an own copy", running != stone.data.effect, "")
 	items.wear("leaf_pin")
 	t.check("which stays while other things change", effects.all()[0] == running, "")
-	var second: ItemInstance = items.wear("downhill_stone", InventoryCommand.ANY_SLOT, 5)
-	t.check("the same artifact twice counts once", effects.all().size() == 1 and inventory.equipment.slot_of(second) >= 0, effects.all().size())
+	var second: ItemInstance = items.wear("fizzy_cork", InventoryCommand.ANY_SLOT, 5)
+	t.check("the same item twice counts once", effects.all().size() == 1 and inventory.equipment.slot_of(second) >= 0, effects.all().size())
 	items.wear("baggy_skin")
 	t.check("different ones together", effects.all().size() == 2, effects.all().size())
 	inventory.apply(InventoryCommand.to_bag(stone))
@@ -347,34 +346,6 @@ func _test_kick_in_the_air() -> void:
 	await t.place(ARENA)
 
 
-func _test_momentum() -> void:
-	await t.place(ARENA)
-	items.clear()
-	items.wear("downhill_stone")
-	items.wear("short_sword")
-	var sword: AttackData = (ItemTests.load_item("short_sword") as WeaponData).primary
-	var shot: AttackData = (ItemTests.load_item("crossbow") as WeaponData).primary
-	var effects: EffectRunner = t.player.effects
-	t.check("weak standing still", is_equal_approx(effects.damage_factor(sword), 0.6), effects.damage_factor(sword))
-	t.player.velocity = Vector3(6.0, 0.0, 8.0)
-	t.check("stronger with speed", absf(effects.damage_factor(sword) - 1.3) < 0.01, effects.damage_factor(sword))
-	t.check("shots stay the same", effects.damage_factor(shot) == 1.0, effects.damage_factor(shot))
-	t.player.velocity = Vector3(0.0, 0.0, 80.0)
-	t.check("up to a limit", is_equal_approx(effects.damage_factor(sword), 2.2), effects.damage_factor(sword))
-	var dummy: Node3D = CombatTests.DUMMY_SCENE.instantiate() as Node3D
-	await t.place(ARENA)
-	dummy.position = ARENA + Vector3(0.0, 0.0, -1.2)
-	t.player.get_parent().add_child(dummy)
-	await t.step(2)
-	await _shoot()
-	await t.step(30)
-	# The stone adds 2 Dexterity, which the sword does not use.
-	t.check("hits follow it", absf(100.0 - Stats.find_in(dummy).health - CombatTests.hit_of("short_sword") * 0.6) < 0.05, 100.0 - Stats.find_in(dummy).health)
-	dummy.queue_free()
-	items.clear()
-	await t.step(2)
-
-
 func _test_loose() -> void:
 	items.clear()
 	var speeds: Array[float] = []
@@ -386,7 +357,7 @@ func _test_loose() -> void:
 		await t.step(2)
 		speeds.append(t.player.velocity.length())
 	t.check("a baggy skin doubles pushes", absf(speeds[1] / speeds[0] - 2.0) < 0.15 and speeds[0] > 4.0, speeds)
-	t.check("and protects, with a little reduction only from S", is_equal_approx(stats.total_damage_reduction(), 0.0) and stats.total_max_armor() == 15.0, [stats.total_damage_reduction(), stats.total_max_armor()])
+	t.check("and protects, with a little reduction only from S", is_equal_approx(stats.total_damage_reduction(), 0.0) and stats.total_max_armor() == 11.0, [stats.total_damage_reduction(), stats.total_max_armor()])
 	(t.player.effects.all()[0] as LooseEffect).factor = 0.1
 	t.check("no effect can weaken a push", t.player.effects.push_factor() == 1.0, t.player.effects.push_factor())
 	items.clear()
@@ -429,7 +400,7 @@ func _test_skin_rolls() -> void:
 
 
 func _test_skin_looks() -> void:
-	for id: String in ["kicking_crossbow", "downhill_stone", "baggy_skin"]:
+	for id: String in ["kicking_crossbow", "bone_crusher", "baggy_skin"]:
 		var data: ItemData = ItemTests.load_item(id)
 		var skin: ArtifactSkin = data.skin
 		var plain: Node3D = data.model.instantiate() as Node3D
@@ -451,19 +422,19 @@ func _test_skin_looks() -> void:
 		t.check("%s: a rare version has other colours" % id, same.get_shader_parameter(&"color_a") != skin.create_material(417, 2).get_shader_parameter(&"color_a"), "")
 		plain.free()
 		model.free()
-	t.check("the tooltip has the number", _with_pattern("baggy_skin", 7, 0).skin_title() == "Pattern 007", _with_pattern("baggy_skin", 7, 0).skin_title())
-	t.check("and the name of a rare version", _with_pattern("baggy_skin", 417, 1).skin_title() == "Pattern 417, Koi", _with_pattern("baggy_skin", 417, 1).skin_title())
+	t.check("the tooltip has the pattern's name and number", _with_pattern("baggy_skin", 7, 0).skin_title() == "Hand-me-down, pattern 007", _with_pattern("baggy_skin", 7, 0).skin_title())
+	t.check("and the name of a rare version", _with_pattern("baggy_skin", 417, 1).skin_title() == "Koi, pattern 417", _with_pattern("baggy_skin", 417, 1).skin_title())
 	t.check("others have none", ItemInstance.create(ItemTests.load_item("dagger")).skin_title().is_empty(), "")
-	t.check("unknown versions count as normal", _with_pattern("baggy_skin", 1, 99).skin_title() == "Pattern 001" and _with_pattern("baggy_skin", 1, -4).data.skin.get_version(-4).title == "Hand-me-down", "")
+	t.check("unknown versions count as normal", _with_pattern("baggy_skin", 1, 99).skin_title() == "Hand-me-down, pattern 001" and _with_pattern("baggy_skin", 1, -4).data.skin.get_version(-4).title == "Hand-me-down", "")
 	var first: ItemCard = ItemCard.of(_with_pattern("baggy_skin", 417, 2), t.player)
-	t.check("rare versions stand out", first.is_rare_skin and first.skin_text.ends_with("Northern Lights"), first.skin_text)
+	t.check("rare versions stand out", first.is_rare_skin and first.skin_text.begins_with("Northern Lights"), first.skin_text)
 	t.check("normal ones do not", not ItemCard.of(_with_pattern("baggy_skin", 417, 0), t.player).is_rare_skin, "")
 
 
 func _test_skin_is_kept() -> void:
 	await t.place(ARENA)
 	items.clear()
-	var stone: ItemInstance = _with_pattern("downhill_stone", 321, 2)
+	var stone: ItemInstance = _with_pattern("bone_crusher", 321, 2)
 	inventory.pick_up(stone)
 	t.player.queue_command(InventoryCommand.drop(stone))
 	await t.step(3)
@@ -474,7 +445,7 @@ func _test_skin_is_kept() -> void:
 	var again: Array[int] = []
 	for i: int in 2:
 		var pickup: WorldItem = WorldItem.new()
-		pickup.data = ItemTests.load_item("downhill_stone")
+		pickup.data = ItemTests.load_item("bone_crusher")
 		pickup.position = Vector3(3.0, 0.0, 40.0)
 		t.player.get_parent().add_child(pickup)
 		again.append(pickup.item.pattern)
@@ -575,12 +546,12 @@ func _depth_in(id: StringName, point: Vector3) -> float:
 func _test_icons() -> void:
 	var icons: ItemIcons = ItemIcons.new()
 	t.add_child(icons)
-	var one: Texture2D = icons.get_icon(_with_pattern("downhill_stone", 1, 0))
-	t.check("every pattern has its own icon", icons.get_icon(_with_pattern("downhill_stone", 2, 0)) != one and icons.get_icon(_with_pattern("downhill_stone", 1, 1)) != one, "")
-	t.check("which is made once", icons.get_icon(_with_pattern("downhill_stone", 1, 0)) == one, "")
+	var one: Texture2D = icons.get_icon(_with_pattern("bone_crusher", 1, 0))
+	t.check("every pattern has its own icon", icons.get_icon(_with_pattern("bone_crusher", 2, 0)) != one and icons.get_icon(_with_pattern("bone_crusher", 1, 1)) != one, "")
+	t.check("which is made once", icons.get_icon(_with_pattern("bone_crusher", 1, 0)) == one, "")
 	t.check("items without a skin share theirs", icons.get_icon(ItemInstance.create(ItemTests.load_item("dagger"))) == icons.get_icon(ItemInstance.create(ItemTests.load_item("dagger"))), "")
 	for i: int in ItemIcons.MAX_SKINS + 10:
-		icons.get_icon(_with_pattern("downhill_stone", 100 + i, 0))
+		icons.get_icon(_with_pattern("bone_crusher", 100 + i, 0))
 	t.check("old icons of skins are thrown away", icons._viewports.size() <= ItemIcons.MAX_SKINS + 1 and icons._viewports.has("dagger"), icons._viewports.size())
 	icons.queue_free()
 
@@ -598,7 +569,7 @@ func _test_hats() -> void:
 	var bonuses_seen: Dictionary[String, String] = {}
 	for id: String in HATS:
 		var data: ItemData = ItemTests.load_item(id)
-		t.check("%s is a hat" % id, data.kind == ItemData.Kind.HAT and data.category == ItemData.Category.REGULAR and not data.description.is_empty(), "")
+		t.check("%s is a hat" % id, data.kind == ItemData.Kind.HAT and data.category == ItemData.Category.REGULAR and data.description.is_empty(), data.description)
 		t.check("%s can drop" % id, StringName(id) in in_loot, "")
 		var first: PackedStringArray = data.bonuses.describe()
 		t.check("%s has some armor and one thing of its own, then an attribute, then one more" % id, data.bonuses.max_armor > 0.0 and first.size() <= 2 and data.bonuses.attributes == null and data.secondary.attributes.sum() == 5.0 and data.tertiary.describe().size() == 1, first)

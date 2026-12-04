@@ -116,8 +116,8 @@ func _test_growth() -> void:
 	for level: int in range(1, 19):
 		if config.xp_for_level(level + 1) <= config.xp_for_level(level):
 			t.check("each level needs more than the last", false, level)
-	t.check("the first level needs the base, three times what it was", config.xp_for_level(1) == 150.0, config.xp_for_level(1))
-	t.check("later ones grow along a curve", config.xp_for_level(2) == 396.0 and config.xp_for_level(10) == 3768.0, [config.xp_for_level(2), config.xp_for_level(10)])
+	t.check("the first level needs the base, six times what it was", config.xp_for_level(1) == 300.0, config.xp_for_level(1))
+	t.check("later ones grow along a curve", config.xp_for_level(2) == 792.0 and config.xp_for_level(10) == 7536.0, [config.xp_for_level(2), config.xp_for_level(10)])
 	t.check("the last one needs nothing", config.xp_for_level(20) == 0.0, config.xp_for_level(20))
 
 
@@ -131,7 +131,7 @@ func _test_formulas() -> void:
 		&"dexterity": {&"move_speed": 0.3, &"attack_speed": 0.5, &"dodge_chance": 0.25},
 		&"might": {&"size": config.base_size - 1.0 + config.size_of(50.0), &"flat_reduction": 2.5},
 		&"luck": {&"critical_chance": 0.2, &"drop_amount": 0.25, &"drop_quality": 0.25},
-		&"elasticity": {&"jump_height": 0.4, &"action_strength": 0.6, &"magic_resistance": 0.25},
+		&"elasticity": {&"jump_height": 0.4, &"action_strength": 0.6, &"effect_range": 0.25, &"magic_resistance": 0.25},
 	}
 	for attribute: StringName in expected:
 		var values: AttributeValues = AttributeValues.new()
@@ -237,7 +237,7 @@ func _test_levels() -> void:
 	progression.renown_changed.connect(on_renown)
 	progression.add_xp(to_top - 7.0 + 100.0)
 	t.check("ends at 20, and what is left counts towards renown", progression.level == 20 and is_equal_approx(progression.xp, 100.0) and progression.renown == 0, [progression.level, progression.xp, progression.renown])
-	t.check("one point of renown takes as much as the last level", is_equal_approx(progression.needed(), config.xp_for_level(19)) and is_equal_approx(config.renown_cost(), 9254.0), progression.needed())
+	t.check("one point of renown takes as much as the last level", is_equal_approx(progression.needed(), config.xp_for_level(19)) and is_equal_approx(config.renown_cost(), 18509.0), progression.needed())
 	progression.add_xp(config.renown_cost() * 2.0 + 50.0)
 	t.check("it never stops", progression.level == 20 and progression.renown == 2 and is_equal_approx(progression.xp, 150.0) and renowns == [2], [progression.renown, progression.xp, renowns])
 	progression.reset()
@@ -261,6 +261,8 @@ func _test_level_is_kept() -> void:
 	t.check("going down keeps level and experience", t.player.progression.level == 7 and t.player.progression.xp == 30.0 and t.player.is_downed(), [t.player.progression.level, t.player.progression.xp])
 	t.player.down_left = 0.05
 	await t.step(5)
+	t.player.queue_respawn()
+	await t.step(3)
 	t.check("the next character starts at level 1", t.player.progression.level == 1 and t.player.progression.xp == 0.0, t.player.progression.level)
 	t.check("with the full maximum", is_equal_approx(stats.health, stats.total_max_health()), stats.health)
 	t.player.queue_class(&"ranger")

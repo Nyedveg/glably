@@ -1,8 +1,8 @@
 class_name CharacterPage
 extends RefCounted
 ## Draws the inventory's Character page, under its header: the class action with its command and
-## cost, what it becomes at levels 10 and 20 (reached, or in how many levels), the oozes eaten, and
-## then the stats with their four subtabs ([StatsPage]). The upper left corner of the panel is at 0.
+## cost, what it becomes at levels 10 and 20 (reached, or in how many levels), the oozes eaten, the
+## [GearScore] of what is worn, and then the stats with their four subtabs ([StatsPage]). The upper left corner of the panel is at 0.
 
 const LEFT: float = 10.0
 const RIGHT: float = 226.0
@@ -34,6 +34,9 @@ static func stats_offset(player: Player, canvas: CanvasItem = null) -> Vector2:
 	if canvas != null:
 		PixelFont.draw(canvas, Vector2(LEFT, y), "Oozes eaten", ItemCardView.TEXT)
 		PixelFont.draw_right(canvas, Vector2(RIGHT, y), oozes, StatIcon.ATTRIBUTE)
+	y += LINE
+	# How well geared: the mean of the ten gear slots, with the tier it reaches.
+	ItemCardView.score_line(canvas, "Gear score", GearScore.of_equipment(player.inventory.equipment), Vector2(LEFT, 0.0), RIGHT - LEFT, y - 8.0)
 	y += LINE + GAP
 	return Vector2(0.0, y - StatsPage.TOP)
 

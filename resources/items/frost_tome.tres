@@ -27,7 +27,6 @@ max_armor = 22.5
 script = ExtResource("1")
 id = &"frost_tome"
 display_name = "Frost Tome"
-description = "A chilling read."
 kind = 3
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

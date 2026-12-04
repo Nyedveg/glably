@@ -32,26 +32,26 @@ size = Vector3(0.1, 0.38, 0.4)
 [node name="Maul" type="Node3D"]
 
 [node name="Handle" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.32)
+transform = Transform3D(0, 0, -1, -1, 0, 0, 0, 1, 0, 0, 0, -0.32)
 cast_shadow = 0
 mesh = SubResource("Handle")
 
 [node name="Grip" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+transform = Transform3D(0, 0, -1, -1, 0, 0, 0, 1, 0, 0, 0, 0)
 cast_shadow = 0
 mesh = SubResource("Grip")
 
 [node name="Head" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.86)
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, -0.86)
 cast_shadow = 0
 mesh = SubResource("Head")
 
 [node name="BandA" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0, -0.86)
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, -0.22, -0.86)
 cast_shadow = 0
 mesh = SubResource("Band")
 
 [node name="BandB" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0, -0.86)
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.22, -0.86)
 cast_shadow = 0
 mesh = SubResource("Band")

@@ -26,7 +26,6 @@ gloop_regen = 1.8
 script = ExtResource("1")
 id = &"staff"
 display_name = "Fire Staff"
-description = "Warm at one end."
 kind = 3
 grid_size = Vector2i(1, 3)
 model = ExtResource("2")

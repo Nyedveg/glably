@@ -166,7 +166,7 @@ func _test_menu_sounds() -> void:
 func _test_explosion_sound() -> void:
 	var map: Node = player.get_parent()
 	Explosion.spawn(map, SPOT, 2.0)
-	var bangs: Array[Node] = _playing(map, Explosion.SOUND)
+	var bangs: Array[Node] = _playing(map, Explosion.sound())
 	t.check("an explosion bangs where it is", bangs.size() == 1 and (bangs[0] as Node3D).global_position.distance_to(SPOT) < 0.01, bangs)
 	await t.step(2)
 

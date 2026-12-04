@@ -19,12 +19,15 @@ static var _going: bool = false
 
 
 ## Darkens the screen, saves the character being played and loads [param scene_path], where it goes
-## on. A second door used on the way does nothing.
-static func go(tree: SceneTree, slots: CharacterSlots, scene_path: String) -> void:
+## on. A second door used on the way does nothing. Going where friends are not ends the game with them,
+## unless all go there ([param with_session], see [Party]).
+static func go(tree: SceneTree, slots: CharacterSlots, scene_path: String, with_session: bool = false) -> void:
 	last_destination = scene_path
 	if dry_run or _going:
 		return
 	_going = true
+	if NetSession.current != null and NetSession.current.holds_map() and not with_session:
+		NetSession.current.close()
 	var transition: AreaTransition = AreaTransition.begin(tree)
 	await transition.went_dark
 	slots.save_current()
@@ -34,6 +37,11 @@ static func go(tree: SceneTree, slots: CharacterSlots, scene_path: String) -> vo
 	await ChipSound.stop_all(tree)
 	await transition.switch_to(scene_path)
 	_going = false
+
+
+## Returns true while someone is between two maps.
+static func is_going() -> bool:
+	return _going
 
 
 ## Returns the slot on its way and forgets it, or -1.

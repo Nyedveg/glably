@@ -5,11 +5,20 @@ extends MeshInstance3D
 
 const SHADER: Shader = preload("res://shaders/explosion.gdshader")
 const DURATION: float = 0.4
-const SOUND: ChipSound = preload("res://resources/sounds/explosion.tres")
+
+static var _sound: ChipSound
 
 var _age: float = 0.0
 var _radius: float = 1.0
 var _material: ShaderMaterial = ShaderMaterial.new()
+
+
+## The bang, loaded when it is first needed. As a constant it was loaded in the middle of the scripts that
+## know each other, and then came without its own script.
+static func sound() -> ChipSound:
+	if _sound == null:
+		_sound = load("res://resources/sounds/explosion.tres") as ChipSound
+	return _sound
 
 
 ## Shows an explosion, in [param colors] (hot, warm, dark) or else as fire.
@@ -20,7 +29,7 @@ static func spawn(parent: Node, point: Vector3, radius: float, colors: PackedCol
 	parent.add_child(explosion)
 	explosion.global_position = point
 	# Beside it, because it is gone before the sound is.
-	SOUND.play_at(parent, point)
+	sound().play_at(parent, point)
 
 
 ## Gives a material of the explosion shader three colours (hot, warm, dark), if there are three.

@@ -26,7 +26,6 @@ dodge_chance = 0.1
 script = ExtResource("1")
 id = &"jesters_cap"
 display_name = "Jester's Cap"
-description = "Jingles at the worst moment."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

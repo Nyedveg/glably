@@ -25,7 +25,6 @@ move_speed = 0.088
 script = ExtResource("1")
 id = &"eel_scale"
 display_name = "Eel Scale"
-description = "Slips out of every grip."
 kind = 0
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

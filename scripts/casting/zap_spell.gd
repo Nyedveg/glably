@@ -1,7 +1,7 @@
 class_name ZapSpell
 extends Spell
 ## Calls a spark of lightning into the air above the caster, which zaps the nearest enemies in sight
-## within [member reach]: [member targets] of them, and one more for every
+## within [member reach] (further with more ability range): [member targets] of them, and one more for every
 ## [member viscosity_per_target] points of the caster's Viscosity. Each is shown by a bolt.
 
 @export var reach: float = 12.0
@@ -27,11 +27,11 @@ func cast(player: Player, source: ItemInstance) -> void:
 	var extra: float = scaling.dot(player.attributes.total) if scaling != null else 0.0
 	var amount: float = (damage + extra) * quality.multiplier
 	var spark: Vector3 = HitQuery.center_of(player) + Vector3.UP * height
-	var enemies: Array[Node3D] = HitQuery.find(player.get_world_3d(), spark, reach, spark, [player.get_rid()]).filter(
+	var enemies: Array[Node3D] = HitQuery.find(player.get_world_3d(), spark, reach * player.stats.total_effect_range(), spark, [player.get_rid()]).filter(
 		func(body: Node3D) -> bool: return not body is Breakable and not Stats.find_in(body).is_dead() and not Stats.find_in(body).is_ally(player.stats.team))
 	enemies.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_to(spark) < b.global_position.distance_to(spark))
 	for body: Node3D in enemies.slice(0, target_count(player)):
 		var critical: float = player.combat.roll_critical()
-		LightningArc.spawn(player.get_parent(), spark, HitQuery.center_of(body))
+		WorldLink.bolt(player.get_parent(), spark, HitQuery.center_of(body))
 		Stats.find_in(body).take_hit(Hit.make(amount * critical, damage_type, spark, player, critical > 1.0))
-	Explosion.spawn(player.get_parent(), spark, 0.6, colors)
+	WorldLink.explode(player.get_parent(), spark, 0.6, colors)

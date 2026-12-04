@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/plate_armor.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Script" path="res://scripts/items/effects/aura_effect.gd" id="effect_script"]
+[ext_resource type="Resource" path="res://resources/statuses/covered.tres" id="effect_status"]
+[ext_resource type="PackedScene" path="res://scenes/player/effects/aura_covered.tscn" id="effect_visual"]
+[ext_resource type="Resource" path="res://resources/qualities/a.tres" id="lowest"]
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("effect_script")
+status = ExtResource("effect_status")
+visual = ExtResource("effect_visual")
+reach = 6.0
+includes_wearer = false
+
+[sub_resource type="Resource" id="line_bonuses"]
+script = ExtResource("b")
+max_armor = 10
+flat_reduction = 1
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("b")
+flat_reduction = 2
+
+[sub_resource type="Resource" id="line_tertiary_values"]
+script = ExtResource("values")
+hardness = 8
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("b")
+attributes = SubResource("line_tertiary_values")
+
+[resource]
+script = ExtResource("1")
+id = &"plate_armor"
+display_name = "Plate Armor"
+kind = 2
+lowest_tier = ExtResource("lowest")
+grid_size = Vector2i(2, 3)
+model = ExtResource("2")
+icon_rotation = Vector3(0, 0, 0)
+bonuses = SubResource("line_bonuses")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")
+effect = SubResource("effect")

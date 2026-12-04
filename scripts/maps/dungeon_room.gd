@@ -32,19 +32,39 @@ class Door:
 
 ## Rooms of one kind are never in the same run.
 @export var kind: StringName = &""
+## Wakes by itself when a player crosses its halfway mark or nears a way out. Off for a room whose
+## fight is optional and begins with its [member trigger] (the ghastly room's chest).
+@export var wakes_by_itself: bool = true
+## Optional: a chest whose opening wakes the room.
+@export var trigger: LootChest
+## A player this close (m) to a way out other than the one they came in by wakes the room too, so
+## nobody slips along its edge to the next door.
+@export var exit_reach: float = 10.0
 @export var size: Vector2 = Vector2(40.0, 40.0)
 ## Rectangles (x, z) around this node that make up the room, like the three of an L; empty for one
 ## rectangle of [member size].
 @export var cells: Array[Rect2] = []
 ## Sides whose doors may be used, see [enum Side]. The boss's room is entered from the south only.
 @export_flags("North", "East", "South", "West") var door_sides: int = 15
+## Holes (x, z) in the ground this room needs, like the mass grave's pit: the [DungeonLayout] leaves the
+## ground out there, and the room brings its own floor and walls below.
+@export var pits: Array[Rect2] = []
 ## The boss's room, at the end of the main way.
 @export var is_final: bool = false
+## A run may start in it: entered from the south at the portal, the spawn 6 m in. Not for a room whose
+## south door leads up a ramp (the mass grave).
+@export var can_be_first: bool = true
 ## Ticks between two looks at whether it is cleared.
 @export var clear_check_ticks: int = 10
+## Cells of its [RoomPaths] surveyed each tick, once a player is in it.
+@export var survey_per_tick: int = 60
+
+const GROUP: StringName = &"dungeon_rooms"
 
 var is_awake: bool = false
 var is_cleared: bool = false
+## The ways through it for its enemies, null until a player came in.
+var paths: RoomPaths
 ## The doors the layout opened, and of those the ones with a flame wall.
 var used: Array[Door] = []
 var walls: Array[FlameWall] = []
@@ -66,9 +86,21 @@ func _enter_tree() -> void:
 		fence.doors = gaps
 
 
+func _ready() -> void:
+	add_to_group(GROUP)
+	add_to_group(WorldLink.STATE_GROUP)
+	if trigger != null:
+		trigger.opened.connect(wake)
+
+
 func _physics_process(_delta: float) -> void:
-	if is_cleared:
+	# In a friend's game the host knows when it wakes and when it is cleared.
+	if is_cleared or NetSession.is_guest():
 		return
+	if paths == null and (is_awake or not _entered_by.is_empty()):
+		paths = RoomPaths.new(self)
+	if paths != null and not paths.is_ready():
+		paths.survey(get_world_3d().direct_space_state, survey_per_tick)
 	if not is_awake:
 		_watch_players()
 		return
@@ -126,10 +158,19 @@ func open(ways: Array[Door], walled: Array[Door]) -> void:
 		var wall: FlameWall = FlameWall.new()
 		wall.name = "FlameWall%d" % (walls.size() + 1)
 		wall.position = Vector3(door.point.x, 0.0, door.point.y)
+		wall.room = self
 		if door.out.x != 0.0:
 			wall.rotation.y = PI * 0.5
 		add_child(wall)
 		walls.append(wall)
+
+
+## Returns the room a point of the world is in, or null.
+static func room_at(tree: SceneTree, point: Vector3) -> DungeonRoom:
+	for node: Node in tree.get_nodes_in_group(GROUP):
+		if (node as DungeonRoom).is_inside(point):
+			return node as DungeonRoom
+	return null
 
 
 ## Returns true if a point (x, z) in its own space is in one of its cells.
@@ -137,14 +178,49 @@ func has_point(at: Vector2) -> bool:
 	return all_cells().any(func(cell: Rect2) -> bool: return cell.has_point(at))
 
 
-## Wakes its sleeping enemies and lights its flame walls.
+## The same for a point in the world.
+func is_inside(point: Vector3) -> bool:
+	return has_point(_flat(point))
+
+
+## Wakes its sleeping enemies and lights its flame walls, once.
 func wake() -> void:
+	if is_awake or is_cleared:
+		return
+	if NetSession.is_guest():
+		WorldLink.ask(self, &"wake")
+		return
 	is_awake = true
 	var awakening: Awakening = get_node_or_null("Awakening") as Awakening
 	if awakening != null:
 		awakening.wake()
+	_light_walls()
+	WorldLink.tell_state(self)
+
+
+func _light_walls() -> void:
 	for wall: FlameWall in walls:
 		wall.light()
+
+
+## A friend opened the chest that wakes it.
+func take_ask(_by: Player, what: StringName, _args: Array) -> void:
+	if what == &"wake":
+		wake()
+
+
+func net_state() -> Array:
+	return [is_awake, is_cleared] if is_awake else []
+
+
+func take_net_state(state: Array) -> void:
+	if not NetCheck.fits(state, [TYPE_BOOL, TYPE_BOOL]):
+		return
+	if state[0] and not is_awake:
+		is_awake = true
+		_light_walls()
+	if state[1] and not is_cleared:
+		_clear()
 
 
 ## Every place an enemy is rolled for.
@@ -165,10 +241,16 @@ func _watch_players() -> void:
 			continue
 		if not _entered_by.has(key):
 			_entered_by[key] = _nearest_door(at)
+		if not wakes_by_itself:
+			continue
 		var door: Door = _entered_by[key]
 		if door != null and (at - door.point).dot(-door.out) >= _depth_from(door) * 0.5:
 			wake()
 			return
+		for other: Door in (used if not used.is_empty() else doors()):
+			if other != door and at.distance_to(other.point) <= exit_reach:
+				wake()
+				return
 
 
 func _nearest_door(at: Vector2) -> Door:
@@ -203,6 +285,7 @@ func _clear() -> void:
 	is_cleared = true
 	for wall: FlameWall in walls:
 		wall.put_out()
+	WorldLink.tell_state(self)
 
 
 func _flat(point: Vector3) -> Vector2:

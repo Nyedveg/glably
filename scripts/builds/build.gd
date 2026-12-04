@@ -1,7 +1,8 @@
 class_name Build
 extends Node
 ## Makes its parent something a player has put up: it belongs to them, lasts a while and can be
-## destroyed. Needs [Stats] as a sibling.
+## destroyed. Needs [Stats] as a sibling. With friends every machine has one: the owner's decides about it, the
+## others' only show it, and help their own player.
 
 const GROUP: StringName = &"builds"
 
@@ -31,6 +32,11 @@ func set_up(player: Player, new_quality: ItemQuality) -> void:
 	owner_player = player
 	quality = new_quality
 	Stats.find_in(get_parent()).team = player.stats.team
+	var further: float = player.stats.total_effect_range()
+	if get_parent() is PracticeTurret:
+		(get_parent() as PracticeTurret).reach *= further
+	elif get_parent() is MendingPost:
+		(get_parent() as MendingPost).reach *= further
 
 
 ## Returns a base value with tier and attributes.
@@ -41,6 +47,10 @@ func strength_of(base: float) -> float:
 
 ## Removes it.
 func tear_down() -> void:
+	if not is_in_group(GROUP):
+		return
+	if NetSession.current != null and is_instance_valid(owner_player) and owner_player.mirror == null:
+		NetSession.current.tell_event(&"torn", [String(get_parent().name)])
 	remove_from_group(GROUP)
 	get_parent().queue_free()
 

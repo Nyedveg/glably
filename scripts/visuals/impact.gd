@@ -3,11 +3,20 @@ extends CPUParticles3D
 ## Only looks and sound: where a hit lands, motes in the colour of its damage burst back towards where
 ## it came from, with a short knock. More of them for a critical hit. Frees itself.
 
-const SOUND: ChipSound = preload("res://resources/sounds/impact.tres")
 const MOTES: int = 12
 const CRITICAL_MOTES: int = 20
 ## Metres from the middle of what is hit towards the hit, in the open.
 const DEPTH: float = 0.4
+
+static var _sound: ChipSound
+
+
+## The knock, loaded when it is first needed. As a constant it was loaded in the middle of the scripts that
+## know each other, and then came without its own script.
+static func sound() -> ChipSound:
+	if _sound == null:
+		_sound = load("res://resources/sounds/impact.tres") as ChipSound
+	return _sound
 
 
 ## Shows an impact at [param point], flying towards [param source].
@@ -20,7 +29,7 @@ static func spawn(parent: Node, point: Vector3, source: Vector3, tint: Color, is
 	var back: Vector3 = source - point
 	impact.direction = back.normalized() if back.length() > 0.01 else Vector3.UP
 	impact.emitting = true
-	SOUND.play_at(parent, point, 0.85 if is_critical else 1.0)
+	sound().play_at(parent, point, 0.85 if is_critical else 1.0)
 	return impact
 
 

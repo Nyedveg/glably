@@ -25,7 +25,6 @@ attack_speed = 0.11
 script = ExtResource("1")
 id = &"war_drum"
 display_name = "War Drum"
-description = "Beats faster the longer the fight goes on."
 kind = 0
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

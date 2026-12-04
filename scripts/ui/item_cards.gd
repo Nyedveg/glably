@@ -4,7 +4,8 @@ extends Control
 ## level with the item, and stays there until another item is hovered, so it never covers the menu.
 ## Its rows show what would change. Holding the cast button (Shift) adds the cards of what it would
 ## replace beside it on the left, with the same top (on the right, over a trade or merchant, where the
-## left has no room); a line under the card says so. Nothing shows while an item is dragged.
+## left has no room), and on every card the long form of its abilities ([SpellDetails]); a line under the card
+## says so. Nothing shows while an item is dragged.
 
 const GAP: float = 5.0
 ## The line under the card that says how to compare.
@@ -13,7 +14,7 @@ const HINT_HEIGHT: float = 14.0
 @export var panel: InventoryPanel
 @export var icons: ItemIcons
 
-## Seconds between two pictures of cards that move, like those of artifacts.
+## Seconds between two pictures of cards that move, like those of relics.
 @export var animation_step: float = 0.12
 
 ## Card of the item under the mouse, or null.
@@ -80,11 +81,16 @@ func can_compare() -> bool:
 	return card != null and not _worn.is_empty()
 
 
+## Returns true if the hovered item has abilities with more to say.
+func has_details() -> bool:
+	return card != null and not card.details.is_empty()
+
+
 ## Where the card of the hovered item stands now.
 func card_rect() -> Rect2:
 	if card == null:
 		return Rect2()
-	return Rect2(_corner(), Vector2(ItemCardView.WIDTH, ItemCardView.height_of(card)))
+	return Rect2(_corner(), Vector2(ItemCardView.WIDTH, _height(card)))
 
 
 ## Where the first worn card stands now, or an empty rect while not comparing.
@@ -94,19 +100,23 @@ func worn_rect() -> Rect2:
 	var corner: Vector2 = _corner() - Vector2(ItemCardView.WIDTH + GAP, 0.0)
 	if corner.x < 2.0:
 		corner.x += (ItemCardView.WIDTH + GAP) * 2.0
-	return Rect2(corner, Vector2(ItemCardView.WIDTH, ItemCardView.height_of(_worn[0])))
+	return Rect2(corner, Vector2(ItemCardView.WIDTH, _height(_worn[0])))
 
 
 ## Left of the whole inventory, level with the item, inside the screen with room for the tab above
 ## and the hint below.
 func _corner() -> Vector2:
-	var tallest: float = ItemCardView.height_of(card) + (HINT_HEIGHT if can_compare() else 0.0)
+	var tallest: float = _height(card) + (HINT_HEIGHT if not is_comparing() and (can_compare() or has_details()) else 0.0)
 	if can_compare() and is_comparing():
-		tallest = maxf(tallest, ItemCardView.height_of(_worn[0]))
+		tallest = maxf(tallest, _height(_worn[0]))
 	var lowest: float = ItemCardView.TAB_HEIGHT + 2.0
 	var top: float = clampf(_anchor.position.y, lowest, maxf(size.y - tallest - 2.0, lowest))
 	var left: float = maxf(panel.free_width() - GAP - ItemCardView.WIDTH, 2.0)
 	return Vector2(left, top).floor()
+
+
+func _height(shown: ItemCard) -> float:
+	return ItemCardView.height_of(shown, is_comparing())
 
 
 func _mark_stale() -> void:
@@ -123,10 +133,10 @@ func _collect(item: ItemInstance) -> void:
 			_worn.append(ItemCard.of(other, _player))
 
 
-## Frames of artifacts wobble, and Void marks look around.
+## Some frames move, and Void marks look around.
 func _is_moving() -> bool:
 	for shown: ItemCard in _worn + ([card] if card != null else [] as Array[ItemCard]):
-		if shown.item.data.category == ItemData.Category.ARTIFACT or shown.item.quality.symbol == ItemQuality.Symbol.VOID:
+		if ItemFrame.moves(shown.item) or shown.item.quality.symbol == ItemQuality.Symbol.VOID:
 			return true
 	return false
 
@@ -135,24 +145,23 @@ func _draw() -> void:
 	if card == null:
 		return
 	var corner: Vector2 = _corner()
-	var height: float = ItemCardView.draw(self, card, corner, icons, _tab())
-	if not can_compare():
-		return
-	if not is_comparing():
+	var height: float = ItemCardView.draw(self, card, corner, icons, _tab(), is_comparing())
+	if not is_comparing() and (can_compare() or has_details()):
 		_draw_hint(corner + Vector2(0.0, height + 2.0))
+	if not is_comparing() or not can_compare():
 		return
 	var worn_corner: Vector2 = worn_rect().position
 	for worn: ItemCard in _worn:
-		var worn_height: float = ItemCardView.height_of(worn)
+		var worn_height: float = _height(worn)
 		if worn_corner.y + worn_height > size.y and worn_corner.y > worn_rect().position.y:
 			return
-		worn_corner.y += ItemCardView.draw(self, worn, worn_corner.floor(), icons, "Worn now") + ItemCardView.TAB_HEIGHT + GAP
+		worn_corner.y += ItemCardView.draw(self, worn, worn_corner.floor(), icons, "Worn now", true) + ItemCardView.TAB_HEIGHT + GAP
 
 
-## Hold the cast button to compare.
+## Hold the cast button to compare, or for the details of abilities.
 func _draw_hint(corner: Vector2) -> void:
 	var width: float = CommandArrows.draw_command(self, [InputActions.CAST], corner + Vector2(7.0, 6.0), 10.0, 2.0, ItemCardView.ARROWS)
-	PixelFont.draw_outlined(self, corner + Vector2(11.0 + width, 10.0), "hold to compare", ItemCardView.LABEL, ItemCardView.BACK)
+	PixelFont.draw_outlined(self, corner + Vector2(11.0 + width, 10.0), "hold for details" if has_details() else "hold to compare", ItemCardView.LABEL, ItemCardView.BACK)
 
 
 func _tab() -> String:

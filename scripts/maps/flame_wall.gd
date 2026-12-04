@@ -1,8 +1,9 @@
 class_name FlameWall
 extends StaticBody3D
-## A wall of green fire across a doorway that bodies cannot pass while it burns. It stands on the bounds
-## layer, so shots and the camera go through and nobody wall-jumps off it (see [WallSensor]). A
-## [DungeonRoom] lights it when it wakes and puts it out once cleared. It spans its local X.
+## A wall of green fire across a doorway while its room fights: players inside cannot leave, but players
+## outside walk in, so a friend who comes late is never shut out. It stands on the bounds layer, so shots
+## and the camera go through and nobody wall-jumps off it (see [WallSensor]). A [DungeonRoom] lights it
+## when it wakes and puts it out once cleared. It spans its local X.
 
 const HAZE: Material = preload("res://resources/materials/haze.tres")
 
@@ -10,8 +11,15 @@ const HAZE: Material = preload("res://resources/materials/haze.tres")
 @export var height: float = 40.0
 ## How high the fire looks.
 @export var flame_height: float = 3.2
+## A player in the room this far from the wall is held by it, whichever side they came in by.
+@export var held_past: float = 0.8
+
+## The room it bars (its parent). Only players outside of it pass.
+var room: DungeonRoom
 
 var is_lit: bool = false
+## Players who may pass now (they are outside, or just came in).
+var _passing: Array[PhysicsBody3D] = []
 
 var _shape: CollisionShape3D
 var _looks: Node3D
@@ -68,6 +76,31 @@ func put_out() -> void:
 	is_lit = false
 	_shape.disabled = true
 	_show(false)
+	for body: PhysicsBody3D in _passing:
+		if is_instance_valid(body):
+			body.remove_collision_exception_with(self)
+	_passing.clear()
+
+
+## While it burns: players outside pass through, players inside are held once they are clear of it.
+func _physics_process(_delta: float) -> void:
+	if not is_lit:
+		return
+	for node: Node in get_tree().get_nodes_in_group(Player.GROUP):
+		var body: PhysicsBody3D = node as PhysicsBody3D
+		var is_inside: bool = room.is_inside(body.global_position)
+		if not is_inside and not body in _passing:
+			body.add_collision_exception_with(self)
+			_passing.append(body)
+		elif is_inside and body in _passing and not _is_near(body.global_position):
+			body.remove_collision_exception_with(self)
+			_passing.erase(body)
+
+
+## Returns true for a point in the doorway it spans.
+func _is_near(point: Vector3) -> bool:
+	var local: Vector3 = to_local(point)
+	return absf(local.z) <= held_past and absf(local.x) <= width * 0.5 + held_past
 
 
 ## Only looks; out, its fire stops working too.

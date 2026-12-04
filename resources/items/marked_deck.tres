@@ -6,8 +6,10 @@
 [ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/casting/spell.gd" id="5"]
 [ext_resource type="Resource" path="res://resources/spells/card.tres" id="s0"]
-[ext_resource type="Resource" path="res://resources/spells/fan.tres" id="s1"]
 [ext_resource type="Resource" path="res://resources/spells/call.tres" id="s2"]
+[ext_resource type="Script" path="res://scripts/items/effects/mark_effect.gd" id="effect_script"]
+[ext_resource type="Resource" path="res://resources/statuses/marked.tres" id="marked"]
+[ext_resource type="Resource" path="res://resources/statuses/streak.tres" id="streak"]
 
 [sub_resource type="Resource" id="line_secondary_values"]
 script = ExtResource("3")
@@ -25,17 +27,28 @@ viscosity = 9.0
 script = ExtResource("4")
 attributes = SubResource("line_tertiary_values")
 
+[sub_resource type="Resource" id="mark_scaling"]
+script = ExtResource("3")
+viscosity = 0.3
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("effect_script")
+description = "Every weapon hit on a marked enemy sets off one of its marks. Each mark out gives +5% attack speed."
+mark = ExtResource("marked")
+streak = ExtResource("streak")
+scaling = SubResource("mark_scaling")
+
 [resource]
 script = ExtResource("1")
 id = &"marked_deck"
 display_name = "Marked Deck"
-description = "Every card is the ace."
 kind = 4
-grid_size = Vector2i(1, 1)
+grid_size = Vector2i(2, 2)
 classes = Array[StringName]([&"assassin"])
 subclass = "Trickster"
 model = ExtResource("2")
 icon_rotation = Vector3(35, 30, 0)
-moves = Array[ExtResource("5")]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2")])
+moves = Array[ExtResource("5")]([ExtResource("s0"), ExtResource("s2")])
 secondary = SubResource("line_secondary")
 tertiary = SubResource("line_tertiary")
+effect = SubResource("effect")

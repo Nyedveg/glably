@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/cloth.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/paper.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/gold.tres" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/frost.tres" id="e4"]
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = ExtResource("e1")
+top_radius = 0.17
+bottom_radius = 0.34
+height = 0.78
+radial_segments = 8
+rings = 1
+
+[sub_resource type="TorusMesh" id="s2"]
+material = ExtResource("e2")
+inner_radius = 0.305
+outer_radius = 0.347
+rings = 10
+ring_segments = 4
+
+[sub_resource type="TorusMesh" id="s3"]
+material = ExtResource("e2")
+inner_radius = 0.265
+outer_radius = 0.307
+rings = 10
+ring_segments = 4
+
+[sub_resource type="TorusMesh" id="s4"]
+material = ExtResource("e2")
+inner_radius = 0.228
+outer_radius = 0.27
+rings = 10
+ring_segments = 4
+
+[sub_resource type="TorusMesh" id="s5"]
+material = ExtResource("e2")
+inner_radius = 0.192
+outer_radius = 0.234
+rings = 10
+ring_segments = 4
+
+[sub_resource type="CylinderMesh" id="s6"]
+material = ExtResource("e1")
+top_radius = 0.07
+bottom_radius = 0.13
+height = 0.4
+radial_segments = 6
+rings = 1
+
+[sub_resource type="TorusMesh" id="s7"]
+material = ExtResource("e3")
+inner_radius = 0.09
+outer_radius = 0.145
+rings = 10
+ring_segments = 4
+
+[sub_resource type="CylinderMesh" id="s8"]
+material = ExtResource("e1")
+top_radius = 0.07
+bottom_radius = 0.13
+height = 0.4
+radial_segments = 6
+rings = 1
+
+[sub_resource type="TorusMesh" id="s9"]
+material = ExtResource("e3")
+inner_radius = 0.09
+outer_radius = 0.145
+rings = 10
+ring_segments = 4
+
+[sub_resource type="TorusMesh" id="s10"]
+material = ExtResource("e3")
+inner_radius = 0.1
+outer_radius = 0.19
+rings = 10
+ring_segments = 4
+
+[sub_resource type="SphereMesh" id="s11"]
+material = ExtResource("e4")
+radius = 0.05
+height = 0.1
+radial_segments = 8
+rings = 4
+
+[node name="QuiltedRobe" type="Node3D"]
+
+[node name="Robe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Seam0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Seam1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+cast_shadow = 0
+mesh = SubResource("s3")
+
+[node name="Seam2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Seam3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.61, 0)
+cast_shadow = 0
+mesh = SubResource("s5")
+
+[node name="SleeveLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8253, 0.5646, 0, -0.5646, 0.8253, 0, 0, 0, 1, -0.28, 0.54, 0)
+cast_shadow = 0
+mesh = SubResource("s6")
+
+[node name="CuffLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8253, 0.5646, 0, -0.5646, 0.8253, 0, 0, 0, 1, -0.392, 0.38, 0)
+cast_shadow = 0
+mesh = SubResource("s7")
+
+[node name="SleeveRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8253, -0.5646, 0, 0.5646, 0.8253, 0, 0, 0, 1, 0.28, 0.54, 0)
+cast_shadow = 0
+mesh = SubResource("s8")
+
+[node name="CuffRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8253, -0.5646, 0, 0.5646, 0.8253, 0, 0, 0, 1, 0.392, 0.38, 0)
+cast_shadow = 0
+mesh = SubResource("s9")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+cast_shadow = 0
+mesh = SubResource("s10")
+
+[node name="Clasp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0.2)
+cast_shadow = 0
+mesh = SubResource("s11")

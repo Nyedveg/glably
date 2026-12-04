@@ -4,15 +4,26 @@ extends Control
 
 ## Things that can be attacked, shown as targets.
 const TARGET_GROUP: StringName = &"map_targets"
+## Fences (a [GraveFence]'s sides) are drawn as lines, gates (nodes standing in a way through, along
+## their local X) as bright bars, so it shows which room is where.
+const FENCE_GROUP: StringName = &"map_fences"
+const GATE_GROUP: StringName = &"map_gates"
+## Width of a gate on the map, in metres.
+const GATE_WIDTH: float = 5.0
 const SHADER: Shader = preload("res://shaders/map.gdshader")
 
 @export var is_round: bool = true
+## Dark where nothing is known, with a border; without, only what is known is drawn.
+@export var has_background: bool = true
+@export_range(0.0, 1.0, 0.05) var opacity: float = 1.0
 ## Metres from the middle to the edge.
 @export var reach: float = 24.0
 @export var player_color: Color = Color(0.97, 0.97, 1.0)
 @export var target_color: Color = Color(0.95, 0.30, 0.34)
 @export var ally_color: Color = Color(0.45, 0.90, 0.50)
 @export var outline_color: Color = Color(0.10, 0.09, 0.18)
+@export var fence_color: Color = Color(0.62, 0.60, 0.78)
+@export var gate_color: Color = Color(1.0, 0.80, 0.35)
 
 var map: ExploredMap
 ## The floor the player is in, drawn over [member map], or null.
@@ -32,7 +43,13 @@ var _material: ShaderMaterial = ShaderMaterial.new()
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Fences and gates are lines that may run out of the picture.
+	clip_contents = true
 	_material.shader = SHADER
+	_material.set_shader_parameter(&"has_background", has_background)
+	_material.set_shader_parameter(&"opacity", opacity)
+	# Arrows and targets stay easier to see than the ground.
+	_markers.modulate.a = lerpf(opacity, 1.0, 0.5)
 	_plan.material = _material
 	for child: Control in [_plan, _markers]:
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -115,6 +132,7 @@ func _draw_markers() -> void:
 	if map == null:
 		return
 	var project: Transform2D = projection()
+	_draw_fences(project)
 	for world_item: WorldItem in items_to_draw(project):
 		_draw_item(project * _ground_position(world_item), world_item.item)
 	for node: Node in get_tree().get_nodes_in_group(TARGET_GROUP):
@@ -122,6 +140,13 @@ func _draw_markers() -> void:
 	for node: Node in get_tree().get_nodes_in_group(Player.GROUP):
 		if node != player:
 			_draw_ally(node as Node3D)
+	for node: Node in get_tree().get_nodes_in_group(Familiar.GROUP):
+		var at: Vector2 = project * _ground_position(node as Node3D)
+		if is_inside(at):
+			_markers.draw_circle(at, 2.5, outline_color)
+			_markers.draw_circle(at, 1.5, ally_color)
+	for ping: Talk.Ping in Talk.shown():
+		_draw_ping(ping.place())
 	var middle: Vector2 = size * 0.5
 	_draw_arrow(middle, Vector2.UP, 5.0, player_color)
 
@@ -168,6 +193,23 @@ func _refresh_candidates(center: Vector2) -> void:
 			_candidate_places.append(_ground_position(world_item))
 
 
+## Fences and gates where they are explored.
+func _draw_fences(project: Transform2D) -> void:
+	for node: Node in get_tree().get_nodes_in_group(FENCE_GROUP):
+		var sides: PackedVector2Array = (node as GraveFence).map_sides()
+		for i: int in range(0, sides.size(), 2):
+			if is_known((sides[i] + sides[i + 1]) * 0.5):
+				_markers.draw_line(project * sides[i], project * sides[i + 1], fence_color, 1.0)
+	for node: Node in get_tree().get_nodes_in_group(GATE_GROUP):
+		var gate: Node3D = node as Node3D
+		var at: Vector2 = _ground_position(gate)
+		if not is_known(at):
+			continue
+		var along: Vector2 = Vector2(gate.global_basis.x.x, gate.global_basis.x.z).normalized() * GATE_WIDTH * 0.5
+		_markers.draw_line(project * (at - along), project * (at + along), outline_color, 5.0)
+		_markers.draw_line(project * (at - along), project * (at + along), gate_color, 3.0)
+
+
 ## Items and targets: only where the map has been explored, and only inside the frame.
 func _is_found(where: Vector2, project: Transform2D) -> bool:
 	return is_inside(project * where) and is_known(where)
@@ -178,11 +220,11 @@ func _ground_position(node: Node3D) -> Vector2:
 	return Vector2(where.x, where.z)
 
 
-## The colour is the tier; a square is regular gear, two squares a set piece, a ring an artifact.
+## The colour is the tier; a square is regular gear, two squares a set piece, a ring a relic.
 func _draw_item(at: Vector2, item: ItemInstance) -> void:
 	var color: Color = item.color()
 	match item.data.category:
-		ItemData.Category.ARTIFACT:
+		ItemData.Category.RELIC:
 			_markers.draw_circle(at, 4.0, outline_color)
 			_markers.draw_arc(at, 2.5, 0.0, TAU, 12, color, 1.5)
 		ItemData.Category.SET:
@@ -197,8 +239,15 @@ func _draw_square(at: Vector2, color: Color) -> void:
 	_markers.draw_rect(Rect2(at - Vector2.ONE, Vector2.ONE * 2.0), color)
 
 
+## Returns true for a target that is there and up: one that falls is off the map at once, though its bones
+## still lie there.
+static func is_marked(node: Node3D) -> bool:
+	var stats: Stats = Stats.find_in(node)
+	return node.is_visible_in_tree() and (stats == null or not stats.is_dead())
+
+
 func _draw_target(node: Node3D, project: Transform2D) -> void:
-	if not node.is_visible_in_tree():
+	if not is_marked(node):
 		return
 	var where: Vector2 = _ground_position(node)
 	if not _is_found(where, project):
@@ -209,16 +258,29 @@ func _draw_target(node: Node3D, project: Transform2D) -> void:
 	_markers.draw_rect(Rect2(at - Vector2.ONE * 1.5, Vector2.ONE * 3.0), target_color)
 
 
-## Other players are always shown. Out of range they sit at the edge.
+## Other players and pings are always shown. Out of range they sit at the edge.
 func _draw_ally(node: Node3D) -> void:
-	var middle: Vector2 = size * 0.5
 	var at: Vector2 = to_screen(Vector2(node.global_position.x, node.global_position.z))
 	if is_inside(at):
 		_markers.draw_circle(at, 3.0, outline_color)
 		_markers.draw_circle(at, 2.0, ally_color)
-		return
+	else:
+		_draw_at_edge(at, ally_color)
+
+
+func _draw_ping(place: Vector3) -> void:
+	var at: Vector2 = to_screen(Vector2(place.x, place.z))
+	if is_inside(at):
+		_markers.draw_arc(at, 5.0, 0.0, TAU, 16, outline_color, 3.0)
+		_markers.draw_arc(at, 5.0, 0.0, TAU, 16, PingMark.COLOR, 1.0)
+	else:
+		_draw_at_edge(at, PingMark.COLOR)
+
+
+func _draw_at_edge(at: Vector2, color: Color) -> void:
+	var middle: Vector2 = size * 0.5
 	var direction: Vector2 = (at - middle).normalized()
-	_draw_arrow(middle + direction * (minf(size.x, size.y) * 0.5 - 6.0), direction, 4.0, ally_color)
+	_draw_arrow(middle + direction * (minf(size.x, size.y) * 0.5 - 6.0), direction, 4.0, color)
 
 
 func _draw_arrow(at: Vector2, direction: Vector2, radius: float, color: Color) -> void:

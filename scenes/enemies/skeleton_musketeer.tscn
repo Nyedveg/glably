@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/skeleton_musketeer.gd" id="e1"]
+[ext_resource type="Script" path="res://scripts/components/stats.gd" id="e2"]
+[ext_resource type="Script" path="res://scripts/status/statuses.gd" id="e3"]
+[ext_resource type="Script" path="res://scripts/components/damage_numbers.gd" id="e4"]
+[ext_resource type="Script" path="res://scripts/audio/hit_sounds.gd" id="e5"]
+[ext_resource type="Script" path="res://scripts/attributes/xp_reward.gd" id="e6"]
+[ext_resource type="Script" path="res://scripts/loot/loot_dropper.gd" id="e7"]
+[ext_resource type="Resource" path="res://resources/loot/dummy_loot.tres" id="e8"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton_model.tscn" id="e9"]
+[ext_resource type="PackedScene" path="res://scenes/items/musket.tscn" id="e10"]
+[ext_resource type="Script" path="res://scripts/visuals/soul_flames.gd" id="e11"]
+[ext_resource type="Script" path="res://scripts/visuals/status_effects.gd" id="e12"]
+[ext_resource type="Script" path="res://scripts/visuals/skeleton_animator.gd" id="e13"]
+[ext_resource type="Resource" path="res://resources/projectiles/musket_ball.tres" id="e14"]
+[ext_resource type="PackedScene" path="res://scenes/items/tricorn.tscn" id="e15"]
+
+[sub_resource type="CapsuleShape3D" id="s1"]
+radius = 0.35
+height = 1.6
+
+[node name="SkeletonMusketeer" type="CharacterBody3D"]
+collision_layer = 8
+collision_mask = 33
+script = ExtResource("e1")
+record_name = "Skeleton Musketeer"
+speed = 3.8
+sight = 20.0
+damage = 26.0
+interval = 3.4
+windup = 1.0
+recover_time = 15.0
+near = 9.0
+far = 16.0
+draw_height = 1.2
+draw_forward = 0.9
+arrow = ExtResource("e14")
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("e2")
+team = &"enemies"
+max_health = 80
+health_regen = 0.0
+gloop_regen = 0.0
+
+[node name="Statuses" type="Node" parent="." node_paths=PackedStringArray("stats")]
+script = ExtResource("e3")
+stats = NodePath("../Stats")
+
+[node name="DamageNumbers" type="Node" parent="."]
+script = ExtResource("e4")
+height = 1.9
+
+[node name="HitSounds" type="Node" parent="."]
+script = ExtResource("e5")
+
+[node name="XpReward" type="Node" parent="."]
+script = ExtResource("e6")
+amount = 60
+
+[node name="LootDropper" type="Node" parent="."]
+script = ExtResource("e7")
+table = ExtResource("e8")
+highest_tier = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("s1")
+
+[node name="Pivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Model" parent="Pivot" instance=ExtResource("e9")]
+
+[node name="Weapon" parent="Pivot/Model/Hips/Torso/ShoulderRight/ElbowRight/HandRight" instance=ExtResource("e10")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, -0.06, 0)
+
+[node name="Flames" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+script = ExtResource("e11")
+area = Vector3(0.32, 0.55, 0.28)
+
+[node name="StatusEffects" type="Node3D" parent="."]
+script = ExtResource("e12")
+head_height = 1.6
+
+[node name="Animator" type="Node" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("e13")
+model = NodePath("../Pivot/Model")
+style = 3
+
+[node name="Hat" parent="Pivot/Model/Hips/Torso/Head" instance=ExtResource("e15")]
+transform = Transform3D(-0.46, 0, 0, 0, 0.46, 0, 0, 0, -0.46, 0, 0.235, 0)
+
+[editable path="Pivot/Model"]

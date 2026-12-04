@@ -58,6 +58,7 @@ func play_map(path: String) -> void:
 	# F4's text would cover the pictures; [code]shot.map.get_node("Shell/DebugOverlay").visible[/code] brings it back.
 	(map.get_node("Shell/DebugOverlay") as CanvasLayer).visible = false
 	GameSettings.use_defaults(self)
+	NetSession.is_private = true
 	GameSettings.fullscreen = false
 	GameSettings.apply(self)
 	player = map.get_node("Shell/Player") as Player

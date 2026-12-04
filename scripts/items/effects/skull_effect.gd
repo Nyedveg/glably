@@ -24,16 +24,16 @@ func _on_killed(victim: Node) -> void:
 	if fallen == null or not fallen.is_inside_tree():
 		return
 	var from: Vector3 = HitQuery.center_of(fallen) + Vector3.UP * rise
-	var target: Node3D = _nearest_enemy(from)
+	var target: Node3D = _nearest_enemy(from, fallen)
 	if target == null:
 		return
 	var way: Vector3 = (HitQuery.center_of(target) - from).normalized()
 	Projectile.launch(player.get_parent(), skull, from, from, way, player, Hit.make(damage, DamageType.Kind.FIRE, from, player))
 
 
-func _nearest_enemy(from: Vector3) -> Node3D:
+func _nearest_enemy(from: Vector3, fallen: Enemy) -> Node3D:
 	var best: Node3D = null
-	for body: Node3D in HitQuery.find(player.get_world_3d(), from, skull.homing_range, from, [player.get_rid()]):
+	for body: Node3D in HitQuery.find(player.get_world_3d(), from, skull.homing_range, from, [player.get_rid(), fallen.get_rid()]):
 		var stats: Stats = Stats.find_in(body)
 		if stats.is_dead() or stats.is_ally(player.stats.team) or body is Breakable:
 			continue

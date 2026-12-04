@@ -124,7 +124,9 @@ static func _vital_rows(player: Player) -> Array[Row]:
 	armor.extra = "x%.2f" % stats.total_armor_strength()
 	var gloop: Row = _bonus_row(&"max_gloop", "%d / %d" % [BarValue.whole(stats.gloop, stats.total_max_gloop()), roundi(stats.total_max_gloop())], gear)
 	gloop.extra = "+%.1f/s" % stats.gloop_regen_rate()
-	return [health, armor, gloop]
+	return [health, armor, gloop,
+		_bonus_row(&"physical_lifesteal", _percent(stats.lifesteal_of(DamageType.Kind.PHYSICAL)), gear),
+		_bonus_row(&"magic_lifesteal", _percent(stats.total_magic_lifesteal()), gear)]
 
 
 static func _defence_rows(player: Player) -> Array[Row]:
@@ -136,6 +138,7 @@ static func _defence_rows(player: Player) -> Array[Row]:
 		_bonus_row(&"physical_resistance", _percent(stats.total_physical_resistance()), gear),
 		_bonus_row(&"magic_resistance", _percent(stats.total_magic_resistance()), gear),
 		_bonus_row(&"dodge_chance", _percent(stats.total_dodge_chance()), gear),
+		_bonus_row(&"status_resistance", _percent(stats.bonus(&"status_resistance")), gear),
 	]
 
 
@@ -149,6 +152,7 @@ static func _movement_rows(player: Player) -> Array[Row]:
 		_bonus_row(&"move_speed", "%.1f m/s" % player.movement.motor.walk_speed(), gear),
 		_bonus_row(&"jump_height", _percent(stats.total_jump_height()), gear),
 		action,
+		_bonus_row(&"effect_range", _percent(stats.total_effect_range()), gear),
 		_bonus_row(&"size", _percent(stats.total_size()), gear),
 	]
 
@@ -241,6 +245,8 @@ static func tip(player: Player, row: Row) -> Tip:
 		&"max_armor":
 			_add_section(player, result, &"armor_strength", "Strength", "x%.2f" % player.stats.total_armor_strength())
 			result.text = "Armor takes damage before health. It grows back after %d s without being hit or hitting." % roundi(player.stats.combat_time)
+		&"status_resistance":
+			result.text = "Harmful statuses on you end sooner: 50% makes 3 seconds last 2."
 	return result
 
 
@@ -480,13 +486,17 @@ static func _add_damage_parts(player: Player, result: Tip, attack: AttackData, i
 	var scaled: float = player.combat.scaling_damage(attack, item)
 	if not is_zero_approx(scaled):
 		result.add("From attributes", "+%d" % roundi(scaled), scaled)
-	result.add("Total", str(roundi(player.combat.total_damage(attack, item))), player.combat.total_damage(attack, item), true)
+	var bonus: float = player.combat.shown_damage(attack, item) - player.combat.total_damage(attack, item)
+	if not is_zero_approx(bonus):
+		result.add("From damage bonuses", "%+d" % roundi(bonus), bonus)
+	result.add("Total", str(roundi(player.combat.shown_damage(attack, item))), player.combat.shown_damage(attack, item), true)
 
 
 ## The damage and, if it scales, its parts.
 static func _damage_row(label: String, player: Player, attack: AttackData, weapon: ItemInstance) -> Row:
-	var base: float = player.combat.base_damage(attack, weapon)
-	var extra: float = player.combat.scaling_damage(attack, weapon)
+	var bonus: float = player.stats.lasting_factor(attack.total_type())
+	var base: float = player.combat.base_damage(attack, weapon) * bonus
+	var extra: float = player.combat.scaling_damage(attack, weapon) * bonus
 	var row: Row = _row(StatIcon.of_damage(attack.total_type()), label, str(roundi(base + extra)))
 	if not is_zero_approx(extra):
 		row.extra = "%d + %d" % [roundi(base), roundi(extra)]

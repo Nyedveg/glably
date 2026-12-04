@@ -26,11 +26,15 @@ signal took(item: ItemInstance)
 @export var drop_distance: float = 0.9
 ## Seconds until a dropped item vanishes.
 @export var drop_lifetime: float = 300.0
+## Seconds between two draws of the enemies near while helping someone up.
+@export var draw_interval: float = 0.5
 
 var candidate: Node3D
 
 var _aim: Vector2 = InputFrame.DEFAULT_AIM
 var _poke_wait: float = 0.0
+## Until helping someone up draws the enemies near again.
+var _draw_wait: float = 0.0
 ## The candidate may vanish on its own, so it cannot be compared itself.
 var _candidate_id: int = 0
 
@@ -43,26 +47,24 @@ func _ready() -> void:
 func step(frame: InputFrame, delta: float) -> void:
 	_aim = frame.aim
 	_poke_wait = maxf(_poke_wait - delta, 0.0)
+	_draw_wait = maxf(_draw_wait - delta, 0.0)
 	var nearest: Node3D = _find_nearest()
 	var downed: Player = nearest as Player
-	if downed != null and downed.is_downed():
+	if downed != null and downed.is_downed() and not downed.is_gone:
 		# Holding interact on a downed ally gets them up; a single press does not poke them.
 		if frame.is_held(InputActions.INTERACT) and downed.stats.is_ally((body as Player).stats.team):
 			downed.help_up()
+			_draw_enemies()
 	elif nearest != null and frame.is_pressed(InputActions.INTERACT):
 		if nearest is Player:
 			_poke(nearest as Player)
 		elif nearest is Interactable:
 			interacted.emit(nearest as Interactable)
-		elif inventory.pick_up((nearest as WorldItem).item):
-			took.emit((nearest as WorldItem).item)
-			_to_hotbar((nearest as WorldItem).item)
-			nearest = _take(nearest as WorldItem)
+		elif _pick(nearest as WorldItem, false):
+			nearest = _find_nearest()
 	elif nearest is WorldItem and frame.is_pressed(InputActions.EQUIP):
-		var world_item: WorldItem = nearest as WorldItem
-		if inventory.wear_from_ground(world_item.item):
-			took.emit(world_item.item)
-			nearest = _take(world_item)
+		if _pick(nearest as WorldItem, true):
+			nearest = _find_nearest()
 	var nearest_id: int = nearest.get_instance_id() if nearest != null else 0
 	if nearest_id != _candidate_id:
 		_candidate_id = nearest_id
@@ -75,22 +77,56 @@ func partner() -> Player:
 	return candidate as Player if is_instance_valid(candidate) else null
 
 
-## Returns what is nearest now.
-func _take(world_item: WorldItem) -> Node3D:
-	# Gone at once, so it cannot be taken twice before it is freed.
-	world_item.remove_from_group(WorldItem.GROUP)
-	world_item.queue_free()
-	return _find_nearest()
+## Puts an item from the ground into the bag, or on with [param wears]. Returns true if it is gone from there now. In a
+## friend's game the host is asked, who gives it to whoever comes first, see [method receive].
+func _pick(world_item: WorldItem, wears: bool) -> bool:
+	if not NetSession.decides(world_item):
+		if inventory.can_take(world_item.item, wears):
+			WorldLink.ask(world_item, &"take", [wears])
+		return false
+	if not _gain(world_item.item, wears):
+		return false
+	world_item.take()
+	return true
 
 
-## A consumable that went into the bag moves on into a free slot of the hotbar, if there is one.
+## The host gave what was asked for. What does not fit any more goes back to the ground.
+func receive(item: ItemInstance, wears: bool) -> void:
+	if (body as Player).is_gone or not _gain(item, wears):
+		_on_dropped(item)
+
+
+func _gain(item: ItemInstance, wears: bool) -> bool:
+	if not (inventory.wear_from_ground(item) if wears else inventory.pick_up(item)):
+		return false
+	took.emit(item)
+	if not wears:
+		_to_hotbar(item)
+	return true
+
+
+## A consumable that went into the bag moves on into a free slot of the hotbar, if there is one. Letters stay.
 func _to_hotbar(item: ItemInstance) -> void:
-	if not item.data is ConsumableData or inventory.bag.find(item.uid) == null:
+	if not item.data is ConsumableData or (item.data as ConsumableData).is_scrap or inventory.bag.find(item.uid) == null:
 		return
 	for slot: Equipment.Slot in Hotbar.SLOTS:
 		if inventory.equipment.get_item(slot) == null:
 			inventory.apply(InventoryCommand.to_slot(item, slot))
 			return
+
+
+## Helping someone up is loud: every [member draw_interval] seconds the enemies near the helper turn on
+## them (see [member Player.revive_draw]), so nobody keeps them all away while another revives in peace.
+func _draw_enemies() -> void:
+	var helper: Player = body as Player
+	if _draw_wait > 0.0 or helper.revive_draw == null:
+		return
+	_draw_wait = draw_interval
+	var from: Vector3 = HitQuery.center_of(helper)
+	for near: Node3D in HitQuery.find(helper.get_world_3d(), from, helper.revive_draw_reach, from, [helper.get_rid()]):
+		var statuses: Statuses = Statuses.find_in(near)
+		if statuses != null and not statuses.stats.is_ally(helper.stats.team):
+			statuses.apply(helper.revive_draw, helper, 1.0, null, helper.revive_draw_time / helper.revive_draw.duration)
 
 
 ## Only seen and felt; nothing else happens.

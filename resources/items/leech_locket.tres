@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/items/leech_locket.tscn" id="2"]
 [ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
 [ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Resource" path="res://resources/qualities/c.tres" id="lowest"]
 
 [sub_resource type="Resource" id="line_bonuses"]
 script = ExtResource("b")
@@ -24,8 +25,8 @@ magic_damage = 0.1467
 [resource]
 script = ExtResource("1")
 id = &"leech_locket"
+lowest_tier = ExtResource("lowest")
 display_name = "Leech Locket"
-description = "It drinks from every spell that lands."
 kind = 0
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

@@ -25,14 +25,30 @@ static var _loaded: ItemValues
 	&"damage_reduction": 1000.0, &"drop_amount": 300.0, &"drop_quality": 300.0,
 	&"healing_taken": 60.0, &"magic_lifesteal": 250.0, &"physical_lifesteal": 250.0,
 	&"fight_damage": 120.0, &"wounded_damage": 80.0, &"status_guard": 300.0, &"status_duration": 150.0, &"lightness": 200.0, &"kill_regen": 10.0,
-	&"bleed_chance": 150.0, &"burn_chance": 150.0, &"poison_chance": 150.0, &"added_physical": 5.0, &"added_fire": 5.0, &"added_poison": 5.0,
-	&"spell_discount": 150.0, &"slow_fall": 120.0,
+	&"added_physical": 5.0, &"added_fire": 5.0, &"added_poison": 5.0,
+	&"spell_discount": 150.0, &"slow_fall": 120.0, &"effect_range": 150.0, &"status_resistance": 150.0,
 }
 ## Bonuses whose negative side is a drawback (less healing received, less health): there, a value
 ## counts with its sign, so a drawback is worth negative points and buys more of the rest.
 const DOWNSIDES: Array[StringName] = [&"healing_taken", &"max_health"]
 ## Points per attribute point.
 @export var attribute_points: float = 5.0
+
+@export_group("Gear score")
+## Damage per second of a normal attack that counts as a plain F weapon, without attributes: the mean of
+## the regular weapons of each hold at F (see [GearScore]).
+@export var one_hand_dps: float = 14.6
+@export var two_hand_dps: float = 13.6
+## Relics and legendary items count this many times a regular item of their tier.
+@export var relic_worth: float = 1.25
+@export var legendary_worth: float = 1.5
+## Pets count this many times: they are about half as common, and Gobshas never gives one.
+@export var pet_worth: float = 2.0
+
+
+## Returns the damage per second of a plain F weapon of a hold.
+func reference_dps(two_handed: bool) -> float:
+	return two_hand_dps if two_handed else one_hand_dps
 
 
 ## Returns the values every item uses.

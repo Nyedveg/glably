@@ -27,7 +27,6 @@ attack_speed = 0.225
 script = ExtResource("1")
 id = &"storm_staff"
 display_name = "Storm Staff"
-description = "Hair stands up at one end."
 kind = 3
 grid_size = Vector2i(1, 3)
 model = ExtResource("2")

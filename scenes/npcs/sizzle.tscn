@@ -21,7 +21,7 @@ size = Vector3(0.14, 0.14, 0.18)
 
 [node name="Sizzle" type="StaticBody3D" node_paths=PackedStringArray("face")]
 script = ExtResource("e1")
-lines = PackedStringArray("Slimes don't get cold. I just like the crackling.", "The ghost ships never pay for anything. Neither do I.", "Toast it too long and it becomes an ooze. Ask me how I know.")
+lines = PackedStringArray("Slimes don't get cold. I just like the crackling.", "The airships never pay for anything. Neither do I.", "Toast it too long and it becomes an ooze. Ask me how I know.")
 face = NodePath("Model/Face")
 speaker_name = "Sizzle"
 reach = 2.6
@@ -65,3 +65,5 @@ script = ExtResource("e6")
 model = NodePath("../Model")
 head = NodePath("../Model")
 bob_height = 0.05
+
+[editable path="Model/Body"]

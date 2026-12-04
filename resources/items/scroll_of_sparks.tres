@@ -8,7 +8,7 @@
 script = ExtResource("1")
 id = &"scroll_of_sparks"
 display_name = "Scroll of Sparks"
-description = "Hair stands up nearby."
+description = "Used up when cast, unless you wear Arcane Focus."
 kind = 6
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

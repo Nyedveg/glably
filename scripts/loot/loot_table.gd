@@ -31,11 +31,19 @@ func roll_one(random: RandomNumberGenerator, drop_quality: float, highest: int =
 	var tier: ItemQuality = entry.quality if entry.quality != null else roll_quality(random, drop_quality, lowest)
 	if highest >= 0 and tier.rank > highest:
 		tier = ItemQuality.all()[highest]
+	if not entry.item.exists_at(tier):
+		# Too low for this one (see ItemData.lowest_tier): something else of the table at this tier.
+		entry = _roll_entry(random, tier)
+		if entry == null:
+			return null
 	if tier.rank > entry.item.top_rank():
 		tier = ItemQuality.all()[entry.item.top_rank()]
 	if entry.item is ConsumableData and (entry.item as ConsumableData).has_size():
 		# Equal sizes always stack.
 		tier = ConsumableData.tier_of_size(ConsumableData.size_of(tier))
+	if entry.item.boss_tier != null:
+		# A boss's own item drops at its tier only, whatever the caps.
+		tier = entry.item.boss_tier
 	var item: ItemInstance = ItemInstance.create(entry.item, tier)
 	item.roll_skin(random)
 	return item
@@ -64,11 +72,15 @@ func pick_item(random: RandomNumberGenerator) -> ItemData:
 	return entry.item if entry != null else null
 
 
-func _roll_entry(random: RandomNumberGenerator) -> LootEntry:
+## Picks an entry by weight; with [param at], only among those that exist at that tier. Null if none.
+func _roll_entry(random: RandomNumberGenerator, at: ItemQuality = null) -> LootEntry:
 	var weights: PackedFloat32Array = []
+	var total: float = 0.0
 	for entry: LootEntry in entries:
-		weights.append(entry.weight)
-	return entries[random.rand_weighted(weights)] if not entries.is_empty() else null
+		var allowed: bool = at == null or (entry.quality == null and entry.item.exists_at(at))
+		weights.append(entry.weight if allowed else 0.0)
+		total += weights[-1]
+	return entries[random.rand_weighted(weights)] if total > 0.0 else null
 
 
 ## Rolls for a tier, never below [param lowest] by rank.

@@ -15,6 +15,11 @@
 [ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/graveyard_long.tscn" id="room_long"]
 [ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/graveyard_xl.tscn" id="room_xl"]
 [ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/ritual.tscn" id="room_ritual"]
+[ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/urn_crypt.tscn" id="room_urns"]
+[ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/mass_grave.tscn" id="room_pit"]
+[ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/bog.tscn" id="room_bog"]
+[ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/gallows_hill.tscn" id="room_gallows"]
+[ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/mausoleum_maze.tscn" id="room_maze"]
 [ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/graverobber.tscn" id="room_graverobber"]
 [ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/haunted_church.tscn" id="room_church"]
 [ext_resource type="PackedScene" path="res://scenes/maps/graveyard/rooms/ghastly.tscn" id="room_ghastly"]
@@ -23,6 +28,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/skeleton_archer.tscn" id="archer"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/skeleton_bull.tscn" id="bull"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/skeleton_caster.tscn" id="caster"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton_brute.tscn" id="brute"]
 
 [sub_resource type="ShaderMaterial" id="sky_material"]
 shader = ExtResource("sky_shader")
@@ -51,6 +57,9 @@ fog_depth_end = 46.0
 [sub_resource type="BoxShape3D" id="entrance_wall"]
 size = Vector3(7, 40, 0.4)
 
+[sub_resource type="BoxShape3D" id="entrance_side"]
+size = Vector3(0.4, 40, 2.4)
+
 [sub_resource type="BoxShape3D" id="kill_shape"]
 size = Vector3(800, 10, 800)
 
@@ -65,8 +74,8 @@ light_color = Color(0.7, 0.85, 1, 1)
 light_energy = 0.5
 shadow_enabled = true
 shadow_blur = 0.6
-directional_shadow_mode = 1
-directional_shadow_max_distance = 60.0
+directional_shadow_mode = 0
+directional_shadow_max_distance = 45.0
 
 [node name="Ground" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
@@ -82,19 +91,27 @@ collision_mask = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, 1.4)
 shape = SubResource("entrance_wall")
 
+[node name="SideWest" type="CollisionShape3D" parent="EntranceWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 20, 0.6)
+shape = SubResource("entrance_side")
+
+[node name="SideEast" type="CollisionShape3D" parent="EntranceWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 20, 0.6)
+shape = SubResource("entrance_side")
+
 [node name="EstateDoor" parent="." instance=ExtResource("door")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0.4)
 destination = "res://scenes/maps/estate.tscn"
 sign_text = "Glably's Estate"
 
 [node name="Spawn" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -6)
 
 [node name="Dungeon" type="Node3D" parent="." node_paths=PackedStringArray("ground", "map_display")]
 script = ExtResource("layout")
-rooms = Array[PackedScene]([ExtResource("room_graveyard"), ExtResource("room_long"), ExtResource("room_xl"), ExtResource("room_graverobber"), ExtResource("room_church"), ExtResource("room_ghastly"), ExtResource("room_giant")])
+rooms = Array[PackedScene]([ExtResource("room_graveyard"), ExtResource("room_long"), ExtResource("room_xl"), ExtResource("room_graverobber"), ExtResource("room_church"), ExtResource("room_ghastly"), ExtResource("room_giant"), ExtResource("room_urns"), ExtResource("room_pit"), ExtResource("room_bog"), ExtResource("room_gallows"), ExtResource("room_maze")])
 final_room = ExtResource("room_ritual")
-pool = Array[PackedScene]([ExtResource("skeleton"), ExtResource("archer"), ExtResource("bull"), ExtResource("caster")])
+pool = Array[PackedScene]([ExtResource("skeleton"), ExtResource("archer"), ExtResource("bull"), ExtResource("caster"), ExtResource("brute")])
 scaling = ExtResource("scaling")
 passage = ExtResource("passage")
 ground = NodePath("../Ground")

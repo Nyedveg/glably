@@ -1,0 +1,695 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/title_world.gd" id="e1"]
+[ext_resource type="Shader" path="res://shaders/ps1_sky.gdshader" id="e2"]
+[ext_resource type="PackedScene" path="res://scenes/maps/ps1_style.tscn" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/ramp.tres" id="e4"]
+[ext_resource type="Material" path="res://resources/materials/wall_jump.tres" id="e5"]
+[ext_resource type="Material" path="res://resources/materials/platform.tres" id="e6"]
+[ext_resource type="Material" path="res://resources/materials/long_ramp.tres" id="e7"]
+[ext_resource type="Material" path="res://resources/materials/steep.tres" id="e8"]
+[ext_resource type="Material" path="res://resources/materials/run_out.tres" id="e9"]
+[ext_resource type="Script" path="res://scripts/ui/title_slider.gd" id="e10"]
+[ext_resource type="PackedScene" path="res://scenes/player/bodies/sphere.tscn" id="e11"]
+[ext_resource type="PackedScene" path="res://scenes/items/propeller_hat.tscn" id="e12"]
+[ext_resource type="PackedScene" path="res://scenes/player/bodies/cube.tscn" id="e13"]
+[ext_resource type="PackedScene" path="res://scenes/player/bodies/cone.tscn" id="e14"]
+[ext_resource type="PackedScene" path="res://scenes/items/cowboy_hat.tscn" id="e15"]
+[ext_resource type="PackedScene" path="res://scenes/player/bodies/octahedron.tscn" id="e16"]
+[ext_resource type="PackedScene" path="res://scenes/items/wizard_hat.tscn" id="e17"]
+[ext_resource type="Material" path="res://resources/materials/plop_slime.tres" id="e18"]
+[ext_resource type="PackedScene" path="res://scenes/items/crown.tscn" id="e19"]
+[ext_resource type="Material" path="res://resources/materials/thwap_slime.tres" id="e20"]
+[ext_resource type="Material" path="res://resources/materials/sizzle_slime.tres" id="e21"]
+[ext_resource type="PackedScene" path="res://scenes/items/beanie.tscn" id="e22"]
+[ext_resource type="Material" path="res://resources/materials/spot.tres" id="e23"]
+
+[sub_resource type="ShaderMaterial" id="s1"]
+shader = ExtResource("e2")
+
+[sub_resource type="Sky" id="s2"]
+sky_material = SubResource("s1")
+
+[sub_resource type="Environment" id="s3"]
+background_mode = 2
+sky = SubResource("s2")
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.74, 0.95, 1)
+ambient_light_energy = 0.45
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.74, 0.87, 0.93, 1)
+fog_density = 0.9
+fog_sky_affect = 0.0
+fog_depth_begin = 30.0
+fog_depth_end = 110.0
+
+[sub_resource type="PrismMesh" id="s4"]
+material = ExtResource("e4")
+size = Vector3(4.5, 3.5, 10)
+
+[sub_resource type="PrismMesh" id="s5"]
+material = ExtResource("e5")
+size = Vector3(4.5, 3.5, 10)
+
+[sub_resource type="PrismMesh" id="s6"]
+material = ExtResource("e6")
+size = Vector3(4.5, 3.5, 10)
+
+[sub_resource type="PrismMesh" id="s7"]
+material = ExtResource("e7")
+size = Vector3(4.5, 3.5, 10)
+
+[sub_resource type="PrismMesh" id="s8"]
+material = ExtResource("e8")
+size = Vector3(4.5, 3.5, 10)
+
+[sub_resource type="PrismMesh" id="s9"]
+material = ExtResource("e9")
+size = Vector3(4.5, 3.5, 10)
+
+[sub_resource type="BoxMesh" id="s10"]
+material = ExtResource("e23")
+size = Vector3(11.2931, 1.8647, 11.693)
+
+[sub_resource type="BoxMesh" id="s11"]
+material = ExtResource("e23")
+size = Vector3(6.9289, 1.7742, 9.6635)
+
+[sub_resource type="BoxMesh" id="s12"]
+material = ExtResource("e23")
+size = Vector3(11.6025, 2.0888, 9.8201)
+
+[sub_resource type="BoxMesh" id="s13"]
+material = ExtResource("e23")
+size = Vector3(9.6435, 2.0732, 8.3519)
+
+[sub_resource type="BoxMesh" id="s14"]
+material = ExtResource("e23")
+size = Vector3(10.4922, 2.3116, 7.685)
+
+[sub_resource type="BoxMesh" id="s15"]
+material = ExtResource("e23")
+size = Vector3(9.1221, 2.3279, 8.8466)
+
+[sub_resource type="BoxMesh" id="s16"]
+material = ExtResource("e23")
+size = Vector3(6.9411, 1.8111, 11.4905)
+
+[sub_resource type="BoxMesh" id="s17"]
+material = ExtResource("e23")
+size = Vector3(10.55, 2.4656, 9.6565)
+
+[sub_resource type="BoxMesh" id="s18"]
+material = ExtResource("e23")
+size = Vector3(7.925, 2.2696, 10.4505)
+
+[sub_resource type="BoxMesh" id="s19"]
+material = ExtResource("e23")
+size = Vector3(9.6883, 1.7599, 9.1938)
+
+[sub_resource type="BoxMesh" id="s20"]
+material = ExtResource("e23")
+size = Vector3(11.149, 2.0475, 10.5787)
+
+[sub_resource type="BoxMesh" id="s21"]
+material = ExtResource("e23")
+size = Vector3(11.9318, 1.6478, 8.7888)
+
+[sub_resource type="BoxMesh" id="s22"]
+material = ExtResource("e23")
+size = Vector3(10.2239, 2.3578, 10.4071)
+
+[sub_resource type="BoxMesh" id="s23"]
+material = ExtResource("e23")
+size = Vector3(8.4407, 1.9626, 8.9602)
+
+[sub_resource type="BoxMesh" id="s24"]
+material = ExtResource("e23")
+size = Vector3(8.7775, 1.9102, 9.4791)
+
+[sub_resource type="BoxMesh" id="s25"]
+material = ExtResource("e23")
+size = Vector3(10.5108, 2.1693, 6.904)
+
+[sub_resource type="BoxMesh" id="s26"]
+material = ExtResource("e23")
+size = Vector3(6.718, 1.9503, 8.9883)
+
+[sub_resource type="BoxMesh" id="s27"]
+material = ExtResource("e23")
+size = Vector3(7.7848, 2.3831, 11.3502)
+
+[sub_resource type="BoxMesh" id="s28"]
+material = ExtResource("e23")
+size = Vector3(9.0265, 1.5367, 6.3765)
+
+[sub_resource type="BoxMesh" id="s29"]
+material = ExtResource("e23")
+size = Vector3(11.6596, 2.0686, 11.0798)
+
+[sub_resource type="BoxMesh" id="s30"]
+material = ExtResource("e23")
+size = Vector3(6.5777, 1.9619, 11.7759)
+
+[sub_resource type="BoxMesh" id="s31"]
+material = ExtResource("e23")
+size = Vector3(7.8852, 1.6098, 8.7548)
+
+[sub_resource type="BoxMesh" id="s32"]
+material = ExtResource("e23")
+size = Vector3(10.0873, 1.7211, 10.1209)
+
+[sub_resource type="BoxMesh" id="s33"]
+material = ExtResource("e23")
+size = Vector3(9.3733, 1.803, 8.7304)
+
+[sub_resource type="BoxMesh" id="s34"]
+material = ExtResource("e23")
+size = Vector3(7.89, 1.9679, 6.4734)
+
+[sub_resource type="BoxMesh" id="s35"]
+material = ExtResource("e23")
+size = Vector3(7.0219, 2.3107, 10.0179)
+
+[sub_resource type="BoxMesh" id="s36"]
+material = ExtResource("e23")
+size = Vector3(8.0121, 2.3565, 6.8462)
+
+[sub_resource type="BoxMesh" id="s37"]
+material = ExtResource("e23")
+size = Vector3(7.646, 1.5936, 6.7451)
+
+[sub_resource type="BoxMesh" id="s38"]
+material = ExtResource("e23")
+size = Vector3(6.4401, 2.1086, 7.8199)
+
+[sub_resource type="BoxMesh" id="s39"]
+material = ExtResource("e23")
+size = Vector3(7.6559, 2.3459, 6.3556)
+
+[sub_resource type="BoxMesh" id="s40"]
+material = ExtResource("e23")
+size = Vector3(9.1015, 2.0917, 8.3917)
+
+[sub_resource type="BoxMesh" id="s41"]
+material = ExtResource("e23")
+size = Vector3(10.1918, 2.4378, 11.5765)
+
+[sub_resource type="BoxMesh" id="s42"]
+material = ExtResource("e23")
+size = Vector3(9.1678, 2.3665, 11.3219)
+
+[sub_resource type="BoxMesh" id="s43"]
+material = ExtResource("e23")
+size = Vector3(6.0945, 1.7044, 11.2388)
+
+[sub_resource type="BoxMesh" id="s44"]
+material = ExtResource("e23")
+size = Vector3(11.7961, 2.2909, 10.2575)
+
+[sub_resource type="BoxMesh" id="s45"]
+material = ExtResource("e23")
+size = Vector3(6.5341, 2.426, 8.5504)
+
+[sub_resource type="BoxMesh" id="s46"]
+material = ExtResource("e23")
+size = Vector3(9.6769, 1.6336, 6.2893)
+
+[sub_resource type="BoxMesh" id="s47"]
+material = ExtResource("e23")
+size = Vector3(10.6628, 1.7483, 11.6038)
+
+[sub_resource type="BoxMesh" id="s48"]
+material = ExtResource("e23")
+size = Vector3(9.9249, 1.8305, 8.2601)
+
+[sub_resource type="BoxMesh" id="s49"]
+material = ExtResource("e23")
+size = Vector3(10.4845, 2.0148, 7.2479)
+
+[sub_resource type="BoxMesh" id="s50"]
+material = ExtResource("e23")
+size = Vector3(10.9366, 2.4617, 10.9212)
+
+[sub_resource type="BoxMesh" id="s51"]
+material = ExtResource("e23")
+size = Vector3(7.2829, 2.2932, 7.5204)
+
+[sub_resource type="BoxMesh" id="s52"]
+material = ExtResource("e23")
+size = Vector3(7.7268, 1.6476, 9.4637)
+
+[sub_resource type="BoxMesh" id="s53"]
+material = ExtResource("e23")
+size = Vector3(9.7657, 2.4175, 7.6525)
+
+[sub_resource type="BoxMesh" id="s54"]
+material = ExtResource("e23")
+size = Vector3(11.0125, 1.7218, 10.1513)
+
+[sub_resource type="BoxMesh" id="s55"]
+material = ExtResource("e23")
+size = Vector3(10.086, 2.1515, 6.9477)
+
+[sub_resource type="BoxMesh" id="s56"]
+material = ExtResource("e23")
+size = Vector3(9.0316, 1.5016, 9.943)
+
+[sub_resource type="BoxMesh" id="s57"]
+material = ExtResource("e23")
+size = Vector3(9.0873, 1.7959, 7.985)
+
+[sub_resource type="BoxMesh" id="s58"]
+material = ExtResource("e23")
+size = Vector3(11.8697, 1.8579, 8.56)
+
+[sub_resource type="BoxMesh" id="s59"]
+material = ExtResource("e23")
+size = Vector3(11.4601, 2.4684, 8.3735)
+
+[node name="TitleWorld" type="Node3D" node_paths=PackedStringArray("pivot")]
+script = ExtResource("e1")
+pivot = NodePath("Pivot")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("s3")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.766, 0.545, -0.341, 0, 0.53, 0.848, 0.643, -0.65, 0.406, 0, 20, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 0.85
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 70.0
+
+[node name="Ps1Style" parent="." instance=ExtResource("e3")]
+
+[node name="Ramps" type="Node3D" parent="."]
+
+[node name="Ramp1" type="MeshInstance3D" parent="Ramps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 0)
+mesh = SubResource("s4")
+
+[node name="Ramp2" type="MeshInstance3D" parent="Ramps"]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 6.5, 3, 11.2583)
+mesh = SubResource("s5")
+
+[node name="Ramp3" type="MeshInstance3D" parent="Ramps"]
+transform = Transform3D(-0.5, 0, -0.866, 0, 1, 0, 0.866, 0, -0.5, -6.5, -1, 11.2583)
+mesh = SubResource("s6")
+
+[node name="Ramp4" type="MeshInstance3D" parent="Ramps"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13, 3.5, 0)
+mesh = SubResource("s7")
+
+[node name="Ramp5" type="MeshInstance3D" parent="Ramps"]
+transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, -6.5, 0.5, -11.2583)
+mesh = SubResource("s8")
+
+[node name="Ramp6" type="MeshInstance3D" parent="Ramps"]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, 6.5, 2.5, -11.2583)
+mesh = SubResource("s9")
+
+[node name="Sphere" type="Node3D" parent="." node_paths=PackedStringArray("route")]
+script = ExtResource("e10")
+route = NodePath("../Ramps")
+start = 0
+carves = 1
+tricks = PackedInt32Array(0, 1, 0, 2)
+
+[node name="Pose" type="Node3D" parent="Sphere"]
+
+[node name="Body" parent="Sphere/Pose" instance=ExtResource("e11")]
+
+[node name="Body" parent="Sphere/Pose/Body"]
+cast_shadow = 2
+
+[node name="Hat" parent="Sphere/Pose" instance=ExtResource("e12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="Cube" type="Node3D" parent="." node_paths=PackedStringArray("route")]
+script = ExtResource("e10")
+route = NodePath("../Ramps")
+start = 0.14
+carves = 2
+tricks = PackedInt32Array(0, 0, 2)
+
+[node name="Pose" type="Node3D" parent="Cube"]
+
+[node name="Body" parent="Cube/Pose" instance=ExtResource("e13")]
+
+[node name="Body" parent="Cube/Pose/Body"]
+cast_shadow = 2
+
+[node name="Cone" type="Node3D" parent="." node_paths=PackedStringArray("route")]
+script = ExtResource("e10")
+route = NodePath("../Ramps")
+start = 0.29
+carves = 1
+tricks = PackedInt32Array(1, 0, 0)
+
+[node name="Pose" type="Node3D" parent="Cone"]
+
+[node name="Body" parent="Cone/Pose" instance=ExtResource("e14")]
+
+[node name="Body" parent="Cone/Pose/Body"]
+cast_shadow = 2
+
+[node name="Hat" parent="Cone/Pose" instance=ExtResource("e15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="Octahedron" type="Node3D" parent="." node_paths=PackedStringArray("route")]
+script = ExtResource("e10")
+route = NodePath("../Ramps")
+start = 0.43
+carves = 2
+tricks = PackedInt32Array(0, 2, 0, 1)
+
+[node name="Pose" type="Node3D" parent="Octahedron"]
+
+[node name="Body" parent="Octahedron/Pose" instance=ExtResource("e16")]
+
+[node name="Body" parent="Octahedron/Pose/Body"]
+cast_shadow = 2
+
+[node name="Hat" parent="Octahedron/Pose" instance=ExtResource("e17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="Plop" type="Node3D" parent="." node_paths=PackedStringArray("route")]
+script = ExtResource("e10")
+route = NodePath("../Ramps")
+start = 0.57
+carves = 1
+tricks = PackedInt32Array(2, 0, 1)
+
+[node name="Pose" type="Node3D" parent="Plop"]
+
+[node name="Body" parent="Plop/Pose" instance=ExtResource("e11")]
+
+[node name="Body" parent="Plop/Pose/Body"]
+cast_shadow = 2
+surface_material_override/0 = ExtResource("e18")
+
+[node name="Hat" parent="Plop/Pose" instance=ExtResource("e19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="Thwap" type="Node3D" parent="." node_paths=PackedStringArray("route")]
+script = ExtResource("e10")
+route = NodePath("../Ramps")
+start = 0.71
+carves = 1
+tricks = PackedInt32Array(0, 1)
+
+[node name="Pose" type="Node3D" parent="Thwap"]
+
+[node name="Body" parent="Thwap/Pose" instance=ExtResource("e13")]
+
+[node name="Body" parent="Thwap/Pose/Body"]
+cast_shadow = 2
+surface_material_override/0 = ExtResource("e20")
+
+[node name="Sizzle" type="Node3D" parent="." node_paths=PackedStringArray("route")]
+script = ExtResource("e10")
+route = NodePath("../Ramps")
+start = 0.86
+carves = 2
+tricks = PackedInt32Array(0, 0, 1, 0)
+
+[node name="Pose" type="Node3D" parent="Sizzle"]
+
+[node name="Body" parent="Sizzle/Pose" instance=ExtResource("e11")]
+
+[node name="Body" parent="Sizzle/Pose/Body"]
+cast_shadow = 2
+surface_material_override/0 = ExtResource("e21")
+
+[node name="Hat" parent="Sizzle/Pose" instance=ExtResource("e22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="Clouds" type="Node3D" parent="."]
+
+[node name="Puff1_1" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.9973, 0, -0.0733, 0, 1, 0, 0.0733, 0, -0.9973, -42.5066, -21.9208, -10.9463)
+mesh = SubResource("s10")
+cast_shadow = 0
+
+[node name="Puff1_2" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.9269, 0, 0.3753, 0, 1, 0, -0.3753, 0, 0.9269, -39.6882, -21.2511, -11.0114)
+mesh = SubResource("s11")
+cast_shadow = 0
+
+[node name="Puff2_1" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.9755, 0, -0.2198, 0, 1, 0, 0.2198, 0, -0.9755, -3.014, -21.9631, 38.8082)
+mesh = SubResource("s12")
+cast_shadow = 0
+
+[node name="Puff2_2" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.8731, 0, -0.4875, 0, 1, 0, 0.4875, 0, -0.8731, -1.9585, -22.0612, 43.6817)
+mesh = SubResource("s13")
+cast_shadow = 0
+
+[node name="Puff2_3" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.2587, 0, -0.9659, 0, 1, 0, 0.9659, 0, 0.2587, -4.4134, -22.0095, 44.4179)
+mesh = SubResource("s14")
+cast_shadow = 0
+
+[node name="Puff3_1" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.6367, 0, 0.7711, 0, 1, 0, -0.7711, 0, 0.6367, -39.0232, -27.8524, 27.8796)
+mesh = SubResource("s15")
+cast_shadow = 0
+
+[node name="Puff3_2" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.9135, 0, -0.4067, 0, 1, 0, 0.4067, 0, 0.9135, -41.8104, -27.5194, 26.7054)
+mesh = SubResource("s16")
+cast_shadow = 0
+
+[node name="Puff4_1" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.515, 0, 0.8572, 0, 1, 0, -0.8572, 0, -0.515, -41.8565, -23.2579, 31.1894)
+mesh = SubResource("s17")
+cast_shadow = 0
+
+[node name="Puff4_2" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.9152, 0, -0.4029, 0, 1, 0, 0.4029, 0, 0.9152, -46.0877, -22.8105, 27.5456)
+mesh = SubResource("s18")
+cast_shadow = 0
+
+[node name="Puff4_3" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.9853, 0, -0.1709, 0, 1, 0, 0.1709, 0, 0.9853, -48.3609, -22.9512, 29.3282)
+mesh = SubResource("s19")
+cast_shadow = 0
+
+[node name="Puff4_4" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.5673, 0, 0.8235, 0, 1, 0, -0.8235, 0, 0.5673, -46.8079, -22.3143, 33.2861)
+mesh = SubResource("s20")
+cast_shadow = 0
+
+[node name="Puff5_1" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.0114, 0, -0.9999, 0, 1, 0, 0.9999, 0, 0.0114, 54.8948, -26.8932, -26.2658)
+mesh = SubResource("s21")
+cast_shadow = 0
+
+[node name="Puff5_2" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.9712, 0, 0.2382, 0, 1, 0, -0.2382, 0, -0.9712, 57.0319, -27.1779, -24.048)
+mesh = SubResource("s22")
+cast_shadow = 0
+
+[node name="Puff5_3" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.941, 0, -0.3383, 0, 1, 0, 0.3383, 0, 0.941, 53.2801, -27.8664, -25.2123)
+mesh = SubResource("s23")
+cast_shadow = 0
+
+[node name="Puff6_1" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.9421, 0, -0.3353, 0, 1, 0, 0.3353, 0, -0.9421, -18.8783, -21.8447, 53.7634)
+mesh = SubResource("s24")
+cast_shadow = 0
+
+[node name="Puff6_2" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.9995, 0, 0.0319, 0, 1, 0, -0.0319, 0, 0.9995, -20.395, -22.05, 52.5092)
+mesh = SubResource("s25")
+cast_shadow = 0
+
+[node name="Puff6_3" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.6141, 0, 0.7893, 0, 1, 0, -0.7893, 0, -0.6141, -20.1448, -22.1417, 59.008)
+mesh = SubResource("s26")
+cast_shadow = 0
+
+[node name="Puff7_1" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.4753, 0, 0.8798, 0, 1, 0, -0.8798, 0, 0.4753, 26.7098, -22.2702, 18.6726)
+mesh = SubResource("s27")
+cast_shadow = 0
+
+[node name="Puff7_2" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.6684, 0, -0.7438, 0, 1, 0, 0.7438, 0, 0.6684, 22.0518, -21.0258, 21.0443)
+mesh = SubResource("s28")
+cast_shadow = 0
+
+[node name="Puff7_3" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.9419, 0, 0.3358, 0, 1, 0, -0.3358, 0, -0.9419, 24.7344, -21.4096, 17.5679)
+mesh = SubResource("s29")
+cast_shadow = 0
+
+[node name="Puff7_4" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.9977, 0, -0.0672, 0, 1, 0, 0.0672, 0, 0.9977, 29.192, -21.1981, 16.5876)
+mesh = SubResource("s30")
+cast_shadow = 0
+
+[node name="Puff8_1" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.2968, 0, -0.9549, 0, 1, 0, 0.9549, 0, -0.2968, -47.9793, -27.2782, -11.425)
+mesh = SubResource("s31")
+cast_shadow = 0
+
+[node name="Puff8_2" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.9973, 0, -0.0729, 0, 1, 0, 0.0729, 0, -0.9973, -49.2529, -26.1979, -11.1331)
+mesh = SubResource("s32")
+cast_shadow = 0
+
+[node name="Puff9_1" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.7329, 0, -0.6803, 0, 1, 0, 0.6803, 0, -0.7329, -36.1898, -25.8959, 39.283)
+mesh = SubResource("s33")
+cast_shadow = 0
+
+[node name="Puff9_2" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.9894, 0, 0.1451, 0, 1, 0, -0.1451, 0, -0.9894, -35.3909, -26.9912, 38.0938)
+mesh = SubResource("s34")
+cast_shadow = 0
+
+[node name="Puff10_1" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.141, 0, 0.99, 0, 1, 0, -0.99, 0, -0.141, -44.2316, -29.2522, 23.8835)
+mesh = SubResource("s35")
+cast_shadow = 0
+
+[node name="Puff10_2" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.9409, 0, 0.3386, 0, 1, 0, -0.3386, 0, -0.9409, -42.7253, -29.7977, 22.1052)
+mesh = SubResource("s36")
+cast_shadow = 0
+
+[node name="Puff10_3" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.7608, 0, 0.649, 0, 1, 0, -0.649, 0, 0.7608, -38.696, -29.1119, 24.6204)
+mesh = SubResource("s37")
+cast_shadow = 0
+
+[node name="Puff11_1" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.1028, 0, -0.9947, 0, 1, 0, 0.9947, 0, -0.1028, 41.1057, -24.4428, -17.6152)
+mesh = SubResource("s38")
+cast_shadow = 0
+
+[node name="Puff11_2" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.7244, 0, -0.6894, 0, 1, 0, 0.6894, 0, -0.7244, 44.705, -24.1074, -13.5844)
+mesh = SubResource("s39")
+cast_shadow = 0
+
+[node name="Puff11_3" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.4478, 0, 0.8941, 0, 1, 0, -0.8941, 0, -0.4478, 42.9674, -25.132, -11.1428)
+mesh = SubResource("s40")
+cast_shadow = 0
+
+[node name="Puff11_4" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.9696, 0, -0.2446, 0, 1, 0, 0.2446, 0, -0.9696, 47.6369, -24.229, -12.6652)
+mesh = SubResource("s41")
+cast_shadow = 0
+
+[node name="Puff12_1" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.8178, 0, -0.5755, 0, 1, 0, 0.5755, 0, 0.8178, 12.893, -28.4846, 14.7667)
+mesh = SubResource("s42")
+cast_shadow = 0
+
+[node name="Puff12_2" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.9511, 0, 0.3089, 0, 1, 0, -0.3089, 0, -0.9511, 16.9946, -28.2673, 15.4808)
+mesh = SubResource("s43")
+cast_shadow = 0
+
+[node name="Puff12_3" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.9997, 0, -0.0247, 0, 1, 0, 0.0247, 0, 0.9997, 13.5525, -27.9397, 12.9335)
+mesh = SubResource("s44")
+cast_shadow = 0
+
+[node name="Puff13_1" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.9279, 0, -0.3728, 0, 1, 0, 0.3728, 0, 0.9279, -20.8268, -23.5259, -49.8465)
+mesh = SubResource("s45")
+cast_shadow = 0
+
+[node name="Puff13_2" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.8447, 0, 0.5352, 0, 1, 0, -0.5352, 0, -0.8447, -17.8231, -23.3493, -55.1138)
+mesh = SubResource("s46")
+cast_shadow = 0
+
+[node name="Puff14_1" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.6628, 0, 0.7488, 0, 1, 0, -0.7488, 0, -0.6628, 1.8148, -20.4918, -28.1411)
+mesh = SubResource("s47")
+cast_shadow = 0
+
+[node name="Puff14_2" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.8925, 0, 0.4511, 0, 1, 0, -0.4511, 0, -0.8925, 2.2952, -20.3012, -27.8355)
+mesh = SubResource("s48")
+cast_shadow = 0
+
+[node name="Puff15_1" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.3627, 0, 0.9319, 0, 1, 0, -0.9319, 0, -0.3627, -30.7051, -30.2457, 39.91)
+mesh = SubResource("s49")
+cast_shadow = 0
+
+[node name="Puff15_2" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.9989, 0, 0.0469, 0, 1, 0, -0.0469, 0, -0.9989, -26.93, -30.1964, 34.9702)
+mesh = SubResource("s50")
+cast_shadow = 0
+
+[node name="Puff15_3" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.8313, 0, 0.5558, 0, 1, 0, -0.5558, 0, 0.8313, -24.3886, -30.1663, 34.1452)
+mesh = SubResource("s51")
+cast_shadow = 0
+
+[node name="Puff16_1" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.966, 0, 0.2586, 0, 1, 0, -0.2586, 0, -0.966, -12.479, -24.2944, -33.1666)
+mesh = SubResource("s52")
+cast_shadow = 0
+
+[node name="Puff16_2" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.2473, 0, 0.9689, 0, 1, 0, -0.9689, 0, -0.2473, -15.3852, -24.5751, -27.576)
+mesh = SubResource("s53")
+cast_shadow = 0
+
+[node name="Puff17_1" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.0882, 0, 0.9961, 0, 1, 0, -0.9961, 0, -0.0882, 7.0937, -24.6923, -41.3542)
+mesh = SubResource("s54")
+cast_shadow = 0
+
+[node name="Puff17_2" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.0186, 0, -0.9998, 0, 1, 0, 0.9998, 0, 0.0186, 3.5131, -23.9971, -37.8697)
+mesh = SubResource("s55")
+cast_shadow = 0
+
+[node name="Puff18_1" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.0002, 0, 1, 0, 1, 0, -1, 0, 0.0002, 20.3749, -20.3675, -44.5959)
+mesh = SubResource("s56")
+cast_shadow = 0
+
+[node name="Puff18_2" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.0622, 0, 0.9981, 0, 1, 0, -0.9981, 0, -0.0622, 18.9841, -19.6122, -40.5957)
+mesh = SubResource("s57")
+cast_shadow = 0
+
+[node name="Puff18_3" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(0.4442, 0, -0.8959, 0, 1, 0, 0.8959, 0, 0.4442, 17.3443, -20.2471, -44.6198)
+mesh = SubResource("s58")
+cast_shadow = 0
+
+[node name="Puff18_4" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(-0.5298, 0, 0.8481, 0, 1, 0, -0.8481, 0, -0.5298, 16.4981, -20.4471, -43.8873)
+mesh = SubResource("s59")
+cast_shadow = 0
+
+[node name="Pivot" type="Node3D" parent="."]
+
+[node name="Camera" type="Camera3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 0.9674, 0.2534, 0, -0.2534, 0.9674, 0, 6, 25)
+current = true
+fov = 50.0
+
+[editable path="Sphere/Pose/Body"]
+[editable path="Cube/Pose/Body"]
+[editable path="Cone/Pose/Body"]
+[editable path="Octahedron/Pose/Body"]
+[editable path="Plop/Pose/Body"]
+[editable path="Thwap/Pose/Body"]
+[editable path="Sizzle/Pose/Body"]

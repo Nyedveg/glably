@@ -1,5 +1,207 @@
 # Decisions
 
+## 2026-12-04, round 34, stage 4: the vault and the crystal
+- **Each player's own vault** (the user's design): four chests of the character's own and four shared by every character on the computer, 9 x 5 each. They live in the player's `Inventory`, not in the world, so a friend's estate shows the same chests and each player sees their own; nothing about them is sent.
+- **The shared chests are kept in `characters.json`, not a file of their own** (the plan said `vault.json`): one write holds the character and the shared chests, so moving an item between them can never be saved twice or lost by a crash between two files.
+- **A chest is opened with E and shown as one panel with eight tabs** beside the inventory, like a trade or a merchant: one more place to drag to, no new screen. The tabs let any chest be reached from any of the eight, so where one stands matters little.
+- **Moving uses the inventory's commands:** one new command stores (`MOVE_TO_CHEST`), and the old ones take out, because `apply` finds an item anywhere now. The vault stays out of `find()`, so merchants, the hotbar, thieves and trades cannot reach into it.
+- **A character's own chests go with it when it is gone for good** (the user's call): the graveyard keeps neither them nor the shared ones.
+- **The crystal opens on Steam first** when Steam runs, as the more likely way friends come in; the escape menu still has both. A guest's crystal does nothing but say that the host closes it.
+- **The bars became a gate standing open** rather than a door to open: the vault is always there for the character, so there is nothing to unlock.
+
+## 2026-12-04, round 34, stage 3: the boot splash, the title's world, the logo
+- **One picture file:** the boot splash is Nye Studios' logo as the user gave it (`boot_splash.png`); a splash cannot be drawn in code, since it shows before any script runs. Its own green is the splash's background, so it fills a screen of any shape. The transparent version (white on nothing, which would not show on a light background) was deleted, and the logo halved to 1000 x 1000, as the user asked: it looks the same at 1440 lines. The plain green that shows for about half a second before the logo is the graphics starting, not the picture loading: halving it changed nothing.
+- **The title has a world of its own** in a `SubViewport`, not a place in the estate: it is the same on every map's shell, never meets the players, and the estate behind it is not drawn meanwhile (the title costs 2.6 ms a frame alone, 3.55 with the estate drawn behind it, RTX 3060 at 1280 x 720). Not a real surf map with physics: the slimes follow ways worked out from the ramps, so they never fall off and nothing needs simulating.
+- **Stop-motion there too:** where a slime and the camera are moves smoothly; a slime's tilt, tricks and squash, and the logo's letters, change 12 times a second, as every animation does.
+- **The logo is drawn, not a picture:** hand-made letter bitmaps with an outline that leaves out corners (rounder) and shading in the icon's five colours, so it stays sharp at 640 x 360 and follows the PS1 rules.
+
+## 2026-12-04, round 34, stage 2: the Blacksmith, the wheel, going down, enemies with friends
+- **Scrap is letters, items in the bag** (the user's idea): melted gear becomes a consumable letter of its tier, so scrap stacks, can be traded and needs no new field in saves. Only equal tiers stack.
+- **A raise costs 4 letters of the tier it becomes** (the user's call, after first choosing 6): letters of a tier come only from items of that tier, so tempering never outruns what is found. Relics and boss items also cost one Ω letter for every tier from F up to the new one, legendary items twice the letters and Ψ letters instead; melting them gives as many as their own tier. Greek letters because the tiers above S already have shapes (the user's choice).
+- **Boss items may exist above their tier now:** `boss_tier` is their lowest tier (`ItemInstance.create` raises to it and never lowers), and loot still drops them only at it.
+- **Gobshas's wheel shows a roll that already happened.** Combining stays one command in the tick, rolled by his seeded generator; the wheel only shows the result, and the bag hides the item until it stops. Twelve slices by the odds with at least one per tier, so a 2% tier shows as one slice of twelve; the odds stay written under the box.
+- **Going down costs more** (the user chose two of my suggestions): 30, 15, then 8 s in a map, and every 0.5 s of helping someone up taunts the enemies within 15 m onto the helper for 2 s, so one player can no longer keep every enemy away while another revives. The count lives in the player, so a new map starts it again: a simple rule.
+- **Enemies with friends attack faster and hit a bit harder** (the user's call): +15% pace and +10% damage for every further player (20% damage before). Only the rests between attacks speed up; windups, telegraphs and aim lines keep their time, so every attack stays readable.
+- **Special drops at half their rate** (the user: "way too common"): the amounts of the four rare tables halved, their weights kept.
+- **Preload cycles:** `player.gd` and `merchant.gd` cannot `preload` resources whose scripts reach back to `Player` (the taunt status, the letters): Godot refuses with "Could not preload resource". Their values are set in `player.tscn` and `blacksmith.tscn`.
+- **Found on the way:** item icons were framed by `MeshInstance3D`s only, so a model of multimeshes got a camera of size 0 ("p_size" errors) and a broken icon.
+
+## 2026-12-03, round 34, stage 1: what the second build lost, the boss with friends, the belfry
+- **Scenes mark the instances they change inside as editable.** In the build every enemy held nothing: the sword, bow, staff, hammer, cannon and barrel are nodes a scene adds inside its model's instance (`Pivot/Model/.../HandRight`), and the export packs every scene again (`PackedScene.pack`), which leaves out whatever lies inside an instance not marked `[editable]`. The same took the belfry's hidden turret parts' `visible` (so the turret showed) and its `undying`, the chatty slimes' colours, the creative menu's player, camera and inventory, Gobshas's hidden wares and a bombardier's glow. The editor writes the mark; our generators and hand-written scenes never did. `Scene.text()` writes it now wherever a scene adds to or changes an instance's insides, the seven scenes nobody generates got it by hand, and a test packs every scene again and compares every value each file sets. Gobshas's sword on his rag lost its `depth_layer` even marked: Godot lists instance parameters only for a node that carries its material, so those five parts now carry it.
+- **A boss grows a whole share of health per further player** (other enemies half a share, as before): all of them fight it at once, and with three players at +100% it was over quickly. Its damage still grows by 20% a player.
+- **The Necromancer's fireball marks every player up within 30 m at once, and he raises a skeleton more per further player there.** Counted where he stands, not when the party set out, so a friend who is down or far away does not add a skeleton. Alone nothing changes. Pudding counts as a player too, which matters only on the test map.
+- **Levels take twice the experience** (`xp_base` 300), the user's call after the first games with friends; renown too, since it costs the last level.
+- **The belfry has a core to break,** the user's choice of ideas for the tower: a green box hung like a bell (2.6 m over the floor, so it shows over the tower's top from 17 m on the ground) with 150 health (a guess). Broken, the skulls stop for good and it bursts into loot; the drops land around a point 4.5 m south of the tower (`LootDropper.spill`), since beside the core they would land on the tower's top or behind its pillars, out of reach. Capped at the dungeon's rank like the pots'.
+- **Found on the way:** `Necromancer.minions()` filtered with a typed argument, which refuses a freed skeleton, so once a raised skeleton was gone for good while he stood, every tick printed an error and the list was never cleaned. It takes a `Variant` now.
+
+## 2026-12-03, the first build: weapons without attacks
+- **Weapons read their primitive's attacks when asked, instead of copying them while loading.** In the exported game, 22 of the 33 weapons had no attack: the primitive's setter ran before the primitive's own attacks were loaded (the build stores resources in binary, which loads in another order), so the weapon kept nothing, counted as an empty hand and punched with the free one. No shot flew; the sound was the punch. Getters on `primary`, `special`, `fallback` and `off_hand_point` replace the setter; a test sets a primitive while it is still empty. Playing from the project, as all tests do, never showed it.
+- **A build is checked against the project:** every resource's values loaded in both and compared (only these 47 attacks differed), and a crossbow fired inside the build.
+
+## 2026-12-03, playing with friends, stage 5: talking and trading
+- **The swap is begun by one of the two traders, not confirmed by the host** (the plan said the host). The host would be a third machine that sees neither bag, and its confirmation would not make the swap safer. The machine with the lower id (the host whenever it trades) holds its items out and asks; the other swaps its whole side or refuses. Each bag is always as before or as after. If the connection breaks between the other's swap and its answer, the first gets its items back while the other has them too: in that tenth of a second an item may be doubled, but nobody loses anything. Losing was the worse of the two among friends.
+- **Held-out items are saved with the character,** so a crash while asking loses nothing either.
+- **Offers are counted, not acknowledged one by one:** an acceptance names how often both offers have changed, so an acceptance for an offer that changed on the way counts for nothing, as `revision` does on one machine.
+- **Trade messages are read inside the physics tick** (`Trading.listen`), since the last one moves items. Chat, pings and emotes are not, and need no bits in `InputFrame`.
+- **Chat takes only letters the pixel font has,** so nothing arrives that cannot be drawn, and names go through the same filter. 80 letters a line, 8 lines or pings in 4 s for each player: more is not heard, also not from oneself ("Not so fast").
+- **A ping follows an item or an enemy and goes with it,** and only those: a spot is enough for the rest. One ping per player, so a spammer covers no more than one place.
+- **Emotes are a look only,** told like `jumped`: nobody can be hit or stopped by one. Moving, attacking or casting ends them, and the hands drop a two-handed weapon's off hand to wave.
+- **Found on the way:** watching a friend who left the game followed what was gone, with an error every frame (since stage 3): a freed body looks like null, so `watched != null` never noticed. The game over screen now keeps `is_watching` and hands the view on the moment the watched one leaves.
+- **The gamepad has the ping** (the left stick's press) **but no chat and no wheel** yet: typing needs a keyboard, and the wheel reads the mouse.
+
+## 2026-12-03, playing with friends, stage 4: Steam
+- **GodotSteam 4.24, GDExtension, only its Windows 64-bit files and the licence** (the user's choice; about 8.6 MB). Its updater for the editor was left out: it would look for new versions by itself. `steam_api64.dll` carries Valve's valid signature; GodotSteam's own two files are not signed.
+- **The plugin is used by name only,** so that the project parses and plays without it. Tried with `addons/` moved away.
+- **Steam starts when it is asked for,** not with the game: with Valve's test app, friends would see "Spacewar" whenever somebody plays alone. The price: an invitation reaches only whoever has opened Join once since the start. With an own App ID this turns round.
+- **Two ways to open, not one that does both.** A game has one transport, and whoever plays at home should not need Steam. A mixed game would need a peer made of two.
+- **Our own list of friends instead of Steam's overlay:** the overlay does not appear in a game that Steam did not start.
+- **A lobby is an address** (`steam:<number>`), so the title's way to join, with or without a character, is used as it is.
+- **`create_host` and `create_client` instead of the plugin's `host_with_lobby`,** which connects every member of the lobby with every other: ours is a star with the host in the middle, and the relay through the host was already there.
+- **The host lets in friends and members of the lobby,** because anyone who knows a Steam number could connect. Both are asked for: a newcomer's greeting may be faster than the news that they joined the lobby.
+- **Nobody is asked for a name:** Steam's takes the place of "Slime".
+
+## 2026-12-03, playing with friends, stage 3: the dungeon together
+- **Travellers come in like newcomers.** Every machine forgets the others on the way and is let in again in the next map, so there is still only one way in. A trip has a number: both machines may well be in the same map before and after.
+- **The dark waits, not the enemies.** The plan said that the host waits up to 30 s for slow machines before enemies are rolled. The number of players goes out with the trip instead, so every machine rolls at once and alike, and the screen stays dark until all are there. Nobody starts before the others, and nothing in the dungeon had to learn to wait.
+- **Being ready is standing at the portal,** not a switch: whoever walks away is not ready, and nobody has to take anything back.
+- **The dead are not asked** in a dungeon, or one of them reading their records would hold the others; they come along without a character. In the estate they count, since there they are about to choose one.
+- **A warp stone leaves a portal home** (as planned), only to the estate: a guest's machine cannot send the party anywhere else.
+- **Whoever asks first gets an item.** The guest looks first whether it fits, so a full bag answers at once; what does not fit any more when it arrives falls to their feet. Every pick-up on a guest takes the way to the host and back.
+- **One pile, 35% more for every further player:** a guess. Six players share 2.75 times the loot of one, so each gets a bit less than half of it, and a drop that six can use does not lie there six times.
+- **Full experience for everyone near** (the user's choice), kills and damage in the records only for whoever did them.
+- **A thief's item is the host's again:** it lies on the ground once, also when the thief fell before the robbed machine answered.
+- **A boss's chest and the portal home come from the host** (`WorldLink.bring`) instead of one on every machine.
+- **A host that vanishes while a guest waits in the dark** left that guest alone in a dungeon without enemies: `Travel.go` did nothing, since the guest was still travelling. `GameShell.go_home` waits for the end of the way now (found by reading, proven by `vanishes` and `left`).
+- **A class chosen at the pedestals after death was lost** when the estate's arrival set the character back in the same tick (older than the network, found by the new script): the respawn no longer makes a new one of the old class if another one was chosen.
+
+## 2026-12-03, playing with friends, stage 2: fighting together
+- **The hook sits in four places** (`Stats.take_hit`, `Knockback`, `Statuses.apply`, `Projectile.launch`), not in the 45 that call them. So every weapon, special, scroll and item effect works with friends without knowing of them.
+- **The attacker sees its own hit at once** (number, sound, knock) and the host leaves it out when it tells the hit. The number may differ by a dodge or a block, which comes late; waiting a tenth of a second for every blow felt worse on paper. Nobody has felt either.
+- **An enemy's blow is checked again where the victim plays,** against the enemy as seen there. What you dodged on your screen is dodged; the host only decides that it strikes.
+- **Shots are copies that fly by themselves,** not told place by place: the same start, speed and gravity give the same way. A homing one may turn differently on two machines.
+- **Enemies come only from the host.** A guest frees whatever else tries to make one (a room's spawns, a boss's helpers), so no script had to be taught not to.
+- **Numbers of half precision** for what looks need (`net_values`): 27 to 60 bytes an enemy, 20 times a second, only those that are awake.
+- **References by path** for everything that stands in the map; only enemies get numbers. Rooms needed fixed names for it.
+- **Familiars are the host's,** builds their builder's. A familiar is an enemy on the other side and walks among the host's enemies; a sentry only shoots, and its owner's hits are worked out on the owner's machine anyway.
+- **Loot, chests, graves and experience stay each machine's own until stage 3,** as planned. A boss leaves a chest on everyone's machine, so nobody goes empty for now. What climbs out of a grave is the host's, or it would fight one player only.
+- **A thief takes the item with it on paper only:** the robbed player's machine keeps the item and drops it where the thief falls, so nothing can be doubled.
+- **`Stats.innate`:** the first status on an enemy used to wipe what `strengthen` had given it (found while telling it to guests). It matters in solo play too: grown enemies and bosses kept their damage bonus only until they first burned or bled.
+- **`AttributeConfig` and the shield bash load on first use** now (`ClassPreview`, `ClassActionRunner`): `Stats` reaches the network, which reaches the shell, which reaches both.
+- **A countdown that is over is told as -0.001** (`WorldLink._put_state`): at half precision a hair below zero arrives as -0.0, which is not "below zero", and an enemy on a guest would have stood in its strike, the cannoneer with a new red circle every tick.
+- **`ProjectileData.origin` is a path,** not the resource: the copy made by `ranged` and its original held each other, were never freed, and now and then the engine crashed when the game was closed.
+- **`Stats.find_in` and `Statuses.find_in` try the usual name first:** with six players, enemies asking whom they may go for cost 1.7 ms a tick for 20 of them, now 0.5. Solo play gains as well.
+- **The prompt beside someone who is down says "Hold to help up"** instead of "Poke", with or without friends.
+- **Walking against a crate on a guest** asks the host for a push every fourth tick (`FAR_PUSH_TICKS`), four times as strong, instead of 60 messages a second.
+
+## 2026-12-03, playing with friends, stage 1
+User's choices: peer to peer, up to six in one map; Steam on top of LAN and addresses; friends only (each machine decides about its own character); the party travels together once all are ready; joining at any time; shared loot; full experience for all nearby; watching after death; chat, ping and emotes.
+- **No authoritative server after all** (the old hard rule 2). Every slide, wall jump, push and item effect would have to be predicted, taken back and replayed; that is several times the work and feels worse on a bad line. The price is that a friend could cheat.
+- **Mirrors show, they do not simulate,** and get the same signals. All looks and sounds work unchanged. Measured, a mirror costs about 0.85 ms a frame on the desktop (bodies, hands and gear 0.4, the connection 0.2, the rest nameplate, list and map).
+- **Hosting opens the solo game.** So every guest is a late joiner, and there is one way in to build and test instead of a lobby beside it.
+- **A guest travels like through a door,** with its save. Nothing of the own world comes along, and a lost connection leaves a saved character.
+- **0.1 s late.** With 30 motions a second two may be lost in a row before a body has to coast. A starting value: no other delay was tried.
+- **Events are played at their time,** not when they arrive, or a swing would come 0.1 s before the body is where it was made.
+- **`Stats.mirrored` is a switch in `Stats`** rather than a check at every one of the 45 places that hit, heal or charge. Stage 2 turns it into sending.
+- **No autoload:** `tools/warnings.sh`, the shots and lone scenes do not run one.
+- **The same seed instead of sending the dungeon:** rooms and enemy rolls were seeded already.
+- **`GameSettings` are read once per start,** not again with every map, so the games of `net_test.sh` keep the names their scripts set when they travel.
+- **The host's clock is no one's:** each sender's time is followed by itself, so nobody's hitch moves the others.
+- **The bang and the knock load on first use** (`Explosion.sound()`, `Impact.sound()`) and are no constants any more: the new references from `Player` to `scripts/net/` changed the order in which scripts load, and the explosion's sound came without its script, silent and with an error at every bang. The full suite found it.
+- **The name setting stands second in the Controls,** not under all the keys; virtual switches (`vEthernet`) are not shown as addresses, since no friend is in them.
+
+## 2026-12-03, round 33: the Necromancer's entrance, armors with effects, three familiars, allies, the beach's plan
+User's choices: every body armor gets a protective effect nothing else has (instead of "armor stays boring"); health, all-round and cleansing armors besides physical, magic, dodge and flat; Baggy Skin becomes an accessory, the Moss Shawl keeps its speed; falling into the beach's water hurts and washes you ashore; the beach ends with a mini-boss.
+- **Flame walls measured "inside" wrongly:** the direction into the room was given in the room's space but turned by the wall's own basis, which is turned at east and west doors. There, one half of the doorway let people out. Now the room itself says who is inside.
+- **The entrance waits for a player in the room,** or a caster killed from outside would play it to nobody; it wakes the room for the same reason.
+- **No red circle for the shockwave:** it does no damage and cannot be dodged; the rattling is the warning. It pushes from behind the doors, so always away from them, at 12 m still about half as hard.
+- **Controls off through `LocalInputSource` only,** so the simulation knows nothing of the camera. The boss cannot be touched until it stands, so nobody loses anything by it. Burning and poison go on.
+- **Relics 1.25 and legendary items 1.5 on the whole score** ("boss items" are the legendary ones; the Necromancer's are relics). Before, the factor was on the effect and on top of everything else, so a C Bone Crusher scored more than twice a C Maul.
+- **The growth sentence is gone from the cards,** the numbers under a weapon's damage and the long form stay.
+- **Three familiars are three times as strong:** balance waits for the user's play. A fourth replaces the oldest, so painting never fails. Taking the brush off still ends them, or anyone could paint three and switch specials.
+- **Left behind beyond 35 m, not put beside the painter:** the user's wish, and simpler than solving every wall.
+- **`Ally` is a node, not a team check:** who is worth a row at the top left is another question than who may be hurt (sentries and pets are on the team too). Auras use it as well, so summons get them.
+- **Armor effects hang on one hook** (`Stats.protect`), a Callable like the last stand, since `Stats` must not know players.
+- **Regrowth heals over four seconds:** armor breaks before health is lost, so a heal at once would mostly be wasted.
+- **Flat reduction left the reserved stats,** but only body armor from A has it: at low tiers 1 point off every hit of small enemies is too much.
+- **The resistances are called "Physical resist" in lists:** "Physical resistance +48%" did not fit a card.
+
+## 2026-12-02, round 32: the Trickster, the Artist, the beach's enemies, Gobshas's six, ability ranges
+User's choices: one mark set off per weapon hit; the familiar is a real fighter with health; only magic abilities grow with Viscosity; the thief escapes with the item after a while.
+- **Marks give no damage taken any more,** only their own burst and the streak: one thing to understand, and Call is worth saving for.
+- **No limit on the streak,** only ten marks an enemy and 8 s: throwing cards costs gloop and time, which limits it.
+- **Hits tell through `Records.hit_one`,** not through `Stats` knowing players: a direct reference made a cycle the parse check could not load (the class action's preload).
+- **Familiars are `Enemy`s on the other side** rather than a class of their own: walking, paths, jumps, throws, stuns and being gone for come for free, at the price of targets being `Node3D` everywhere. Their hits belong to their painter (experience, records, lifesteal).
+- **The Paintbrush may be better than S** (`top_tier`), or nobody could ever paint a bear.
+- **Combining by the mean gear score plus 1.25 tiers** gives the user's 75% and 25% for six of F and works for any mix. A weapon scores by its damage, so six strong F weapons do a little better than six rings. Pets score double and are never given.
+- **A combined item may land on the floor,** so a trade never fails; a barter still refuses.
+- **Bartering waits for its NPC:** the code and the offers stay, tested with one of them, since he will need exactly that.
+- **Ability range is a factor on a copy of the projectile's data** (`ranged`), so the flight, the arc and the cards cannot disagree. A throw flies further by more speed, its arc stays the same shape.
+- **The melee hit sphere is swept from the body on,** one radius ahead of its middle: nobody behind is hit, and a Rapier (reach 1.5, radius 0.55) no longer misses who stands at its hilt.
+- **Aim lines follow and then lock** for the last moment (0.25 s, the cannon 0.35 s): a hitscan shot that followed to the end could not be dodged.
+- **The bombardier's blast belongs to its killer against enemies only:** setting off a row is worth something, and nobody is hurt by "their own" bomb.
+- **M's last step goes back to the top right:** the list said top left, but the map has always been right.
+- **Enemies can be put on any map with F9** until the beach exists.
+
+## 2026-12-02, round 31: fixes from play, stagger by share, enemies that find their way
+- **Melee models strike with their -Y side** (tip along -Z, grip at the origin). Until now the edge pointed along +X and the hand's code rolled it to the front, so everything else that held a raw model (the Brute, statues, the Blacksmith) showed it sideways, four times over. The scenes were turned, the roll is gone, and a test looks at the models.
+- **One shadow map instead of splits:** the line across the lower screen was the end of the first split, 6 m from the camera, where shadows turn coarser; no setting of the splits hides it in hard, blocky shadows. One map over 45 m (60 in the estate) has the same grain everywhere.
+- **The sea is still:** the swells repainted everything below the horizon four times a second. Only a few glints under the moon fade in and out now, each at its own time.
+- **Stagger by a share of health** (the user's rule): any melee hit of 4% or more interrupts, heavier ones for longer, again and again without a guard. Weapon factors went: what a hit takes already says how heavy it is, and it makes a stun on the Morning Star needless. Big enemies (Brute, bull) are immune by `poise` 0 rather than by a health limit, so party scaling does not change who can be staggered.
+- **A grid of heights per room, not a NavigationMesh:** rooms are drawn anew each run from scenes whose props are many small colliders. Feeling out 1 m cells with the physics the enemies really meet costs 60 casts a tick for about a second when someone enters, needs no baking and gives jumps and drops for free. Godot's `AStar3D` does the searching. Its limit is one height per cell.
+- **Enemies of an awake room know where players are** (the user's wish); elsewhere they still need to see them.
+- **Death stays where it happened:** perishing used to respawn the character at the spawn at once, behind the game over screen, where enemies went on hitting it. Now a `Player` that `is_gone` lies dead until another character starts. A respawn while gone makes a new character of the same class, so tests and the debug reset still work.
+- **The puddle is the slime's own shader** on flat lumps, with `full_depth` and `near_tint` changed on a copy: the shader tints by thickness, and a puddle is thin.
+- **The bull has no mark on the ground** (the user tried the red lane's idea and took it back): its pawing, now a second long, and its growl are the warning. `Telegraph` therefore only knows circles.
+- **Gloves apply their status on critical hits,** of any attack and as strong as their own tier, and exist from C: it rewards critical chance instead of attack speed. `Hit.critical_status` stands beside `Hit.status`, so neither takes the other's place.
+- **Throwing Knives are slow and hit three times as hard,** so their damage a second stays in the 10 to 18 every weapon has at F.
+- **The Engineer's Manual keeps the Manual of Bolts' lines;** the campfire's command became down, down, right, since both were down, up, down.
+- **Details live in the card, not in a second panel:** beside the inventory there is room for two cards at 640 x 360, and the second place belongs to the comparison. With Shift a card swaps its short texts for the long form.
+- **Specials are 2x2 in the bag but small in their slot** (like pets): the ring has no free 48 px.
+- **The camera's glide goes round the character,** since the pedestals are seen from the front and play from behind; straight on it would pass through the character.
+- **Called pets fight only in combat too:** one rule for every pet, though a called pill bug now waits for a fight.
+
+## 2026-12-02, round 30: fixes from play, relics, lowest tiers, the gear score, stagger
+- **Everything in one batch** (the user's wish this round), not stage by stage.
+- **Relics and legendary items:** the user merged artifacts and the boss's items into **relics**, dropped by bosses, mini-bosses and enemies; **legendary** items drop only from real bosses and are crazier. The Necromancer is a mini-boss, so his three items are relics (they keep `boss_tier` C: the field means the tier a boss of any size drops it at). Code keeps the names `ArtifactSkin` and `artifact_skin.gdshader`: they are about patterns, and renaming files with their `.uid`s from outside the editor risks broken references.
+- **Lowest tiers re-pick instead of raising:** a Brimstone rolled at F would otherwise become an A one (making it common at A); picking another item of the table at the rolled tier keeps both drop rates right, and it costs no roll for tables without such items, so seeded drops stay as they were. `ItemInstance.create` raises asked-for tiers, like `boss_tier`, so nothing below the lowest tier exists anywhere.
+- **Gear score (the user's choices):** an effect counts as the stat line it replaces, so effect trinkets equal plain items of their tier; relics' effects count 1.5 lines and legendary items' 2 (the user's sentence about legendary items was cut off; 2 is a placeholder). Weapons count by damage per second against the mean F weapon of their hold, measured once (14.6 and 13.6), so a weapon's score says whether it hits harder than most.
+- **Stagger by damage times a weapon factor, against a share of health:** weapons deal about the same damage a second, so heavy weapons stagger in one blow and fast ones over a chain, with factors (0.8 to 1.5) giving heavy weapons the edge melee asked for; poise as a share of health grows with party scaling and tiers by itself. A guard after each stagger keeps a crowd of melee players from holding an enemy for good. Ranged attacks and spells never stagger. The Necromancer and future bosses have no poise.
+- **Flame walls let players in:** a wall that shut out a friend who came late would break multiplayer (the user's point), so a lit wall excepts every player behind it until they are 0.8 m inside. Rooms also wake within 10 m of any door other than the way in, so a room cannot be skipped along its edge.
+- **The ghastly room's fight is optional:** it never wakes by itself; its hut's chest is the trigger, so a silenced caster can walk through.
+- **The mass grave's unused doors are filled** rather than walling the fence down to the ground: a wall under a fence on the terrace would leave a ramp leading into a hole; earth up to the terrace looks and plays like the rest of it.
+- **The sea is painted in the sky:** any plane ends somewhere; the sky never does. Swells and glints step 4 times a second, like the rest of the PS1 look.
+- **Airships instead of ghost ships:** the stippled see-through hulls looked poor; opaque toon airships (a gondola deck level with the pier, a long striped envelope above) keep the piers and the walkable decks, and only the envelope bobs so the deck stays a floor.
+- **The area title was blurred** because its canvas used the project's default (linear) filter while scaling the 8 px font 4 times; every other screen box sets nearest.
+
+## 2026-12-01, round 29 stage D: the sunken bog, gallows hill and the mausoleum maze
+- **The bog's poison is a `StatZone`** that gives Poisoned to players only (its mask is the players' layer): the skeletons belong in it. It is 0.2 m deep and the dry ground 0.3 m high, so standing on a stone is safe.
+- **Dry ground on a patch lies on 2 surfaces:** the bog is a patch drawn one depth step in front of the ground, and from about 10 m that step outweighs 0.3 m, so the stones vanished under the muck in the first stills.
+- **The maze fills its room** (cells of 48/9 m): with 2.4 m of ground left between maze and fence, anyone could walk round it. Its roofs (3.4 m) are within a vault on purpose, a second way through like the urn shelves.
+- **Gallows hill's upper ramps lie along the walls they climb:** laid across the 5 m bands their feet stood 0.5 m from the edge and could only be met from the side.
+
+## 2026-12-01, round 29 stage C: the urn crypt and the mass grave
+- **Lane ghosts are not enemies:** without `Stats` they cannot be hit, aimed at or counted, and a room opens when its real enemies are down, as the user chose (an unkillable hazard). They chase only along their lane, so turning a corner or climbing a shelf is the way out, as in Pac-Man.
+- **Urns are dug graves that always give an item** (`DugGrave` with `item_chance` 1), not a new class.
+- **The mass grave's terrace is 4.5 m:** a jump and a vault reach 3.7 m (`jump_height` 2.2 plus `vault_max_height` 1.5), more than the 3.4 m written before; a first try at 3.6 m was vaulted in the test. Wall jumps and class actions still get out: movement skill is part of the game, and the ramps are the way for everyone else.
+- **A room may refuse to be first** (`can_be_first`), since the arrival spawn would stand inside the mass grave's south ramp.
+
+## 2026-12-01, 12 poses a second for everything animated
+- The Assassin's test was liked, so **every animation is shown at 12 poses a second** (user's choice), on one shared clock (`PoseClock`) rather than one per animator: everything changes pose on the same frames, as stop-motion does. Where bodies are, effects and the interface stay smooth, so moving and aiming feel as before. The per-class `pose_rate` is gone.
+- **The pose is only what is shown:** smoothing and springs run every frame underneath, so the 12 a second never changes how fast anything settles, and nothing in the simulation depends on it. The enemy's turn moved from its model into `facing_yaw`, since the Necromancer aimed by the model's turn.
+
+## 2026-12-01, stylisation pass
+User's choices: outlines, dithered light bands, hard pixel shadows and rim highlights; a test of 12 poses a second on the Assassin only.
+- **Outlines are one screen pass at 640 x 360,** not a second, inflated copy of every mesh: it costs no measurable time and catches every solid thing. Slimes are see-through and missing from the depth the pass reads, so they alone get a mesh outline (their material's next pass).
+- **Stippled effects moved to the see-through pass,** otherwise every stipple dot was a depth edge and the haze and ghosts would turn into dark noise. Glowing materials are kept free of outlines by roughness 0 rather than a list of materials: what glows reads as light.
+- **Shadows were already hard** (`Ps1Style`: 1024 and no filtering); the dithered bands now make their edges and the light's falloff steps instead of gradients.
+- **Outlines fade with the fog,** from half the fog's end, so far silhouettes do not draw dark lines through it; the estate's clear night keeps them much further.
+- **12 poses a second only change what is shown:** the pose and the hands' springs move on every frame underneath, and where the body is stays smooth, so movement and the camera feel the same; only the Assassin has it, as a test.
+
+## 2026-12-01, generators in the repo and the glably skill
+- **The scene generators moved from the session's scratchpad to `tools/generators/`**, since a cleanup would have lost the only way to rebuild the graveyard and the estate. Only the four that are still the source of truth came (the graveyard's two, the estate's, the scene writer); one-off scripts whose output was changed by hand afterwards stayed out, as rerunning them would undo work. Moved, they wrote all 684 scenes and resources byte for byte as before.
+- **The room helper is its own module** (`room.py`) instead of being cut out of another script's text at run time, and the item helpers read their point values from `item_values.gd` instead of a copy that had already fallen behind.
+- **A project skill holds how work is done and the mistakes made once** (`.claude/skills/glably/`), so a new session does not repeat them: the rotation sign behind the upside-down roofs, the stale caster section, the shell eating backslashes, measuring frame time uncapped, idle ticks, and so on. CLAUDE.md points to it; facts about the game stay in `docs/`.
+
 ## 2026-12-01, round 29: the Haunted Graveyard as a dungeon
 User's choices: rooms lock with flame walls once woken and stay cleared; they wake at their halfway mark; the XL graveyard becomes an L of three cells; 8 to 10 rooms with a dead-end branch holding nothing special; new rooms: the urn crypt with ghosts that cannot be killed, a mass grave pit, a sunken bog, gallows hill and a mausoleum maze.
 

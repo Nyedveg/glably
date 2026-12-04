@@ -103,6 +103,13 @@ func _test_primitive_order() -> void:
 	t.check("the weapon's own attack wins over the primitive's, set before or after it",
 		first.primary == own and later.primary == own and first.special == hammer.special and later.special == hammer.special, [first.primary, later.primary])
 	t.check("and so does its own grip point", first.off_hand_point == Vector3.UP and later.off_hand_point == hammer.off_hand_point, first.off_hand_point)
+	var unloaded: WeaponPrimitive = WeaponPrimitive.new()
+	var exported: WeaponData = WeaponData.new()
+	exported.primitive = unloaded
+	unloaded.primary = own
+	unloaded.off_hand_point = Vector3.UP
+	t.check("a primitive given before its own attacks are loaded (an exported game) still gives them",
+		exported.primary == own and exported.off_hand_point == Vector3.UP, [exported.primary, exported.off_hand_point])
 	var copy: WeaponData = ItemTests.load_item("maul").duplicate() as WeaponData
 	var maul: WeaponData = ItemTests.load_item("maul") as WeaponData
 	t.check("a duplicated weapon keeps what its primitive gave", copy.primary == maul.primary and copy.special == maul.special and copy.off_hand_point == maul.off_hand_point and copy.primitive == maul.primitive, "")

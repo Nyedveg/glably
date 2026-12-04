@@ -36,26 +36,26 @@ size = Vector3(0.07, 0.05, 0.07)
 [node name="Handaxe" type="Node3D"]
 
 [node name="Haft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -0.17)
+transform = Transform3D(0, 0, 1, -1, 0, 0, 0, -1, 0, 0, 0, -0.17)
 cast_shadow = 0
 mesh = SubResource("mesh0")
 
 [node name="Grip" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.0, 0, 0, 0, 0, -1.0, 0, 1.0, 0, 0, 0, 0.03)
+transform = Transform3D(0, 0, -1, -1, 0, 0, 0, 1, 0, 0, 0, 0.03)
 cast_shadow = 0
 mesh = SubResource("mesh1")
 
 [node name="Head" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0.09, 0, -0.42)
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, -0.09, -0.42)
 cast_shadow = 0
 mesh = SubResource("mesh2")
 
 [node name="Edge" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0.2, 0, -0.42)
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, -0.2, -0.42)
 cast_shadow = 0
 mesh = SubResource("mesh3")
 
 [node name="Poll" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, -0.04, 0, -0.42)
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.04, -0.42)
 cast_shadow = 0
 mesh = SubResource("mesh4")

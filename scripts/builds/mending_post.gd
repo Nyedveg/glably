@@ -22,7 +22,8 @@ func _physics_process(delta: float) -> void:
 	var build: Build = Build.find_in(self)
 	for node: Node in get_tree().get_nodes_in_group(Player.GROUP):
 		var player: Player = node as Player
-		if player.stats.is_ally(Stats.find_in(self).team) and player.global_position.distance_to(global_position) <= reach:
+		# Friends are helped by the one on their machine.
+		if player.mirror == null and player.stats.is_ally(Stats.find_in(self).team) and player.global_position.distance_to(global_position) <= reach:
 			if healing > 0.0:
 				player.stats.heal(build.strength_of(healing))
 			if status != null:

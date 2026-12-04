@@ -12,6 +12,9 @@
 [ext_resource type="Script" path="res://scripts/ui/block_indicator.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/ui/level_bar.gd" id="7"]
 [ext_resource type="Script" path="res://scripts/ui/boss_bar.gd" id="boss_bar"]
+[ext_resource type="Script" path="res://scripts/ui/ally_list.gd" id="allies"]
+[ext_resource type="Script" path="res://scripts/ui/ready_line.gd" id="ready_line"]
+[ext_resource type="Script" path="res://scripts/ui/emote_wheel.gd" id="emote_wheel"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -46,6 +49,16 @@ offset_right = 160.0
 offset_bottom = 120.0
 mouse_filter = 2
 script = ExtResource("buffs")
+
+[node name="Allies" type="Control" parent="." node_paths=PackedStringArray("below")]
+texture_filter = 1
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 90.0
+offset_bottom = 120.0
+mouse_filter = 2
+script = ExtResource("allies")
+below = NodePath("../Buffs")
 
 [node name="BlockIndicator" type="Control" parent="."]
 visible = false
@@ -131,3 +144,23 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("boss_bar")
+
+[node name="ReadyLine" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("ready_line")
+
+[node name="EmoteWheel" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("emote_wheel")

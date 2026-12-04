@@ -5,7 +5,7 @@ extends Node
 ## strikes when the hit lands, draws a bow, or casts with a staff; knocked out, it falls into a
 ## [BonePile]. Joints are found by name in [member model] (see skeleton_model.tscn).
 
-enum Style { SWORD, BOW, STAFF }
+enum Style { SWORD, BOW, STAFF, GUN, CANNON }
 
 const JOINTS: Array[StringName] = [&"Hips", &"Torso", &"Head", &"ShoulderLeft", &"ShoulderRight", &"ElbowLeft",
 	&"ElbowRight", &"HipLeft", &"HipRight", &"KneeLeft", &"KneeRight"]
@@ -28,6 +28,8 @@ var _pile: BonePile
 var _phase: float = 0.0
 var _age: float = 0.0
 var _was_down: bool = false
+## Time since the last pose frame ([PoseClock]).
+var _pose_time: float = 0.0
 
 
 func _ready() -> void:
@@ -43,6 +45,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_pose_time += delta
+	if PoseClock.advance(delta):
+		_animate(_pose_time)
+		_pose_time = 0.0
+
+
+## Poses the skeleton for the time gone since the last pose frame.
+func _animate(delta: float) -> void:
 	_age += delta
 	var down: bool = _enemy.is_down()
 	if down and not _was_down:
@@ -57,9 +67,12 @@ func _process(delta: float) -> void:
 	var pose: Dictionary[StringName, Vector3] = _walk_pose(delta)
 	if stunned:
 		_slump(pose)
+	elif _enemy.is_staggered():
+		_flinch(pose)
 	else:
 		_attack_pose(pose)
-	var weight: float = 1.0 - exp(-follow * delta)
+	# A flinch snaps into place.
+	var weight: float = 1.0 if _enemy.is_staggered() and not stunned else 1.0 - exp(-follow * delta)
 	for joint: StringName in pose:
 		if _joints.has(joint):
 			_joints[joint].rotation = _joints[joint].rotation.lerp(pose[joint], weight)
@@ -104,6 +117,16 @@ func _slump(pose: Dictionary[StringName, Vector3]) -> void:
 	pose[&"ShoulderRight"] += Vector3(0.0, 0.0, 0.15)
 
 
+## Knocked back by a blow: chest and head thrown back, arms flung up, and slowly coming out of it.
+func _flinch(pose: Dictionary[StringName, Vector3]) -> void:
+	var left: float = sqrt(_enemy.stagger_share())
+	pose[&"Torso"] = _rest[&"Torso"] + Vector3(-0.6, 0.25, 0.0) * left
+	pose[&"Head"] = _rest[&"Head"] + Vector3(0.55, -0.3, 0.15) * left
+	pose[&"ShoulderLeft"] = _rest[&"ShoulderLeft"] + Vector3(0.7, 0.0, -0.9) * left
+	pose[&"ShoulderRight"] = _rest[&"ShoulderRight"] + Vector3(0.4, 0.0, 0.8) * left
+	pose[&"HipLeft"] = _rest[&"HipLeft"] + Vector3(-0.35, 0.0, 0.0) * left
+
+
 func _attack_pose(pose: Dictionary[StringName, Vector3]) -> void:
 	var share: float = _enemy.windup_share()
 	var striking: float = 1.0 - clampf(_enemy.since_strike / STRIKE_TIME, 0.0, 1.0)
@@ -112,9 +135,13 @@ func _attack_pose(pose: Dictionary[StringName, Vector3]) -> void:
 			_swing_pose(pose, share, striking)
 		Style.BOW:
 			_draw_pose(pose, share, striking)
+		Style.GUN:
+			_aim_pose(pose, share, striking)
+		Style.CANNON:
+			_cannon_pose(pose, share, striking)
 		Style.STAFF:
 			match _enemy.action_name():
-				&"summon":
+				&"summon", &"fireball":
 					_raise_both(pose, share)
 				&"skulls":
 					if share >= 0.0:
@@ -155,6 +182,30 @@ func _draw_pose(pose: Dictionary[StringName, Vector3], share: float, striking: f
 	elif striking > 0.0:
 		pose[&"ShoulderLeft"] = _rest[&"ShoulderLeft"] + Vector3(1.55 * striking, 0.0, 0.0)
 		pose[&"ShoulderRight"] = _rest[&"ShoulderRight"] + Vector3(1.2 * striking, 0.0, 0.4 * striking)
+
+
+## The musket, hanging at the right side, comes up to the shoulder, the other hand under its barrel; the shot
+## knocks it up.
+func _aim_pose(pose: Dictionary[StringName, Vector3], share: float, striking: float) -> void:
+	var up: float = _ease(minf(share * 3.0, 1.0)) if share >= 0.0 else striking
+	if up <= 0.0:
+		return
+	var kick: float = striking * 0.35
+	pose[&"ShoulderRight"] = _rest[&"ShoulderRight"] + Vector3((1.5 + kick) * up, 0.0, 0.0)
+	pose[&"ElbowRight"] = _rest[&"ElbowRight"]
+	pose[&"ShoulderLeft"] = _rest[&"ShoulderLeft"] + Vector3((1.35 + kick) * up, 0.0, 0.45 * up)
+	pose[&"ElbowLeft"] = _rest[&"ElbowLeft"] + Vector3(0.2 * up, 0.0, 0.0)
+	pose[&"Torso"] += Vector3(-0.2 * kick, 0.0, 0.0)
+
+
+## Both arms hold the cannon at its hip; it leans into the shot and is thrown back by it.
+func _cannon_pose(pose: Dictionary[StringName, Vector3], share: float, striking: float) -> void:
+	pose[&"ShoulderRight"] = _rest[&"ShoulderRight"] + Vector3(0.55, 0.0, 0.1)
+	pose[&"ElbowRight"] = _rest[&"ElbowRight"] + Vector3(0.9, 0.0, 0.0)
+	pose[&"ShoulderLeft"] = _rest[&"ShoulderLeft"] + Vector3(0.9, 0.0, 0.5)
+	pose[&"ElbowLeft"] = _rest[&"ElbowLeft"] + Vector3(0.7, 0.0, 0.0)
+	var lean: float = 0.2 * _ease(share) if share >= 0.0 else -0.5 * striking
+	pose[&"Torso"] += Vector3(lean, 0.0, 0.0)
 
 
 func _raise_both(pose: Dictionary[StringName, Vector3], share: float) -> void:

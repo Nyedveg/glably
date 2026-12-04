@@ -10,10 +10,11 @@ enum Category {
 	REGULAR,
 	## Part of an [ItemSet].
 	SET,
-	## From bosses and events, with an [member effect] and usually a [member skin].
-	ARTIFACT,
-	## A boss's own, at its [member boss_tier] only; a swirling frame.
-	BOSS,
+	## A relic: dropped by bosses, mini-bosses (the Novice Necromancer) and enemies; something special,
+	## an [member effect], a spell or a [member skin]. A wobbling frame with its name on a plate.
+	RELIC,
+	## Legendary: dropped by a real boss only, and crazier than a relic; twisting strands round its frame.
+	LEGENDARY,
 }
 
 ## Rank of the best tier gear other than accessories drops at (S), until it has its SS+ looks; see
@@ -26,7 +27,7 @@ const ALLOWED_SIZES: Dictionary[Kind, Array] = {
 	Kind.HAT: [Vector2i(2, 2)],
 	Kind.ARMOR: [Vector2i(2, 2), Vector2i(2, 3)],
 	Kind.WEAPON: [Vector2i(1, 1), Vector2i(1, 2), Vector2i(1, 3), Vector2i(2, 2)],
-	Kind.SPECIAL: [Vector2i(1, 1)],
+	Kind.SPECIAL: [Vector2i(2, 2)],
 	Kind.HANDS: [Vector2i(1, 1)],
 	Kind.CONSUMABLE: [Vector2i(1, 1)],
 	Kind.PET: [Vector2i(3, 3)],
@@ -34,11 +35,19 @@ const ALLOWED_SIZES: Dictionary[Kind, Array] = {
 
 @export var id: StringName = &""
 @export var display_name: String = ""
+## Facts worth knowing that the card does not say elsewhere, or empty. Only relics and legendary items have
+## flavor text here.
 @export_multiline var description: String = ""
 @export var kind: Kind = Kind.ACCESSORY
 @export var category: Category = Category.REGULAR
-## For a boss's own item: the one tier it ever exists at, whatever drops or makes it.
+## For an item of a boss (or mini-boss) of its own: the one tier it ever exists at, whatever drops or makes it.
 @export var boss_tier: ItemQuality
+## Optional: the lowest tier it exists at, for effects too strong for early gear. It is as strong
+## there as any item of that tier and grows as usual above it; nothing drops or combines it lower.
+@export var lowest_tier: ItemQuality
+## Optional: the best tier it drops at or is combined to, for gear with looks of its own beyond S (the
+## Paintbrush paints better creatures).
+@export var top_tier: ItemQuality
 @export var grid_size: Vector2i = Vector2i.ONE
 ## Classes that can wear it, the only limit there is. Empty for everyone.
 @export var classes: Array[StringName] = []
@@ -51,6 +60,9 @@ const ALLOWED_SIZES: Dictionary[Kind, Array] = {
 @export var tertiary: StatBonuses
 ## Optional. Changes how something works while equipped. The tier never changes it.
 @export var effect: ItemEffect
+## What is not a plain stat (its effect, a special's moves, a shield's block) is worth this many lines
+## of its tier in the [GearScore].
+@export var effect_worth: float = 1.0
 
 @export_group("Looks")
 ## Shown on the ground, in icons and (except armor and specials) on the player. Weapons point
@@ -65,9 +77,21 @@ const ALLOWED_SIZES: Dictionary[Kind, Array] = {
 ## Returns the rank of the best tier this item drops at or is combined to: S for gear, except accessories
 ## and consumables, which go up to Void+. The creative menu and the tests may still make any tier.
 func top_rank() -> int:
+	if top_tier != null:
+		return top_tier.rank
 	if kind == Kind.ACCESSORY or kind == Kind.CONSUMABLE:
 		return ItemQuality.all().size() - 1
 	return GEAR_TOP_RANK
+
+
+## Returns the rank of the lowest tier it exists at.
+func bottom_rank() -> int:
+	return lowest_tier.rank if lowest_tier != null else 0
+
+
+## Returns true if a copy of this tier may exist.
+func exists_at(quality: ItemQuality) -> bool:
+	return quality.rank >= bottom_rank()
 
 
 ## Returns true if the size is allowed for this kind of item.

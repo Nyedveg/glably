@@ -1,0 +1,318 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/familiars/familiar_bear.gd" id="e1"]
+[ext_resource type="Script" path="res://scripts/components/stats.gd" id="e2"]
+[ext_resource type="Script" path="res://scripts/status/statuses.gd" id="e3"]
+[ext_resource type="Script" path="res://scripts/components/ally.gd" id="e4"]
+[ext_resource type="Script" path="res://scripts/components/damage_numbers.gd" id="e5"]
+[ext_resource type="Script" path="res://scripts/audio/hit_sounds.gd" id="e6"]
+[ext_resource type="Script" path="res://scripts/visuals/status_effects.gd" id="e7"]
+[ext_resource type="Script" path="res://scripts/visuals/familiar_animator.gd" id="e8"]
+[ext_resource type="Material" path="res://resources/materials/paint_plum.tres" id="e9"]
+[ext_resource type="Material" path="res://resources/materials/balloon_cream.tres" id="e10"]
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e11"]
+[ext_resource type="Material" path="res://resources/materials/eye.tres" id="e12"]
+
+[sub_resource type="CapsuleShape3D" id="s1"]
+radius = 0.6
+height = 1.7
+
+[sub_resource type="SphereMesh" id="s2"]
+material = ExtResource("e9")
+radius = 0.58
+height = 1.16
+radial_segments = 10
+rings = 5
+
+[sub_resource type="SphereMesh" id="s3"]
+material = ExtResource("e9")
+radius = 0.62
+height = 1.24
+radial_segments = 10
+rings = 5
+
+[sub_resource type="SphereMesh" id="s4"]
+material = ExtResource("e9")
+radius = 0.38
+height = 0.76
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="s5"]
+material = ExtResource("e10")
+radius = 0.42
+height = 0.84
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="s6"]
+material = ExtResource("e9")
+radius = 0.36
+height = 0.72
+radial_segments = 10
+rings = 5
+
+[sub_resource type="CylinderMesh" id="s7"]
+material = ExtResource("e10")
+top_radius = 0.13
+bottom_radius = 0.19
+height = 0.28
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereMesh" id="s8"]
+material = ExtResource("e11")
+radius = 0.07
+height = 0.14
+radial_segments = 6
+rings = 3
+
+[sub_resource type="SphereMesh" id="s9"]
+material = ExtResource("e9")
+radius = 0.12
+height = 0.24
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="s10"]
+material = ExtResource("e12")
+radius = 0.045
+height = 0.09
+radial_segments = 6
+rings = 3
+
+[sub_resource type="SphereMesh" id="s11"]
+material = ExtResource("e9")
+radius = 0.12
+height = 0.24
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="s12"]
+material = ExtResource("e12")
+radius = 0.045
+height = 0.09
+radial_segments = 6
+rings = 3
+
+[sub_resource type="CylinderMesh" id="s13"]
+material = ExtResource("e9")
+top_radius = 0.22
+bottom_radius = 0.19
+height = 0.8
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereMesh" id="s14"]
+material = ExtResource("e10")
+radius = 0.21
+height = 0.42
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="s15"]
+material = ExtResource("e9")
+top_radius = 0.22
+bottom_radius = 0.19
+height = 0.8
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereMesh" id="s16"]
+material = ExtResource("e10")
+radius = 0.21
+height = 0.42
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="s17"]
+material = ExtResource("e9")
+top_radius = 0.22
+bottom_radius = 0.19
+height = 0.8
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereMesh" id="s18"]
+material = ExtResource("e10")
+radius = 0.21
+height = 0.42
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="s19"]
+material = ExtResource("e9")
+top_radius = 0.22
+bottom_radius = 0.19
+height = 0.8
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereMesh" id="s20"]
+material = ExtResource("e10")
+radius = 0.21
+height = 0.42
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="s21"]
+material = ExtResource("e9")
+radius = 0.14
+height = 0.28
+radial_segments = 8
+rings = 4
+
+[node name="PaintedBear" type="CharacterBody3D"]
+collision_layer = 8
+collision_mask = 33
+script = ExtResource("e1")
+respawns = false
+recover_time = 0.5
+leash = 30.0
+poise = 0.0
+record_name = "Painted Bear"
+speed = 7.0
+damage = 26.0
+reach = 2.1
+windup = 0.4
+interval = 1.5
+knockback = 8.0
+jump_height = 1.5
+spacing = 2.0
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("e2")
+team = &"players"
+max_health = 260
+health_regen = 2.0
+resting_regen = 6.0
+gloop_regen = 0.0
+
+[node name="Statuses" type="Node" parent="." node_paths=PackedStringArray("stats")]
+script = ExtResource("e3")
+stats = NodePath("../Stats")
+
+[node name="Ally" type="Node" parent="."]
+script = ExtResource("e4")
+display_name = "Bear"
+
+[node name="DamageNumbers" type="Node" parent="."]
+script = ExtResource("e5")
+height = 2.1
+
+[node name="HitSounds" type="Node" parent="."]
+script = ExtResource("e6")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("s1")
+
+[node name="Pivot" type="Node3D" parent="."]
+
+[node name="Model" type="Node3D" parent="Pivot"]
+
+[node name="Body" type="Node3D" parent="Pivot/Model"]
+
+[node name="StatusEffects" type="Node3D" parent="."]
+script = ExtResource("e7")
+head_height = 1.7
+
+[node name="Animator" type="Node" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("e8")
+model = NodePath("../Pivot/Model")
+rear = 0.5
+
+[node name="Rump" type="MeshInstance3D" parent="Pivot/Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 0.95, 0, 0, 0, 1.05, 0, 0.95, 0.5)
+mesh = SubResource("s2")
+
+[node name="Chest" type="MeshInstance3D" parent="Pivot/Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -0.3)
+mesh = SubResource("s3")
+
+[node name="Hump" type="MeshInstance3D" parent="Pivot/Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 0.7, 0, 0, 0, 1.1, 0, 1.5, -0.2)
+mesh = SubResource("s4")
+
+[node name="Bib" type="MeshInstance3D" parent="Pivot/Model/Body"]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.6, 0, 0.95, -0.62)
+mesh = SubResource("s5")
+
+[node name="Head" type="Node3D" parent="Pivot/Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -0.92)
+
+[node name="Skull" type="MeshInstance3D" parent="Pivot/Model/Body/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s6")
+
+[node name="Snout" type="MeshInstance3D" parent="Pivot/Model/Body/Head"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, -0.08, -0.34)
+mesh = SubResource("s7")
+
+[node name="Nose" type="MeshInstance3D" parent="Pivot/Model/Body/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -0.5)
+mesh = SubResource("s8")
+
+[node name="EarLeft" type="MeshInstance3D" parent="Pivot/Model/Body/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.26, 0.28, 0.05)
+mesh = SubResource("s9")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="Pivot/Model/Body/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.07, -0.3)
+mesh = SubResource("s10")
+
+[node name="EarRight" type="MeshInstance3D" parent="Pivot/Model/Body/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, 0.28, 0.05)
+mesh = SubResource("s11")
+
+[node name="EyeRight" type="MeshInstance3D" parent="Pivot/Model/Body/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.07, -0.3)
+mesh = SubResource("s12")
+
+[node name="Leg1" type="Node3D" parent="Pivot/Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0.85, -0.42)
+
+[node name="Limb" type="MeshInstance3D" parent="Pivot/Model/Body/Leg1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+mesh = SubResource("s13")
+
+[node name="Paw" type="MeshInstance3D" parent="Pivot/Model/Body/Leg1"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0, 0, 0, 1.25, 0, -0.76, -0.06)
+mesh = SubResource("s14")
+
+[node name="Leg2" type="Node3D" parent="Pivot/Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.85, 0.55)
+
+[node name="Limb" type="MeshInstance3D" parent="Pivot/Model/Body/Leg2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+mesh = SubResource("s15")
+
+[node name="Paw" type="MeshInstance3D" parent="Pivot/Model/Body/Leg2"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0, 0, 0, 1.25, 0, -0.76, -0.06)
+mesh = SubResource("s16")
+
+[node name="Leg3" type="Node3D" parent="Pivot/Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.85, -0.42)
+
+[node name="Limb" type="MeshInstance3D" parent="Pivot/Model/Body/Leg3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+mesh = SubResource("s17")
+
+[node name="Paw" type="MeshInstance3D" parent="Pivot/Model/Body/Leg3"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0, 0, 0, 1.25, 0, -0.76, -0.06)
+mesh = SubResource("s18")
+
+[node name="Leg4" type="Node3D" parent="Pivot/Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0.85, 0.55)
+
+[node name="Limb" type="MeshInstance3D" parent="Pivot/Model/Body/Leg4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+mesh = SubResource("s19")
+
+[node name="Paw" type="MeshInstance3D" parent="Pivot/Model/Body/Leg4"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0, 0, 0, 1.25, 0, -0.76, -0.06)
+mesh = SubResource("s20")
+
+[node name="Tail" type="MeshInstance3D" parent="Pivot/Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 1.05)
+mesh = SubResource("s21")

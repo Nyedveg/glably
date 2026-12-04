@@ -116,6 +116,8 @@ const GLYPHS: Dictionary[String, String] = {
 	"’": ".#|#.|..|..|..|..|..",
 	"…": ".....|.....|.....|.....|.....|.....|#.#.#",
 	"°": ".#.|#.#|.#.|...|...|...|...",
+	"Ω": ".###.|#...#|#...#|#...#|.#.#.|.#.#.|##.##",
+	"Ψ": "#.#.#|#.#.#|#.#.#|.###.|..#..|..#..|..#..",
 }
 
 static var _font: FontFile
@@ -131,6 +133,15 @@ static func font() -> FontFile:
 ## Width of a text.
 static func width_of(text: String, size: int = SIZE) -> float:
 	return font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size).x
+
+
+## A text with only the letters this font has, and at most [param most] of them.
+static func readable(text: String, most: int) -> String:
+	var kept: String = ""
+	for letter: String in text:
+		if (letter == " " or GLYPHS.has(letter)) and kept.length() < most:
+			kept += letter
+	return kept
 
 
 ## Breaks a text into lines of at most this width.

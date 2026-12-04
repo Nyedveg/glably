@@ -41,4 +41,6 @@ static func draw(canvas: CanvasItem, running: Array[Statuses.Running], top: Vect
 		canvas.draw_rect(line, BACK)
 		var share: float = clampf(entry.time_left / maxf(entry.duration, 0.01), 0.0, 1.0)
 		canvas.draw_rect(Rect2(line.position, Vector2(ceilf(SIZE * share), LINE)), color)
+		if entry.stacks > 1:
+			PixelFont.draw_outlined(canvas, Vector2(box.end.x - PixelFont.width_of(str(entry.stacks)) + 1.0, box.end.y), str(entry.stacks), Color.WHITE, BACK)
 		x += SIZE + GAP

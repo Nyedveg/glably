@@ -85,7 +85,7 @@ func _test_soft_caps() -> void:
 func _test_item_rules() -> void:
 	var wrong: Array[String] = []
 	# Gloves give a chance of a status first, with added damage of its kind from C.
-	var hand_stats: Array[StringName] = [&"unarmed_damage", &"attack_speed", &"physical_damage", &"magic_damage", &"bleed_chance", &"burn_chance", &"poison_chance"]
+	var hand_stats: Array[StringName] = [&"unarmed_damage", &"attack_speed", &"physical_damage", &"magic_damage"]
 	for file: String in DirAccess.get_files_at(ItemTests.ITEM_FOLDER):
 		var data: ItemData = load(ItemTests.ITEM_FOLDER + file) as ItemData
 		if data == null or data.category != ItemData.Category.REGULAR or data.bonuses == null:

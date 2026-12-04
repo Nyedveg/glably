@@ -24,4 +24,6 @@ void fragment() {
 	}
 	float rim = step(0.55, 1.0 - abs(dot(NORMAL, VIEW)));
 	ALBEDO = mix(color * 0.85, mix(color, vec3(1.0), 0.6), rim);
+	// See-through pass: stippled things stay out of the depth the outline pass reads.
+	ALPHA = 1.0;
 }

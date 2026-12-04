@@ -16,6 +16,7 @@ const LABELS: Dictionary[StringName, String] = {
 	&"physical_resistance": "%+d%% physical resistance",
 	&"magic_resistance": "%+d%% magic resistance",
 	&"dodge_chance": "%+d%% dodge chance",
+	&"status_resistance": "%+d%% status resistance",
 	&"move_speed": "%+d%% move speed",
 	&"attack_speed": "%+d%% attack speed",
 	&"jump_height": "%+d%% jump height",
@@ -35,17 +36,15 @@ const LABELS: Dictionary[StringName, String] = {
 	&"fight_damage": "Up to %+d%% physical damage, growing over 10 s of fighting",
 	&"wounded_damage": "Up to %+d%% damage, the more health you are missing",
 	&"status_guard": "%d%% less damage from an enemy for each status it carries",
-	&"status_duration": "Statuses you give last %d%% longer",
+	&"status_duration": "Statuses you apply last %d%% longer",
 	&"lightness": "%d%% less gravity: you jump higher and fly further",
 	&"kill_regen": "After a kill, %+.1f health and gloop per second for 5 s",
-	&"bleed_chance": "Physical hits: %d%% chance to cause bleeding",
-	&"burn_chance": "Physical hits: %d%% chance to set burning",
-	&"poison_chance": "Physical hits: %d%% chance to poison",
 	&"added_physical": "Physical hits deal %+.1f more physical damage",
 	&"added_fire": "Physical hits deal %+.1f fire damage too",
 	&"added_poison": "Physical hits deal %+.1f poison damage too",
 	&"spell_discount": "Spells cost %d%% less gloop",
 	&"slow_fall": "You fall %d%% slower",
+	&"effect_range": "%+d%% ability range",
 	&"drop_amount": "%+d%% more drops",
 	&"drop_quality": "%+d%% better drops",
 }
@@ -59,9 +58,10 @@ const NAMES: Dictionary[StringName, String] = {
 	&"gloop_regen": "Gloop per second",
 	&"damage_reduction": "Damage reduction",
 	&"flat_reduction": "Flat reduction",
-	&"physical_resistance": "Physical resistance",
-	&"magic_resistance": "Magic resistance",
+	&"physical_resistance": "Physical resist",
+	&"magic_resistance": "Magic resist",
 	&"dodge_chance": "Dodge chance",
+	&"status_resistance": "Status resist",
 	&"move_speed": "Move speed",
 	&"attack_speed": "Attack speed",
 	&"jump_height": "Jump height",
@@ -84,14 +84,12 @@ const NAMES: Dictionary[StringName, String] = {
 	&"status_duration": "Longer statuses",
 	&"lightness": "Less gravity",
 	&"kill_regen": "Regen after a kill",
-	&"bleed_chance": "Bleeding chance",
-	&"burn_chance": "Burning chance",
-	&"poison_chance": "Poison chance",
 	&"added_physical": "Physical per hit",
 	&"added_fire": "Fire per hit",
 	&"added_poison": "Poison per hit",
 	&"spell_discount": "Cheaper spells",
 	&"slow_fall": "Slower falls",
+	&"effect_range": "Ability range",
 	&"drop_amount": "More drops",
 	&"drop_quality": "Better drops",
 }
@@ -99,16 +97,17 @@ const PERCENT: Array[StringName] = [
 	&"armor_strength", &"damage_reduction", &"physical_resistance", &"magic_resistance", &"dodge_chance", &"move_speed", &"attack_speed", &"jump_height",
 	&"wall_jump_discount", &"action_strength", &"size", &"critical_chance", &"critical_damage", &"physical_damage", &"magic_damage", &"damage_dealt", &"damage_taken",
 	&"healing_taken", &"magic_lifesteal", &"physical_lifesteal", &"fight_damage", &"wounded_damage", &"status_guard", &"status_duration", &"lightness",
-	&"bleed_chance", &"burn_chance", &"poison_chance", &"spell_discount", &"slow_fall", &"drop_amount", &"drop_quality",
+	&"spell_discount", &"slow_fall", &"effect_range", &"drop_amount", &"drop_quality", &"status_resistance",
 ]
 ## What these do is said in a whole sentence on item cards (see [method sentence]), not as a name and
 ## a number: they are no plain stats.
 const WRITTEN: Array[StringName] = [
-	&"magic_lifesteal", &"physical_lifesteal", &"fight_damage", &"wounded_damage", &"status_guard", &"status_duration", &"lightness", &"kill_regen",
-	&"bleed_chance", &"burn_chance", &"poison_chance", &"added_physical", &"added_fire", &"added_poison", &"spell_discount", &"slow_fall",
+	&"fight_damage", &"wounded_damage", &"status_guard", &"status_duration", &"lightness", &"kill_regen",
+	&"added_physical", &"added_fire", &"added_poison", &"spell_discount", &"slow_fall",
 ]
-## Rare and low: never on regular gear, only on set bonuses and artifacts.
-const RESERVED: Array[StringName] = [&"damage_reduction", &"flat_reduction", &"drop_amount", &"drop_quality"]
+## Rare and low: never on regular gear, only on set bonuses and relics. Flat reduction is not among them, but
+## only body armor from A has it (a test checks that).
+const RESERVED: Array[StringName] = [&"damage_reduction", &"drop_amount", &"drop_quality"]
 
 @export_group("Vitals")
 @export var max_health: float = 0.0
@@ -125,13 +124,15 @@ const RESERVED: Array[StringName] = [&"damage_reduction", &"flat_reduction", &"d
 @export_range(0.0, 5.0, 0.01) var armor_strength: float = 0.0
 ## Share of damage ignored, 0.02 is 2%. Reserved.
 @export_range(0.0, 1.0, 0.01) var damage_reduction: float = 0.0
-## Damage taken off every hit. Reserved.
+## Damage taken off every hit.
 @export var flat_reduction: float = 0.0
 ## Share of physical damage ignored.
 @export_range(0.0, 1.0, 0.01) var physical_resistance: float = 0.0
 ## Share of magic damage ignored.
 @export_range(0.0, 1.0, 0.01) var magic_resistance: float = 0.0
 @export_range(0.0, 1.0, 0.01) var dodge_chance: float = 0.0
+## Harmful statuses on the wearer last their time divided by 1 plus this.
+@export_range(0.0, 5.0, 0.01) var status_resistance: float = 0.0
 
 @export_group("Movement")
 ## Share added to walking speed, 0.05 is 5%.
@@ -185,12 +186,11 @@ const RESERVED: Array[StringName] = [&"damage_reduction", &"flat_reduction", &"d
 ## Share taken off gravity while falling and off the highest fall speed, down to [member Stats.lightest].
 ## Rising and throws are left alone.
 @export_range(0.0, 1.0, 0.01) var slow_fall: float = 0.0
+## Share added to the reach, radius and throwing distance of abilities: specials, scrolls, cantrips, builds and
+## the shockwaves of class actions. Never of weapons.
+@export_range(0.0, 5.0, 0.01) var effect_range: float = 0.0
 
 @export_group("Physical attacks")
-## Chances that a physical attack's hit gives bleeding, burning or poison.
-@export_range(0.0, 1.0, 0.01) var bleed_chance: float = 0.0
-@export_range(0.0, 1.0, 0.01) var burn_chance: float = 0.0
-@export_range(0.0, 1.0, 0.01) var poison_chance: float = 0.0
 ## Damage added to every hit of a physical attack: physical in the hit itself, fire and poison as a
 ## second hit that lands with it.
 @export var added_physical: float = 0.0
@@ -268,7 +268,7 @@ static func text_of(field: StringName, value: float, is_signed: bool) -> String:
 	return "+" + text if is_signed and value >= 0.0 else text
 
 
-## Returns one bonus as its line, e.g. "+5% move speed" or "Statuses you give last 15% longer".
+## Returns one bonus as its line, e.g. "+5% move speed" or "Statuses you apply last 15% longer".
 static func sentence(field: StringName, value: float) -> String:
 	var shown: float = value * 100.0 if field in PERCENT else value
 	return LABELS[field] % (shown if LABELS[field].contains(".1f") else roundf(shown))

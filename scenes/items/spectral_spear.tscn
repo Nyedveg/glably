@@ -21,11 +21,11 @@ rings = 1
 [node name="SpectralSpear" type="Node3D"]
 
 [node name="Shaft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.6)
+transform = Transform3D(0, 0, -1, -1, 0, 0, 0, 1, 0, 0, 0, -0.6)
 cast_shadow = 0
 mesh = SubResource("Shaft")
 
 [node name="Tip" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1.7)
+transform = Transform3D(0, 0, 1, -1, 0, 0, 0, -1, 0, 0, 0, -1.7)
 cast_shadow = 0
 mesh = SubResource("Tip")

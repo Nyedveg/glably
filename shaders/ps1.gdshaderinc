@@ -25,6 +25,17 @@ vec3 ps1_affine_position(vec3 position, vec3 position_times_w, float w) {
 	return mix(position, position_times_w / max(w, 0.0001), amount);
 }
 
+// Threshold of the console's 4x4 ordered dither at a pixel, between 0 and 1. step(ps1_bayer(FRAGCOORD.xy), x)
+// is 1 on a share x of the pixels, in a fixed pattern: steps that are dithered instead of blended.
+float ps1_bayer(vec2 fragcoord) {
+	const float THRESHOLDS[16] = {
+		0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0,
+		3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0
+	};
+	ivec2 cell = ivec2(fragcoord) % 4;
+	return (THRESHOLDS[cell.y * 4 + cell.x] + 0.5) / 16.0;
+}
+
 float ps1_hash(vec2 cell) {
 	vec3 p = fract(vec3(cell.xyx) * 0.1031);
 	p += dot(p, p.yzx + 33.33);

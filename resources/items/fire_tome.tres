@@ -27,7 +27,6 @@ max_gloop = 45.0
 script = ExtResource("1")
 id = &"fire_tome"
 display_name = "Fire Tome"
-description = "Every page is a recipe for smoke."
 kind = 3
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

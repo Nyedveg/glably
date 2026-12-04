@@ -40,6 +40,7 @@ func _ready() -> void:
 	var stats: Stats = Stats.find_in(get_parent())
 	stats.damaged.connect(_on_damaged)
 	stats.dodged.connect(_on_dodged)
+	stats.swallowed.connect(_on_swallowed)
 	var statuses: Statuses = Statuses.find_in(get_parent())
 	if statuses != null:
 		statuses.started.connect(_on_status_started)
@@ -117,7 +118,14 @@ func _on_dodged() -> void:
 	_show_word("Dodge", DODGE_COLOR)
 
 
+func _on_swallowed() -> void:
+	set_process(true)
+	_show_word("Warded", BUFF_COLOR)
+
+
 func _on_status_started(status: StatusData) -> void:
+	if status.is_quiet:
+		return
 	set_process(true)
 	_show_word(status.display_name, BUFF_COLOR if status.is_good else DEBUFF_COLOR)
 

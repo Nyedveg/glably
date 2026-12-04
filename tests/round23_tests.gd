@@ -73,8 +73,8 @@ func _test_edge_forward() -> void:
 		for side: float in [1.0, -1.0]:
 			var pose: HandPose = HandMotion.idle(ItemTests.load_item(id) as WeaponData, side, 0.0, false, false)
 			var angles: Vector3 = Vector3(deg_to_rad(pose.angles.x), deg_to_rad(pose.angles.y), deg_to_rad(pose.angles.z))
-			# The blade is the model's +X; the front is -Z of the facing.
-			edges.append(Basis.from_euler(angles) * Vector3.RIGHT)
+			# The blade is the model's -Y (a hand mirrors it in X); the front is -Z of the facing.
+			edges.append(Basis.from_euler(angles) * Vector3.DOWN)
 	t.check("an axe is held with its blade to the front, in either hand", edges.all(func(edge: Vector3) -> bool: return edge.dot(Vector3.FORWARD) > 0.5), edges)
 
 

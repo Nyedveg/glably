@@ -108,7 +108,7 @@ func _test_written_cards() -> void:
 	var said: String = "Up to +%d%% physical damage, growing over 10 s of fighting." % roundi(fight * 100.0)
 	t.check("the War Drum's card says what it does in a whole sentence, with its number", said in drum.effect_lines and drum.row(StatBonuses.NAMES[&"fight_damage"]) == null, drum.effect_lines)
 	var gloves: ItemCard = ItemCard.of(ItemInstance.create(ItemTests.load_item("barbed_gloves")), player)
-	t.check("so do the gloves", gloves.effect_lines.size() == 1 and gloves.effect_lines[0].begins_with("Physical hits: ") and gloves.effect_lines[0].ends_with("chance to cause bleeding."), gloves.effect_lines)
+	t.check("so do the gloves", gloves.effect_lines[-1] == "Critical hits apply Bleeding.", gloves.effect_lines)
 	var emblem: ItemCard = ItemCard.of(ItemInstance.create(ItemTests.load_item("undying_emblem")), player)
 	t.check("and the effect trinkets theirs", emblem.effect_lines.size() == 1 and "10 minutes" in emblem.effect_lines[0], emblem.effect_lines)
 
@@ -175,9 +175,11 @@ func _test_upgrades() -> void:
 	items.clear()
 	items.wear("brimstone")
 	items.wear("ember_gloves", InventoryCommand.ANY_SLOT, 6)
+	# The gloves' added fire would knock it out before a burn comes up, on some seeds.
+	Stats.find_in(target).undying = true
 	var hellfire: bool = false
 	for i: int in 60:
-		var hit: Hit = Hit.make(1.0, DamageType.Kind.PHYSICAL, SPOT, player)
+		var hit: Hit = Hit.make(1.0, DamageType.Kind.PHYSICAL, SPOT, player, true)
 		player.combat._add_status(hit, AttackData.new())
 		Stats.find_in(target).take_hit(hit)
 		hellfire = hellfire or statuses.has(&"hellfire")
@@ -346,9 +348,14 @@ func _test_s_cap() -> void:
 	t.check("gear drops at S at most, accessories higher", best[&"cowboy_hat"] == ItemData.GEAR_TOP_RANK and best[&"leaf_pin"] > ItemData.GEAR_TOP_RANK, best)
 	var top: ItemQuality = ItemQuality.all()[ItemData.GEAR_TOP_RANK]
 	var hats: Array[ItemInstance] = []
-	var pins: Array[ItemInstance] = []
-	for i: int in 3:
+	for i: int in 6:
 		hats.append(ItemInstance.create(ItemTests.load_item("cowboy_hat"), top))
-		pins.append(ItemInstance.create(ItemTests.load_item("leaf_pin"), top))
-	t.check("Gobshas will not combine S gear yet, but S accessories still", Merchant.trade_up_problem(hats) == "Nothing is better yet" and Merchant.trade_up_problem(pins).is_empty(),
-		[Merchant.trade_up_problem(hats), Merchant.trade_up_problem(pins)])
+	var gobshas: Merchant = (load("res://scenes/npcs/gobshas.tscn") as PackedScene).instantiate() as Merchant
+	var above: ItemQuality = Merchant.combine_odds(hats).keys()[0]
+	var wrong: Array[StringName] = []
+	for i: int in 200:
+		var made: ItemData = gobshas._pick_gear(above)
+		if made == null or made.top_rank() < above.rank:
+			wrong.append(made.id if made != null else &"")
+	t.check("S gear is combined into what exists above S: accessories and the Paintbrush", above.rank > top.rank and wrong.is_empty(), [above.label, wrong])
+	gobshas.free()

@@ -23,13 +23,6 @@ const CENTER_HEIGHT: float = 0.6
 ## size; the left hand mirrors it. Shots leave there, see [method muzzle_position].
 const HOLD: Vector3 = Vector3(0.55, 0.08, 0.4)
 const HOLD_ZOOMED: Vector3 = Vector3(0.36, 0.28, 0.55)
-## What a physical attack's hit may give through gloves: the chance's bonus and its status, by path
-## (a preload would make a cycle through [StatusData]).
-const TOUCHES: Dictionary[StringName, String] = {
-	&"bleed_chance": "res://resources/statuses/bleeding.tres",
-	&"burn_chance": "res://resources/statuses/burning.tres",
-	&"poison_chance": "res://resources/statuses/poisoned.tres",
-}
 ## Damage gloves add to a physical attack's hit that comes as a second hit, and its type.
 const RIDERS: Dictionary[StringName, DamageType.Kind] = {
 	&"added_fire": DamageType.Kind.FIRE,
@@ -202,6 +195,12 @@ func total_damage(attack: AttackData, weapon: ItemInstance) -> float:
 	return base_damage(attack, weapon) + scaling_damage(attack, weapon)
 
 
+## Returns the damage of a normal direct hit with the wearer's lasting damage bonuses (physical or
+## magic, and all damage), as cards and the character sheet show it.
+func shown_damage(attack: AttackData, weapon: ItemInstance) -> float:
+	return total_damage(attack, weapon) * stats.lasting_factor(attack.total_type())
+
+
 ## Rolls for a critical hit. Returns the factor for the damage, 1 for a normal hit.
 func roll_critical() -> float:
 	var is_sure: bool = _is_sure_critical and current != null
@@ -213,6 +212,16 @@ func roll_critical() -> float:
 static func pace_of(item: ItemInstance) -> float:
 	var weapon: WeaponData = item.data as WeaponData if item != null else null
 	return weapon.pace_factor() if weapon != null else 1.0
+
+
+## Returns true if what an attack is made with is no weapon: a special, a scroll or a cantrip.
+static func is_ability(item: ItemInstance) -> bool:
+	return item != null and not item.data is WeaponData
+
+
+## Returns what a primed attack throws, as far as this character throws it.
+func ability_projectile(attack: AttackData) -> ProjectileData:
+	return attack.projectile.ranged(stats.total_effect_range())
 
 
 ## Returns the damage factor of what an attack is made with, see [member WeaponData.damage_factor]. 1
@@ -266,8 +275,9 @@ func can_zoom() -> bool:
 	return not is_armed(hand) or weapon_in(hand).style == WeaponData.Style.RANGED
 
 
+## No attack starts while blocking, vaulting, casting or sliding down a wall.
 func _try_start() -> void:
-	if block.is_blocking or movement.current == MovementState.VAULT or _frame.is_casting:
+	if block.is_blocking or movement.current in [MovementState.VAULT, MovementState.WALL_SLIDE] or _frame.is_casting:
 		return
 	if input_buffer.consume_press(InputActions.ATTACK, buffer_time):
 		_repeats = _frame.is_held(InputActions.ATTACK)
@@ -403,6 +413,19 @@ func _channel(attack: AttackData, delta: float) -> void:
 		_hit.clear()
 
 
+## The attack of a player shown from another machine goes on by itself and hits nothing.
+func show_attack(delta: float, channels: bool) -> void:
+	_is_channelling = channels
+	_has_fired = channels
+	if current == null:
+		return
+	elapsed += delta * attack_rate()
+	if channels:
+		elapsed = minf(elapsed, current.windup + current.active)
+	if elapsed >= current.duration():
+		current = null
+
+
 ## Returns true while a held attack hits, after its windup.
 func is_channelling() -> bool:
 	return current != null and _is_channelling and _has_fired
@@ -422,12 +445,13 @@ func _fire(attack: AttackData) -> void:
 		var start: Vector3 = body.global_position + Vector3.UP * CENTER_HEIGHT
 		var muzzle: Vector3 = muzzle_at(body.global_position, _frame.aim)
 		var damage: float = total_damage(attack, current_weapon) * effects.damage_factor(attack) * (action.damage_factor() if action != null else 1.0)
+		var shot: ProjectileData = ability_projectile(attack) if is_ability(current_weapon) else attack.projectile
 		for i: int in attack.projectile_count:
 			var critical: float = roll_critical()
 			var hit: Hit = Hit.make(damage * critical, attack.total_type(), start, body, critical > 1.0)
 			_add_status(hit, attack)
 			effects.shot(current_weapon, hit)
-			var projectile: Projectile = Projectile.launch(body.get_parent(), attack.projectile, start, muzzle, shot_direction(attack, _frame.look, i, _spread_random), body, hit)
+			var projectile: Projectile = Projectile.launch(body.get_parent(), shot, start, muzzle, shot_direction(attack, _frame.look, i, _spread_random), body, hit)
 			projectile_launched.emit(projectile)
 		effects.fired(attack, current_weapon, _frame.look)
 	elif attack.knockback > 0.0:
@@ -460,14 +484,18 @@ func _hit_around(attack: AttackData) -> void:
 	var origin: Vector3 = body.global_position + Vector3.UP * CENTER_HEIGHT
 	var center: Vector3 = origin
 	var size: float = stats.total_size() * reach_factor_of(current_weapon)
+	var near: Vector3 = Vector3.INF
 	if attack.shape == AttackData.Shape.FRONT:
-		center += Vector3(_frame.aim.x, 0.0, _frame.aim.y) * attack.reach * size
+		var ahead: Vector3 = Vector3(_frame.aim.x, 0.0, _frame.aim.y)
+		center += ahead * attack.reach * size
+		# From the body on, so a long thin blade also hits who stands right in front; nobody behind.
+		near = origin + ahead * minf(attack.radius, attack.reach) * size
 	var exclude: Array[RID] = [body.get_rid()]
 	# A flurry splits its active time into strikes, and each target is hit once per strike. What is in
 	# reach now also gets the strikes that began since the last tick, however short they were.
 	var strike: int = clampi(floori((elapsed - attack.windup) / maxf(attack.active, 0.0001) * attack.hits), 0, attack.hits - 1)
 	var fresh: Array[Node3D] = []
-	for victim: Node3D in HitQuery.find(body.get_world_3d(), center, attack.radius * size, origin, exclude):
+	for victim: Node3D in HitQuery.find(body.get_world_3d(), center, attack.radius * size, origin, exclude, near):
 		if not _in_cone(attack, origin, victim):
 			continue
 		var last: int = _hit.get(victim, -1)
@@ -484,15 +512,21 @@ func _hit_around(attack: AttackData) -> void:
 		var critical: float = roll_critical()
 		var hit: Hit = Hit.make(damage * critical, attack.damage_type, origin, body, critical > 1.0)
 		_add_status(hit, attack)
+		# A tome's held cone is no melee.
+		hit.is_melee = not DamageType.is_magic(hit.type)
 		Stats.find_in(victim).take_hit(hit)
 	attack_hit.emit(fresh, damage)
 
 
 ## Gives a hit what its attack adds: the status and the chain, with the attack's chance of them,
-## rolled with the generator of critical hits, and what gloves add to a physical one. Every way an
+## rolled with the generator of critical hits, and what gloves add to a critical or physical one. Every way an
 ## attack hits must make its hits here.
 func _add_status(hit: Hit, attack: AttackData) -> void:
 	hit.status_power = current_weapon.quality.multiplier if current_weapon != null else 1.0
+	hit.is_weapon = not is_ability(current_weapon)
+	hit.status_power *= 1.0 + attack.status_per_viscosity * attributes.total.viscosity
+	if hit.is_critical:
+		effects.critical(hit)
 	if hit.type == DamageType.Kind.PHYSICAL:
 		_add_touch(hit)
 	if attack.status == null and attack.chain_count <= 0:
@@ -506,13 +540,9 @@ func _add_status(hit: Hit, attack: AttackData) -> void:
 	hit.chain_share = attack.chain_share
 
 
-## What gloves add to a physical hit: flat damage, a status by chance (rolled only when there is a
-## chance, so other critical hits stay as they were), and fire or poison landing with it.
+## What gloves add to a physical hit: flat damage, and fire or poison landing with it.
 func _add_touch(hit: Hit) -> void:
 	hit.amount += stats.bonus(&"added_physical")
-	for chance: StringName in TOUCHES:
-		if stats.bonus(chance) > 0.0 and _random.randf() < stats.bonus(chance):
-			hit.status = load(TOUCHES[chance]) as StatusData
 	for added: StringName in RIDERS:
 		if stats.bonus(added) > 0.0:
 			hit.rider = Hit.make(stats.bonus(added), RIDERS[added], hit.source, hit.attacker)

@@ -13,6 +13,10 @@ signal struck(source: Vector3, type: DamageType.Kind, is_critical: bool)
 ## The last armor was lost.
 signal armor_broken
 signal dodged
+## An effect took a whole hit away (see [member protect]).
+signal swallowed
+## A melee hit took this much, after resistances; an [Enemy] may stagger (see [member Enemy.poise]).
+signal melee_taken(amount: float)
 signal died
 
 ## Damage that comes from nowhere in particular, e.g. from the ground. Cannot be blocked.
@@ -38,7 +42,7 @@ const NO_SOURCE: Vector3 = Vector3.INF
 ## Chance of a critical hit, before bonuses.
 @export_range(0.0, 1.0, 0.01) var critical_chance: float = 0.05
 ## Damage of a critical hit relative to a normal one, before bonuses.
-@export_range(1.0, 5.0, 0.05) var critical_damage: float = 1.5
+@export_range(1.0, 5.0, 0.05) var critical_damage: float = 2.0
 ## Seed for dodges. Same seed and same hits give the same rolls on every machine.
 @export var random_seed: int = 1
 ## Never goes down, like a training dummy: a hit that would finish it fills health and armor up again.
@@ -80,9 +84,20 @@ var silenced: bool = false
 ## Damage that gets past armor takes gloop instead of health while there is gloop (the Lich set's
 ## buff, see [GloopBodyEffect]).
 var gloop_body: bool = false
+## Another machine decides about it ([method NetSession.decides]): hits, heals and costs change nothing here,
+## only [method show_values] does. What the own player does to it is sent there, see [method WorldLink.send_hit].
+var mirrored: bool = false
+## Optional: what it always has besides what [method set_bonuses] gives through its [Statuses], like an enemy
+## grown for more players. Not for players.
+var innate: StatBonuses
+## While a hit lands: the machine that has shown it already, or 0 (see [member Hit.shown_by]).
+var shown_by: int = 0
 ## Optional: called with the health a hit would leave (0 or less if it kills), returns the health to
 ## keep instead. Set by the Undying Emblem's effect ([UndyingEffect]).
 var last_stand: Callable
+## Optional: called with a hit that lands and what is left of it after resistances and the guard, returns
+## what armor and health still have to take. Set by a [Player] for its effects (see [method ItemEffect.taken]).
+var protect: Callable
 ## Seconds since combat began, 0 outside of it.
 var fighting_for: float = 0.0
 ## Seconds of [member StatBonuses.kill_regen] left.
@@ -95,6 +110,7 @@ var _last_attacker: Node3D
 
 func _ready() -> void:
 	_random.seed = random_seed
+	mirrored = not NetSession.decides(get_parent())
 	reset()
 
 
@@ -231,6 +247,11 @@ func total_action_strength() -> float:
 	return maxf(1.0 + _bonuses.action_strength, 0.0)
 
 
+## Returns the reach, radius and throwing distance of abilities relative to normal. Weapons do not have it.
+func total_effect_range() -> float:
+	return maxf(1.0 + _bonuses.effect_range, 0.1)
+
+
 ## Returns the size of the body and the reach of melee attacks relative to normal. The collider
 ## never changes.
 func total_size() -> float:
@@ -250,6 +271,17 @@ func total_physical_damage() -> float:
 ## Returns the factor for magic damage dealt.
 func total_magic_damage() -> float:
 	return maxf(1.0 + _bonuses.magic_damage, 0.0)
+
+
+## Returns the factor for damage of a type that always holds: all damage, and physical or magic
+## damage. What holds only for a moment (a long fight, missing health) is left out; cards show this.
+func lasting_factor(type: DamageType.Kind) -> float:
+	var factor: float = total_damage_dealt()
+	if type == DamageType.Kind.PHYSICAL:
+		factor *= total_physical_damage()
+	elif DamageType.is_magic(type):
+		factor *= total_magic_damage()
+	return factor
 
 
 ## Returns the factor for damage of a type dealt: all damage, more with health missing, and physical
@@ -341,6 +373,13 @@ func enter_combat() -> void:
 	combat_left = combat_time
 
 
+## Health runs out at once, whatever protects it.
+func die() -> void:
+	if not is_dead() and not mirrored:
+		_set_health(0.0)
+		died.emit()
+
+
 ## Returns true once health has run out and until [method reset].
 func is_dead() -> bool:
 	return health <= 0.0
@@ -352,11 +391,16 @@ func take_damage(amount: float, source: Vector3 = NO_SOURCE, type: DamageType.Ki
 
 
 ## Removes armor and health, unless the hit comes from the own team or is dodged. Resistances come
-## first, then whatever the guard blocks, then armor. Never has anything to do with knockback: a
+## first, then whatever the guard blocks, then what effects take off ([member protect]), then armor. Never has anything to do with knockback: a
 ## dodged hit still pushes. Emits [signal died] once when health reaches zero, unless [member undying].
+## What the attacker gets for it comes here too, or on its own machine if that is another ([method reward]).
 func take_hit(hit: Hit) -> void:
 	if hit.amount <= 0.0 or is_dead() or is_ally(hit.team):
 		return
+	if mirrored:
+		WorldLink.send_hit(self, hit)
+		return
+	shown_by = hit.shown_by
 	_start_fight(hit)
 	if _dodges(hit):
 		dodged.emit()
@@ -366,6 +410,11 @@ func take_hit(hit: Hit) -> void:
 		remaining = guard.absorb(remaining, hit.source)
 	if remaining <= 0.0:
 		return
+	if protect.is_valid():
+		remaining = protect.call(hit, remaining)
+		if remaining <= 0.0:
+			swallowed.emit()
+			return
 	if is_instance_valid(hit.attacker):
 		_last_attacker = hit.attacker
 	var absorbed: float = _absorb_with_armor(remaining)
@@ -381,13 +430,14 @@ func take_hit(hit: Hit) -> void:
 	if undying and is_dead():
 		_set_health(total_max_health())
 		_set_armor(total_max_armor())
-	var records: Records = Records.find_in(hit.attacker) if is_instance_valid(hit.attacker) else null
-	if records != null:
-		records.dealt(taken)
-	var thief: Stats = find_in(hit.attacker) if is_instance_valid(hit.attacker) else null
-	if thief != null and thief.lifesteal_of(hit.type) > 0.0 and not thief.is_dead():
-		thief._set_health(thief.health + taken * thief.lifesteal_of(hit.type))
+	var by: Node3D = hit.attacker if is_instance_valid(hit.attacker) else null
+	var friend: Player = by as Player if by is Player and (by as Player).mirror != null else null
+	var records: Records = Records.find_in(by) if by != null and friend == null else null
+	var thief: Stats = find_in(by) if by != null and friend == null else null
+	_earn(hit, taken, records, thief)
 	damaged.emit(remaining, hit.type, hit.is_critical)
+	if hit.is_melee and not is_dead():
+		melee_taken.emit(remaining)
 	if hit.source != NO_SOURCE:
 		struck.emit(hit.source, hit.type, hit.is_critical)
 	if is_dead():
@@ -396,14 +446,61 @@ func take_hit(hit: Hit) -> void:
 		if thief != null:
 			thief.feast_left = thief.feast_time
 		died.emit()
-	elif hit.status != null:
+	elif hit.status != null or hit.critical_status != null:
 		var statuses: Statuses = Statuses.find_in(get_parent())
-		if statuses != null:
+		if statuses != null and hit.status != null:
 			statuses.apply(hit.status, get_last_attacker(), hit.status_power)
+		if statuses != null and hit.critical_status != null:
+			statuses.apply(hit.critical_status, get_last_attacker(), hit.critical_power)
+	if records != null:
+		records.hit_one.emit(hit, self)
+	if friend != null:
+		WorldLink.reward(friend, self, hit, taken, is_dead())
 	if hit.chain_count > 0:
 		hit.chain_from(get_parent())
 	if hit.rider != null:
 		take_hit(hit.rider)
+
+
+## What a hit that took [param taken] gives whoever dealt it: lifesteal, and a word in its records.
+func _earn(hit: Hit, taken: float, records: Records, thief: Stats) -> void:
+	if records != null:
+		records.dealt(taken)
+	if thief != null and thief.lifesteal_of(hit.type) > 0.0 and not thief.is_dead():
+		thief._set_health(thief.health + taken * thief.lifesteal_of(hit.type))
+
+
+## The machine that decides about this says what a hit of the own player did to it: the other half of
+## [method take_hit], the attacker's.
+func reward(hit: Hit, taken: float, killed: bool) -> void:
+	var records: Records = Records.find_in(hit.attacker)
+	var thief: Stats = find_in(hit.attacker)
+	_start_fight(hit)
+	_earn(hit, taken, records, thief)
+	if killed and records != null:
+		records.killed(get_parent())
+	if killed and thief != null:
+		thief.feast_left = thief.feast_time
+	if records != null:
+		records.hit_one.emit(hit, self)
+
+
+## Shows a hit of the own player at once, as it will most likely land on the machine that decides about this.
+func show_hit(hit: Hit) -> void:
+	_start_fight(hit)
+	var remaining: float = _after_resistances(hit)
+	if remaining > 0.0:
+		damaged.emit(remaining, hit.type, hit.is_critical)
+		if hit.source != NO_SOURCE:
+			struck.emit(hit.source, hit.type, hit.is_critical)
+
+
+## The machine that decides about this says it died, by [param killer] (may be null).
+func show_death(killer: Node3D) -> void:
+	_last_attacker = killer
+	_set_health(0.0)
+	_set_armor(0.0)
+	died.emit()
 
 
 ## Returns true if a team is the own one.
@@ -419,14 +516,14 @@ func get_last_attacker() -> Node3D:
 ## Restores health, more or less by [method total_healing_taken]. Does not revive; use [method reset]
 ## for that.
 func heal(amount: float) -> void:
-	if amount > 0.0 and not is_dead():
+	if amount > 0.0 and not is_dead() and not mirrored:
 		_set_health(health + amount * total_healing_taken())
 
 
 ## Spends gloop if there is enough and it is not [member silenced] (a cost of 0 is still paid).
 ## Returns false and changes nothing otherwise.
 func spend_gloop(amount: float) -> bool:
-	if amount < 0.0 or gloop < amount or (silenced and amount > 0.0):
+	if amount < 0.0 or gloop < amount or mirrored or (silenced and amount > 0.0):
 		return false
 	_set_gloop(gloop - amount)
 	return true
@@ -434,8 +531,16 @@ func spend_gloop(amount: float) -> bool:
 
 ## Adds gloop, up to the maximum.
 func add_gloop(amount: float) -> void:
-	if amount > 0.0:
+	if amount > 0.0 and not mirrored:
 		_set_gloop(gloop + amount)
+
+
+## Takes on what the machine that decides about this says, see [member mirrored].
+func show_values(new_health: float, new_armor: float, new_gloop: float, is_fighting: bool) -> void:
+	_set_health(new_health)
+	_set_armor(new_armor)
+	_set_gloop(new_gloop)
+	combat_left = combat_time if is_fighting else 0.0
 
 
 ## Refills everything and ends combat.
@@ -461,6 +566,10 @@ func revive(share: float) -> void:
 
 ## Returns the Stats component that is a direct child of [param node], or null.
 static func find_in(node: Node) -> Stats:
+	# Asked thousands of times a second in a fight, so the usual name goes first.
+	var usual: Stats = node.get_node_or_null(^"Stats") as Stats
+	if usual != null:
+		return usual
 	for child: Node in node.get_children():
 		if child is Stats:
 			return child as Stats

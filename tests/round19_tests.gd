@@ -76,7 +76,7 @@ func _test_pets() -> void:
 	await t.launch(Vector3(0.0, 7.0, 0.0))
 	await t.step(20)
 	var height: float = pet.positions[0].y - player.global_position.y
-	t.check("in the air it floats beside its wearer", pet.positions[0].y > 2.0 and absf(height - pet.air_height) < 0.8, height)
+	t.check("while its wearer is in the air a walking pet stays on the ground", absf(pet.positions[0].y) < 0.3 and height < -2.0, [pet.positions[0].y, height])
 	await t.place(TestRunner.OPEN_GROUND)
 	await t.step(30)
 	var place: Vector3 = pet._place_of(0)
@@ -191,6 +191,13 @@ func _test_use_command() -> void:
 
 # --- Gobshas ---
 
+func _six() -> Array[ItemInstance]:
+	var given: Array[ItemInstance] = []
+	for id: String in ["leaf_pin", "brass_bell", "glow_bead", "eel_scale", "rubber_band", "pebble"]:
+		given.append(items.give(id if ResourceLoader.exists(ItemTests.ITEM_FOLDER + id + ".tres") else "leaf_pin"))
+	return given
+
+
 func _test_merchant() -> void:
 	items.clear()
 	var gobshas: Merchant = (load("res://scenes/npcs/gobshas.tscn") as PackedScene).instantiate() as Merchant
@@ -206,16 +213,19 @@ func _test_merchant() -> void:
 	await t.step(2)
 	t.input.interact = false
 	await t.step(2)
-	t.check("which starts a talk with his portrait and two choices, named apart", talk.visible and talk.merchant == gobshas and MerchantDialogue.CHOICES == ["Barter", "Combine"] and not screen.is_open, [talk.visible, screen.is_open])
-	talk.choose(MerchantPanel.Mode.BARTER)
+	t.check("which starts a talk with his portrait and his only trade, combining", talk.visible and talk.merchant == gobshas and talk.modes() == [MerchantPanel.Mode.COMBINE] and not screen.is_open, [talk.visible, talk.modes()])
+	# Bartering is for another NPC to come; its code stays, tried here with one of the old offers.
+	gobshas.offers.append(load("res://resources/offers/red_jellies_for_leaf_pin.tres") as MerchantOffer)
+	t.check("one with offers barters too", talk.modes() == [MerchantPanel.Mode.BARTER, MerchantPanel.Mode.COMBINE], talk.modes())
+	talk.choose(0)
 	await t.step(2)
-	t.check("bartering opens his swaps beside the inventory, without the box", not talk.visible and screen.is_open and shown.merchant == gobshas and shown.mode == MerchantPanel.Mode.BARTER and shown.item_at(shown.want_rect(0, 0).get_center()) != null and not shown.pick(items.give("leaf_pin")), screen.is_open)
+	t.check("bartering opens the swaps beside the inventory, without the box", not talk.visible and screen.is_open and shown.merchant == gobshas and shown.mode == MerchantPanel.Mode.BARTER and shown.item_at(shown.want_rect(0, 0).get_center()) != null and not shown.pick(items.give("leaf_pin")), screen.is_open)
 	items.clear()
 	screen.set_open(false)
 	await t.step(2)
 	screen.open_merchant(gobshas, MerchantPanel.Mode.COMBINE)
 	await t.step(2)
-	t.check("combining opens only the box for three of a tier", shown.mode == MerchantPanel.Mode.COMBINE and shown.item_at(shown.want_rect(0, 0).get_center()) == null and shown.pick(items.give("leaf_pin")), shown.mode)
+	t.check("combining opens only the box", shown.mode == MerchantPanel.Mode.COMBINE and shown.item_at(shown.want_rect(0, 0).get_center()) == null and shown.pick(items.give("leaf_pin")), shown.mode)
 	items.clear()
 	var jellies: ItemInstance = items.give("red_jelly")
 	jellies.count = 2
@@ -229,21 +239,19 @@ func _test_merchant() -> void:
 	var got: Array[ItemInstance] = player.inventory.bag.items().filter(func(item: ItemInstance) -> bool: return item.data.id == &"leaf_pin")
 	t.check("a swap takes what he wants and gives what he offers", jellies.count == 1 and got.size() == 1 and got[0].quality.label == "C", [jellies.count, got.size()])
 	items.clear()
-	var tiers: Array[ItemQuality] = ItemQuality.all()
-	var three: Array[ItemInstance] = [items.give("leaf_pin"), items.give("brass_bell"), items.give("mushroom_cap")]
-	t.check("three of one tier can be traded up", Merchant.trade_up_problem(three).is_empty(), Merchant.trade_up_problem(three))
-	t.check("not of mixed tiers", not Merchant.trade_up_problem([three[0], three[1], ItemInstance.create(ItemTests.load_item("glow_bead"), tiers[1])]).is_empty(), "")
-	t.check("nor consumables", not Merchant.trade_up_problem([three[0], three[1], ItemInstance.create(ItemTests.load_item("red_jelly"))]).is_empty(), "")
+	var six: Array[ItemInstance] = _six()
+	t.check("six pieces of gear can be combined", Merchant.trade_up_problem(six).is_empty(), Merchant.trade_up_problem(six))
+	t.check("not five, nor with a consumable", not Merchant.trade_up_problem(six.slice(0, 5)).is_empty() and not Merchant.trade_up_problem(six.slice(0, 5) + ([ItemInstance.create(ItemTests.load_item("red_jelly"))] as Array[ItemInstance])).is_empty(), "")
 	gobshas._random.seed = 5
-	player.queue_merchant(MerchantCommand.trade_up(gobshas, three))
+	player.queue_merchant(MerchantCommand.trade_up(gobshas, six))
 	await t.step(2)
 	var after: Array[ItemInstance] = player.inventory.bag.items()
-	t.check("for one random item of the next tier", after.size() == 1 and after[0].quality.rank == 1 and three.all(func(item: ItemInstance) -> bool: return player.inventory.find(item.uid) == null), after.map(func(item: ItemInstance) -> String: return item.title()))
+	t.check("for one random item, E or D for six of F", after.size() == 1 and after[0].quality.rank in [1, 2] and six.all(func(item: ItemInstance) -> bool: return player.inventory.find(item.uid) == null), after.map(func(item: ItemInstance) -> String: return item.title()))
 	var first: StringName = after[0].data.id if after.size() == 1 else &""
 	items.clear()
-	three = [items.give("leaf_pin"), items.give("brass_bell"), items.give("mushroom_cap")]
+	six = _six()
 	gobshas._random.seed = 5
-	player.queue_merchant(MerchantCommand.trade_up(gobshas, three))
+	player.queue_merchant(MerchantCommand.trade_up(gobshas, six))
 	await t.step(2)
 	after = player.inventory.bag.items()
 	t.check("the same every time from the same seed", after.size() == 1 and after[0].data.id == first, first)
@@ -263,9 +271,9 @@ func _test_merchant() -> void:
 	player.queue_merchant(MerchantCommand.take_offer(gobshas, 0))
 	await t.step(2)
 	t.check("nor from far away", jellies.count == 3, jellies.count)
-	t.check("bad requests are refused", MerchantCommand.from_dict({"type": 1, "uids": [1, 2]}) == null and MerchantCommand.from_dict({"type": 1, "uids": [1, 1, 2]}) == null and MerchantCommand.from_dict({"type": 7}) == null and MerchantCommand.from_dict({"type": 0, "offer": -1}) == null, "")
-	var copy: MerchantCommand = MerchantCommand.from_dict(MerchantCommand.trade_up(gobshas, three).to_dict())
-	t.check("good ones can be sent", copy != null and copy.type == MerchantCommand.Type.TRADE_UP and copy.uids.size() == 3, "")
+	t.check("bad requests are refused", MerchantCommand.from_dict({"type": 1, "uids": [1, 2]}) == null and MerchantCommand.from_dict({"type": 1, "uids": [1, 1, 2, 3, 4, 5]}) == null and MerchantCommand.from_dict({"type": 7}) == null and MerchantCommand.from_dict({"type": 0, "offer": -1}) == null, "")
+	var copy: MerchantCommand = MerchantCommand.from_dict(MerchantCommand.trade_up(gobshas, six).to_dict())
+	t.check("good ones can be sent", copy != null and copy.type == MerchantCommand.Type.TRADE_UP and copy.uids.size() == 6, "")
 	screen.set_open(false)
 	await t.step(20)
 	items.clear()
@@ -314,6 +322,8 @@ func _test_estate() -> void:
 	cancel.pressed = true
 	slots._unhandled_input(cancel)
 	await t.step(2)
+	# The camera glides back first.
+	await t.step(100)
 	t.check("and Escape goes back to playing the same character", not slots.visible and slots.active == 0 and (shell.get_node("FollowCamera") as Camera3D).is_current() and not (shell.get_node("StartMenu") as StartMenu).visible and (guest.input_source as LocalInputSource).input_enabled, [slots.visible, slots.active])
 	var gobshas: Merchant = estate.get_node("Harbour/Gobshas") as Merchant
 	await _stand(guest, gobshas.global_position + Vector3(-2.0, 0.1, 0.0))

@@ -26,7 +26,6 @@ slow_fall = 0.2083
 script = ExtResource("1")
 id = &"propeller_hat"
 display_name = "Propeller Hat"
-description = "It spins on the way down."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

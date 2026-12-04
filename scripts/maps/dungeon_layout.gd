@@ -16,6 +16,7 @@ extends Node3D
 class Plan:
 	var scene: PackedScene
 	var kind: StringName
+	var can_be_first: bool = true
 	var cells: Array[Rect2] = []
 	var doors: Array[DungeonRoom.Door] = []
 	var at: Vector2 = Vector2.ZERO
@@ -48,7 +49,7 @@ class Link:
 @export var max_branch: int = 2
 ## The dungeon's rank, as a tier rank (0 is F): what its pots and graves drop at most.
 @export var rank: int = 0
-## 0 draws one when the map loads, as a server would; tests fix it.
+## 0 draws one when the map loads, or takes the host's in a friend's game; tests fix it.
 @export var layout_seed: int = 0
 ## What an [EnemySpawn] without a pool of its own may roll.
 @export var pool: Array[PackedScene] = []
@@ -104,7 +105,13 @@ var _main_count: int = 0
 
 
 func _ready() -> void:
-	random.seed = layout_seed if layout_seed != 0 else randi()
+	if NetSession.current != null and NetSession.current.invitation.get("seed") is int:
+		# With friends: the same rooms and the same rolls on every machine.
+		layout_seed = NetSession.current.invitation["seed"]
+		players = clampi(NetCheck.whole(NetSession.current.invitation.get("players")), 0, NetSession.MAX_PLAYERS)
+	if layout_seed == 0:
+		layout_seed = randi()
+	random.seed = layout_seed
 	var drawn: bool = false
 	for attempt: int in attempts:
 		if _draw():
@@ -114,8 +121,7 @@ func _ready() -> void:
 	_build()
 	var whole: Rect2 = bounds()
 	if ground != null:
-		ground.size = Vector3(whole.size.x + forest_margin * 2.0 + 40.0, ground.size.y, whole.size.y + forest_margin * 2.0 + 40.0)
-		ground.position = Vector3(whole.get_center().x, ground.position.y, whole.get_center().y)
+		_lay_ground(whole.grow(forest_margin + 20.0))
 	if map_display != null:
 		map_display.bounds = whole.grow(4.0)
 	_grow_forest(whole)
@@ -131,11 +137,53 @@ func _physics_process(_delta: float) -> void:
 		return
 	_started = true
 	player_count = players if players > 0 else maxi(get_tree().get_nodes_in_group(Player.GROUP).size(), 1)
+	LootDropper.party_bonus = scaling.drops_bonus(player_count)
+	if NetSession.is_guest():
+		# The enemies are the host's, see [WorldLink].
+		return
 	for room: DungeonRoom in placed:
 		for spawn: EnemySpawn in room.spawns():
 			_spawn(spawn)
 	for node: Node in find_children("*", "BossEncounter", true, false):
 		(node as BossEncounter).risen.connect(_on_boss_risen)
+
+
+## The ground under [param whole] (x, z): [member ground], and where rooms have pits further boxes like
+## it round them.
+func _lay_ground(whole: Rect2) -> void:
+	var pieces: Array[Rect2] = [whole]
+	for room: DungeonRoom in placed:
+		for pit: Rect2 in room.pits:
+			var hole: Rect2 = Rect2(pit.position + Vector2(room.position.x, room.position.z), pit.size)
+			var left: Array[Rect2] = []
+			for piece: Rect2 in pieces:
+				left.append_array(cut_out(piece, hole))
+			pieces = left
+	for i: int in pieces.size():
+		var box: BlockoutBox = ground
+		if i > 0:
+			box = BlockoutBox.new()
+			box.name = "Ground%d" % (i + 1)
+			box.material = ground.material
+		box.size = Vector3(pieces[i].size.x, ground.size.y, pieces[i].size.y)
+		var middle: Vector2 = pieces[i].get_center()
+		box.position = Vector3(middle.x, ground.position.y, middle.y)
+		if i > 0:
+			add_child(box)
+
+
+## What is left of [param area] without [param hole], as rectangles.
+static func cut_out(area: Rect2, hole: Rect2) -> Array[Rect2]:
+	var inner: Rect2 = area.intersection(hole)
+	if not inner.has_area():
+		return [area]
+	var left: Array[Rect2] = [
+		Rect2(area.position, Vector2(area.size.x, inner.position.y - area.position.y)),
+		Rect2(Vector2(area.position.x, inner.end.y), Vector2(area.size.x, area.end.y - inner.end.y)),
+		Rect2(Vector2(area.position.x, inner.position.y), Vector2(inner.position.x - area.position.x, inner.size.y)),
+		Rect2(Vector2(inner.end.x, inner.position.y), Vector2(area.end.x - inner.end.x, inner.size.y)),
+	]
+	return left.filter(func(piece: Rect2) -> bool: return piece.has_area())
 
 
 ## Pauses every room that no player is within [member pause_distance] of, and lets the others run.
@@ -161,7 +209,8 @@ func bounds() -> Rect2:
 
 
 ## Adds an enemy rolled by weight from [param choices] ([member pool] when empty) at [param where] in
-## [param parent], grown for the players this run was scaled for. Also for enemies that come later,
+## [param parent], grown for the players this run was scaled for; one that comes in a bunch
+## ([member Enemy.bunch]) brings the others, and the first is returned. Also for enemies that come later,
 ## like one climbing out of a [DugGrave]. Nothing in a dungeon comes back once knocked out.
 func add_enemy(choices: Array[PackedScene], where: Vector3, parent: Node, dormant: bool = false, posted: bool = false) -> Enemy:
 	if choices.is_empty():
@@ -169,14 +218,22 @@ func add_enemy(choices: Array[PackedScene], where: Vector3, parent: Node, dorman
 	var weights: Array[int] = []
 	for scene: PackedScene in choices:
 		weights.append(_weight_of(scene))
-	var enemy: Enemy = choices[scaling.pick(weights, player_count, random)].instantiate() as Enemy
+	var chosen: PackedScene = choices[scaling.pick(weights, player_count, random)]
+	var first: Enemy = _add_one(chosen, where, parent, dormant, posted)
+	for i: int in range(1, first.bunch):
+		_add_one(chosen, where + Enemy.beside(i, first.bunch), parent, dormant, posted)
+	return first
+
+
+func _add_one(scene: PackedScene, where: Vector3, parent: Node, dormant: bool, posted: bool) -> Enemy:
+	var enemy: Enemy = scene.instantiate() as Enemy
 	enemy.dormant = dormant
 	enemy.posted = posted
 	enemy.respawns = false
 	enemy.position = where
 	parent.add_child(enemy)
 	enemy.reset_physics_interpolation()
-	enemy.strengthen(scaling.health_factor(player_count), scaling.damage_bonus(player_count))
+	enemy.strengthen(scaling.health_factor(player_count), scaling.damage_bonus(player_count), scaling.pace_bonus(player_count))
 	# A run has dozens lying under the ground: they do nothing until they rise.
 	if dormant:
 		enemy.process_mode = Node.PROCESS_MODE_DISABLED
@@ -222,10 +279,12 @@ func _draw() -> bool:
 	return false
 
 
-## The first room, any with a south door, with that door at this node: the way in.
+## The first room, any that may be first and has a south door, with that door at this node: the way in.
 func _place_first(used_kinds: Array[StringName]) -> bool:
 	for scene: PackedScene in _shuffled(rooms):
 		var shape: Plan = _shape_of(scene)
+		if not shape.can_be_first:
+			continue
 		var entries: Array = shape.doors.filter(func(door: DungeonRoom.Door) -> bool: return door.side() == DungeonRoom.Side.SOUTH)
 		if entries.is_empty():
 			continue
@@ -309,7 +368,8 @@ func _take_back(plans_size: int, joins_size: int, kinds_size: int, used_kinds: A
 func _shape_of(scene: PackedScene) -> Plan:
 	if not _shapes.has(scene):
 		var defaults: DungeonRoom = DungeonRoom.new()
-		var values: Dictionary = {&"kind": defaults.kind, &"size": defaults.size, &"cells": defaults.cells, &"door_sides": defaults.door_sides}
+		var values: Dictionary = {&"kind": defaults.kind, &"size": defaults.size, &"cells": defaults.cells, &"door_sides": defaults.door_sides,
+			&"can_be_first": defaults.can_be_first}
 		defaults.free()
 		var state: SceneState = scene.get_state()
 		for i: int in state.get_node_property_count(0):
@@ -318,6 +378,7 @@ func _shape_of(scene: PackedScene) -> Plan:
 		var shape: Plan = Plan.new()
 		shape.scene = scene
 		shape.kind = values[&"kind"]
+		shape.can_be_first = values[&"can_be_first"]
 		var size: Vector2 = values[&"size"]
 		shape.cells.assign(values[&"cells"] if not (values[&"cells"] as Array).is_empty() else [Rect2(-size * 0.5, size)])
 		shape.doors = DungeonRoom.doors_of(shape.cells, values[&"door_sides"])
@@ -354,6 +415,8 @@ func _build() -> void:
 		var room: DungeonRoom = plan.scene.instantiate() as DungeonRoom
 		room.position = Vector3(plan.at.x, 0.0, plan.at.y)
 		room.open(plan.used, plan.walled)
+		# The same on every machine of a game with friends.
+		room.name = "Room%d" % placed.size()
 		add_child(room)
 		placed.append(room)
 		if i < _main_count:
@@ -392,6 +455,8 @@ func _lay_paths(room: DungeonRoom, doors: Array[DungeonRoom.Door]) -> void:
 		var path: BlockoutPatch = BlockoutPatch.new()
 		path.name = "DoorPath%d" % (doors.find(door) + 1)
 		path.material = path_material
+		# On whatever floor the room has of its own (the urn crypt's stone).
+		path.lies_on = 2
 		path.size = Vector2(3.6, path_length) if door.out.x == 0.0 else Vector2(path_length, 3.6)
 		var middle: Vector2 = door.point - door.out * path_length * 0.5
 		path.position = Vector3(middle.x, 0.02, middle.y)
@@ -409,6 +474,7 @@ func _prepare_rooms() -> void:
 		var grave: DugGrave = node as DugGrave
 		grave.layout = self
 		grave.random.seed = random.randi()
+	LootDropper.party_bonus = scaling.drops_bonus(players)
 	for node: Node in find_children("*", "LootChest", true, false):
 		var stash: RandomNumberGenerator = RandomNumberGenerator.new()
 		stash.seed = random.randi()
@@ -449,4 +515,4 @@ func _grow_forest(whole: Rect2) -> void:
 
 
 func _on_boss_risen(boss: Enemy) -> void:
-	boss.strengthen(scaling.health_factor(player_count), scaling.damage_bonus(player_count))
+	boss.strengthen(scaling.boss_health_factor(player_count), scaling.damage_bonus(player_count), scaling.pace_bonus(player_count))

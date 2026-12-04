@@ -39,6 +39,9 @@ var _worn: Dictionary[Equipment.Slot, Node3D] = {}
 ## How far accessories have drifted from their points, in the world, and how fast they do.
 var _drift: Dictionary[Equipment.Slot, Vector3] = {}
 var _drift_velocity: Dictionary[Equipment.Slot, Vector3] = {}
+## The drift and turn shown, taken on pose frames ([PoseClock]); the springs run every frame.
+var _shown_drift: Dictionary[Equipment.Slot, Vector3] = {}
+var _shown_age: float = 0.0
 var _last_position: Vector3 = Vector3.ZERO
 var _last_velocity: Vector3 = Vector3.ZERO
 var _age: float = 0.0
@@ -65,14 +68,19 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_age += delta
+	var is_pose: bool = PoseClock.advance(delta)
+	if is_pose:
+		_shown_age = _age
 	var change: Vector3 = _change_of_speed(delta)
 	for slot: Equipment.Slot in _worn:
-		_worn[slot].visible = visual.current_fade() < 0.5
+		_worn[slot].visible = visual.current_fade() < 0.5 and not player.is_gone
 		var at: Transform3D = visual.body_transform(_point_of(slot))
 		if slot != Equipment.Slot.HAT:
 			_update_drift(slot, change, minf(delta, 1.0 / 30.0))
-			at.origin += _drift[slot] * visual.current_size()
-			at.basis = at.basis * Basis(Vector3.UP, _age * drift_turn + slot * 2.0) * player.character_class.accessory_scale
+			if is_pose or not _shown_drift.has(slot):
+				_shown_drift[slot] = _drift[slot]
+			at.origin += _shown_drift[slot] * visual.current_size()
+			at.basis = at.basis * Basis(Vector3.UP, _shown_age * drift_turn + slot * 2.0) * player.character_class.accessory_scale
 		_worn[slot].global_transform = at
 	_update_sparks(delta)
 

@@ -1,9 +1,11 @@
 class_name SaveSlots
 extends RefCounted
 ## The file with the characters of this machine: [constant COUNT] slots, each a character as
-## [method CharacterSave.dict_of] wrote it, or null for an empty one; and the graveyard, the last
-## [constant GRAVES] characters that were gone for good, newest first. Not simulation; a server will
-## keep characters itself.
+## [method CharacterSave.dict_of] wrote it, or null for an empty one; the graveyard, the last
+## [constant GRAVES] characters that were gone for good, newest first; and the vault's shared chests, which
+## every character here reaches. Kept in one file, so that an item moved between a character and a shared
+## chest is written in one go: never in both, never in neither. Not simulation; a server will keep characters
+## itself.
 
 const PATH: String = "user://characters.json"
 const COUNT: int = 3
@@ -20,30 +22,40 @@ static func graveyard(path: String) -> Array:
 	return _load(path)["graveyard"]
 
 
-## Puts a character into a slot, or empties it with null. The others stay as they are, even if they
+## Returns the vault's shared chests as [method CharacterSave.grid_list] wrote them, one list each.
+static func shared_vault(path: String) -> Array:
+	return _load(path)["vault"]
+
+
+## Puts a character into a slot, or empties it with null, and with [param shared] (lists as
+## [method shared_vault] gives them) the shared chests too. The others stay as they are, even if they
 ## cannot be read, and so does the graveyard. Returns false if the file could not be written.
-static func write(path: String, index: int, data: Variant) -> bool:
+static func write(path: String, index: int, data: Variant, shared: Variant = null) -> bool:
 	var contents: Dictionary = _load(path)
 	(contents["slots"] as Array)[index] = data
+	if shared is Array:
+		contents["vault"] = shared
 	return _store(path, contents)
 
 
-## Puts a character that is gone for good into the graveyard, as the newest. The oldest goes when it
-## is full. Returns false if the file could not be written.
+## Puts a character that is gone for good into the graveyard, as the newest, without its chests: they
+## are gone with it. The oldest goes when it is full. Returns false if the file could not be written.
 static func bury(path: String, data: Dictionary) -> bool:
 	var contents: Dictionary = _load(path)
 	var graves: Array = contents["graveyard"]
-	graves.push_front(data)
+	var buried: Dictionary = data.duplicate()
+	buried.erase("vault")
+	graves.push_front(buried)
 	graves.resize(mini(graves.size(), GRAVES))
 	return _store(path, contents)
 
 
-## Everything in the file: its slots and its graveyard. A file that cannot be read is moved aside to
-## ".broken", so that the next write does not lose it.
+## Everything in the file: its slots, its graveyard and the shared chests. A file that cannot be read is
+## moved aside to ".broken", so that the next write does not lose it.
 static func _load(path: String) -> Dictionary:
 	var slots: Array = []
 	slots.resize(COUNT)
-	var contents: Dictionary = {"slots": slots, "graveyard": []}
+	var contents: Dictionary = {"slots": slots, "graveyard": [], "vault": []}
 	# A write that was cut off between taking the old file away and putting the new one there.
 	var source: String = path if FileAccess.file_exists(path) else path + ".tmp"
 	if not FileAccess.file_exists(source):
@@ -57,6 +69,8 @@ static func _load(path: String) -> Dictionary:
 		return contents
 	for i: int in mini((stored as Array).size(), COUNT):
 		slots[i] = (stored as Array)[i] if (stored as Array)[i] is Dictionary else null
+	if data.get("vault") is Array:
+		contents["vault"] = data["vault"]
 	var graves: Variant = data.get("graveyard")
 	if graves is Array:
 		for entry: Variant in graves as Array:

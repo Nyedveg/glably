@@ -9,8 +9,7 @@
 [ext_resource type="Script" path="res://scripts/items/special_data.gd" id="special_script"]
 [ext_resource type="Resource" path="res://resources/items/quiver.tres" id="special0"]
 [ext_resource type="Resource" path="res://resources/items/grapnel.tres" id="special1"]
-[ext_resource type="Resource" path="res://resources/items/manual_of_bolts.tres" id="special2"]
-[ext_resource type="Resource" path="res://resources/items/survival_manual.tres" id="special3"]
+[ext_resource type="Resource" path="res://resources/items/engineers_manual.tres" id="special2"]
 
 [sub_resource type="Resource" id="sub1"]
 script = ExtResource("3")
@@ -32,7 +31,7 @@ id = &"ranger"
 display_name = "Ranger"
 description = "Shoots on the move."
 starting_items = Array[ExtResource("3")]([SubResource("sub1")])
-starting_specials = Array[ExtResource("special_script")]([ExtResource("special0"), ExtResource("special1"), ExtResource("special2"), ExtResource("special3")])
+starting_specials = Array[ExtResource("special_script")]([ExtResource("special0"), ExtResource("special1"), ExtResource("special2")])
 body = ExtResource("5")
 hat_height = 1.0
 accessory_points = Array[Vector3]([Vector3(-0.22, 0.2, 0.08), Vector3(0.22, 0.2, 0.08), Vector3(0, 0.36, -0.14)])

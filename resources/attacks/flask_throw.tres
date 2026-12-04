@@ -13,3 +13,4 @@ recovery = 0.3
 motion = &"throw"
 projectile = ExtResource("2")
 sound = ExtResource("sound")
+status_per_viscosity = 0.02

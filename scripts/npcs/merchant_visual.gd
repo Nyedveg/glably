@@ -20,6 +20,8 @@ var _age: float = 0.0
 var _flick_wait: float = 1.0
 var _flick_left: float = 0.0
 var _model_height: float = 0.0
+## Time since the last pose frame ([PoseClock]).
+var _pose_time: float = 0.0
 
 
 func _ready() -> void:
@@ -29,6 +31,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_pose_time += delta
+	if PoseClock.advance(delta):
+		_animate(_pose_time)
+		_pose_time = 0.0
+
+
+## Idles for the time gone since the last pose frame.
+func _animate(delta: float) -> void:
 	_age += delta
 	model.position.y = _model_height + absf(sin(_age * 1.9)) * bob_height
 	if tail != null:

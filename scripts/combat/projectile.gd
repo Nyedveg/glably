@@ -35,12 +35,17 @@ var _trail: Streak
 var _target: Node3D
 ## Where it was shot from, for its falloff (see [method ProjectileData.falloff_at]).
 var _start: Vector3 = Vector3.ZERO
+## A copy of a friend's shot, only shown: what it does is worked out on their machine.
+var _is_shown: bool = false
+## Shot by something of the world: every machine has a copy, which only does something to what that one decides
+## about.
+var _is_worlds: bool = false
 
 
 ## Sends a projectile from [param start] through [param muzzle] and on along
 ## [param direction]. Never hits the shooter. Without a [param hit] it does the damage of its
-## definition.
-static func launch(parent: Node, projectile_data: ProjectileData, start: Vector3, muzzle: Vector3, direction: Vector3, shooter: CollisionObject3D, hit: Hit = null) -> Projectile:
+## definition. Friends launch a copy of it ([param is_copy], see [method WorldLink.play_shot]).
+static func launch(parent: Node, projectile_data: ProjectileData, start: Vector3, muzzle: Vector3, direction: Vector3, shooter: CollisionObject3D, hit: Hit = null, is_copy: bool = false) -> Projectile:
 	var projectile: Projectile = Projectile.new()
 	projectile.data = projectile_data
 	projectile.velocity = direction.normalized() * projectile_data.speed
@@ -49,6 +54,10 @@ static func launch(parent: Node, projectile_data: ProjectileData, start: Vector3
 	projectile._exclude = [shooter.get_rid()]
 	projectile._hit = hit if hit != null else Hit.make(projectile_data.damage, projectile_data.damage_type, start, shooter)
 	projectile._start = start
+	projectile._is_worlds = not projectile._hit.attacker is Player
+	projectile._is_shown = is_copy and not projectile._is_worlds
+	if not is_copy:
+		WorldLink.tell_shot(projectile_data, start, muzzle, direction, shooter, projectile._hit)
 	if projectile_data.model != null:
 		projectile.add_child(projectile_data.model.instantiate())
 	if projectile_data.tether:
@@ -96,7 +105,7 @@ func _fallen(point: Vector3) -> Hit:
 
 ## Turns towards the target, choosing the nearest enemy in sight when there is none, at the same speed.
 func _home(delta: float) -> void:
-	if not _can_home_on(_target):
+	if not is_instance_valid(_target) or not _can_home_on(_target):
 		_target = _nearest_enemy()
 	if _target == null:
 		return
@@ -123,10 +132,15 @@ func _nearest_enemy() -> Node3D:
 ## Returns true for a target a homing shot may follow: there, up, not invisible, and no pot or
 ## tombstone (those are left to whoever means to break them).
 func _can_home_on(body: Node3D) -> bool:
-	if not is_instance_valid(body) or body is Breakable or Stats.find_in(body) == null or Stats.find_in(body).is_dead():
+	if body is Breakable or Stats.find_in(body) == null or Stats.find_in(body).is_dead():
 		return false
 	var statuses: Statuses = Statuses.find_in(body)
 	return statuses == null or not statuses.is_invisible()
+
+
+func _hurt(victim: Node3D, hit: Hit) -> void:
+	if not _is_shown:
+		Stats.find_in(victim).take_hit(hit)
 
 
 func _sweep(motion: Vector3) -> void:
@@ -173,7 +187,7 @@ func _sweep(motion: Vector3) -> void:
 		# Through it, hitting it once, and on along the rest of the way.
 		_pierced += 1
 		_exclude.append((victim as CollisionObject3D).get_rid())
-		Stats.find_in(victim).take_hit(_fallen(global_position))
+		_hurt(victim, _fallen(global_position))
 		_sweep(from + motion - global_position)
 		return
 	_impact(global_position, victim)
@@ -207,16 +221,17 @@ func _impact(point: Vector3, direct: Node3D, is_timeout: bool = false) -> void:
 	if data.explosion_radius > 0.0:
 		victims = HitQuery.find(get_world_3d(), point, data.explosion_radius, point, _exclude)
 		for victim: Node3D in victims:
-			Stats.find_in(victim).take_hit(_hit.with(_hit.amount * _explosion_share(point, victim) * data.falloff_at(point.distance_to(_start)), point))
-		Knockback.explode(get_world_3d(), point, data.explosion_radius, data.knockback)
+			_hurt(victim, _hit.with(_hit.amount * _explosion_share(point, victim) * data.falloff_at(point.distance_to(_start)), point))
+		if not _is_shown:
+			Knockback.explode(get_world_3d(), point, data.explosion_radius, data.knockback, [], not _is_worlds)
 		if data.shockwave:
 			Pulse.spawn(get_parent(), point, data.explosion_radius, data.colors[1] if data.colors.size() > 1 else Color.WHITE)
-			Explosion.SOUND.play_at(get_parent(), point, SHOCKWAVE_PITCH)
+			Explosion.sound().play_at(get_parent(), point, SHOCKWAVE_PITCH)
 		else:
 			Explosion.spawn(get_parent(), point, data.explosion_radius, data.colors)
 	elif direct != null and Stats.find_in(direct) != null:
 		victims.append(direct)
-		Stats.find_in(direct).take_hit(_fallen(point))
+		_hurt(direct, _fallen(point))
 	elif not is_timeout:
 		# A shot in a wall or the floor. What has Stats shows its own impact, see HitSounds.
 		var surface: Dictionary = _surface(point)
@@ -229,7 +244,7 @@ func _impact(point: Vector3, direct: Node3D, is_timeout: bool = false) -> void:
 	if _trail != null:
 		_trail.add_facing(point, data.radius * TRAIL_WIDTH)
 	if data.zone != null:
-		GroundZone.spawn(get_parent() as Node3D, data.zone, point, _hit)
+		GroundZone.spawn(get_parent() as Node3D, data.zone, point, _hit, _is_shown)
 	impacted.emit(point, victims)
 	if pull > 0.0 and _tether != null:
 		# The line stays until the pull is over.
@@ -260,13 +275,16 @@ func _hook(point: Vector3, direct: Node3D) -> float:
 		return 0.0
 	if data.pull_time > 0.0 and direct != null:
 		var away: Vector3 = (direct.global_position - shooter.global_position) * Vector3(1.0, 0.0, 1.0)
-		Knockback.throw_to(direct, shooter.global_position + away.normalized() * 1.4, data.pull_time)
+		if not _is_shown:
+			Knockback.throw_to(direct, shooter.global_position + away.normalized() * 1.4, data.pull_time)
 		_held = direct
 		return data.pull_time
 	if data.hook_speed > 0.0:
 		var back: Vector3 = -velocity.normalized() * 0.7
 		var feet: Vector3 = point + back + Vector3.DOWN * 0.5
 		var time: float = clampf(shooter.global_position.distance_to(feet) / data.hook_speed, 0.25, 0.7)
+		if _is_shown:
+			return time
 		Knockback.throw_to(shooter, feet, time)
 		var statuses: Statuses = Statuses.find_in(shooter)
 		if data.hook_status != null and statuses != null:

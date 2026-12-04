@@ -5,23 +5,24 @@
 [ext_resource type="Material" path="res://resources/materials/stone_wall.tres" id="e3"]
 [ext_resource type="Material" path="res://resources/materials/iron.tres" id="e4"]
 [ext_resource type="PackedScene" path="res://scenes/props/vault_chest.tscn" id="e5"]
-[ext_resource type="Material" path="res://resources/materials/wood.tres" id="e6"]
-[ext_resource type="Material" path="res://resources/materials/clay.tres" id="e7"]
-[ext_resource type="Material" path="res://resources/materials/brass.tres" id="e8"]
-[ext_resource type="PackedScene" path="res://scenes/props/fireplace.tscn" id="e9"]
-[ext_resource type="PackedScene" path="res://scenes/npcs/blacksmith.tscn" id="e10"]
-[ext_resource type="Material" path="res://resources/materials/water.tres" id="e11"]
-[ext_resource type="PackedScene" path="res://scenes/items/short_sword.tscn" id="e12"]
-[ext_resource type="PackedScene" path="res://scenes/items/greatsword.tscn" id="e13"]
-[ext_resource type="PackedScene" path="res://scenes/items/battle_axe.tscn" id="e14"]
-[ext_resource type="PackedScene" path="res://scenes/items/maul.tscn" id="e15"]
-[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e16"]
-[ext_resource type="Material" path="res://resources/materials/flame.tres" id="e17"]
-[ext_resource type="Script" path="res://scripts/visuals/fire_light.gd" id="e18"]
-[ext_resource type="Script" path="res://scripts/maps/map_floor.gd" id="e19"]
+[ext_resource type="PackedScene" path="res://scenes/props/vault_chest_shared.tscn" id="e6"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="e7"]
+[ext_resource type="Material" path="res://resources/materials/clay.tres" id="e8"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="e9"]
+[ext_resource type="PackedScene" path="res://scenes/props/fireplace.tscn" id="e10"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/blacksmith.tscn" id="e11"]
+[ext_resource type="Material" path="res://resources/materials/water.tres" id="e12"]
+[ext_resource type="PackedScene" path="res://scenes/items/short_sword.tscn" id="e13"]
+[ext_resource type="PackedScene" path="res://scenes/items/greatsword.tscn" id="e14"]
+[ext_resource type="PackedScene" path="res://scenes/items/battle_axe.tscn" id="e15"]
+[ext_resource type="PackedScene" path="res://scenes/items/maul.tscn" id="e16"]
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e17"]
+[ext_resource type="Material" path="res://resources/materials/flame.tres" id="e18"]
+[ext_resource type="Script" path="res://scripts/visuals/fire_light.gd" id="e19"]
+[ext_resource type="Script" path="res://scripts/maps/map_floor.gd" id="e20"]
 
 [sub_resource type="CylinderMesh" id="s1"]
-material = ExtResource("e7")
+material = ExtResource("e8")
 top_radius = 0.12
 bottom_radius = 0.16
 height = 0.4
@@ -29,7 +30,7 @@ radial_segments = 6
 rings = 1
 
 [sub_resource type="CylinderMesh" id="s2"]
-material = ExtResource("e8")
+material = ExtResource("e9")
 top_radius = 0.12
 bottom_radius = 0.16
 height = 0.4
@@ -37,14 +38,6 @@ radial_segments = 6
 rings = 1
 
 [sub_resource type="CylinderMesh" id="s3"]
-material = ExtResource("e7")
-top_radius = 0.12
-bottom_radius = 0.16
-height = 0.4
-radial_segments = 6
-rings = 1
-
-[sub_resource type="CylinderMesh" id="s4"]
 material = ExtResource("e8")
 top_radius = 0.12
 bottom_radius = 0.16
@@ -52,8 +45,16 @@ height = 0.4
 radial_segments = 6
 rings = 1
 
+[sub_resource type="CylinderMesh" id="s4"]
+material = ExtResource("e9")
+top_radius = 0.12
+bottom_radius = 0.16
+height = 0.4
+radial_segments = 6
+rings = 1
+
 [sub_resource type="CylinderMesh" id="s5"]
-material = ExtResource("e7")
+material = ExtResource("e8")
 top_radius = 0.12
 bottom_radius = 0.16
 height = 0.4
@@ -69,33 +70,33 @@ material = ExtResource("e4")
 size = Vector3(1.1, 0.24, 0.42)
 
 [sub_resource type="BoxMesh" id="s8"]
-material = ExtResource("e11")
+material = ExtResource("e12")
 size = Vector3(0.7, 0.05, 1.8)
 
 [sub_resource type="SphereMesh" id="s9"]
-material = ExtResource("e16")
+material = ExtResource("e17")
 radius = 0.5
 height = 0.6
 radial_segments = 6
 rings = 3
 
 [sub_resource type="SphereMesh" id="s10"]
-material = ExtResource("e16")
+material = ExtResource("e17")
 radius = 0.5
 height = 0.6
 radial_segments = 6
 rings = 3
 
 [sub_resource type="BoxMesh" id="s11"]
-material = ExtResource("e17")
+material = ExtResource("e18")
 size = Vector3(0.14, 0.3, 0.14)
 
 [sub_resource type="BoxMesh" id="s12"]
-material = ExtResource("e17")
+material = ExtResource("e18")
 size = Vector3(0.14, 0.3, 0.14)
 
 [sub_resource type="BoxMesh" id="s13"]
-material = ExtResource("e17")
+material = ExtResource("e18")
 size = Vector3(0.14, 0.3, 0.14)
 
 [node name="Dungeon" type="Node3D"]
@@ -136,90 +137,115 @@ script = ExtResource("e1")
 size = Vector3(0.6, 7.5, 4.05)
 material = ExtResource("e3")
 
-[node name="VaultBars" type="Node3D" parent="."]
+[node name="VaultGate" type="Node3D" parent="."]
 
-[node name="Bar1" type="StaticBody3D" parent="VaultBars"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 3.45)
+[node name="Bar1" type="StaticBody3D" parent="VaultGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, 3.25)
 script = ExtResource("e1")
 size = Vector3(0.1, 3.2, 0.1)
 material = ExtResource("e4")
 
-[node name="Bar2" type="StaticBody3D" parent="VaultBars"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 3.75)
+[node name="Bar2" type="StaticBody3D" parent="VaultGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0, 3.25)
 script = ExtResource("e1")
 size = Vector3(0.1, 3.2, 0.1)
 material = ExtResource("e4")
 
-[node name="Bar3" type="StaticBody3D" parent="VaultBars"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 4.05)
+[node name="Bar3" type="StaticBody3D" parent="VaultGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 3.25)
 script = ExtResource("e1")
 size = Vector3(0.1, 3.2, 0.1)
 material = ExtResource("e4")
 
-[node name="Bar4" type="StaticBody3D" parent="VaultBars"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 4.35)
+[node name="Bar4" type="StaticBody3D" parent="VaultGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0, 3.25)
 script = ExtResource("e1")
 size = Vector3(0.1, 3.2, 0.1)
 material = ExtResource("e4")
 
-[node name="Bar5" type="StaticBody3D" parent="VaultBars"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 4.65)
+[node name="Bar5" type="StaticBody3D" parent="VaultGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0, 3.25)
 script = ExtResource("e1")
 size = Vector3(0.1, 3.2, 0.1)
 material = ExtResource("e4")
 
-[node name="Bar6" type="StaticBody3D" parent="VaultBars"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 4.95)
+[node name="Bar6" type="StaticBody3D" parent="VaultGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0, 3.25)
 script = ExtResource("e1")
 size = Vector3(0.1, 3.2, 0.1)
 material = ExtResource("e4")
 
-[node name="Bar7" type="StaticBody3D" parent="VaultBars"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 5.25)
+[node name="Bar7" type="StaticBody3D" parent="VaultGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, 3.25)
 script = ExtResource("e1")
 size = Vector3(0.1, 3.2, 0.1)
 material = ExtResource("e4")
 
-[node name="Bar8" type="StaticBody3D" parent="VaultBars"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 5.55)
+[node name="Bar8" type="StaticBody3D" parent="VaultGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 3.25)
 script = ExtResource("e1")
 size = Vector3(0.1, 3.2, 0.1)
 material = ExtResource("e4")
 
-[node name="BarsTop" type="StaticBody3D" parent="VaultBars"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3.2, 4.5)
+[node name="GateTop" type="StaticBody3D" parent="VaultGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 3.2, 3.25)
 script = ExtResource("e1")
-size = Vector3(0.2, 0.2, 2.4)
+size = Vector3(2.3, 0.2, 0.1)
+material = ExtResource("e4")
+
+[node name="GateFoot" type="StaticBody3D" parent="VaultGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0.1, 3.25)
+script = ExtResource("e1")
+size = Vector3(2.3, 0.12, 0.1)
 material = ExtResource("e4")
 
 [node name="Chests" type="Node3D" parent="."]
 
 [node name="Chest1" parent="Chests" instance=ExtResource("e5")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.6, 0, -8)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.9, 0, -8)
+prompt = "Open your chest 1"
+chest = 0
+
+[node name="SharedChest1" parent="Chests" instance=ExtResource("e6")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.9, 0, -8)
+prompt = "Open shared chest 1"
+chest = 4
 
 [node name="Chest2" parent="Chests" instance=ExtResource("e5")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.6, 0, -5.4)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.9, 0, -5.4)
+prompt = "Open your chest 2"
+chest = 1
+
+[node name="SharedChest2" parent="Chests" instance=ExtResource("e6")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.9, 0, -5.4)
+prompt = "Open shared chest 2"
+chest = 5
 
 [node name="Chest3" parent="Chests" instance=ExtResource("e5")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.6, 0, -2.8)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.9, 0, -2.8)
+prompt = "Open your chest 3"
+chest = 2
+
+[node name="SharedChest3" parent="Chests" instance=ExtResource("e6")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.9, 0, -2.8)
+prompt = "Open shared chest 3"
+chest = 6
 
 [node name="Chest4" parent="Chests" instance=ExtResource("e5")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.6, 0, -0.2)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.9, 0, -0.2)
+prompt = "Open your chest 4"
+chest = 3
 
-[node name="Chest5" parent="Chests" instance=ExtResource("e5")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.6, 0, 2.4)
-
-[node name="Chest6" parent="Chests" instance=ExtResource("e5")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.6, 0, -8)
-
-[node name="Chest7" parent="Chests" instance=ExtResource("e5")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.6, 0, -5.4)
+[node name="SharedChest4" parent="Chests" instance=ExtResource("e6")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.9, 0, -0.2)
+prompt = "Open shared chest 4"
+chest = 7
 
 [node name="Shelf" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 1.6, 6.5)
 script = ExtResource("e1")
 size = Vector3(0.5, 0.1, 5)
-material = ExtResource("e6")
+material = ExtResource("e7")
 
 [node name="Jar1" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 1.85, 4.6)
@@ -241,10 +267,10 @@ mesh = SubResource("s4")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 1.85, 8.4)
 mesh = SubResource("s5")
 
-[node name="Forge" parent="." instance=ExtResource("e9")]
+[node name="Forge" parent="." instance=ExtResource("e10")]
 transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 3, 0, -9)
 
-[node name="Blacksmith" parent="." instance=ExtResource("e10")]
+[node name="Blacksmith" parent="." instance=ExtResource("e11")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0, -7.4)
 
 [node name="AnvilFoot" type="MeshInstance3D" parent="."]
@@ -259,7 +285,7 @@ mesh = SubResource("s7")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, -2.5)
 script = ExtResource("e1")
 size = Vector3(0.9, 0.5, 2)
-material = ExtResource("e6")
+material = ExtResource("e7")
 
 [node name="TroughWater" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.525, -2.5)
@@ -269,19 +295,19 @@ mesh = SubResource("s8")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, 3)
 script = ExtResource("e1")
 size = Vector3(0.4, 2.2, 3.4)
-material = ExtResource("e6")
+material = ExtResource("e7")
 
-[node name="Weapon1" parent="." instance=ExtResource("e12")]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 5.8, 0.3, 1.8)
+[node name="Weapon1" parent="." instance=ExtResource("e13")]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 5.8, 0.3, 1.8)
 
-[node name="Weapon2" parent="." instance=ExtResource("e13")]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 5.8, 0.3, 2.6)
+[node name="Weapon2" parent="." instance=ExtResource("e14")]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 5.8, 0.3, 2.6)
 
-[node name="Weapon3" parent="." instance=ExtResource("e14")]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 5.8, 0.3, 3.4)
+[node name="Weapon3" parent="." instance=ExtResource("e15")]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 5.8, 0.3, 3.4)
 
-[node name="Weapon4" parent="." instance=ExtResource("e15")]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 5.8, 0.3, 4.2)
+[node name="Weapon4" parent="." instance=ExtResource("e16")]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 5.8, 0.3, 4.2)
 
 [node name="Coal1" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.1, -9)
@@ -300,7 +326,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 6)
 light_color = Color(1, 0.74, 0.45, 1)
 light_energy = 0.9
 omni_range = 9
-script = ExtResource("e18")
+script = ExtResource("e19")
 flicker = 0.25
 
 [node name="Torch2" type="MeshInstance3D" parent="."]
@@ -312,7 +338,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 3.5, 7.5)
 light_color = Color(1, 0.74, 0.45, 1)
 light_energy = 0.9
 omni_range = 9
-script = ExtResource("e18")
+script = ExtResource("e19")
 flicker = 0.25
 
 [node name="Torch3" type="MeshInstance3D" parent="."]
@@ -324,9 +350,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 3.5, -8)
 light_color = Color(1, 0.74, 0.45, 1)
 light_energy = 0.9
 omni_range = 9
-script = ExtResource("e18")
+script = ExtResource("e19")
 flicker = 0.25
 
 [node name="MapCatacombs" type="Node3D" parent="."]
-script = ExtResource("e19")
+script = ExtResource("e20")
 size = Vector3(14, 7.2, 20)

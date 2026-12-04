@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
 [ext_resource type="Script" path="res://scripts/items/effects/undying_effect.gd" id="effect_script"]
 [ext_resource type="Resource" path="res://resources/statuses/emblem_spent.tres" id="spent"]
+[ext_resource type="Resource" path="res://resources/qualities/c.tres" id="lowest"]
 
 [sub_resource type="Resource" id="line_secondary_values"]
 script = ExtResource("values")
@@ -28,8 +29,8 @@ spent = ExtResource("spent")
 [resource]
 script = ExtResource("1")
 id = &"undying_emblem"
+lowest_tier = ExtResource("lowest")
 display_name = "Undying Emblem"
-description = "It refuses to let you go. Not yet."
 kind = 0
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

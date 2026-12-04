@@ -16,17 +16,20 @@ var data: ZoneData
 var time_left: float = 0.0
 
 var _cause: Hit
+## A copy of a friend's, see [Projectile].
+var _is_shown: bool = false
 var _wait: float = 0.0
 var _puddle: ShadowDecal
 var _age: float = 0.0
 
 
 ## Puts a zone onto the ground below a point. [param cause] tells who made it.
-static func spawn(parent: Node3D, zone_data: ZoneData, point: Vector3, cause: Hit) -> GroundZone:
+static func spawn(parent: Node3D, zone_data: ZoneData, point: Vector3, cause: Hit, is_shown: bool = false) -> GroundZone:
 	var zone: GroundZone = GroundZone.new()
 	zone.data = zone_data
 	zone.time_left = zone_data.duration
 	zone._cause = cause
+	zone._is_shown = is_shown
 	parent.add_child(zone)
 	zone.global_position = _ground_below(parent, point)
 	zone._add_looks()
@@ -39,7 +42,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	_wait -= delta
-	if _wait <= 0.0:
+	if _wait <= 0.0 and not _is_shown:
 		_wait = INTERVAL
 		_catch()
 

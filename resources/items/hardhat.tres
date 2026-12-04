@@ -26,7 +26,6 @@ armor_strength = 0.25
 script = ExtResource("1")
 id = &"hardhat"
 display_name = "Hardhat"
-description = "Safety first, even in a crypt."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

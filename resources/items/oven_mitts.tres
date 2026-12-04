@@ -25,7 +25,6 @@ gloop_regen = 0.8
 script = ExtResource("1")
 id = &"oven_mitts"
 display_name = "Oven Mitts"
-description = "Still warm. Magic cooks better in them."
 kind = 5
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

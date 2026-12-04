@@ -12,6 +12,8 @@ var other: Player
 
 ## Returns each line: the action and its text.
 func entries() -> Dictionary[StringName, String]:
+	if other != null and other.is_downed():
+		return {InputActions.INTERACT: "Hold to help up"}
 	var wants_trade: bool = player != null and other != null and player.trading.asked_by == other
 	return {InputActions.INTERACT: "Poke", InputActions.TRADE: "Accept trade" if wants_trade else "Trade"}
 

@@ -28,7 +28,6 @@ attributes = SubResource("line_tertiary_values")
 script = ExtResource("1")
 id = &"cursed_finger"
 display_name = "Cursed Finger"
-description = "A lich's finger. It wants your life and gives you gloop."
 kind = 0
 category = 1
 boss_tier = ExtResource("tier")

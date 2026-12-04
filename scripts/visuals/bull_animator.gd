@@ -22,6 +22,8 @@ var _pile: BonePile
 var _phase: float = 0.0
 var _age: float = 0.0
 var _was_down: bool = false
+## Time since the last pose frame ([PoseClock]).
+var _pose_time: float = 0.0
 
 
 func _ready() -> void:
@@ -37,6 +39,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_pose_time += delta
+	if PoseClock.advance(delta):
+		_animate(_pose_time)
+		_pose_time = 0.0
+
+
+## Poses the bull for the time gone since the last pose frame.
+func _animate(delta: float) -> void:
 	_age += delta
 	var down: bool = _bull.is_down()
 	if down and not _was_down:

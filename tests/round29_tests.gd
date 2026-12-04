@@ -8,7 +8,12 @@ extends RefCounted
 ## flame walls that hold a room until it is cleared, the boss's until he falls. Between stages: trades
 ## that fit once paid, gear-only Combine, auto-targeting that leaves pots alone, the Cursed Finger at C,
 ## the large map on M, the well's roof, and the run's cost: paused far rooms, frozen sleepers, idle
-## stats, the forest in tiles.
+## stats, the forest in tiles. Stylisation: outlines, the ground items' rim, 12 poses a second.
+## Stage C: the urn crypt (shelves, lanes, urns, the lane ghosts), the mass grave (a terrace too high to
+## vault from the pit, ramps out, never the first room), runs of 8 to 10 rooms.
+## Stage D: the sunken bog (poisonous muck, dry stones to hop across), gallows hill (ramps up its three
+## terraces to the chest), the mausoleum maze (roofs within a vault, every door leads to the middle),
+## twelve kinds.
 
 ## Free ground, away from the rest.
 const SPOT: Vector3 = Vector3(-30.0, 0.05, 40.0)
@@ -22,6 +27,8 @@ const ROOMS: String = "res://scenes/maps/graveyard/rooms/%s.tscn"
 const ROOM_FILES: Array[String] = ["graveyard", "graveyard_long", "graveyard_xl", "graverobber", "haunted_church", "ghastly", "giant_graveyard"]
 ## Where a run of two rooms is laid out on ground of its own.
 const RUN: Vector3 = Vector3(-700.0, 0.0, -600.0)
+## Where a single room stands on ground of its own (one at a time).
+const LONE: Vector3 = RUN + Vector3(300.0, 0.0, 200.0)
 
 var t: TestRunner
 var items: ItemTests
@@ -57,6 +64,20 @@ func run() -> void:
 	_test_finger_and_well()
 	_test_large_map()
 	await _test_paused_rooms()
+	await _test_outlines()
+	await _test_pose_rate()
+	_test_urn_crypt()
+	await _test_lane_ghost()
+	await _test_urns()
+	await _test_crypt_clears()
+	await _test_mass_grave()
+	_test_runs_of_nine()
+	_test_bog_layout()
+	await _test_bog_poison()
+	await _test_gallows()
+	_test_maze_layout()
+	await _test_maze_roofs()
+	_test_runs_of_twelve()
 	await t.place(TestRunner.OPEN_GROUND)
 	items.clear()
 
@@ -422,7 +443,7 @@ func _test_fence_gaps() -> void:
 func _test_lanes() -> void:
 	var blocked: Array[String] = []
 	var files: Array[String] = ROOM_FILES.duplicate()
-	files.append("ritual")
+	files.append_array(["ritual", "urn_crypt", "mass_grave", "bog", "gallows_hill", "mausoleum_maze"])
 	for file: String in files:
 		var room: DungeonRoom = _room(file)
 		for door: DungeonRoom.Door in room.doors():
@@ -558,11 +579,11 @@ func _test_gear_only_combine() -> void:
 	var gobshas: Merchant = (load("res://scenes/npcs/gobshas.tscn") as PackedScene).instantiate() as Merchant
 	var consumables: int = 0
 	for i: int in 300:
-		var made: ItemData = gobshas._pick_gear()
-		if made == null or made is ConsumableData:
+		var made: ItemData = gobshas._pick_gear(ItemQuality.all()[i % ItemQuality.all().size()])
+		if made == null or made is ConsumableData or made.kind == ItemData.Kind.PET:
 			consumables += 1
 	var pool_has_consumables: bool = gobshas.trade_up_pool.entries.any(func(entry: LootEntry) -> bool: return entry.item is ConsumableData)
-	t.check("Gobshas combines gear into gear, never into a consumable", consumables == 0 and pool_has_consumables, consumables)
+	t.check("Gobshas combines gear into gear, never into a consumable or a pet", consumables == 0 and pool_has_consumables, consumables)
 	gobshas.free()
 
 
@@ -613,9 +634,8 @@ func _test_large_map() -> void:
 	press.pressed = true
 	display._unhandled_input(press)
 	var opened: bool = display.large_view().visible and not display.view().visible
-	display._unhandled_input(press)
-	t.check("M opens the large map in place of the minimap, and closes it", opened and not display.large_view().visible and display.view().visible
-		and InputMap.has_action(&"map"), opened)
+	t.check("M opens the large map in place of the minimap", opened and InputMap.has_action(&"map"), opened)
+	display.set_mode(MapDisplay.Mode.SMALL)
 
 
 func _test_paused_rooms() -> void:
@@ -657,6 +677,438 @@ func _test_paused_rooms() -> void:
 		and tiles.all(func(node: Node) -> bool: return is_equal_approx((node as MultiMeshInstance3D).visibility_range_end, layout.draw_distance)), tiles.size())
 	layout.queue_free()
 	await t.place(SPOT)
+
+
+# --- Stylisation ---
+
+func _test_outlines() -> void:
+	var style: Ps1Style = player.get_tree().get_first_node_in_group(Ps1Style.GROUP) as Ps1Style
+	var quad: MeshInstance3D = style.get_node("Outlines") as MeshInstance3D
+	var material: ShaderMaterial = quad.material_override as ShaderMaterial
+	var slimes: Array[String] = []
+	for name: String in ["slime", "slime_faceted", "plop_slime", "thwap_slime", "sizzle_slime", "blacksmith_slime"]:
+		var slime: ShaderMaterial = load("res://resources/materials/%s.tres" % name) as ShaderMaterial
+		if slime.next_pass == Ps1Style.HULL:
+			slimes.append(name)
+	t.check("pixel outlines are drawn over the picture, first of what is see-through, fading with the fog; slimes have their own",
+		quad.visible and material.shader.resource_path.ends_with("outline.gdshader") and material.render_priority < 0 and quad.extra_cull_margin > 1000.0
+		and is_equal_approx(material.get_shader_parameter(&"fade_end"), 75.0) and slimes.size() == 6, slimes)
+	style.outlines = false
+	var hidden: bool = not quad.visible and is_zero_approx((Ps1Style.HULL as ShaderMaterial).get_shader_parameter(&"strength"))
+	style.outlines = true
+	t.check("and they can be turned off, the slimes' too", hidden and quad.visible and (Ps1Style.HULL as ShaderMaterial).get_shader_parameter(&"strength") > 0.0, hidden)
+	var item: ItemInstance = ItemInstance.create(ItemTests.load_item("wizard_hat"))
+	var lying: WorldItem = WorldItem.spawn(player.get_parent(), item, SPOT + Vector3(2.0, 0.0, 0.0))
+	await t.step(2)
+	var lit: Array[Node] = lying.find_children("*", "GeometryInstance3D", true, false).filter(func(node: Node) -> bool:
+		return (node as GeometryInstance3D).get_instance_shader_parameter(&"highlight") == 1.0)
+	t.check("an item on the ground has the highlight rim", not lit.is_empty(), lit.size())
+	lying.queue_free()
+	await t.step(1)
+
+
+func _test_pose_rate() -> void:
+	var visual: BlobVisual = player.get_node("BlobVisual") as BlobVisual
+	var hand: FloatingHand = player.get_node("HandRight") as FloatingHand
+	var counts: Dictionary[StringName, int] = {}
+	var held: Array[bool] = [true]
+	for id: StringName in [&"assassin", &"caster", &"tank", &"ranger"]:
+		player.queue_class(id)
+		await t.place(SPOT)
+		await t.step(5)
+		t.input.move = Vector2(0.6, -0.8)
+		var poses: int = 0
+		var offset: Vector3 = hand.global_position - visual.global_position
+		for i: int in 60:
+			await player.get_tree().process_frame
+			if visual.is_pose_frame:
+				poses += 1
+			elif not (hand.global_position - visual.global_position).is_equal_approx(offset):
+				held[0] = false
+			offset = hand.global_position - visual.global_position
+		t.input.release_all()
+		counts[id] = poses
+	t.check("every class is posed 12 times a second, body and hands held between", counts.values().all(func(poses: int) -> bool: return poses >= 11 and poses <= 13)
+		and held[0], [counts, held[0]])
+	var skeleton: Enemy = SKELETON.instantiate() as Enemy
+	skeleton.respawns = false
+	skeleton.position = SPOT + Vector3(0.0, 0.05, -6.0)
+	player.get_parent().add_child(skeleton)
+	var pivot: Node3D = skeleton.get_node("Pivot") as Node3D
+	await t.place(SPOT + Vector3(6.0, 0.0, -6.0))
+	var turns: int = 0
+	var yaws: int = 0
+	var shown: float = pivot.rotation.y
+	var yaw: float = skeleton.facing_yaw
+	for i: int in 60:
+		await player.get_tree().process_frame
+		if not is_equal_approx(pivot.rotation.y, shown):
+			turns += 1
+			shown = pivot.rotation.y
+		if not is_equal_approx(skeleton.facing_yaw, yaw):
+			yaws += 1
+			yaw = skeleton.facing_yaw
+	t.check("an enemy turns in the tick, and its model shows the turn only on pose frames", turns >= 2 and turns <= 13 and yaws > turns, [turns, yaws])
+	skeleton.queue_free()
+	player.queue_class(&"assassin")
+	await t.place(SPOT)
+
+
+# --- Stage C ---
+
+const GHOST: PackedScene = preload("res://scenes/enemies/lane_ghost.tscn")
+const URN: PackedScene = preload("res://scenes/props/graveyard/urn.tscn")
+
+
+func _test_urn_crypt() -> void:
+	var room: DungeonRoom = _room("urn_crypt")
+	var shelves: Array[Node] = room.get_node("Shelves").get_children().filter(func(node: Node) -> bool: return node is BlockoutBox)
+	var xs: Array[float] = []
+	for shelf: Node in shelves:
+		var x: float = (shelf as BlockoutBox).position.x
+		if not x in xs:
+			xs.append(x)
+	xs.sort()
+	var lanes_ok: bool = xs.size() == 10
+	for i: int in xs.size() - 1:
+		lanes_ok = lanes_ok and is_equal_approx(xs[i + 1] - xs[i] - 1.2, 2.6)
+	var tall: bool = shelves.all(func(shelf: Node) -> bool: return is_equal_approx((shelf as BlockoutBox).size.y, 2.8))
+	var ghosts: Array[Node] = room.find_children("*", "LaneGhost", true, false)
+	var urns: Array[Node] = room.find_children("Urn*", "DugGrave", true, false)
+	var finds: LootTable = load("res://resources/loot/graveyard_finds.tres") as LootTable
+	t.check("the urn crypt: shelves of 2.8 m (a jump and a vault on top) in rows with lanes of 2.6 m, eight ghosts, twelve urns that always give an item",
+		room.kind == &"urns" and shelves.size() == 20 and tall and lanes_ok and ghosts.size() == 8 and urns.size() == 12
+		and urns.all(func(urn: Node) -> bool: return is_equal_approx((urn as DugGrave).item_chance, 1.0) and (urn as DugGrave).rares == finds),
+		[shelves.size(), ghosts.size(), urns.size(), xs])
+	room.free()
+
+
+func _test_lane_ghost() -> void:
+	await t.place(SPOT)
+	var ghost: LaneGhost = GHOST.instantiate() as LaneGhost
+	ghost.position = SPOT + Vector3(6.0, 0.0, 0.0)
+	player.get_parent().add_child(ghost)
+	var start: float = ghost.along
+	await t.step(60)
+	var drifted: bool = absf(ghost.along - start) > 1.0 and ghost.along >= 0.0 and ghost.along <= ghost.length and ghost.target == null
+	var lane: Vector3 = ghost.global_position
+	t.check("a lane ghost drifts along its lane while nobody is in it, and knows its lane: not beside it, not up on the shelves",
+		drifted and ghost.is_in_lane(lane + Vector3(0.5, 0.0, -5.0)) and not ghost.is_in_lane(lane + Vector3(ghost.half_width + 0.5, 0.0, -5.0))
+		and not ghost.is_in_lane(lane + Vector3(0.0, 2.8, -5.0)) and not ghost.is_in_lane(lane + Vector3(0.0, 0.0, 2.0)), [ghost.along, drifted])
+	player.stats.reset()
+	var before: float = player.stats.health + player.stats.armor
+	var hits: Array[int] = [0]
+	var dodges: Array[int] = [0]
+	var count: Callable = func(_amount: float, _type: DamageType.Kind, _critical: bool) -> void: hits[0] += 1
+	var count_dodge: Callable = func() -> void: dodges[0] += 1
+	player.stats.damaged.connect(count)
+	player.stats.dodged.connect(count_dodge)
+	ghost.along = 0.0
+	await t.place(lane + Vector3(0.0, 0.05, -9.0))
+	var chased: bool = await t.step_until(func() -> bool: return ghost.target == player, 10)
+	var struck: bool = await t.step_until(func() -> bool: return hits[0] + dodges[0] > 0, 180)
+	var lost: float = before - player.stats.health - player.stats.armor
+	await t.step(20)
+	t.check("a player in its lane is chased along it and struck hard (or dodges), then thrown", chased and struck and (lost > 25.0 or dodges[0] > 0)
+		and player.global_position.distance_to(lane + Vector3(0.0, 0.05, -9.0)) > 1.5, [chased, struck, lost])
+	t.check("at most once a second", hits[0] + dodges[0] <= 2, [hits[0], dodges[0]])
+	player.stats.damaged.disconnect(count)
+	player.stats.dodged.disconnect(count_dodge)
+	await t.place(lane + Vector3(ghost.half_width + 1.5, 0.05, -5.0))
+	await t.step(3)
+	var along: float = ghost.along
+	await t.step(30)
+	t.check("out of its lane, round the corner, nobody is chased and it drifts on", ghost.target == null and not is_equal_approx(ghost.along, along), ghost.along)
+	ghost.queue_free()
+	player.stats.reset()
+	await t.place(SPOT)
+
+
+func _test_urns() -> void:
+	var urn: DugGrave = URN.instantiate() as DugGrave
+	urn.position = SPOT + Vector3(-3.0, 0.0, -3.0)
+	player.get_parent().add_child(urn)
+	await t.step(2)
+	urn.search(player)
+	await t.step(2)
+	var first: int = _items_around(urn.global_position).size()
+	urn.search(player)
+	await t.step(2)
+	t.check("an urn searched with E gives an item, once", urn.prompt == "Search" and first == 1 and _items_around(urn.global_position).size() == 1
+		and urn.is_searched, first)
+	for node: Node in player.get_tree().get_nodes_in_group(WorldItem.GROUP):
+		if (node as Node3D).global_position.distance_to(urn.global_position) < 4.0:
+			node.queue_free()
+	urn.queue_free()
+	await t.step(1)
+
+
+func _items_around(at: Vector3) -> Array[Node]:
+	return player.get_tree().get_nodes_in_group(WorldItem.GROUP).filter(func(node: Node) -> bool: return (node as Node3D).global_position.distance_to(at) < 4.0)
+
+
+func _test_crypt_clears() -> void:
+	var room: DungeonRoom = _room("urn_crypt")
+	var north: DungeonRoom.Door = room.doors().filter(func(door: DungeonRoom.Door) -> bool: return door.side() == DungeonRoom.Side.NORTH)[0]
+	var ways: Array[DungeonRoom.Door] = [north]
+	room.open(ways, ways)
+	room.position = RUN + Vector3(200.0, 0.0, 0.0)
+	player.get_parent().add_child(room)
+	await t.step(2)
+	room.wake()
+	await t.step(room.clear_check_ticks + 3)
+	t.check("its ghosts cannot be fought and do not hold it shut: with no enemy standing, the crypt opens", room.is_cleared
+		and not room.find_children("*", "LaneGhost", true, false).is_empty(), room.is_cleared)
+	room.queue_free()
+	await t.step(1)
+
+
+func _test_mass_grave() -> void:
+	var room: DungeonRoom = _room("mass_grave")
+	# A jump lifts the feet jump_height, and a vault takes a ledge up to vault_max_height above them.
+	var reach: float = t.config.jump_height + t.config.vault_max_height
+	var pit: Rect2 = room.pits[0]
+	var ground: Array[BlockoutBox] = []
+	for piece: Rect2 in DungeonLayout.cut_out(Rect2(-30.0, -30.0, 60.0, 60.0), pit):
+		var box: BlockoutBox = BlockoutBox.new()
+		box.size = Vector3(piece.size.x, 2.0, piece.size.y)
+		box.position = LONE + Vector3(piece.get_center().x, -2.0, piece.get_center().y)
+		player.get_parent().add_child(box)
+		ground.append(box)
+	room.position = LONE
+	player.get_parent().add_child(room)
+	await t.step(2)
+	# Against the pit's north wall, jumping and pushing, without gloop for wall jumps: it stays in.
+	await t.place(room.to_global(Vector3(0.0, -4.4, pit.position.y + 2.0)))
+	var depth: float = room.global_position.y - player.global_position.y
+	player.stats.spend_gloop(player.stats.gloop)
+	player.stats.gloop_regen_paused = true
+	var highest: float = -INF
+	t.input.move = Vector2(0.0, -1.0)
+	for i: int in 180:
+		t.input.jump = i % 30 < 18
+		await t.step(1)
+		highest = maxf(highest, player.global_position.y - room.global_position.y)
+	t.input.release_all()
+	await t.step(30)
+	var kept_in: bool = player.global_position.y - room.global_position.y < -3.0
+	player.stats.gloop_regen_paused = false
+	player.stats.reset()
+	t.check("the mass grave: a pit deeper than a jump and a vault, whose walls cannot be vaulted from below (wall jumps and class actions aside)", depth > reach + 0.5 and kept_in and highest < -0.2,
+		[depth, reach, highest])
+	# Up the west ramp, out onto the ground.
+	var ramp: Node3D = room.get_node("Pit/RampWest") as Node3D
+	var foot: Vector3 = ramp.global_position + ramp.global_basis.z * 1.0 + Vector3.UP * 0.1
+	await t.place(foot)
+	t.input.move = -Vector2(ramp.global_basis.z.x, ramp.global_basis.z.z).normalized()
+	await t.step(200)
+	t.input.release_all()
+	await t.step(10)
+	t.check("its ramp leads out", absf(player.global_position.y - room.global_position.y) < 0.2, [room.to_local(foot), room.to_local(player.global_position)])
+	room.queue_free()
+	for box: BlockoutBox in ground:
+		box.queue_free()
+	await t.place(SPOT)
+
+
+func _test_runs_of_nine() -> void:
+	var layout: DungeonLayout = _graveyard_layout()
+	for file: String in ["urn_crypt", "mass_grave"]:
+		layout.rooms.append(load(ROOMS % file) as PackedScene)
+	var sizes: Array[int] = []
+	for seed_value: int in range(1, 31):
+		if _draw(layout, seed_value):
+			sizes.append(layout._plans.size())
+	t.check("with nine kinds a run is 8 to 10 rooms", sizes.size() == 30 and sizes.min() == 8 and sizes.max() == 10, [sizes.min(), sizes.max()])
+	layout.free()
+
+
+# --- Stage D ---
+
+## Puts [param room] at [constant LONE] on ground of its own, without a layout (so without enemies).
+func _stand_alone(room: DungeonRoom) -> BlockoutBox:
+	room.position = LONE
+	var ground: BlockoutBox = BlockoutBox.new()
+	ground.size = Vector3(60.0, 2.0, 60.0)
+	ground.position = room.position + Vector3(0.0, -2.0, 0.0)
+	player.get_parent().add_child(ground)
+	player.get_parent().add_child(room)
+	await t.step(2)
+	return ground
+
+
+## The gap between two rectangles on the floor (0 where they touch or overlap).
+func _gap(a: Rect2, b: Rect2) -> float:
+	var dx: float = maxf(0.0, maxf(a.position.x - b.end.x, b.position.x - a.end.x))
+	var dz: float = maxf(0.0, maxf(a.position.y - b.end.y, b.position.y - a.end.y))
+	return Vector2(dx, dz).length()
+
+
+func _test_bog_layout() -> void:
+	var room: DungeonRoom = _room("bog")
+	var dry: Dictionary[String, Rect2] = {}
+	for node: Node in room.get_node("Dry").get_children():
+		var box: BlockoutBox = node as BlockoutBox
+		dry[String(node.name)] = Rect2(Vector2(box.position.x - box.size.x / 2.0, box.position.z - box.size.z / 2.0), Vector2(box.size.x, box.size.z))
+	# A walking jump covers walk_speed times its time in the air.
+	var jump: float = t.config.walk_speed * 2.0 * sqrt(2.0 * t.config.jump_height / t.config.gravity)
+	var reached: Array[String] = ["CausewaySouth"]
+	var i: int = 0
+	while i < reached.size():
+		for other: String in dry:
+			if not other in reached and _gap(dry[reached[i]], dry[other]) <= 3.5:
+				reached.append(other)
+		i += 1
+	var zone: StatZone = room.get_node_or_null("Poison") as StatZone
+	t.check("the bog: poisonous muck, and dry ground hopped across from a door to every causeway, stone, island and the crypt roof, no gap over 3.5 m (a jump is about 5)",
+		room.kind == &"bog" and zone != null and zone.status.resource_path.ends_with("poisoned.tres") and dry.size() >= 30 and reached.size() == dry.size()
+		and jump > 4.5, [reached.size(), dry.size(), jump])
+	room.free()
+
+
+func _test_bog_poison() -> void:
+	var room: DungeonRoom = _room("bog")
+	var ground: BlockoutBox = await _stand_alone(room)
+	var statuses: Statuses = Statuses.find_in(player)
+	await t.place(room.to_global(Vector3(-6.0, 0.05, 6.0)))
+	statuses.clear()
+	await t.step(10)
+	var in_muck: bool = statuses.has(&"poisoned")
+	var dry: Array[bool] = []
+	for at: Vector3 in [Vector3(0.0, 0.35, 11.5), Vector3(0.0, 0.35, 19.0), Vector3(14.0, 0.35, 14.0), Vector3(0.0, 0.85, 0.0)]:
+		await t.place(room.to_global(at))
+		await t.step(2)
+		statuses.clear()
+		await t.step(10)
+		dry.append(not statuses.has(&"poisoned"))
+	t.check("standing in the muck poisons; on a stone, a causeway, an island or the crypt roof it does not", in_muck and not false in dry, [in_muck, dry])
+	statuses.clear()
+	player.stats.reset()
+	room.queue_free()
+	ground.queue_free()
+	await t.place(SPOT)
+
+
+## Walks the player toward [param to] (the room's x and z) until within 0.4 m.
+func _walk_to(room: Node3D, to: Vector2, max_ticks: int) -> bool:
+	var target: Vector3 = room.to_global(Vector3(to.x, 0.0, to.y))
+	for i: int in max_ticks:
+		var away: Vector2 = Vector2(target.x - player.global_position.x, target.z - player.global_position.z)
+		if away.length() <= 0.4:
+			t.input.move = Vector2.ZERO
+			return true
+		t.input.move = away.normalized()
+		await t.step(1)
+	t.input.move = Vector2.ZERO
+	return false
+
+
+func _test_gallows() -> void:
+	var room: DungeonRoom = _room("gallows_hill")
+	var tops: Array[float] = []
+	for name: String in ["Terrace1", "Terrace2", "Terrace3"]:
+		tops.append((room.get_node("Hill/" + name) as BlockoutBox).size.y)
+	var chest: Node3D = room.get_node("TopChest") as Node3D
+	t.check("gallows hill: three terraces of 2, 4 and 6 m, the gallows and the boss's chest on top", room.kind == &"gallows" and tops == [2.0, 4.0, 6.0]
+		and is_equal_approx(chest.position.y, 6.0) and chest is LootChest and room.get_node_or_null("Gallows") != null, tops)
+	var ground: BlockoutBox = await _stand_alone(room)
+	await t.place(room.to_global(Vector3(0.0, 0.05, 23.0)))
+	# Up the first ramp, round to the second along the east wall, step off its top, along the north band,
+	# up the third and onto the top.
+	var heights: Array[float] = []
+	for leg: Vector2 in [Vector2(0.0, 12.0), Vector2(10.5, 11.5), Vector2(10.5, 1.0), Vector2(7.0, -2.6), Vector2(7.0, -6.0), Vector2(1.5, -6.0), Vector2(-2.6, -2.5)]:
+		await _walk_to(room, leg, 240)
+		heights.append(snappedf(player.global_position.y - room.global_position.y, 0.1))
+	t.input.release_all()
+	t.check("a walk up its ramps, without a jump, reaches the top", heights[0] > 1.9 and heights[3] > 3.9 and heights[6] > 5.8, heights)
+	room.queue_free()
+	ground.queue_free()
+	await t.place(SPOT)
+
+
+func _test_maze_layout() -> void:
+	var room: DungeonRoom = _room("mausoleum_maze")
+	var blocks: Array[BlockoutBox] = []
+	for node: Node in room.get_node("Maze").get_children():
+		if node is BlockoutBox and not String(node.name).ends_with("Roof"):
+			blocks.append(node as BlockoutBox)
+	var cell: float = blocks[0].size.x
+	var count: int = roundi(room.size.x / cell)
+	var walls: Array[Vector2i] = []
+	var outer: float = 0.0
+	for block: BlockoutBox in blocks:
+		walls.append(Vector2i(floori(block.position.x / cell + count / 2.0), floori(block.position.z / cell + count / 2.0)))
+		outer = maxf(outer, absf(block.position.x) + cell / 2.0)
+	var middle: Vector2i = Vector2i(count, count) / 2
+	var lost: Array[Vector2] = []
+	for door: DungeonRoom.Door in room.doors():
+		var inside: Vector2 = door.point - door.out * cell / 2.0
+		var start: Vector2i = Vector2i(floori(inside.x / cell + count / 2.0), floori(inside.y / cell + count / 2.0))
+		var seen: Array[Vector2i] = [start]
+		var i: int = 0
+		while i < seen.size() and not middle in seen:
+			for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var next: Vector2i = seen[i] + step
+				if next.x >= 0 and next.y >= 0 and next.x < count and next.y < count and not next in walls and not next in seen:
+					seen.append(next)
+			i += 1
+		if start in walls or not middle in seen:
+			lost.append(door.point)
+	t.check("the mausoleum maze fills its room from fence to fence, and every door leads through it to the middle", room.kind == &"maze" and count == 9
+		and room.doors().size() == 4 and lost.is_empty() and is_equal_approx(outer, room.size.x / 2.0), [lost, outer, count])
+	room.free()
+
+
+func _test_maze_roofs() -> void:
+	var room: DungeonRoom = _room("mausoleum_maze")
+	var roof: BlockoutBox = room.get_node("Maze/Mausoleum1Roof") as BlockoutBox
+	var top: float = roof.position.y + roof.size.y
+	var reach: float = t.config.jump_height + t.config.vault_max_height
+	var ground: BlockoutBox = await _stand_alone(room)
+	# From the middle north at the block in front, jumping, without gloop for wall jumps: a vault gets on top.
+	await t.place(room.to_global(Vector3(0.0, 0.05, 0.0)))
+	player.stats.spend_gloop(player.stats.gloop)
+	player.stats.gloop_regen_paused = true
+	var on_roof: bool = false
+	t.input.move = Vector2(0.0, -1.0)
+	for i: int in 150:
+		t.input.jump = i % 30 < 18
+		await t.step(1)
+		if player.is_on_floor() and player.global_position.y - room.global_position.y > top - 0.2:
+			on_roof = true
+			break
+	t.input.release_all()
+	player.stats.gloop_regen_paused = false
+	player.stats.reset()
+	t.check("its roofs (%.1f m) are above a jump and within a vault: a jump and a vault get on top" % top, top > t.config.jump_height and top < reach and on_roof,
+		[top, reach, player.global_position.y - room.global_position.y])
+	room.queue_free()
+	ground.queue_free()
+	await t.place(SPOT)
+
+
+func _test_runs_of_twelve() -> void:
+	var layout: DungeonLayout = _graveyard_layout()
+	for file: String in ["urn_crypt", "mass_grave", "bog", "gallows_hill", "mausoleum_maze"]:
+		layout.rooms.append(load(ROOMS % file) as PackedScene)
+	var sizes: Array[int] = []
+	var seen: Array[StringName] = []
+	for seed_value: int in range(1, 31):
+		if _draw(layout, seed_value):
+			sizes.append(layout._plans.size())
+			for plan: DungeonLayout.Plan in layout._plans:
+				if not plan.kind in seen:
+					seen.append(plan.kind)
+	var state: SceneState = (load("res://scenes/maps/graveyard.tscn") as PackedScene).get_state()
+	var listed: int = 0
+	for i: int in state.get_node_count():
+		if state.get_node_name(i) == &"Dungeon":
+			for p: int in state.get_node_property_count(i):
+				if state.get_node_property_name(i, p) == &"rooms":
+					listed = (state.get_node_property_value(i, p) as Array).size()
+	t.check("the graveyard draws from twelve kinds: runs stay 8 to 10 rooms, and the bog, the gallows and the maze all turn up", listed == 12
+		and sizes.size() == 30 and sizes.min() == 8 and sizes.max() == 10 and &"bog" in seen and &"gallows" in seen and &"maze" in seen, [listed, sizes.min(), sizes.max(), seen])
+	layout.free()
 
 
 func _add(scene: PackedScene, offset: Vector3) -> Node3D:

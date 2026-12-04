@@ -1,6 +1,6 @@
 class_name DebugOverlay
 extends CanvasLayer
-## Text readout of the movement simulation and the input history.
+## Text readout of the movement simulation and the input history. Off until F4.
 
 const HISTORY_SECONDS: float = 1.0
 const HISTORY_LINES: int = 6

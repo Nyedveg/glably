@@ -176,9 +176,11 @@ func _test_tilt() -> void:
 	t.input.move = Vector2.ZERO
 	t.check("walking up it, it leans from the ramp no more than on flat ground", climbing <= most, [climbing, most])
 	await t.place(BOX_EDGE, false)
+	# What it leaned on the steep ramp just before dies down first (shown at 12 poses a second).
+	await t.step(15)
 	var on_edge: float = 0.0
 	var floor_tilt: float = 0.0
-	for i: int in 40:
+	for i: int in 30:
 		await t.step(1)
 		on_edge = maxf(on_edge, _tilt())
 		floor_tilt = maxf(floor_tilt, player.movement.motor.floor_angle())

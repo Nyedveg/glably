@@ -54,12 +54,17 @@ func reset() -> void:
 
 
 func step(_frame: InputFrame, delta: float) -> void:
-	_angle = wrapf(_angle + orbit_speed * delta, 0.0, TAU)
+	follow(delta)
 	for i: int in count:
-		_follow(i, delta)
 		_waits[i] -= delta
 		if _waits[i] <= 0.0 and _strike(i):
 			_waits[i] = interval
+
+
+func follow(delta: float) -> void:
+	_angle = wrapf(_angle + orbit_speed * delta, 0.0, TAU)
+	for i: int in count:
+		_follow(i, delta)
 
 
 func describe(for_quality: ItemQuality, attributes: AttributeValues) -> PackedStringArray:

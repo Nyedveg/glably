@@ -8,6 +8,8 @@ const SLOT: float = 24.0
 const GAP: float = 3.0
 ## Between the two bars.
 const SPACE: float = 14.0
+## Milliseconds between two pictures while a frame in it moves.
+const FRAME_STEP: float = 80.0
 ## From the lower edge of the screen.
 const MARGIN: float = 6.0
 const HEALTH_RADIUS: float = 28.0
@@ -125,6 +127,8 @@ func _state() -> Array:
 	for i: int in Hotbar.SLOTS.size():
 		var item: ItemInstance = _player.hotbar.item_in(i)
 		state.append_array([item.uid, item.count] if item != null else [0, 0])
+		if item != null and ItemFrame.moves(item):
+			state.append(floori(Time.get_ticks_msec() / FRAME_STEP))
 	for spell: Spell in _special_moves():
 		state.append_array([spell, _player.stats.gloop >= spell.gloop_cost])
 	return state

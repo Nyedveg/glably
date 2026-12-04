@@ -20,7 +20,7 @@ const SHOCK_COLOR: Color = Color(0.92, 0.80, 0.58)
 @export var jump_knockback: float = 5.0
 ## From the second upgrade on, a hard landing ([member MovementConfig.hard_landing_speed], the one that
 ## thuds) does too: per m/s of it, plus per point of Might.
-@export var landing_damage_per_speed: float = 1.0
+@export var landing_damage_per_speed: float = 2.0
 @export var landing_might_ratio: float = 0.3
 @export var landing_radius: float = 3.5
 @export var landing_knockback: float = 8.0
@@ -74,7 +74,8 @@ func _on_landed(impact_speed: float) -> void:
 
 
 ## Hurts the enemies around the feet and throws everything there, the player excepted.
-func _shockwave(amount: float, radius: float, knockback: float) -> void:
+func _shockwave(amount: float, reach: float, knockback: float) -> void:
+	var radius: float = reach * player.stats.total_effect_range()
 	var world: World3D = player.get_world_3d()
 	var feet: Vector3 = player.global_position
 	var origin: Vector3 = feet + Vector3.UP * CombatController.CENTER_HEIGHT
@@ -83,4 +84,4 @@ func _shockwave(amount: float, radius: float, knockback: float) -> void:
 		var critical: float = player.combat.roll_critical()
 		Stats.find_in(victim).take_hit(Hit.make(amount * critical, DamageType.Kind.PHYSICAL, feet, player, critical > 1.0))
 	Knockback.explode(world, feet, radius, knockback, exclude)
-	Pulse.spawn(player.get_parent(), feet, radius, SHOCK_COLOR)
+	WorldLink.ring(player.get_parent(), feet, radius, SHOCK_COLOR)

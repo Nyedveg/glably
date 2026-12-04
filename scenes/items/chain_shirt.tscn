@@ -1,0 +1,187 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="e4"]
+
+[sub_resource type="BoxMesh" id="s1"]
+material = ExtResource("e1")
+size = Vector3(0.5, 0.62, 0.2)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("e1")
+size = Vector3(0.16, 0.22, 0.18)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e1")
+size = Vector3(0.16, 0.22, 0.18)
+
+[sub_resource type="TorusMesh" id="s4"]
+material = ExtResource("e2")
+inner_radius = 0.034
+outer_radius = 0.056
+rings = 10
+ring_segments = 4
+
+[sub_resource type="TorusMesh" id="s5"]
+material = ExtResource("e3")
+inner_radius = 0.1
+outer_radius = 0.16
+rings = 10
+ring_segments = 4
+
+[sub_resource type="BoxMesh" id="s6"]
+material = ExtResource("e3")
+size = Vector3(0.53, 0.08, 0.23)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = ExtResource("e4")
+size = Vector3(0.1, 0.1, 0.03)
+
+[node name="ChainShirt" type="Node3D"]
+
+[node name="Shirt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="SleeveLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9394, 0.3429, 0, -0.3429, 0.9394, 0, 0, 0, 1, -0.31, 0.56, 0)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="SleeveRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9394, -0.3429, 0, 0.3429, 0.9394, 0, 0, 0, 1, 0.31, 0.56, 0)
+cast_shadow = 0
+mesh = SubResource("s3")
+
+[node name="Link00" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.2, 0.12, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link01" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.1, 0.12, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link02" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.12, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link03" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.1, 0.12, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link04" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.2, 0.12, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.15, 0.23, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.05, 0.23, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.05, 0.23, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link13" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.15, 0.23, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link20" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.2, 0.34, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link21" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.1, 0.34, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link22" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.34, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link23" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.1, 0.34, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link24" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.2, 0.34, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link30" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.15, 0.45, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link31" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.05, 0.45, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link32" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.05, 0.45, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link33" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.15, 0.45, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link40" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.2, 0.56, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link41" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.1, 0.56, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link42" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.56, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link43" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.1, 0.56, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Link44" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.2, 0.56, 0.1)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 0)
+cast_shadow = 0
+mesh = SubResource("s5")
+
+[node name="Belt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+cast_shadow = 0
+mesh = SubResource("s6")
+
+[node name="Buckle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0.125)
+cast_shadow = 0
+mesh = SubResource("s7")

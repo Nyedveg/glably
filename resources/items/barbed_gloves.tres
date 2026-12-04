@@ -4,10 +4,9 @@
 [ext_resource type="PackedScene" path="res://scenes/items/barbed_gloves.tscn" id="2"]
 [ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
 [ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
-
-[sub_resource type="Resource" id="line_bonuses"]
-script = ExtResource("b")
-bleed_chance = 0.1333
+[ext_resource type="Script" path="res://scripts/items/effects/crit_status_effect.gd" id="effect_script"]
+[ext_resource type="Resource" path="res://resources/statuses/bleeding.tres" id="status"]
+[ext_resource type="Resource" path="res://resources/qualities/c.tres" id="lowest"]
 
 [sub_resource type="Resource" id="line_secondary"]
 script = ExtResource("b")
@@ -21,15 +20,20 @@ might = 4
 script = ExtResource("b")
 attributes = SubResource("line_tertiary_values")
 
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("effect_script")
+description = "Critical hits apply Bleeding."
+status = ExtResource("status")
+
 [resource]
 script = ExtResource("1")
 id = &"barbed_gloves"
 display_name = "Barbed Gloves"
-description = "Every blow leaves a cut."
 kind = 5
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")
 icon_rotation = Vector3(0, 0, 0)
-bonuses = SubResource("line_bonuses")
 secondary = SubResource("line_secondary")
 tertiary = SubResource("line_tertiary")
+effect = SubResource("effect")
+lowest_tier = ExtResource("lowest")

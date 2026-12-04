@@ -36,6 +36,8 @@ func show_tab(new_tab: Tab) -> void:
 		Tab.CONTROLS:
 			_view.add_slider("Mouse sensitivity", func() -> float: return (GameSettings.mouse_factor - 0.25) / 1.75,
 				func(value: float) -> void: GameSettings.mouse_factor = 0.25 + value * 1.75)
+			_view.add_text("Your name for friends", NetSession.MAX_NAME, func() -> String: return GameSettings.player_name,
+				func(value: String) -> void: GameSettings.player_name = value)
 			for action: StringName in GameSettings.REBINDABLE:
 				_view.add_key(action)
 			_view.add_button("Reset keys", _reset_keys)

@@ -1,0 +1,804 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/dungeon_room.gd" id="e1"]
+[ext_resource type="Script" path="res://scripts/maps/grave_fence.gd" id="e2"]
+[ext_resource type="Script" path="res://scripts/maps/blockout_patch.gd" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/stone_floor.tres" id="e4"]
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e5"]
+[ext_resource type="Script" path="res://scripts/maps/blockout_box.gd" id="e6"]
+[ext_resource type="Material" path="res://resources/materials/stone_wall.tres" id="e7"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/lane_ghost.tscn" id="e8"]
+[ext_resource type="PackedScene" path="res://scenes/props/graveyard/urn.tscn" id="e9"]
+[ext_resource type="PackedScene" path="res://scenes/props/graveyard/lantern_post.tscn" id="e10"]
+[ext_resource type="Script" path="res://scripts/maps/enemy_spawn.gd" id="e11"]
+[ext_resource type="PackedScene" path="res://scenes/props/graveyard/coffin.tscn" id="e12"]
+[ext_resource type="PackedScene" path="res://scenes/props/graveyard/bones.tscn" id="e13"]
+[ext_resource type="Script" path="res://scripts/maps/awakening.gd" id="e14"]
+
+[sub_resource type="BoxMesh" id="s1"]
+material = ExtResource("e5")
+size = Vector3(0.06, 0.55, 0.7)
+
+[node name="UrnCryptRoom" type="Node3D"]
+script = ExtResource("e1")
+kind = &"urns"
+size = Vector2(48, 48)
+is_final = false
+
+[node name="Fence" type="Node3D" parent="."]
+script = ExtResource("e2")
+size = Vector2(48, 48)
+south = 1
+north = 1
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+script = ExtResource("e3")
+size = Vector2(47, 47)
+material = ExtResource("e4")
+
+[node name="Shelves" type="Node3D" parent="."]
+
+[node name="Shelf1North" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.1, 0, -7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf1NorthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.72, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf1NorthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.72, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf1NorthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.72, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf1NorthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.48, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf1NorthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.48, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf1NorthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.48, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf1South" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.1, 0, 7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf1SouthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.72, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf1SouthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.72, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf1SouthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.72, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf1SouthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.48, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf1SouthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.48, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf1SouthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.48, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf2North" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3, 0, -7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf2NorthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.92, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf2NorthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.92, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf2NorthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.92, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf2NorthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.68, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf2NorthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.68, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf2NorthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.68, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf2South" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3, 0, 7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf2SouthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.92, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf2SouthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.92, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf2SouthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.92, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf2SouthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.68, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf2SouthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.68, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf2SouthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.68, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf3North" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, -7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf3NorthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.12, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf3NorthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.12, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf3NorthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.12, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf3NorthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.88, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf3NorthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.88, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf3NorthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.88, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf3South" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, 7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf3SouthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.12, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf3SouthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.12, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf3SouthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.12, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf3SouthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.88, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf3SouthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.88, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf3SouthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.88, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf4North" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7, 0, -7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf4NorthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.32, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf4NorthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.32, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf4NorthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.32, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf4NorthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.08, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf4NorthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.08, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf4NorthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.08, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf4South" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7, 0, 7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf4SouthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.32, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf4SouthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.32, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf4SouthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.32, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf4SouthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.08, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf4SouthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.08, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf4SouthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.08, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf5North" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, -7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf5NorthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.52, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf5NorthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.52, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf5NorthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.52, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf5NorthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.28, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf5NorthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.28, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf5NorthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.28, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf5South" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, 7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf5SouthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.52, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf5SouthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.52, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf5SouthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.52, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf5SouthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.28, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf5SouthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.28, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf5SouthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.28, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf6North" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0, -7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf6NorthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.28, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf6NorthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.28, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf6NorthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.28, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf6NorthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.52, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf6NorthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.52, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf6NorthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.52, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf6South" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0, 7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf6SouthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.28, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf6SouthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.28, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf6SouthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.28, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf6SouthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.52, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf6SouthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.52, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf6SouthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.52, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf7North" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 0, -7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf7NorthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.08, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf7NorthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.08, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf7NorthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.08, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf7NorthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.32, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf7NorthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.32, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf7NorthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.32, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf7South" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 0, 7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf7SouthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.08, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf7SouthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.08, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf7SouthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.08, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf7SouthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.32, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf7SouthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.32, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf7SouthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.32, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf8North" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf8NorthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.88, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf8NorthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.88, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf8NorthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.88, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf8NorthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.12, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf8NorthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.12, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf8NorthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.12, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf8South" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf8SouthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.88, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf8SouthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.88, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf8SouthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.88, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf8SouthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.12, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf8SouthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.12, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf8SouthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.12, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf9North" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.3, 0, -7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf9NorthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.68, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf9NorthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.68, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf9NorthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.68, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf9NorthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.92, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf9NorthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.92, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf9NorthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.92, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf9South" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.3, 0, 7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf9SouthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.68, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf9SouthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.68, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf9SouthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.68, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf9SouthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.92, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf9SouthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.92, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf9SouthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.92, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf10North" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.1, 0, -7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf10NorthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.48, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf10NorthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.48, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf10NorthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.48, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf10NorthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.72, 0.75, -11)
+mesh = SubResource("s1")
+
+[node name="Shelf10NorthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.72, 1.75, -7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf10NorthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.72, 0.75, -4)
+mesh = SubResource("s1")
+
+[node name="Shelf10South" type="StaticBody3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.1, 0, 7.5)
+script = ExtResource("e6")
+size = Vector3(1.2, 2.8, 11)
+material = ExtResource("e7")
+
+[node name="Shelf10SouthWestNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.48, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf10SouthWestNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.48, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf10SouthWestNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.48, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Shelf10SouthEastNiche1" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.72, 0.75, 4)
+mesh = SubResource("s1")
+
+[node name="Shelf10SouthEastNiche2" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.72, 1.75, 7.5)
+mesh = SubResource("s1")
+
+[node name="Shelf10SouthEastNiche3" type="MeshInstance3D" parent="Shelves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.72, 0.75, 11)
+mesh = SubResource("s1")
+
+[node name="Ghosts" type="Node3D" parent="."]
+
+[node name="Ghost1" parent="Ghosts" instance=ExtResource("e8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13)
+length = 11
+start = 2
+
+[node name="Ghost2" parent="Ghosts" instance=ExtResource("e8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+length = 11
+start = 6
+
+[node name="Ghost3" parent="Ghosts" instance=ExtResource("e8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0, 13)
+length = 11
+start = 8
+
+[node name="Ghost4" parent="Ghosts" instance=ExtResource("e8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 0, -2)
+length = 11
+start = 3
+
+[node name="Ghost5" parent="Ghosts" instance=ExtResource("e8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0, -2)
+length = 11
+start = 9
+
+[node name="Ghost6" parent="Ghosts" instance=ExtResource("e8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 0, 13)
+length = 11
+start = 5
+
+[node name="Ghost7" parent="Ghosts" instance=ExtResource("e8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0, -2)
+length = 11
+start = 1
+
+[node name="Ghost8" parent="Ghosts" instance=ExtResource("e8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 0, 13)
+length = 11
+start = 7
+
+[node name="Urn1" parent="Props" instance=ExtResource("e9")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.95, 0, 9)
+
+[node name="Urn2" parent="Props" instance=ExtResource("e9")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.95, 0, -5)
+
+[node name="Urn3" parent="Props" instance=ExtResource("e9")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.75, 0, 5)
+
+[node name="Urn4" parent="Props" instance=ExtResource("e9")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.75, 0, -9)
+
+[node name="Urn5" parent="Props" instance=ExtResource("e9")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10.45, 0, 11)
+
+[node name="Urn6" parent="Props" instance=ExtResource("e9")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.45, 0, -4)
+
+[node name="Urn7" parent="Props" instance=ExtResource("e9")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.35, 0, 7)
+
+[node name="Urn8" parent="Props" instance=ExtResource("e9")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.35, 0, -12)
+
+[node name="Urn9" parent="Props" instance=ExtResource("e9")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.15, 0, -8)
+
+[node name="Urn10" parent="Props" instance=ExtResource("e9")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.15, 0, 3.5)
+
+[node name="Urn11" parent="Props" instance=ExtResource("e9")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.65, 0, -3.5)
+
+[node name="Urn12" parent="Props" instance=ExtResource("e9")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.65, 0, 10)
+
+[node name="LanternPost1" parent="Props" instance=ExtResource("e10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 18)
+
+[node name="LanternPost2" parent="Props" instance=ExtResource("e10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 18)
+
+[node name="LanternPost3" parent="Props" instance=ExtResource("e10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -18)
+
+[node name="LanternPost4" parent="Props" instance=ExtResource("e10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -18)
+
+[node name="Spawn1" type="Marker3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0.05, 0)
+script = ExtResource("e11")
+dormant = true
+posted = false
+
+[node name="Spawn2" type="Marker3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.05, 0)
+script = ExtResource("e11")
+dormant = true
+posted = false
+
+[node name="Spawn3" type="Marker3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.05, 18)
+script = ExtResource("e11")
+dormant = true
+posted = false
+
+[node name="Spawn4" type="Marker3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.05, -18)
+script = ExtResource("e11")
+dormant = true
+posted = false
+
+[node name="Spawn5" type="Marker3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.05, 18)
+script = ExtResource("e11")
+dormant = true
+posted = false
+
+[node name="Spawn6" type="Marker3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.05, -18)
+script = ExtResource("e11")
+dormant = true
+posted = false
+
+[node name="Coffin1" parent="Props" instance=ExtResource("e12")]
+transform = Transform3D(-0.5374, 0, 0.8433, 0, 1, 0, -0.8433, 0, -0.5374, -7.0791, 0, -15.8358)
+
+[node name="Bones1" parent="Props" instance=ExtResource("e13")]
+transform = Transform3D(0.9975, 0, 0.0708, 0, 1, 0, -0.0708, 0, 0.9975, -5.8355, 0, 19.5752)
+
+[node name="Bones2" parent="Props" instance=ExtResource("e13")]
+transform = Transform3D(-0.453, 0, 0.8915, 0, 1, 0, -0.8915, 0, -0.453, -19.2822, 0, -11.41)
+
+[node name="Bones3" parent="Props" instance=ExtResource("e13")]
+transform = Transform3D(0.8854, 0, 0.4649, 0, 1, 0, -0.4649, 0, 0.8854, -17.9285, 0, -14.5852)
+
+[node name="Bones4" parent="Props" instance=ExtResource("e13")]
+transform = Transform3D(0.9751, 0, 0.2219, 0, 1, 0, -0.2219, 0, 0.9751, -7.6124, 0, 5.1108)
+
+[node name="Coffin2" parent="Props" instance=ExtResource("e12")]
+transform = Transform3D(-0.942, 0, -0.3357, 0, 1, 0, 0.3357, 0, -0.942, 11.5946, 0, -1.8835)
+
+[node name="Bones5" parent="Props" instance=ExtResource("e13")]
+transform = Transform3D(0.8288, 0, 0.5595, 0, 1, 0, -0.5595, 0, 0.8288, -20.7245, 0, 7.1062)
+
+[node name="Coffin3" parent="Props" instance=ExtResource("e12")]
+transform = Transform3D(0.779, 0, -0.627, 0, 1, 0, 0.627, 0, 0.779, -13.9517, 0, -15.9582)
+
+[node name="Coffin4" parent="Props" instance=ExtResource("e12")]
+transform = Transform3D(-0.7687, 0, 0.6396, 0, 1, 0, -0.6396, 0, -0.7687, -4.4859, 0, -19.1942)
+
+[node name="Bones6" parent="Props" instance=ExtResource("e13")]
+transform = Transform3D(0.9568, 0, -0.2906, 0, 1, 0, 0.2906, 0, 0.9568, 9.9541, 0, 20.7197)
+
+[node name="Awakening" type="Node3D" parent="." node_paths=PackedStringArray("sleepers")]
+script = ExtResource("e14")
+sleepers = NodePath("../Enemies")

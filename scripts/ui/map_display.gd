@@ -1,8 +1,11 @@
 class_name MapDisplay
 extends CanvasLayer
-## Square minimap at the top right, turning with the camera, and a large map in the middle, north up,
-## that M opens and closes; + and - zoom whichever is shown. Inside a [MapFloor] they show that
-## storey's map over the explored map of the level.
+## The map in one of five modes that M goes through: the square minimap at the top right, a large map in the
+## middle, a see-through one without background at the left, the same at the right, and none. All turn with
+## the camera; + and - zoom what is shown. Inside a [MapFloor] they show that storey's map over the explored
+## map of the level.
+
+enum Mode { SMALL, LARGE, LEFT, RIGHT, OFF }
 
 @export var player: Player
 @export var camera: FollowCamera
@@ -18,25 +21,34 @@ extends CanvasLayer
 @export var nearest: float = 10.0
 @export var furthest: float = 45.0
 @export_range(1.05, 2.0, 0.05) var zoom_step: float = 1.2
-## The same for the large map.
+## The same for the large and the see-through map.
 @export var large_nearest: float = 25.0
 @export var large_furthest: float = 200.0
+
+@export_group("Overlay")
+## From the edge of the screen to the see-through map.
+@export var overlay_margin: float = 12.0
 
 var map: ExploredMap
 ## The storey the player is in, or null.
 var current_floor: MapFloor
 
+## See [enum Mode]. Looks only, so it is not saved.
+var mode: Mode = Mode.SMALL
+
 var _floor_maps: Dictionary[MapFloor, ExploredMap] = {}
 
 @onready var _small: MapView = $Small
 @onready var _large: MapView = $Large
+## See-through over the game, at the left or the right.
+@onready var _overlay: MapView = $Overlay
 
 
 func _ready() -> void:
 	map = ExploredMap.new(bounds)
-	for each: MapView in [_small, _large]:
+	for each: MapView in [_small, _large, _overlay]:
 		each.map = map
-		each.player = player
+	follow(player)
 
 
 func _physics_process(_delta: float) -> void:
@@ -48,9 +60,16 @@ func _physics_process(_delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	var floor_map: ExploredMap = _floor_maps.get(current_floor) if current_floor != null else null
-	_small.yaw = camera.yaw
-	_small.floor_map = floor_map
-	_large.floor_map = floor_map
+	for each: MapView in [_small, _large, _overlay]:
+		each.yaw = camera.yaw
+		each.floor_map = floor_map
+
+
+## Shows the map around a player: the own one, or the friend being watched.
+func follow(whom: Player) -> void:
+	player = whom
+	for each: MapView in [_small, _large, _overlay]:
+		each.player = whom
 
 
 ## Returns the map of a storey, made when first needed; the map of the level for null.
@@ -72,15 +91,24 @@ func large_view() -> MapView:
 	return _large
 
 
-## Opens or closes the large map.
-func toggle_large() -> void:
-	_large.visible = not _large.visible
-	_small.visible = not _large.visible
+## Returns the see-through map.
+func overlay_view() -> MapView:
+	return _overlay
+
+
+## Shows the map another way.
+func set_mode(new_mode: Mode) -> void:
+	mode = new_mode
+	_small.visible = mode == Mode.SMALL
+	_large.visible = mode == Mode.LARGE
+	_overlay.visible = mode in [Mode.LEFT, Mode.RIGHT]
+	var screen: float = get_viewport().get_visible_rect().size.x
+	_overlay.position.x = overlay_margin if mode == Mode.LEFT else screen - _overlay.size.x - overlay_margin
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"map"):
-		toggle_large()
+		set_mode((mode + 1) % Mode.size() as Mode)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"map_zoom_in"):
 		_zoom(1.0 / zoom_step)
@@ -89,8 +117,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _zoom(factor: float) -> void:
-	if _large.visible:
-		_large.reach = clampf(_large.reach * factor, large_nearest, large_furthest)
-	else:
+	if mode in [Mode.LARGE, Mode.LEFT, Mode.RIGHT]:
+		var shown: MapView = _large if mode == Mode.LARGE else _overlay
+		shown.reach = clampf(shown.reach * factor, large_nearest, large_furthest)
+	elif mode == Mode.SMALL:
 		_small.reach = clampf(_small.reach * factor, nearest, furthest)
 	get_viewport().set_input_as_handled()

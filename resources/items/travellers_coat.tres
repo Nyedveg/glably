@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/travellers_coat.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Script" path="res://scripts/items/effects/first_hit_effect.gd" id="effect_script"]
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("effect_script")
+less = 0.35
+
+[sub_resource type="Resource" id="line_bonuses"]
+script = ExtResource("b")
+max_armor = 10
+physical_resistance = 0.04
+magic_resistance = 0.04
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("b")
+physical_resistance = 0.08
+magic_resistance = 0.08
+
+[sub_resource type="Resource" id="line_tertiary_values"]
+script = ExtResource("values")
+hardness = 4
+elasticity = 4
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("b")
+attributes = SubResource("line_tertiary_values")
+
+[resource]
+script = ExtResource("1")
+id = &"travellers_coat"
+display_name = "Traveller's Coat"
+kind = 2
+grid_size = Vector2i(2, 3)
+model = ExtResource("2")
+icon_rotation = Vector3(0, 0, 0)
+bonuses = SubResource("line_bonuses")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")
+effect = SubResource("effect")

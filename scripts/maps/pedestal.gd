@@ -16,6 +16,8 @@ var _turn: float = 0.0
 
 @onready var _ring: MeshInstance3D = $Ring
 @onready var _light: OmniLight3D = $Light
+## Time since the last pose frame ([PoseClock]).
+var _pose_time: float = 0.0
 
 
 func _ready() -> void:
@@ -24,6 +26,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_pose_time += delta
+	if PoseClock.advance(delta):
+		_animate(_pose_time)
+		_pose_time = 0.0
+
+
+## Turns the statue for the time gone since the last pose frame.
+func _animate(delta: float) -> void:
 	if _statue != null:
 		_turn += deg_to_rad(turn_speed) * delta
 		_statue.rotation.y = _turn

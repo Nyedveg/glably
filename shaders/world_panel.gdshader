@@ -11,4 +11,6 @@ void fragment() {
 		discard;
 	}
 	ALBEDO = color.rgb;
+	// See-through pass: stippled things stay out of the depth the outline pass reads.
+	ALPHA = 1.0;
 }

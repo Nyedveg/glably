@@ -21,7 +21,6 @@ max_gloop = 22
 script = ExtResource("1")
 id = &"bone_spoon"
 display_name = "Bone Spoon"
-description = "Every fallen foe is a little meal."
 kind = 0
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

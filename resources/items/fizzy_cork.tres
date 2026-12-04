@@ -29,7 +29,6 @@ status = ExtResource("fizzy")
 script = ExtResource("1")
 id = &"fizzy_cork"
 display_name = "Fizzy Cork"
-description = "Pops with every win."
 kind = 0
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

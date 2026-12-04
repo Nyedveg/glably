@@ -26,7 +26,6 @@ gloop_regen = 1.8
 script = ExtResource("1")
 id = &"arcane_tome"
 display_name = "Arcane Tome"
-description = "Annotated by someone who knew too much."
 kind = 3
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ChipSound" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/chip_sound.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+frequency = 980
+frequency_end = 620
+duty = 0.3
+vibrato_depth = 4
+vibrato_speed = 38
+sustain = 0.08
+decay = 0.14
+low_pass = 3600
+low_pass_end = 3000
+volume_db = -11
+pitch_spread = 0.12

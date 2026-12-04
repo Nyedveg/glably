@@ -54,6 +54,12 @@ func step(frame: InputFrame, delta: float) -> void:
 		effect.step(frame, delta)
 
 
+## Moves what follows the player (pets, helpers) and nothing else: for a player shown from another machine.
+func follow(delta: float) -> void:
+	for effect: ItemEffect in _running.values():
+		effect.follow(delta)
+
+
 ## Stops everything, e.g. on respawn.
 func reset() -> void:
 	for effect: ItemEffect in _running.values():
@@ -78,6 +84,13 @@ func damage_factor(attack: AttackData) -> float:
 	return factor
 
 
+## What is left of a hit after every effect took its part, see [method ItemEffect.taken].
+func taken(hit: Hit, amount: float) -> float:
+	for effect: ItemEffect in _running.values():
+		amount = effect.taken(hit, amount)
+	return amount
+
+
 ## The status the wearer gives instead of [param status], after every effect had its say.
 func upgraded(status: StatusData) -> StatusData:
 	for effect: ItemEffect in _running.values():
@@ -97,6 +110,12 @@ func summoner() -> ItemEffect:
 func shot(weapon: ItemInstance, hit: Hit) -> void:
 	for effect: ItemEffect in _running.values():
 		effect.shot(weapon, hit)
+
+
+## Lets the effects change a critical hit of an attack before it lands.
+func critical(hit: Hit) -> void:
+	for effect: ItemEffect in _running.values():
+		effect.critical(hit)
 
 
 ## Tells the effects that an attack has shot something.

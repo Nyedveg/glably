@@ -27,7 +27,6 @@ critical_chance = 0.05
 script = ExtResource("1")
 id = &"flintlock"
 display_name = "Flintlock"
-description = "One thought, one shot."
 kind = 3
 grid_size = Vector2i(1, 2)
 model = ExtResource("2")

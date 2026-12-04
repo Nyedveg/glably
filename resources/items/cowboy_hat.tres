@@ -26,7 +26,6 @@ move_speed = 0.1
 script = ExtResource("1")
 id = &"cowboy_hat"
 display_name = "Cowboy Hat"
-description = "Too wide for most doorways."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

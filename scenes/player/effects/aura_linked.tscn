@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/visuals/aura_visual.gd" id="1"]
+[ext_resource type="Shader" path="res://shaders/spectral.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="Faint"]
+shader = ExtResource("2")
+shader_parameter/color = Color(0.70, 0.80, 0.94, 1)
+shader_parameter/coverage = 0.4
+
+[sub_resource type="TorusMesh" id="Ring"]
+material = SubResource("Faint")
+inner_radius = 0.97
+outer_radius = 1.0
+rings = 40
+ring_segments = 4
+
+[node name="AuraLinked" type="Node3D" node_paths=PackedStringArray("ring")]
+top_level = true
+physics_interpolation_mode = 2
+script = ExtResource("1")
+ring = NodePath("Ring")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+layers = 4
+cast_shadow = 0
+mesh = SubResource("Ring")

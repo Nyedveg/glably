@@ -1,7 +1,9 @@
 shader_type sky;
 // The estate's night: banded dark blue, sparse stars, the moon drawn as the game's logo (a 16 x 16
 // pixel slime, the colours of icon.svg), and on one side an ominous red glow on the horizon with the
-// black silhouette of a tall tower in front of it. Fog leaves the sky alone, so it reads from afar.
+// black silhouette of a tall tower in front of it. Below the horizon the night sea far down: water in
+// darkening bands and a few soft glints under the moon, painted here rather than on a plane, so it
+// never ends. Fog leaves the sky alone, so it reads from afar.
 
 uniform vec3 horizon_color : source_color = vec3(0.10, 0.12, 0.26);
 uniform vec3 zenith_color : source_color = vec3(0.02, 0.03, 0.09);
@@ -17,8 +19,16 @@ uniform vec3 glow_color : source_color = vec3(0.85, 0.10, 0.06);
 uniform float glow_width : hint_range(0.05, 1.5) = 0.32;
 uniform float glow_height : hint_range(0.02, 0.8) = 0.2;
 uniform vec3 silhouette_color : source_color = vec3(0.02, 0.0, 0.02);
-/** Below the horizon: the sea far away, the colour of the fog. */
+/** Below the horizon: the sea, the colour of the fog at the horizon, then the water down to the deep. */
 uniform vec3 below_color : source_color = vec3(0.05, 0.06, 0.14);
+uniform vec3 sea_color : source_color = vec3(0.06, 0.09, 0.2);
+uniform vec3 deep_color : source_color = vec3(0.015, 0.025, 0.07);
+uniform int sea_bands : hint_range(2, 16) = 6;
+/** The moon's path of glints on the water: how wide (radians), how many cells ever glint, how bright. */
+uniform vec3 glint_color : source_color = vec3(0.55, 0.68, 0.9);
+uniform float glint_width : hint_range(0.02, 0.6) = 0.09;
+uniform float glint_amount : hint_range(0.0, 1.0) = 0.22;
+uniform float glint_strength : hint_range(0.0, 1.0) = 0.35;
 
 const int MOON[256] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 3, 3, 3, 2, 2, 2, 2, 4, 1, 0, 0, 0, 0, 0, 0, 1, 3, 5, 5, 2, 2, 2, 2, 4, 1, 0, 0, 0, 0, 0, 1, 2, 3, 5, 3, 2, 2, 2, 2, 4, 4, 1, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 1, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 1, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 1, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 4, 4, 4, 1, 0, 0, 0, 0, 0, 0, 1, 4, 4, 4, 4, 4, 4, 4, 4, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 4, 4, 4, 4, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 const vec3 MOON_COLORS[6] = {vec3(0.0), vec3(0.141, 0.314, 0.561), vec3(0.486, 0.769, 1.000), vec3(0.831, 0.925, 1.000), vec3(0.310, 0.608, 0.902), vec3(1.000, 1.000, 1.000)};
@@ -53,6 +63,27 @@ bool is_tower(float a, float e) {
 	return abs(a) < 0.03 && e < 0.05;
 }
 
+// The sea seen along [dir] (pointing down): still water in dark bands, and in a narrow path under the
+// moon a few small glints that swell and fade slowly, each at its own time. Nothing else ever moves.
+vec3 sea(vec3 dir) {
+	float depth = clamp(-dir.y, 0.0, 1.0);
+	float band = floor(sqrt(depth) * float(sea_bands)) / float(sea_bands);
+	vec3 water = mix(sea_color, deep_color, band);
+	vec2 moon_flat = normalize(moon_direction.xz);
+	vec2 dir_flat = normalize(dir.xz + vec2(0.0001));
+	float off = atan(moon_flat.x * dir_flat.y - moon_flat.y * dir_flat.x, dot(moon_flat, dir_flat));
+	float path = exp(-pow(off / glint_width, 2.0)) * (1.0 - smoothstep(0.05, 0.45, depth));
+	// Cells in angles, wider than high, so a glint is a short dash at every distance.
+	vec2 cell = floor(vec2(off * 130.0, depth * 260.0));
+	float own = hash(cell);
+	if (own < path * glint_amount) {
+		float swell = max(sin(TIME * 0.7 + hash(cell + vec2(17.0, 5.0)) * 6.2832), 0.0);
+		water = mix(water, glint_color, swell * swell * glint_strength);
+	}
+	// Into the haze at the horizon.
+	return mix(below_color, water, smoothstep(0.0, 0.08, depth));
+}
+
 void sky() {
 	vec3 dir = normalize(EYEDIR);
 	float height = clamp(dir.y, 0.0, 1.0);
@@ -73,7 +104,7 @@ void sky() {
 	float glow = floor(spread * rise * 5.0) / 5.0;
 	color = mix(color, glow_color, glow * 0.8);
 	if (dir.y < -0.005) {
-		color = below_color;
+		color = sea(dir);
 	}
 	if (dir.y > -0.02 && is_tower(azimuth, elevation)) {
 		color = silhouette_color;

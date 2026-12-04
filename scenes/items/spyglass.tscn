@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/frost.tres" id="e3"]
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = ExtResource("e1")
+top_radius = 0.045
+bottom_radius = 0.04
+height = 0.14
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e2")
+top_radius = 0.055
+bottom_radius = 0.05
+height = 0.12
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s3"]
+material = ExtResource("e1")
+top_radius = 0.07
+bottom_radius = 0.062
+height = 0.12
+radial_segments = 8
+rings = 1
+
+[sub_resource type="TorusMesh" id="s4"]
+material = ExtResource("e2")
+inner_radius = 0.0315
+outer_radius = 0.045
+rings = 10
+ring_segments = 4
+
+[sub_resource type="TorusMesh" id="s5"]
+material = ExtResource("e2")
+inner_radius = 0.0406
+outer_radius = 0.058
+rings = 10
+ring_segments = 4
+
+[sub_resource type="TorusMesh" id="s6"]
+material = ExtResource("e2")
+inner_radius = 0.049
+outer_radius = 0.07
+rings = 10
+ring_segments = 4
+
+[sub_resource type="TorusMesh" id="s7"]
+material = ExtResource("e2")
+inner_radius = 0.0546
+outer_radius = 0.078
+rings = 10
+ring_segments = 4
+
+[sub_resource type="CylinderMesh" id="s8"]
+material = ExtResource("e3")
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.01
+radial_segments = 8
+rings = 1
+
+[node name="Spyglass" type="Node3D"]
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.1)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Middle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.02)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Front" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.13)
+cast_shadow = 0
+mesh = SubResource("s3")
+
+[node name="Ring1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.17)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Ring2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.035)
+cast_shadow = 0
+mesh = SubResource("s5")
+
+[node name="Ring3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.07)
+cast_shadow = 0
+mesh = SubResource("s6")
+
+[node name="Ring4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.19)
+cast_shadow = 0
+mesh = SubResource("s7")
+
+[node name="Lens" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.192)
+cast_shadow = 0
+mesh = SubResource("s8")

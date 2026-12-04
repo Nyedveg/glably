@@ -33,6 +33,8 @@ func get_portrait(item: ItemInstance, pixels: int) -> Texture2D:
 static func key_of(item: ItemInstance) -> String:
 	if item.data is ConsumableData and (item.data as ConsumableData).has_size():
 		return "%s %d" % [item.data.id, ConsumableData.size_of(item.quality)]
+	if item.data is ConsumableData and (item.data as ConsumableData).is_scrap and item.has_tier():
+		return "%s %d" % [item.data.id, item.quality.rank]
 	if item.data.skin == null:
 		return item.data.id
 	return "%s %d %d" % [item.data.id, item.pattern, item.version]
@@ -93,12 +95,12 @@ func _environment() -> Environment:
 	return environment
 
 
-## Box around all meshes of a model, in the space of its parent.
+## Box around all meshes and multimeshes (a letter's pixels) of a model, in the space of its parent.
 static func _bounds_of(model: Node3D) -> AABB:
 	var bounds: AABB = AABB()
 	var is_first: bool = true
-	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
-		var mesh: MeshInstance3D = node as MeshInstance3D
+	for node: Node in model.find_children("*", "MeshInstance3D", true, false) + model.find_children("*", "MultiMeshInstance3D", true, false):
+		var mesh: GeometryInstance3D = node as GeometryInstance3D
 		var local: AABB = model.transform * mesh.transform * mesh.get_aabb()
 		bounds = local if is_first else bounds.merge(local)
 		is_first = false

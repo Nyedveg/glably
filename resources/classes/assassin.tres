@@ -16,6 +16,11 @@ script = ExtResource("3")
 item = ExtResource("4")
 slot = 5
 
+[sub_resource type="Resource" id="item1"]
+script = ExtResource("3")
+item = ExtResource("4")
+slot = 6
+
 [sub_resource type="Resource" id="max_attributes"]
 script = ExtResource("values")
 hardness = 16.0
@@ -30,7 +35,7 @@ script = ExtResource("1")
 id = &"assassin"
 display_name = "Assassin"
 description = "Quick and close."
-starting_items = Array[ExtResource("3")]([SubResource("item0")])
+starting_items = Array[ExtResource("3")]([SubResource("item0"), SubResource("item1")])
 starting_specials = Array[ExtResource("special_script")]([ExtResource("special0"), ExtResource("special1"), ExtResource("special2")])
 body = ExtResource("2")
 hat_height = 1

@@ -42,7 +42,7 @@ func _process(delta: float) -> void:
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		from, from + Vector3.DOWN * max_distance, ground_mask)
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
-	visible = not hit.is_empty()
+	visible = not hit.is_empty() and not player.is_gone
 	if not visible:
 		_opacity = 0.0
 		return

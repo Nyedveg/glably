@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/cloth.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/paper.tres" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/leaf.tres" id="e4"]
+[ext_resource type="Material" path="res://resources/materials/gloop.tres" id="e5"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="e6"]
+[ext_resource type="Material" path="res://resources/materials/gold.tres" id="e7"]
+
+[sub_resource type="BoxMesh" id="s1"]
+material = ExtResource("e1")
+size = Vector3(0.48, 0.34, 0.05)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("e1")
+size = Vector3(0.3, 0.26, 0.05)
+
+[sub_resource type="TorusMesh" id="s3"]
+material = ExtResource("e2")
+inner_radius = 0.12
+outer_radius = 0.15
+rings = 10
+ring_segments = 4
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("e2")
+size = Vector3(0.52, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="s5"]
+material = ExtResource("e3")
+size = Vector3(0.3, 0.14, 0.05)
+
+[sub_resource type="PrismMesh" id="s6"]
+material = ExtResource("e4")
+size = Vector3(0.07, 0.16, 0.03)
+
+[sub_resource type="PrismMesh" id="s7"]
+material = ExtResource("e4")
+size = Vector3(0.07, 0.16, 0.03)
+
+[sub_resource type="PrismMesh" id="s8"]
+material = ExtResource("e4")
+size = Vector3(0.07, 0.16, 0.03)
+
+[sub_resource type="PrismMesh" id="s9"]
+material = ExtResource("e4")
+size = Vector3(0.07, 0.16, 0.03)
+
+[sub_resource type="SphereMesh" id="s10"]
+material = ExtResource("e5")
+radius = 0.05
+height = 0.1
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="s11"]
+material = ExtResource("e6")
+top_radius = 0.018
+bottom_radius = 0.022
+height = 0.06
+radial_segments = 6
+rings = 1
+
+[sub_resource type="SphereMesh" id="s12"]
+material = ExtResource("e7")
+radius = 0.035
+height = 0.07
+radial_segments = 8
+rings = 4
+
+[node name="HerbalistsApron" type="Node3D"]
+
+[node name="Skirt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Bib" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Strap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.62, -0.02)
+cast_shadow = 0
+mesh = SubResource("s3")
+
+[node name="Belt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Pocket" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.04)
+cast_shadow = 0
+mesh = SubResource("s5")
+
+[node name="Herb0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9553, -0.2955, 0, 0.2955, 0.9553, 0, 0, 0, 1, -0.11, 0.27, 0.05)
+cast_shadow = 0
+mesh = SubResource("s6")
+
+[node name="Herb1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.995, -0.0998, 0, 0.0998, 0.995, 0, 0, 0, 1, -0.04, 0.27, 0.05)
+cast_shadow = 0
+mesh = SubResource("s7")
+
+[node name="Herb2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.995, 0.0998, 0, -0.0998, 0.995, 0, 0, 0, 1, 0.03, 0.27, 0.05)
+cast_shadow = 0
+mesh = SubResource("s8")
+
+[node name="Herb3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9553, 0.2955, 0, -0.2955, 0.9553, 0, 0, 0, 1, 0.1, 0.27, 0.05)
+cast_shadow = 0
+mesh = SubResource("s9")
+
+[node name="Flask" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.44, 0.06)
+cast_shadow = 0
+mesh = SubResource("s10")
+
+[node name="FlaskNeck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.51, 0.06)
+cast_shadow = 0
+mesh = SubResource("s11")
+
+[node name="Flower" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.5, 0.05)
+cast_shadow = 0
+mesh = SubResource("s12")

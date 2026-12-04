@@ -17,11 +17,11 @@ size = Vector3(0.8, 0.45, 0.45)
 [node name="SpectralHammer" type="Node3D"]
 
 [node name="Shaft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.45)
+transform = Transform3D(0, 0, -1, -1, 0, 0, 0, 1, 0, 0, 0, -0.45)
 cast_shadow = 0
 mesh = SubResource("Shaft")
 
 [node name="Head" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.1)
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, -1.1)
 cast_shadow = 0
 mesh = SubResource("Head")

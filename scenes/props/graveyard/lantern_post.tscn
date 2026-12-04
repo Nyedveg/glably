@@ -48,6 +48,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 1.92, 0)
 mesh = SubResource("s5")
 
 [node name="Flames" type="CPUParticles3D" parent="."]
+cast_shadow = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 2, 0)
 script = ExtResource("e4")
 area = Vector3(0.12, 0.12, 0.12)

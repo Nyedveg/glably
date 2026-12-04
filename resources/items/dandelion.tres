@@ -25,7 +25,6 @@ jump_height = 0.11
 script = ExtResource("1")
 id = &"dandelion"
 display_name = "Dandelion"
-description = "One puff and you are lighter."
 kind = 0
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

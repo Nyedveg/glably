@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/chain_shirt.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Script" path="res://scripts/items/effects/aura_effect.gd" id="effect_script"]
+[ext_resource type="Resource" path="res://resources/statuses/linked.tres" id="effect_status"]
+[ext_resource type="PackedScene" path="res://scenes/player/effects/aura_linked.tscn" id="effect_visual"]
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("effect_script")
+status = ExtResource("effect_status")
+visual = ExtResource("effect_visual")
+reach = 6.0
+
+[sub_resource type="Resource" id="line_bonuses"]
+script = ExtResource("b")
+max_armor = 10
+physical_resistance = 0.08
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("b")
+physical_resistance = 0.16
+
+[sub_resource type="Resource" id="line_tertiary_values"]
+script = ExtResource("values")
+hardness = 8
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("b")
+attributes = SubResource("line_tertiary_values")
+
+[resource]
+script = ExtResource("1")
+id = &"chain_shirt"
+display_name = "Chain Shirt"
+kind = 2
+grid_size = Vector2i(2, 3)
+model = ExtResource("2")
+icon_rotation = Vector3(0, 0, 0)
+bonuses = SubResource("line_bonuses")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")
+effect = SubResource("effect")

@@ -34,4 +34,4 @@ weight = 2.0
 [resource]
 script = ExtResource("1")
 entries = Array[ExtResource("2")]([SubResource("phylactery"), SubResource("scroll"), SubResource("crusher"), SubResource("entry_cursed_finger"), SubResource("entry_bone_spoon")])
-amount = 0.05
+amount = 0.025

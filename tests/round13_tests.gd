@@ -52,7 +52,7 @@ func _test_value() -> void:
 			if line == null or absf(values.points_of(line) - budget) > budget * 0.02:
 				wrong.append("%s: every line is worth the budget" % data.id)
 		# A boss's own item only ever exists at its tier.
-		var item_tiers: Array[ItemQuality] = tiers
+		var item_tiers: Array[ItemQuality] = tiers.filter(func(quality: ItemQuality) -> bool: return data.exists_at(quality))
 		if data.boss_tier != null:
 			item_tiers = [data.boss_tier]
 		for quality: ItemQuality in item_tiers:

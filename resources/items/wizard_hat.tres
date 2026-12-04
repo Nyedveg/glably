@@ -26,7 +26,6 @@ spell_discount = 0.1667
 script = ExtResource("1")
 id = &"wizard_hat"
 display_name = "Wizard Hat"
-description = "Pointy, and humming a little."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

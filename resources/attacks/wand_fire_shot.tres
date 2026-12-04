@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "Fire bolt"
-gloop_cost = 3.0
+gloop_cost = 5.0
 status = ExtResource("status")
 status_chance = 0.25
 windup = 0.06

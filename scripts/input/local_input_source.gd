@@ -13,10 +13,19 @@ const BLOCKABLE: Array[StringName] = [
 var input_enabled: bool = true
 ## Off while a menu is open. Moving and jumping still work.
 var actions_enabled: bool = true
+## The keys are the chat's, see [ChatBox].
+var is_typing: bool = false
 
 var _was_blocked: bool = false
 ## Blocked buttons stay blocked until they are let go.
 var _suppressed: int = 0
+
+
+## Returns true if no menu, line of chat or scene is in the way of whoever plays this. Also for players without
+## devices.
+static func is_free(player: Player) -> bool:
+	var source: LocalInputSource = player.input_source as LocalInputSource
+	return source == null or (source.input_enabled and source.actions_enabled and not source.is_typing)
 
 
 func sample(tick: int) -> InputFrame:
@@ -24,7 +33,7 @@ func sample(tick: int) -> InputFrame:
 	frame.aim = _view_direction()
 	frame.look = _look_direction(frame.aim)
 	frame.view = _view_forward()
-	if not input_enabled:
+	if not input_enabled or is_typing:
 		_was_blocked = true
 		return frame
 	var stick: Vector2 = Input.get_vector(

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/stuffed_coat.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Script" path="res://scripts/items/effects/cap_effect.gd" id="effect_script"]
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("effect_script")
+most = 0.4
+
+[sub_resource type="Resource" id="line_bonuses"]
+script = ExtResource("b")
+max_armor = 10
+max_health = 20
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("b")
+max_health = 40
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("b")
+health_regen = 0.8
+healing_taken = 0.3333
+
+[resource]
+script = ExtResource("1")
+id = &"stuffed_coat"
+display_name = "Stuffed Coat"
+kind = 2
+grid_size = Vector2i(2, 3)
+model = ExtResource("2")
+icon_rotation = Vector3(0, 0, 0)
+bonuses = SubResource("line_bonuses")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")
+effect = SubResource("effect")

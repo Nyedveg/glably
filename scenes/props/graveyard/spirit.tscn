@@ -29,18 +29,22 @@ script = ExtResource("e1")
 [node name="Head" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s1")
+cast_shadow = 0
 
 [node name="Tail" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.8253, 0.5646, 0, -0.5646, 0.8253, 0, -0.42, -0.3)
 mesh = SubResource("s2")
+cast_shadow = 0
 
 [node name="EyeLeft" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.04, 0.27)
 mesh = SubResource("s3")
+cast_shadow = 0
 
 [node name="EyeRight" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.04, 0.27)
 mesh = SubResource("s3")
+cast_shadow = 0
 
 [node name="Light" type="OmniLight3D" parent="."]
 light_color = Color(0.6, 1, 0.9, 1)

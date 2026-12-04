@@ -63,7 +63,7 @@ func _test_definitions() -> void:
 
 func _test_becoming() -> void:
 	var expected: Dictionary[StringName, Array] = {
-		&"caster": [&"staff", &""], &"assassin": [&"dagger", &""], &"tank": [&"short_sword", &"shield"], &"ranger": [&"twig_bow", &""],
+		&"caster": [&"staff", &""], &"assassin": [&"dagger", &"dagger"], &"tank": [&"short_sword", &"shield"], &"ranger": [&"twig_bow", &""],
 	}
 	await t.place(ARENA)
 	var capsule: CapsuleShape3D = t.player.movement.collider.shape as CapsuleShape3D

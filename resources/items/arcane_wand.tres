@@ -26,7 +26,6 @@ magic_damage = 0.2
 script = ExtResource("1")
 id = &"arcane_wand"
 display_name = "Arcane Wand"
-description = "Points at things until they give up."
 kind = 3
 grid_size = Vector2i(1, 2)
 model = ExtResource("2")

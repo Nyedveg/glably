@@ -54,6 +54,12 @@ var _held: Node3D
 var _charge: Node3D
 var _summoned: Node3D
 var _summoned_scene: PackedScene
+## Between the body's pose frames (see [PoseClock]) the hand shows the pose of the last
+## one, carried along with the body, while its spring moves on underneath in [member _smooth].
+var _pose_offset: Vector3 = Vector3.ZERO
+var _pose_basis: Basis = Basis.IDENTITY
+var _smooth: Transform3D = Transform3D.IDENTITY
+var _showing_pose: bool = false
 
 
 func _ready() -> void:
@@ -74,6 +80,21 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _model == null:
 		return
+	if _showing_pose:
+		global_transform = _smooth
+		_showing_pose = false
+	_move(delta)
+	if visual.is_pose_frame:
+		_pose_offset = global_position - visual.global_position
+		_pose_basis = global_basis
+	else:
+		_smooth = global_transform
+		global_transform = Transform3D(_pose_basis, visual.global_position + _pose_offset)
+		_showing_pose = true
+
+
+## Moves the hand's spring toward its pose for this frame.
+func _move(delta: float) -> void:
 	_age += delta
 	var step: float = minf(delta, 1.0 / 30.0)
 	var body: Vector3 = _body_center()
@@ -89,7 +110,7 @@ func _process(delta: float) -> void:
 	if is_scraping:
 		target = _scrape_point(body)
 	var grip: Vector3 = _off_hand_grip()
-	if grip.is_finite() and not is_latched and not is_scraping:
+	if grip.is_finite() and not is_latched and not is_scraping and not visual.is_emoting():
 		# On the other hand's two-handed weapon: exactly there, turned the same way.
 		velocity = partner.velocity
 		global_position = grip
@@ -201,7 +222,9 @@ func _current_pose() -> HandPose:
 		var weapon: WeaponData = combat.weapon_in(hand)
 		var is_held_shot: bool = combat.current.motion == &"shoot" and weapon != null and weapon.style == WeaponData.Style.RANGED
 		return HandMotion.attack(combat.current, combat.elapsed, _side(), pitch, rest, is_held_shot)
-	return rest
+	var index: int = 0 if hand == CombatController.Hand.RIGHT else 1
+	var gesture: Emote = visual.gesture()
+	return HandPose.make(rest.offset + gesture.hands[index], rest.angles + Vector3(0.0, 0.0, gesture.rolls[index]))
 
 
 ## Where the weapon in this hand points: where its shots go, which for a cone (a tome) is where the
@@ -214,13 +237,15 @@ func _pointed() -> Vector3:
 
 
 func _body_center() -> Vector3:
-	return player.get_global_transform_interpolated().origin + Vector3.UP * 0.6 * visual.current_height() * visual.current_size()
+	var height: float = 0.6 * visual.current_height() + visual.gesture().lift
+	return player.get_global_transform_interpolated().origin + Vector3.UP * height * visual.current_size()
 
 
 ## Turns an offset (right, up, forward) into world space.
 func _to_world(offset: Vector3) -> Vector3:
 	var aim: Vector2 = player.movement.motor.facing
-	return Vector3(-aim.y, 0.0, aim.x) * offset.x + Vector3.UP * offset.y + Vector3(aim.x, 0.0, aim.y) * offset.z
+	var ahead: Vector3 = Vector3(-aim.y, 0.0, aim.x) * offset.x + Vector3.UP * offset.y + Vector3(aim.x, 0.0, aim.y) * offset.z
+	return ahead.rotated(Vector3.UP, visual.gesture().turn)
 
 
 func _bob() -> float:
@@ -235,7 +260,7 @@ func _turn(pose: HandPose, is_attacking: bool, delta: float) -> void:
 	if weapon != null and weapon.style == WeaponData.Style.RANGED and flat_look.length() > 0.01:
 		# Pointed where its shots go: the look runs from the muzzle to the crosshair.
 		aim = flat_look.normalized()
-	var view: Basis = Basis.looking_at(Vector3(aim.x, 0.0, aim.y))
+	var view: Basis = Basis.looking_at(Vector3(aim.x, 0.0, aim.y).rotated(Vector3.UP, visual.gesture().turn))
 	var turned: Basis = view * Basis.from_euler(Vector3(deg_to_rad(pose.angles.x), deg_to_rad(pose.angles.y), deg_to_rad(pose.angles.z)))
 	var weight: float = 1.0 - exp(-turn_smoothing * (2.5 if is_attacking else 1.0) * delta)
 	var rotated: Quaternion = global_basis.get_rotation_quaternion().slerp(turned.get_rotation_quaternion(), weight)
@@ -247,7 +272,9 @@ func _update_glow() -> void:
 		var glow: float = 1.0 if player.combat.primed != null else 0.0
 		(_model as GeometryInstance3D).set_instance_shader_parameter(&"glow", glow)
 		(_model as GeometryInstance3D).set_instance_shader_parameter(&"fade", visual.current_fade())
-	var is_seen: bool = visual.current_fade() < 0.5
+	# What is left of a character that is gone has no hands.
+	var is_seen: bool = visual.current_fade() < 0.5 and not player.is_gone
+	_model.visible = not player.is_gone
 	if not _has_default_model:
 		_model.visible = is_seen
 	if _held != null:
@@ -305,6 +332,7 @@ func _on_poked(other: Player) -> void:
 
 
 func _snap() -> void:
+	_showing_pose = false
 	_last_body = _body_center()
 	global_position = _last_body + _to_world(_current_pose().offset) * visual.current_size()
 	velocity = Vector3.ZERO

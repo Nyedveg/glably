@@ -40,6 +40,11 @@ func step(_frame: InputFrame, _delta: float) -> void:
 	pass
 
 
+## Moves what follows the wearer and nothing else, see [method EffectRunner.follow].
+func follow(_delta: float) -> void:
+	pass
+
+
 ## Stops everything, e.g. on respawn.
 func reset() -> void:
 	pass
@@ -68,6 +73,17 @@ func shot(_weapon: ItemInstance, _hit: Hit) -> void:
 ## Called when an attack has shot something.
 func fired(_attack: AttackData, _weapon: ItemInstance, _look: Vector3) -> void:
 	pass
+
+
+## Called when an attack has made a critical hit, before it lands. May change the [param _hit].
+func critical(_hit: Hit) -> void:
+	pass
+
+
+## Called when a hit lands on the wearer, with what is left of it after resistances and the shield. Returns
+## what armor and health still have to take.
+func taken(_hit: Hit, amount: float) -> float:
+	return amount
 
 
 ## The status to give instead of [param status] when the wearer gives one, e.g. Hellfire for Burning.

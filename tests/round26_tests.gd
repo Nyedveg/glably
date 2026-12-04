@@ -282,8 +282,8 @@ func _test_weights_and_scaling() -> void:
 	var base: float = Stats.find_in(skeleton).total_max_health()
 	skeleton.strengthen(scaling.health_factor(3), scaling.damage_bonus(3))
 	var hit: Hit = Hit.make(10.0, DamageType.Kind.PHYSICAL, SPOT, skeleton)
-	t.check("with three players every enemy has twice the health and hits 40% harder", is_equal_approx(Stats.find_in(skeleton).total_max_health(), base * 2.0)
-		and is_equal_approx(Stats.find_in(skeleton).health, base * 2.0) and is_equal_approx(hit.amount, 14.0), [Stats.find_in(skeleton).total_max_health(), hit.amount])
+	t.check("with three players every enemy has twice the health and hits 20% harder (round 34)", is_equal_approx(Stats.find_in(skeleton).total_max_health(), base * 2.0)
+		and is_equal_approx(Stats.find_in(skeleton).health, base * 2.0) and is_equal_approx(hit.amount, 12.0), [Stats.find_in(skeleton).total_max_health(), hit.amount])
 	skeleton.queue_free()
 
 
@@ -342,8 +342,12 @@ func _test_layout() -> void:
 	var encounter: BossEncounter = ritual_room.get_node("BossEncounter") as BossEncounter
 	for caster: Enemy in casters:
 		Stats.find_in(caster).take_hit(Hit.make(100000.0, DamageType.Kind.PHYSICAL, SPOT, player))
-	var risen: bool = await t.step_until(func() -> bool: return encounter.boss != null, 600)
-	t.check("killing the five casters of the ritual raises the boss", risen and encounter.kills == 5, encounter.kills)
+	await t.step_until(func() -> bool: return encounter.kills == 5, 600)
+	await t.step(5)
+	var waits: bool = encounter.kills == 5 and not encounter.is_presenting()
+	await t.place(ritual_room.to_global(Vector3(8.0, 0.05, 2.0)))
+	var risen: bool = waits and await t.step_until(func() -> bool: return encounter.boss != null, 600)
+	t.check("killing the five casters of the ritual raises the boss, once a player is in the room", risen and encounter.kills == 5, encounter.kills)
 	if risen:
 		Stats.find_in(encounter.boss).take_hit(Hit.make(1000000.0, DamageType.Kind.PHYSICAL, SPOT, player))
 		await t.step(2)
@@ -486,7 +490,7 @@ func _test_graves_and_church() -> void:
 	await t.place(church.to_global(Vector3(3.0, 0.05, 0.5)))
 	await t.step(60)
 	t.check("its belfry glows green and casts flaming skulls at a player in the open nave, not at one far away", far_quiet and not cast.is_empty()
-		and skulls.collision_layer == 0 and (church.get_node("Belfry/Glow") as OmniLight3D).light_color.g > 0.9, [far_quiet, cast.size()])
+		and skulls.collision_layer == 0 and (church.get_node("Belfry/Core/Model/Glow") as OmniLight3D).light_color.g > 0.9, [far_quiet, cast.size()])
 	skulls.get_parent().child_entered_tree.disconnect(count_skull)
 	skulls.process_mode = Node.PROCESS_MODE_DISABLED
 	for skull: Variant in cast:
@@ -744,31 +748,29 @@ func _test_dandelion() -> void:
 func _test_gloves() -> void:
 	await _as(&"assassin", 1)
 	var plain: AttackData = AttackData.new()
-	for glove: Array in [["barbed_gloves", &"bleed_chance", &"bleeding", &"added_physical"], ["ember_gloves", &"burn_chance", &"burning", &"added_fire"],
-			["venom_gloves", &"poison_chance", &"poisoned", &"added_poison"]]:
+	for glove: Array in [["barbed_gloves", &"bleeding", &"added_physical"], ["ember_gloves", &"burning", &"added_fire"], ["venom_gloves", &"poisoned", &"added_poison"]]:
 		items.clear()
 		items.wear(glove[0], InventoryCommand.ANY_SLOT, 6)
-		var chance: float = player.stats.bonus(glove[1])
-		var added: float = player.stats.bonus(glove[3])
-		var given: int = 0
-		var last: Hit = null
-		for i: int in 400:
-			last = Hit.make(10.0, DamageType.Kind.PHYSICAL, SPOT, player)
-			player.combat._add_status(last, plain)
-			given += 1 if last.status != null and last.status.id == glove[2] else 0
-		var magic: Hit = Hit.make(10.0, DamageType.Kind.FIRE, SPOT, player)
-		player.combat._add_status(magic, plain)
-		var adds: bool = is_equal_approx(last.amount, 10.0 + added) if glove[3] == &"added_physical" else (last.rider != null and is_equal_approx(last.rider.amount, added) and is_equal_approx(last.amount, 10.0))
-		t.check("%s: physical hits may give %s, about as often as the chance says, and add damage of its kind" % [glove[0], glove[2]], chance > 0.1 and added > 0.0
-			and absf(given / 400.0 - chance) < 0.05 and adds and magic.status == null and magic.rider == null, [chance, given / 400.0, added])
+		var added: float = player.stats.bonus(glove[2])
+		var normal: Hit = Hit.make(10.0, DamageType.Kind.PHYSICAL, SPOT, player)
+		player.combat._add_status(normal, plain)
+		var critical: Hit = Hit.make(10.0, DamageType.Kind.FIRE, SPOT, player, true)
+		player.combat._add_status(critical, plain)
+		var adds: bool = is_equal_approx(normal.amount, 10.0 + added) if glove[2] == &"added_physical" else (normal.rider != null and is_equal_approx(normal.rider.amount, added) and is_equal_approx(normal.amount, 10.0))
+		t.check("%s: critical hits of any kind give %s, others never, and physical hits add damage of its kind" % [glove[0], glove[1]], added > 0.0 and adds
+			and normal.critical_status == null and critical.critical_status != null and critical.critical_status.id == glove[1]
+			and is_equal_approx(critical.critical_power, ItemQuality.all()[6].multiplier) and critical.rider == null, [added, critical.critical_status])
 	var dummy: Node3D = _add(DUMMY, Vector3(0.0, 0.0, -4.0))
 	await t.step(2)
 	var types: Array[DamageType.Kind] = []
 	Stats.find_in(dummy).damaged.connect(func(_amount: float, type: DamageType.Kind, _critical: bool) -> void: types.append(type))
-	var hit: Hit = Hit.make(10.0, DamageType.Kind.PHYSICAL, SPOT, player)
+	var hit: Hit = Hit.make(10.0, DamageType.Kind.PHYSICAL, SPOT, player, true)
+	hit.status = load("res://resources/statuses/slowed.tres") as StatusData
 	player.combat._add_status(hit, plain)
+	hit.status = load("res://resources/statuses/slowed.tres") as StatusData
 	Stats.find_in(dummy).take_hit(hit)
 	t.check("the added poison lands with the hit", types.size() == 2 and types[0] == DamageType.Kind.PHYSICAL and types[1] == DamageType.Kind.POISON, types)
+	t.check("and the critical hit's poison beside what the attack gives itself", Statuses.find_in(dummy).has(&"poisoned") and Statuses.find_in(dummy).has(&"slowed"), "")
 	Statuses.find_in(dummy).clear()
 	dummy.queue_free()
 	items.clear()

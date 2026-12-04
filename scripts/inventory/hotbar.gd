@@ -16,6 +16,8 @@ const SLOTS: Array[Equipment.Slot] = [
 ]
 ## The notice for a spell's key. The action in braces is drawn as its key, see [NoticeLabel].
 const CAST_HINT: String = "Hold {cast} to cast this spell"
+## Letters are only for the Blacksmith.
+const SCRAP_HINT: String = "Bring it to the Blacksmith"
 
 @export var player: Player
 ## Seconds between two uses, whatever is used.
@@ -64,6 +66,10 @@ func _use_item(item: ItemInstance, index: int) -> bool:
 		return false
 	if consumable.spell != null:
 		player.inventory.message.emit(CAST_HINT)
+		refused.emit()
+		return false
+	if consumable.is_scrap:
+		player.inventory.message.emit(SCRAP_HINT)
 		refused.emit()
 		return false
 	if wait_left > 0.0:

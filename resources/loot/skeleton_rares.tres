@@ -11,4 +11,4 @@ item = ExtResource("3")
 [resource]
 script = ExtResource("1")
 entries = Array[ExtResource("2")]([SubResource("spoon")])
-amount = 0.03
+amount = 0.015

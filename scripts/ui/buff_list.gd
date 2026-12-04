@@ -42,7 +42,8 @@ func _draw() -> void:
 		_draw_entry(y, effect.display_name, text_color, 0.0, &"action_strength")
 		y += LINE
 	for entry: Statuses.Running in _player.statuses.all() if _player != null else ([] as Array[Statuses.Running]):
-		_draw_entry(y, entry.status.display_name, good_color if entry.status.is_good else bad_color, entry.time_left / maxf(entry.duration, 0.01), StatusPips.icon_of(entry.status))
+		var title: String = entry.status.display_name + (" x%d" % entry.stacks if entry.stacks > 1 else "")
+		_draw_entry(y, title, good_color if entry.status.is_good else bad_color, entry.time_left / maxf(entry.duration, 0.01), StatusPips.icon_of(entry.status))
 		y += LINE
 
 

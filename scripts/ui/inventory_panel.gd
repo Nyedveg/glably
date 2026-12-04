@@ -3,7 +3,7 @@ extends Control
 ## The open inventory: one panel at the right edge with, from the top, the equipment slots around a
 ## view of the character ([CharacterView]), the attributes, the bag, the hotbar under it in the bag's
 ## columns, and the hints. Everything stands on the bag's grid of cells. While
-## trading or talking to a merchant, their panel stands left of it. Turns drags and clicks into
+## trading, talking to a merchant or at a chest of the vault, their panel stands left of it. Turns drags and clicks into
 ## [InventoryCommand]s and, while trading, [TradeCommand]s; a merchant's panel makes
 ## [MerchantCommand]s. Never changes the inventory itself. Details of items are shown by
 ## [ItemCards], in the free screen left of it. Covers the whole screen, so items can be dragged
@@ -47,6 +47,7 @@ const RING_RECTS: Dictionary[Equipment.Slot, Rect2] = {
 ## Behind the view of the character.
 @export var view_color: Color = Color(0.17, 0.15, 0.28)
 @export var upgrade_color: Color = Color(0.50, 0.92, 0.48)
+@export var downgrade_color: Color = Color(1.0, 0.45, 0.45)
 @export var line_color: Color = Color(0.36, 0.33, 0.54)
 @export var button_color: Color = Color(0.22, 0.20, 0.36)
 @export var lit_color: Color = Color(0.36, 0.40, 0.66)
@@ -63,6 +64,8 @@ const RING_RECTS: Dictionary[Equipment.Slot, Rect2] = {
 @export var trade: TradePanel
 ## Offers of a merchant being talked to.
 @export var merchant: MerchantPanel
+## A chest of the vault the player stands at.
+@export var vault: VaultPanel
 ## The character, drawn among the equipment slots.
 @export var view: CharacterView
 
@@ -83,7 +86,7 @@ var _grab_cell: Vector2i = Vector2i.ZERO
 var _mouse: Vector2 = Vector2(-100.0, -100.0)
 var _hovered: ItemInstance
 ## Bag items that would be better than what they replace, by uid. Worked out after changes only.
-var _upgrades: Dictionary[int, bool] = {}
+var _upgrades: Dictionary[int, int] = {}
 var _upgrades_stale: bool = true
 
 
@@ -122,6 +125,8 @@ func free_width() -> float:
 		left = minf(left, trade.rect().position.x)
 	if merchant != null and merchant.is_shown():
 		left = minf(left, merchant.rect().position.x)
+	if vault != null and vault.is_shown():
+		left = minf(left, vault.rect().position.x)
 	return left
 
 
@@ -151,6 +156,8 @@ func hovered_rect() -> Rect2:
 		return trade.rect_of(item)
 	if merchant != null and merchant.contains(_mouse):
 		return merchant.rect_at(_mouse)
+	if vault != null and vault.contains(_mouse):
+		return vault.rect_of(item)
 	return _rect_of(item)
 
 
@@ -162,6 +169,8 @@ func hovered_item() -> ItemInstance:
 		return trade.item_at(_mouse)
 	if merchant != null and merchant.contains(_mouse):
 		return merchant.item_at(_mouse)
+	if vault != null and vault.contains(_mouse):
+		return vault.item_at(_mouse)
 	return _item_under_mouse()
 
 
@@ -208,6 +217,8 @@ func _on_mouse_button(event: InputEventMouseButton) -> void:
 			trade.click(_mouse)
 		elif merchant != null and merchant.contains(_mouse):
 			merchant.click(_mouse)
+		elif vault != null and vault.contains(_mouse) and vault.click(_mouse):
+			pass
 		elif not (event.shift_pressed and _use_under_mouse()):
 			_start_drag()
 	elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed and _dragged == null:
@@ -220,8 +231,12 @@ func _on_mouse_button(event: InputEventMouseButton) -> void:
 
 
 func _start_drag() -> void:
-	_dragged = _item_under_mouse()
+	var from_vault: bool = vault != null and vault.contains(_mouse)
+	_dragged = vault.item_at(_mouse) if from_vault else _item_under_mouse()
 	if _dragged == null:
+		return
+	if from_vault:
+		_grab_cell = vault.cell_at(_mouse) - vault.grid().cell_of(_dragged)
 		return
 	var cell: Vector2i = player.inventory.bag.cell_of(_dragged)
 	if cell != InventoryGrid.NO_CELL:
@@ -256,9 +271,15 @@ func _use_under_mouse() -> bool:
 	return true
 
 
-## Offers an item while trading, or puts it into a merchant's box to trade up. Otherwise equips from
-## the bag, swapping with what is worn, and takes off from a slot.
+## Offers an item while trading, or puts it into a merchant's box to trade up, or into the chest of the
+## vault shown, or out of it into the bag. Otherwise equips from the bag, swapping with what is worn, and
+## takes off from a slot.
 func _quick_move() -> void:
+	if vault != null and vault.contains(_mouse):
+		var stored: ItemInstance = vault.item_at(_mouse)
+		if stored != null:
+			player.queue_command(InventoryCommand.to_bag(stored))
+		return
 	var item: ItemInstance = _item_under_mouse()
 	if item == null:
 		return
@@ -267,6 +288,8 @@ func _quick_move() -> void:
 		player.queue_trade(TradeCommand.offer(item))
 	elif is_in_bag and _is_offering():
 		merchant.pick(item)
+	elif is_in_bag and vault != null and vault.is_shown():
+		player.queue_command(InventoryCommand.to_chest(item, vault.chest))
 	elif is_in_bag:
 		player.queue_command(InventoryCommand.to_slot(item))
 	else:
@@ -275,6 +298,11 @@ func _quick_move() -> void:
 
 ## What letting go of the dragged item here would do. Null for nothing.
 func _drop_command() -> InventoryCommand:
+	if vault != null and vault.contains(_mouse):
+		if not vault.cells_rect().has_point(_mouse):
+			return null
+		var last: Vector2i = player.inventory.chest_size - _dragged.data.grid_size
+		return InventoryCommand.to_chest(_dragged, vault.chest, (vault.cell_at(_mouse) - _grab_cell).clamp(Vector2i.ZERO, last))
 	var slot: int = _slot_under_mouse()
 	if slot != NO_SLOT:
 		return InventoryCommand.to_slot(_dragged, slot)
@@ -298,9 +326,9 @@ func _is_dealing() -> bool:
 	return player.trading.session != null or (merchant != null and merchant.is_shown())
 
 
-## True while a right click offers an item: in a trade, or into a merchant's box to combine.
+## True while a right click offers an item: in a trade, or into a merchant's box to combine, melt or temper.
 func _is_offering() -> bool:
-	return player.trading.session != null or (merchant != null and merchant.is_shown() and merchant.mode == MerchantPanel.Mode.COMBINE)
+	return player.trading.session != null or (merchant != null and merchant.is_shown() and merchant.mode != MerchantPanel.Mode.BARTER)
 
 
 ## The bag on the screen.
@@ -332,7 +360,8 @@ func _item_under_mouse() -> ItemInstance:
 	if slot != NO_SLOT:
 		return player.inventory.equipment.get_item(slot as Equipment.Slot)
 	if _bag_rect().has_point(_mouse):
-		return player.inventory.bag.item_at(_cell_under_mouse())
+		var item: ItemInstance = player.inventory.bag.item_at(_cell_under_mouse())
+		return item if merchant == null or item != merchant.spinning_to else null
 	return null
 
 
@@ -485,29 +514,31 @@ func _draw_bag() -> void:
 	var bag: InventoryGrid = player.inventory.bag
 	ItemTile.draw_cells(self, BAG_POSITION, bag.size, CELL)
 	for item: ItemInstance in bag.items():
-		if item != _dragged:
+		# What Gobshas's wheel spins to shows once it stops.
+		if item != _dragged and (merchant == null or item != merchant.spinning_to):
 			var rect: Rect2 = Rect2(BAG_POSITION + Vector2(bag.cell_of(item)) * CELL, Vector2(item.data.grid_size * CELL))
 			var is_offered: bool = player.trading.is_offering(item) or (merchant != null and item in merchant.picked)
 			ItemTile.draw(self, item, rect, player, icons, CELL, item == _hovered, 0.35 if is_offered else 1.0)
-			if is_marked_upgrade(item) and not is_offered:
-				_draw_upgrade(rect)
+			if upgrade_mark(item) != 0 and not is_offered:
+				_draw_upgrade(rect, upgrade_mark(item))
 
 
-## A small arrow in the upper right corner of a bag item that would be better than what it replaces.
-func _draw_upgrade(rect: Rect2) -> void:
+## A small arrow in the upper right corner of a bag item: up if wearing it raises the gear score, down if it
+## lowers it.
+func _draw_upgrade(rect: Rect2, direction: int) -> void:
 	var middle: Vector2 = Vector2(rect.end.x - 6.0, rect.position.y + 5.0)
 	draw_rect(Rect2(middle + Vector2(-4.0, -3.0), Vector2(9.0, 6.0)), Color(TierMark.OUTLINE, 0.85))
-	ItemCardView.arrow(self, middle, 1, upgrade_color)
+	ItemCardView.arrow(self, middle, direction, upgrade_color if direction > 0 else downgrade_color)
 
 
-## Returns true if a bag item is marked as better than what it would replace ([method ItemCard.is_upgrade]).
-func is_marked_upgrade(item: ItemInstance) -> bool:
+## Returns the arrow of a bag item: 1 up, -1 down, 0 none (see [method ItemCard.upgrade_direction]).
+func upgrade_mark(item: ItemInstance) -> int:
 	if _upgrades_stale:
 		_upgrades_stale = false
 		_upgrades.clear()
 		for other: ItemInstance in player.inventory.bag.items():
-			_upgrades[other.uid] = ItemCard.is_upgrade(other, player)
-	return _upgrades.get(item.uid, false)
+			_upgrades[other.uid] = ItemCard.upgrade_direction(other, player)
+	return _upgrades.get(item.uid, 0)
 
 
 func _mark_upgrades() -> void:
@@ -524,6 +555,8 @@ func _draw_target() -> void:
 	var color: Color = valid_color if player.inventory.can_apply(command) else invalid_color
 	if command.type == InventoryCommand.Type.MOVE_TO_SLOT:
 		draw_rect(slot_rect(command.slot as Equipment.Slot), color)
+	elif command.type == InventoryCommand.Type.MOVE_TO_CHEST:
+		draw_rect(Rect2(vault.cells_rect().position + Vector2(command.cell) * CELL, Vector2(_dragged.data.grid_size * CELL)), color)
 	else:
 		draw_rect(Rect2(origin() + BAG_POSITION + Vector2(command.cell) * CELL, Vector2(_dragged.data.grid_size * CELL)), color)
 
@@ -543,6 +576,8 @@ func _draw_hints() -> void:
 		hints = [[InputActions.ATTACK_ALT, "wear, take off"], [InputActions.ATTACK, "drag out: drop"], [InputActions.EQUIP, "drop"]]
 	elif not _is_offering():
 		hints = [[InputActions.ATTACK_ALT, "wear, take off"], [InputActions.ATTACK, "drag to move"]]
+	if vault != null and vault.is_shown() and not _is_dealing():
+		hints = [[InputActions.ATTACK_ALT, "store, take out"], [InputActions.ATTACK, "drag to move"], [InputActions.EQUIP, "drop"]]
 	var left: float = 8.0
 	for hint: Array in hints:
 		var button: StringName = hint[0]

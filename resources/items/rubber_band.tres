@@ -25,7 +25,6 @@ action_strength = 0.11
 script = ExtResource("1")
 id = &"rubber_band"
 display_name = "Rubber Band"
-description = "Snaps back, every time."
 kind = 0
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

@@ -10,6 +10,7 @@ const REBINDABLE: Array[StringName] = [
 	InputActions.JUMP, InputActions.CROUCH, InputActions.CAST, InputActions.ATTACK, InputActions.ATTACK_ALT,
 	InputActions.INTERACT, InputActions.EQUIP, InputActions.TRADE,
 	&"use_1", &"use_2", &"use_3", &"use_4", &"use_5", &"use_6", &"use_7", &"use_8", &"use_9", &"inventory",
+	&"emote", &"ping", &"chat",
 ]
 const ACTION_NAMES: Dictionary[StringName, String] = {
 	&"move_up": "Forward", &"move_down": "Back", &"move_left": "Left", &"move_right": "Right",
@@ -17,7 +18,7 @@ const ACTION_NAMES: Dictionary[StringName, String] = {
 	&"attack_alt": "Block, special, zoom", &"interact": "Pick up, revive", &"equip": "Equip from ground",
 	&"trade": "Trade", &"use_1": "Hotbar 1", &"use_2": "Hotbar 2", &"use_3": "Hotbar 3", &"use_4": "Hotbar 4",
 	&"use_5": "Hotbar 5", &"use_6": "Hotbar 6", &"use_7": "Hotbar 7", &"use_8": "Hotbar 8", &"use_9": "Hotbar 9",
-	&"inventory": "Menu",
+	&"inventory": "Menu", &"emote": "Emote (hold)", &"ping": "Ping (friends)", &"chat": "Chat (friends)",
 }
 ## Audio buses by setting; see default_bus_layout.tres.
 const BUSES: Dictionary[StringName, String] = {&"master_volume": "Master", &"music_volume": "Music", &"effects_volume": "Effects"}
@@ -35,6 +36,10 @@ static var dither: bool = true
 static var wobble: bool = true
 ## Index into [constant SHADOW_SIZES].
 static var shadows: int = 1
+## The file was read; maps after the first only apply what is set.
+static var is_loaded: bool = false
+## What friends see over the player's head.
+static var player_name: String = NetSession.DEFAULT_NAME
 ## Factor for the mouse.
 static var mouse_factor: float = 1.0
 ## Keys and mouse buttons chosen in the menu, by action. Others keep the project's.
@@ -53,6 +58,7 @@ static func use_defaults(tree: SceneTree) -> void:
 	wobble = true
 	shadows = 1
 	mouse_factor = 1.0
+	player_name = NetSession.DEFAULT_NAME
 	bindings = {}
 	apply(tree)
 
@@ -60,6 +66,7 @@ static func use_defaults(tree: SceneTree) -> void:
 ## Reads the file, if there is one, and applies it.
 static func load_and_apply(tree: SceneTree, path: String = PATH) -> void:
 	var file: ConfigFile = ConfigFile.new()
+	is_loaded = true
 	if file.load(path) == OK:
 		master_volume = clampf(file.get_value("audio", "master", master_volume), 0.0, 1.0)
 		music_volume = clampf(file.get_value("audio", "music", music_volume), 0.0, 1.0)
@@ -71,9 +78,10 @@ static func load_and_apply(tree: SceneTree, path: String = PATH) -> void:
 		wobble = file.get_value("graphics", "wobble", wobble)
 		shadows = clampi(file.get_value("graphics", "shadows", shadows), 0, SHADOW_SIZES.size() - 1)
 		mouse_factor = clampf(file.get_value("controls", "mouse", mouse_factor), 0.1, 4.0)
+		player_name = NetSession.clean_name(str(file.get_value("online", "name", player_name)))
 		bindings = {}
 		for action: StringName in REBINDABLE:
-			var event: Variant = file.get_value("keys", action, null)
+			var event: Variant = file.get_value("keys", action) if file.has_section_key("keys", action) else null
 			if event is InputEventKey or event is InputEventMouseButton:
 				bindings[action] = event
 	apply(tree)
@@ -92,6 +100,7 @@ static func save(path: String = PATH) -> void:
 	file.set_value("graphics", "wobble", wobble)
 	file.set_value("graphics", "shadows", shadows)
 	file.set_value("controls", "mouse", mouse_factor)
+	file.set_value("online", "name", player_name)
 	for action: StringName in bindings:
 		file.set_value("keys", action, bindings[action])
 	file.save(path)

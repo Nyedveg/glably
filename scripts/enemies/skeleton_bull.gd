@@ -1,6 +1,7 @@
 class_name SkeletonBull
 extends Enemy
-## A skeleton bull: walks up to its target, stops and paws the ground, then charges in a straight line.
+## A skeleton bull: walks up to its target, stops and paws the ground, growling, then charges in a straight
+## line. The pawing is its warning, as long as every other ([constant Telegraph.TIME]).
 ## A player in its way takes a hit and is thrown, and is stunned if that throw ends against a wall within
 ## [member thrown_window]. Charging into a wall without hitting anyone stuns the bull itself.
 
@@ -9,7 +10,7 @@ enum Phase { WALK, PAW, CHARGE, REST }
 @export_group("Charge")
 ## Charges at targets this near that it can see.
 @export var charge_range: float = 12.0
-@export var paw_time: float = 0.8
+@export var paw_time: float = Telegraph.TIME
 @export var charge_speed: float = 14.0
 @export var charge_time: float = 1.2
 ## Gets up to charging speed this fast, in m/s per second.
@@ -26,18 +27,21 @@ enum Phase { WALK, PAW, CHARGE, REST }
 @export var thrown_stun: float = 1.5
 ## Seconds after a throw in which a wall still stuns the player.
 @export var thrown_window: float = 0.6
-## Only sound: heard when it runs into a wall.
+## Only sounds: pawing, setting off, hitting someone and running into a wall.
+@export var growl_sound: ChipSound = preload("res://resources/sounds/bull_growl.tres")
+@export var bellow_sound: ChipSound = preload("res://resources/sounds/bull_bellow.tres")
+@export var ram_sound: ChipSound = preload("res://resources/sounds/slam.tres")
 @export var crash_sound: ChipSound = preload("res://resources/sounds/smash.tres")
 
 var phase: Phase = Phase.WALK
 var _phase_left: float = 0.0
 ## The way it paws towards and then charges.
 var _charge_way: Vector2 = Vector2.ZERO
-var _thrown_player: Player
+var _rammed: CharacterBody3D
 var _thrown_left: float = 0.0
 
 
-func _wish(target: Player) -> Vector2:
+func _wish(target: Node3D) -> Vector2:
 	match phase:
 		Phase.WALK:
 			return super(target)
@@ -54,27 +58,31 @@ func _braking() -> float:
 	return charge_braking if phase == Phase.CHARGE else braking
 
 
-func _facing(_target: Player, wish: Vector2) -> Vector2:
+func _facing(_target: Node3D, wish: Vector2) -> Vector2:
 	return _charge_way if phase in [Phase.PAW, Phase.CHARGE] else wish
 
 
-func _advance_hit(delta: float, target: Player) -> void:
+func _advance_hit(delta: float, target: Node3D) -> void:
 	_watch_thrown(delta)
-	_phase_left -= delta
+	# Resting after a charge is a rest like any other: friends make it shorter (see Enemy.pace).
+	_phase_left -= delta * (pace() if phase == Phase.REST else 1.0)
 	match phase:
 		Phase.WALK:
 			if target != null and _wait <= 0.0 and _flat_to(target).length() <= charge_range and _can_see(target):
 				_charge_way = _flat_to(target).normalized()
 				_begin(Phase.PAW, paw_time)
+				WorldLink.sound(growl_sound, self)
 		Phase.PAW:
 			if target != null:
 				_charge_way = _flat_to(target).normalized()
 			if _phase_left <= 0.0:
 				_begin(Phase.CHARGE, charge_time)
+				WorldLink.sound(bellow_sound, self)
 		Phase.CHARGE:
-			var victim: Player = _player_in_way()
+			var victim: CharacterBody3D = _victim_in_way()
 			if victim != null:
-				_ram(victim)
+				_land(victim)
+				velocity = Vector3(0.0, velocity.y, 0.0)
 				_begin(Phase.REST, rest_time)
 			elif _phase_left <= 0.0:
 				_begin(Phase.REST, rest_time)
@@ -98,7 +106,7 @@ func _after_move(_delta: float) -> void:
 			walls += 1
 	if walls > 0:
 		Statuses.find_in(self).apply(stun, null, 1.0, null, wall_stun / stun.duration)
-		crash_sound.play_at(get_parent(), global_position)
+		WorldLink.sound_at(crash_sound, get_parent(), global_position)
 		_begin(Phase.REST, rest_time)
 
 
@@ -109,36 +117,54 @@ func _cancel() -> void:
 	phase = Phase.WALK
 
 
+func net_values() -> PackedFloat32Array:
+	var values: PackedFloat32Array = super()
+	values.append(phase)
+	return values
+
+
+func take_net_values(values: PackedFloat32Array) -> void:
+	super(values)
+	if values.size() > VALUES:
+		phase = clampi(int(values[VALUES]), 0, Phase.REST) as Phase
+	_charge_way = Vector2(-sin(facing_yaw), -cos(facing_yaw))
+
+
+func follow(delta: float) -> void:
+	_watch_thrown(delta)
+
+
 func _begin(next: Phase, seconds: float) -> void:
 	phase = next
 	_phase_left = seconds
 
 
-## The first player in reach that is not down.
-func _player_in_way() -> Player:
-	for node: Node in get_tree().get_nodes_in_group(Player.GROUP):
-		var player: Player = node as Player
-		if not player.stats.is_dead() and _flat_to(player).length() <= reach and absf(player.global_position.y - global_position.y) < 1.5:
-			return player
+## The first of its prey in reach that is not down.
+func _victim_in_way() -> CharacterBody3D:
+	for body: Node3D in _prey():
+		if not Stats.find_in(body).is_dead() and _flat_to(body).length() <= reach and absf(body.global_position.y - global_position.y) < 1.5:
+			return body as CharacterBody3D
 	return null
 
 
-func _ram(player: Player) -> void:
-	player.stats.take_hit(Hit.make(charge_damage, DamageType.Kind.PHYSICAL, HitQuery.center_of(self), self))
+## Its charge runs into someone.
+func _strike(target: Node3D) -> void:
+	var victim: CharacterBody3D = target as CharacterBody3D
+	Stats.find_in(victim).take_hit(Hit.make(charge_damage, DamageType.Kind.PHYSICAL, HitQuery.center_of(self), self))
 	var away: Vector3 = Vector3(_charge_way.x, 0.0, _charge_way.y)
-	Knockback.push(player, away * charge_knockback + Vector3.UP * charge_knockback * charge_lift)
-	_thrown_player = player
+	Knockback.push(victim, away * charge_knockback + Vector3.UP * charge_knockback * charge_lift)
+	WorldLink.sound(ram_sound, self)
+	_rammed = victim
 	_thrown_left = thrown_window
-	velocity = Vector3(0.0, velocity.y, 0.0)
 
 
 ## A player it threw who hits a wall soon after is stunned.
 func _watch_thrown(delta: float) -> void:
-	if _thrown_player == null:
+	if _rammed == null:
 		return
 	_thrown_left -= delta
-	if not is_instance_valid(_thrown_player) or _thrown_left <= 0.0:
-		_thrown_player = null
-	elif _thrown_player.is_on_wall():
-		_thrown_player.statuses.apply(stun, self, 1.0, null, thrown_stun / stun.duration)
-		_thrown_player = null
+	if not is_instance_valid(_rammed) or _thrown_left <= 0.0:
+		_rammed = null
+	elif _rammed.is_on_wall():
+		Statuses.find_in(_rammed).apply(stun, self, 1.0, null, thrown_stun / stun.duration)
+		_rammed = null

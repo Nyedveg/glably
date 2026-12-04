@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/projectile_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/cannonball.tscn" id="model"]
+
+[resource]
+script = ExtResource("1")
+damage = 45.0
+speed = 24.0
+gravity = 16.0
+radius = 0.17
+lifetime = 4.0
+model = ExtResource("model")
+trail_color = Color(0.5, 0.5, 0.55, 0.6)
+falloff_share = 1.0
+explosion_radius = 2.6
+edge_damage = 0.4
+knockback = 15.0

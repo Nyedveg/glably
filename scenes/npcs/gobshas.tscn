@@ -10,19 +10,15 @@
 [ext_resource type="Material" path="res://resources/materials/sack.tres" id="e8"]
 [ext_resource type="Material" path="res://resources/materials/straw.tres" id="e9"]
 [ext_resource type="Material" path="res://resources/materials/leather.tres" id="e10"]
-[ext_resource type="Resource" path="res://resources/offers/red_jellies_for_leaf_pin.tres" id="e11"]
-[ext_resource type="Resource" path="res://resources/offers/green_jellies_for_brass_bell.tres" id="e12"]
-[ext_resource type="Resource" path="res://resources/offers/fizzy_jellies_for_pill_bug.tres" id="e13"]
-[ext_resource type="Resource" path="res://resources/offers/oozes_for_lantern_moth.tres" id="e14"]
 [ext_resource type="Resource" path="res://resources/loot/dummy_loot.tres" id="e15"]
-[ext_resource type="Script" path="res://scripts/npcs/merchant_offer.gd" id="e16"]
-[ext_resource type="Resource" path="res://resources/offers/green_jellies_for_warp_stone.tres" id="e18"]
 [ext_resource type="Material" path="res://resources/materials/carpet.tres" id="e19"]
 [ext_resource type="Material" path="res://resources/materials/wood.tres" id="e20"]
 [ext_resource type="PackedScene" path="res://scenes/items/red_jelly.tscn" id="e21"]
 [ext_resource type="PackedScene" path="res://scenes/items/short_sword.tscn" id="e22"]
 [ext_resource type="PackedScene" path="res://scenes/items/warp_stone.tscn" id="e23"]
 [ext_resource type="PackedScene" path="res://scenes/items/green_jelly.tscn" id="e24"]
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="e25"]
+[ext_resource type="Material" path="res://resources/materials/brass.tres" id="e26"]
 
 [sub_resource type="CapsuleShape3D" id="s1"]
 radius = 0.38
@@ -184,9 +180,8 @@ script = ExtResource("e1")
 prompt = "Talk to Gobshas"
 reach = 2.6
 display_name = "Gobshas"
-greeting = "Gobshas takes no coinss. Gobshas takes thingss, and gives better thingss."
+greeting = "Gobshas lovess thingss. Pile them all around him, and he feelss sso rich! Give ssix, and he partss with one."
 face = NodePath("Model/Head")
-offers = Array[ExtResource("e16")]([ExtResource("e11"), ExtResource("e12"), ExtResource("e13"), ExtResource("e14"), ExtResource("e18")])
 trade_up_pool = ExtResource("e15")
 random_seed = 41
 
@@ -394,21 +389,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.1, 0.2)
 transform = Transform3D(0.88, 0, 0, 0, 0.88, 0, 0, 0, 0.88, -0.05, 0.09, 0.32)
 
 [node name="Sword" parent="Wares" instance=ExtResource("e22")]
-transform = Transform3D(0.5, -0.0389, 0.8651, 0, 0.999, 0.0449, -0.866, -0.0225, 0.4995, 0.25, 0.0725, 0.15)
+transform = Transform3D(-0.0389, -0.5, 0.8651, 0.999, 0, 0.0449, -0.0225, 0.866, 0.4995, 0.25, 0.0725, 0.15)
 
 [node name="Blade" parent="Wares/Sword"]
+surface_material_override/0 = ExtResource("e25")
 instance_shader_parameters/depth_layer = 3.0
 
 [node name="Tip" parent="Wares/Sword"]
+surface_material_override/0 = ExtResource("e25")
 instance_shader_parameters/depth_layer = 3.0
 
 [node name="Guard" parent="Wares/Sword"]
+surface_material_override/0 = ExtResource("e26")
 instance_shader_parameters/depth_layer = 3.0
 
 [node name="Handle" parent="Wares/Sword"]
+surface_material_override/0 = ExtResource("e20")
 instance_shader_parameters/depth_layer = 3.0
 
 [node name="Pommel" parent="Wares/Sword"]
+surface_material_override/0 = ExtResource("e26")
 instance_shader_parameters/depth_layer = 3.0
 
 [node name="WarpStone" parent="Wares" instance=ExtResource("e23")]
@@ -431,3 +431,5 @@ model = NodePath("../Model")
 head = NodePath("../Model/Head")
 tail = NodePath("../Model/Tail")
 tongue = NodePath("../Model/Head/Tongue")
+
+[editable path="Wares/Sword"]

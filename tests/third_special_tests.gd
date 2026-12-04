@@ -26,8 +26,6 @@ func run() -> void:
 	t.use_config(TestRunner.neutral_config())
 	await _test_chalice()
 	await _test_card()
-	await _test_fan()
-	await _test_call()
 	await _test_taunt()
 	await _test_turret_taunt()
 	await _test_banner()
@@ -88,80 +86,10 @@ func _test_card() -> void:
 	t.check("and marks", Statuses.find_in(dummy).has(&"marked"), "")
 	var health: float = Stats.find_in(dummy).health
 	Stats.find_in(dummy).take_hit(Hit.make(20.0, DamageType.Kind.PHYSICAL, Vector3.ZERO))
-	t.check("marked ones take 15% more", is_equal_approx(health - Stats.find_in(dummy).health, 23.0), health - Stats.find_in(dummy).health)
-	await t.step(370)
-	t.check("for 6 s", not Statuses.find_in(dummy).has(&"marked"), "")
+	t.check("marked ones take no more from others", is_equal_approx(health - Stats.find_in(dummy).health, 20.0), health - Stats.find_in(dummy).health)
+	await t.step(490)
+	t.check("for 8 s", not Statuses.find_in(dummy).has(&"marked"), "")
 	dummy.queue_free()
-	_done()
-	await t.step(2)
-
-
-func _test_fan() -> void:
-	await _as(&"assassin", "marked_deck")
-	var dummy: Node3D = _add(DUMMY, Vector3(0.0, 0.0, -5.0))
-	await t.step(5)
-	var shots: Array[Vector3] = []
-	var listen: Callable = func(projectile: Projectile) -> void: shots.append(projectile.velocity.normalized())
-	player.combat.projectile_launched.connect(listen)
-	await _cast([LEFT, UP, RIGHT])
-	t.check("a fan costs more", _paid(12.0), player.stats.gloop)
-	_aim_at(dummy)
-	await _attack(40)
-	player.combat.projectile_launched.disconnect(listen)
-	t.check("three cards", shots.size() == 3, shots.size())
-	if shots.size() == 3:
-		var flat: Array[float] = []
-		for shot: Vector3 in shots:
-			flat.append(rad_to_deg(Vector2(shot.x, shot.z).angle_to(Vector2(shots[1].x, shots[1].z))))
-		t.check("spread evenly", absf(absf(flat[0]) - 8.0) < 0.01 and absf(absf(flat[2]) - 8.0) < 0.01 and signf(flat[0]) != signf(flat[2]), flat)
-	t.check("the middle one hits and marks", is_equal_approx(_lost(dummy), 8.0) and Statuses.find_in(dummy).has(&"marked"), _lost(dummy))
-	player.stats.critical_chance = 0.5
-	var mixed: Array[bool] = [false]
-	var roll: Callable = func(projectile: Projectile) -> void: shots.append(Vector3(1.0 if projectile._hit.is_critical else 0.0, 0.0, 0.0))
-	player.combat.projectile_launched.connect(roll)
-	for i: int in 6:
-		shots.clear()
-		player.stats.gloop = 100.0
-		await _cast([LEFT, UP, RIGHT])
-		await _attack(30)
-		mixed[0] = mixed[0] or (shots.size() == 3 and shots[0] != shots[1] or shots[1] != shots[2])
-	player.combat.projectile_launched.disconnect(roll)
-	player.stats.critical_chance = 0.0
-	t.check("every card rolls its own critical hit", mixed[0], "")
-	dummy.queue_free()
-	_done()
-	await t.step(2)
-
-
-func _test_call() -> void:
-	await _as(&"assassin", "marked_deck")
-	var marked: Node3D = _add(DUMMY, Vector3(4.0, 0.0, -4.0))
-	# At the highest tier the call finishes it, which the map's dummies never allow.
-	Stats.find_in(marked).undying = false
-	var other: Node3D = _add(DUMMY, Vector3(-4.0, 0.0, -4.0))
-	var plain: Node3D = _add(DUMMY, Vector3(0.0, 0.0, 6.0))
-	var far: Node3D = _add(DUMMY, Vector3(0.0, 0.0, -16.0))
-	var ally: Player = _add_ally(SPOT + Vector3(0.0, 0.0, -2.0))
-	await t.step(5)
-	var mark: StatusData = load("res://resources/statuses/marked.tres") as StatusData
-	for body: Node3D in [marked, other, far, ally]:
-		Statuses.find_in(body).apply(mark, null)
-	await _cast([RIGHT, LEFT, RIGHT])
-	t.check("call costs 20", _paid(20.0), player.stats.gloop)
-	t.check("marked enemies take the damage, with the mark", is_equal_approx(_lost(marked), 22.0 * 1.15) and is_equal_approx(_lost(other), 22.0 * 1.15), [_lost(marked), _lost(other)])
-	t.check("and lose the mark", not Statuses.find_in(marked).has(&"marked"), "")
-	t.check("others are left alone", _lost(plain) == 0.0, _lost(plain))
-	t.check("and so are those too far", _lost(far) == 0.0 and Statuses.find_in(far).has(&"marked"), _lost(far))
-	t.check("and allies", ally.stats.health == ally.stats.total_max_health() and ally.statuses.has(&"marked"), ally.stats.health)
-	items.clear()
-	items.wear("marked_deck", InventoryCommand.ANY_SLOT, 13)
-	Stats.find_in(marked).reset()
-	Statuses.find_in(marked).apply(mark, null)
-	player.stats.gloop = 100.0
-	await _cast([RIGHT, LEFT, RIGHT])
-	t.check("more at a higher tier", is_equal_approx(_lost(marked), 22.0 * 4.0 * 1.15) or Stats.find_in(marked).is_dead(), _lost(marked))
-	for node: Node3D in [marked, other, plain, far, ally]:
-		node.queue_free()
 	_done()
 	await t.step(2)
 

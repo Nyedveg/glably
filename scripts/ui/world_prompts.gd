@@ -88,7 +88,7 @@ func _update_nameplates() -> void:
 
 
 func _update_enemy_bars() -> void:
-	for node: Node in get_tree().get_nodes_in_group(MapView.TARGET_GROUP):
+	for node: Node in get_tree().get_nodes_in_group(MapView.TARGET_GROUP) + get_tree().get_nodes_in_group(Familiar.GROUP):
 		var enemy: Node3D = node as Node3D
 		if enemy != null and not _enemy_bars.has(enemy):
 			_add_enemy_bar(enemy)

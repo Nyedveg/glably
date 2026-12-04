@@ -65,6 +65,11 @@ extends Node
 @export var gulp: ChipSound = preload("res://resources/sounds/gulp.tres")
 @export var level_up: ChipSound = preload("res://resources/sounds/level_up.tres")
 @export var revive: ChipSound = preload("res://resources/sounds/spell.tres")
+## An emote, each at its pitch.
+@export var emote: ChipSound = preload("res://resources/sounds/poke.tres")
+@export var emote_pitches: Dictionary[Emote.Kind, float] = {
+	Emote.Kind.WAVE: 1.3, Emote.Kind.HOP: 1.6, Emote.Kind.SAD: 0.6, Emote.Kind.DANCE: 1.0,
+}
 
 var _level: int = 1
 ## Jumps in the air since the last landing.
@@ -108,6 +113,7 @@ func _ready() -> void:
 	player.hotbar.refused.connect(func() -> void: deny.play(player))
 	player.progression.level_changed.connect(_on_level_changed)
 	player.revived.connect(func() -> void: revive.play(player))
+	player.emoted.connect(func(kind: Emote.Kind) -> void: emote.play(player, emote_pitches.get(kind, 1.0)))
 
 
 func _process(delta: float) -> void:
@@ -174,7 +180,7 @@ func is_charge_heard() -> bool:
 func _on_jumped() -> void:
 	if _launched:
 		_launched = false
-	elif player.is_on_floor():
+	elif player.touches_floor():
 		jump.play(player)
 	else:
 		_air_jump()

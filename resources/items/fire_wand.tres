@@ -27,7 +27,6 @@ gloop_regen = 1.2
 script = ExtResource("1")
 id = &"fire_wand"
 display_name = "Fire Wand"
-description = "A matchstick with ambition."
 kind = 3
 grid_size = Vector2i(1, 2)
 model = ExtResource("2")

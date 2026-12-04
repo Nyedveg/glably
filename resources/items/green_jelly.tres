@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"green_jelly"
 display_name = "Green Jelly"
-description = "Wobbles back into you."
+description = "Used up. One consumable a second."
 kind = 6
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

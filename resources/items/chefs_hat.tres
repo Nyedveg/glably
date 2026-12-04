@@ -22,7 +22,6 @@ health_regen = 1
 script = ExtResource("1")
 id = &"chefs_hat"
 display_name = "Chef's Hat"
-description = "Smells faintly of jelly."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

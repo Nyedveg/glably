@@ -25,7 +25,6 @@ max_armor = 12.5
 script = ExtResource("1")
 id = &"iron_helm"
 display_name = "Iron Helm"
-description = "Heavy. Good."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

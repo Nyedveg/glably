@@ -26,7 +26,6 @@ unarmed_damage = 8.3333
 script = ExtResource("1")
 id = &"frying_pan"
 display_name = "Frying Pan"
-description = "Breakfast is over."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

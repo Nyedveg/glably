@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/net/player_mirror.gd" id="2"]
+
+[node name="RemotePlayer" instance=ExtResource("1")]
+is_remote = true
+
+[node name="Mirror" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("2")
+player = NodePath("..")

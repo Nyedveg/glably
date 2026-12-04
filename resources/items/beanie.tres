@@ -22,7 +22,6 @@ magic_resistance = 0.1
 script = ExtResource("1")
 id = &"beanie"
 display_name = "Beanie"
-description = "Knitted against sparks."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

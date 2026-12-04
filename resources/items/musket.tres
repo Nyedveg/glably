@@ -27,7 +27,6 @@ critical_chance = 0.075
 script = ExtResource("1")
 id = &"musket"
 display_name = "Musket"
-description = "Loud, long, and in no hurry."
 kind = 3
 grid_size = Vector2i(1, 3)
 model = ExtResource("2")

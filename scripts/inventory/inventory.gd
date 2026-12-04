@@ -1,11 +1,13 @@
 class_name Inventory
 extends Node
-## Bag and equipment of one character. Every change either happens completely or not at all.
+## Bag and equipment of one character, and the vault's chests it can reach. Every change either happens completely
+## or not at all.
 
 ## Everything that is owned at one moment.
 class State extends RefCounted:
 	var bag: Dictionary = {}
 	var worn: Dictionary[Equipment.Slot, ItemInstance] = {}
+	var chests: Array[Dictionary] = []
 	var counts: Dictionary[ItemInstance, int] = {}
 
 
@@ -13,6 +15,20 @@ class State extends RefCounted:
 class Preview extends RefCounted:
 	var bonuses: StatBonuses
 	var complete_set: ItemSet
+	## The [GearScore] of everything worn then.
+	var gear_score: float = 0.0
+
+
+## Where an item was before it moved: a bag or chest and its cell there, or a slot.
+class Place extends RefCounted:
+	var grid: InventoryGrid
+	var cell: Vector2i = InventoryGrid.NO_CELL
+	var slot: int = -1
+
+	func _init(in_grid: InventoryGrid, item: ItemInstance, in_slot: int) -> void:
+		grid = in_grid
+		cell = in_grid.cell_of(item) if in_grid != null else InventoryGrid.NO_CELL
+		slot = in_slot
 
 
 signal changed
@@ -25,15 +41,38 @@ signal message(text: String)
 @export var bag_size: Vector2i = Vector2i(9, 5)
 ## Decides which items can be worn.
 @export var character_class: StringName = &"assassin"
+## Chests of each kind in the vault: as many of the character's own as there are shared ones.
+@export var chests_each: int = 4
+@export var chest_size: Vector2i = Vector2i(9, 5)
 
 var bag: InventoryGrid
 var equipment: Equipment = Equipment.new()
+## The character's own chests in the vault, saved with it and gone with it.
+var personal: Array[InventoryGrid] = []
+## The vault's chests that every character of this machine shares, handed in by [CharacterSlots]; none for others.
+var shared: Array[InventoryGrid] = []
 
 var _reason: String = ""
 
 
 func _ready() -> void:
 	bag = InventoryGrid.new(bag_size)
+	personal = new_chests()
+
+
+## The vault's chests in their order: the character's own, then the shared ones.
+func chests() -> Array[InventoryGrid]:
+	var all_chests: Array[InventoryGrid] = personal.duplicate()
+	all_chests.append_array(shared)
+	return all_chests
+
+
+## [member chests_each] empty chests.
+func new_chests() -> Array[InventoryGrid]:
+	var made: Array[InventoryGrid] = []
+	for i: int in chests_each:
+		made.append(InventoryGrid.new(chest_size))
+	return made
 
 
 ## Puts a new item into the bag, on top of equal ones if possible. Returns false if there is no room
@@ -47,12 +86,30 @@ func pick_up(item: ItemInstance) -> bool:
 	return fits
 
 
+## Returns true if [method pick_up], or with [param wears] [method wear_from_ground], would take all of an item; else
+## says why not. Changes nothing.
+func can_take(item: ItemInstance, wears: bool) -> bool:
+	if wears:
+		if not item.data.allows_class(character_class):
+			message.emit("Only for %s" % item.data.class_names())
+		return item.data.allows_class(character_class)
+	var state: State = _save()
+	var count: int = item.count
+	_stack(item)
+	var fits: bool = item.count <= 0 or bag.add(item)
+	_restore(state)
+	item.count = count
+	if not fits:
+		message.emit("Bag is full")
+	return fits
+
+
 ## Gives owned items for a new one, as a merchant asks: [param taken] says how many of each go
 ## (stacks shrink, the rest goes whole), and [param reward] comes in like [method pick_up], into the
 ## room the taken items leave: where it does not fit as the bag lies, the bag is packed anew, and a
 ## consumable may take a free hotbar slot. All of it or nothing: returns false and changes nothing if
-## something is missing or the reward does not fit even so.
-func exchange(taken: Dictionary[ItemInstance, int], reward: ItemInstance) -> bool:
+## something is missing or the reward does not fit even so, unless it [param may_drop] to the feet then.
+func exchange(taken: Dictionary[ItemInstance, int], reward: ItemInstance, may_drop: bool = false) -> bool:
 	var state: State = _save()
 	var worn_before: Dictionary[Equipment.Slot, ItemInstance] = equipment.snapshot()
 	for item: ItemInstance in taken:
@@ -66,6 +123,10 @@ func exchange(taken: Dictionary[ItemInstance, int], reward: ItemInstance) -> boo
 			equipment.remove(item)
 	_stack(reward)
 	if reward.count > 0 and not bag.add(reward) and not _repack_with(reward) and not _to_free_hotbar_slot(reward):
+		if may_drop:
+			_announce(worn_before)
+			dropped.emit(reward)
+			return true
 		_restore(state)
 		message.emit("Bag is full")
 		return false
@@ -86,7 +147,7 @@ func _repack_with(item: ItemInstance) -> bool:
 
 
 func _to_free_hotbar_slot(item: ItemInstance) -> bool:
-	if not item.data is ConsumableData:
+	if not item.data is ConsumableData or (item.data as ConsumableData).is_scrap:
 		return false
 	for slot: Equipment.Slot in Hotbar.SLOTS:
 		if equipment.get_item(slot) == null:
@@ -108,6 +169,18 @@ func use_one(item: ItemInstance) -> void:
 		bag.remove(item)
 		equipment.remove(item)
 	_announce(worn_before)
+
+
+## A thief takes one item out of the bag, drawn with [param random]: the whole of it, or nothing (null) from an
+## empty bag. What is worn or in the hotbar stays.
+func steal(random: RandomNumberGenerator) -> ItemInstance:
+	var items: Array[ItemInstance] = bag.items()
+	if items.is_empty():
+		return null
+	var taken: ItemInstance = items[random.randi_range(0, items.size() - 1)]
+	bag.remove(taken)
+	changed.emit()
+	return taken
 
 
 ## Wears a new item at once. What it replaces goes into the bag, or is dropped if the bag is full.
@@ -134,11 +207,12 @@ func wear_from_ground(item: ItemInstance) -> bool:
 	return true
 
 
-## Removes everything without dropping it.
+## Removes everything without dropping it, the character's own chests too. The shared ones stay.
 func clear() -> void:
 	var worn_before: Dictionary[Equipment.Slot, ItemInstance] = equipment.snapshot()
 	bag = InventoryGrid.new(bag_size)
 	equipment = Equipment.new()
+	personal = new_chests()
 	_announce(worn_before)
 
 
@@ -150,8 +224,11 @@ func wear_new(item: ItemInstance, slot: Equipment.Slot) -> bool:
 
 
 ## Gives a saved character its items back, into an empty inventory: worn ones into their slots, the
-## rest at their cells. What no longer fits there goes anywhere into the bag, else it is dropped.
-func restore(worn: Dictionary[Equipment.Slot, ItemInstance], in_bag: Dictionary[ItemInstance, Vector2i]) -> void:
+## rest at their cells, and what its own chests held ([param in_chests], one per chest). What no longer fits
+## there goes anywhere into the same place, else into the bag, else it is dropped. Also brings back what a
+## trade held.
+func restore(worn: Dictionary[Equipment.Slot, ItemInstance], in_bag: Dictionary[ItemInstance, Vector2i],
+		in_chests: Array[Dictionary] = []) -> void:
 	for slot: Equipment.Slot in worn:
 		# An item that cannot be worn stays in the bag.
 		if not wear_new(worn[slot], slot) and bag.find(worn[slot].uid) == null:
@@ -159,7 +236,27 @@ func restore(worn: Dictionary[Equipment.Slot, ItemInstance], in_bag: Dictionary[
 	for item: ItemInstance in in_bag:
 		if not bag.place(item, in_bag[item]) and not bag.add(item):
 			dropped.emit(item)
+	for i: int in mini(in_chests.size(), personal.size()):
+		for item: ItemInstance in in_chests[i]:
+			if not personal[i].place(item, in_chests[i][item]) and not personal[i].add(item) and not bag.add(item):
+				dropped.emit(item)
 	changed.emit()
+
+
+## Wears exactly these, without a bag and without asking whether they can be worn: for a player shown from
+## another machine, which has asked. What is worn already, at the same tier and look, stays.
+func show_worn(worn: Dictionary[Equipment.Slot, ItemInstance]) -> void:
+	var before: Dictionary[Equipment.Slot, ItemInstance] = equipment.snapshot()
+	for slot: Equipment.Slot in Equipment.KIND_OF:
+		var old: ItemInstance = equipment.get_item(slot)
+		var new: ItemInstance = worn.get(slot)
+		if old != null and new != null and old.looks_like(new):
+			continue
+		if old != null:
+			equipment.remove(old)
+		if new != null:
+			equipment.put(slot, new)
+	_announce(before)
 
 
 ## Returns the owned item with this id, or null.
@@ -179,7 +276,7 @@ func can_apply(command: InventoryCommand) -> bool:
 ## Performs a command. Returns false and changes nothing if it is not allowed.
 func apply(command: InventoryCommand) -> bool:
 	var state: State = _save()
-	var item: ItemInstance = find(command.uid)
+	var item: ItemInstance = _find_anywhere(command.uid)
 	if not _try(command):
 		_restore(state)
 		if not _reason.is_empty():
@@ -204,6 +301,25 @@ static func swap(first: Inventory, from_first: Array[ItemInstance], second: Inve
 	first.bag.restore(first_state)
 	second.bag.restore(second_state)
 	return false
+
+
+## Returns true if [method trade] would succeed. Changes nothing.
+func can_trade(from_here: Array[ItemInstance], to_here: Array[ItemInstance]) -> bool:
+	var before: Dictionary = bag.snapshot()
+	var is_possible: bool = _take_out(from_here) and _put_in(to_here)
+	bag.restore(before)
+	return is_possible
+
+
+## The own side of a trade with another machine, see [RemoteTrade]: some items leave the bag and others come in.
+## Returns false and changes nothing if an item is missing or does not fit.
+func trade(from_here: Array[ItemInstance], to_here: Array[ItemInstance]) -> bool:
+	if not can_trade(from_here, to_here):
+		return false
+	_take_out(from_here)
+	_put_in(to_here)
+	changed.emit()
+	return true
 
 
 ## Returns the sum of all bonuses of equipped items and sets.
@@ -266,6 +382,7 @@ func preview_wearing(item: ItemInstance) -> Preview:
 	var preview: Preview = Preview.new()
 	preview.bonuses = total_bonuses()
 	preview.complete_set = complete_set()
+	preview.gear_score = GearScore.of_equipment(equipment)
 	equipment.restore(worn_state)
 	return preview
 
@@ -274,7 +391,12 @@ func _save() -> State:
 	var state: State = State.new()
 	state.bag = bag.snapshot()
 	state.worn = equipment.snapshot()
-	for item: ItemInstance in bag.items() + equipment.items():
+	var everything: Array[ItemInstance] = bag.items()
+	everything.append_array(equipment.items())
+	for chest: InventoryGrid in chests():
+		state.chests.append(chest.snapshot())
+		everything.append_array(chest.items())
+	for item: ItemInstance in everything:
 		state.counts[item] = item.count
 	return state
 
@@ -282,8 +404,28 @@ func _save() -> State:
 func _restore(state: State) -> void:
 	bag.restore(state.bag)
 	equipment.restore(state.worn)
+	var all_chests: Array[InventoryGrid] = chests()
+	for i: int in state.chests.size():
+		all_chests[i].restore(state.chests[i])
 	for item: ItemInstance in state.counts:
 		item.count = state.counts[item]
+
+
+## The item with this id in the bag, worn, or in a chest; or null.
+func _find_anywhere(uid: int) -> ItemInstance:
+	var item: ItemInstance = find(uid)
+	for chest: InventoryGrid in chests():
+		if item == null:
+			item = chest.find(uid)
+	return item
+
+
+## The bag or chest an item lies in, or null for a worn one.
+func _grid_of(item: ItemInstance) -> InventoryGrid:
+	for grid: InventoryGrid in [bag] + chests():
+		if grid.find(item.uid) == item:
+			return grid
+	return null
 
 
 ## Moves as much as possible of an item onto equal ones, first in the consumable slots.
@@ -321,44 +463,53 @@ func _announce(worn_before: Dictionary[Equipment.Slot, ItemInstance]) -> void:
 ## Performs a command without undoing anything on failure.
 func _try(command: InventoryCommand) -> bool:
 	_reason = ""
-	var item: ItemInstance = find(command.uid)
+	var item: ItemInstance = _find_anywhere(command.uid)
 	# Using is the hotbar's work; here it would only take the item away. Tomes are gone.
 	if item == null or command.type in [InventoryCommand.Type.USE, InventoryCommand.Type.INSCRIBE]:
 		return false
-	var from_cell: Vector2i = bag.cell_of(item)
-	var from_slot: int = equipment.slot_of(item)
-	bag.remove(item)
+	var from: Place = Place.new(_grid_of(item), item, equipment.slot_of(item))
+	if from.grid != null:
+		from.grid.remove(item)
 	equipment.remove(item)
 	match command.type:
 		InventoryCommand.Type.MOVE_TO_BAG:
-			return _try_bag(item, command.cell, from_cell, from_slot)
+			return _try_grid(bag, item, command.cell, from, "Bag is full")
+		InventoryCommand.Type.MOVE_TO_CHEST:
+			var all_chests: Array[InventoryGrid] = chests()
+			return command.chest < all_chests.size() and _try_grid(all_chests[command.chest], item, command.cell, from, "Chest is full")
 		InventoryCommand.Type.MOVE_TO_SLOT:
-			return _try_slot(item, command.slot, from_cell, from_slot)
+			return _try_slot(item, command.slot, from)
 	return true
 
 
-func _try_bag(item: ItemInstance, cell: Vector2i, from_cell: Vector2i, from_slot: int) -> bool:
+## Puts an item into the bag or a chest, at a cell or the first free one; [param full] says why not when there is
+## none.
+func _try_grid(grid: InventoryGrid, item: ItemInstance, cell: Vector2i, from: Place, full: String) -> bool:
 	if cell == InventoryGrid.NO_CELL:
-		return bag.add(item) or _fail("Bag is full")
-	if not bag.is_inside(item.data.grid_size, cell):
+		# Equal stacks there are topped up first, as when picking up.
+		for other: ItemInstance in grid.items():
+			if item.count > 0 and other.stacks_with(item):
+				other.take_from(item)
+		return item.count <= 0 or grid.add(item) or _fail(full)
+	if not grid.is_inside(item.data.grid_size, cell):
 		return false
-	var others: Array[ItemInstance] = bag.overlapping(item.data.grid_size, cell)
+	var others: Array[ItemInstance] = grid.overlapping(item.data.grid_size, cell)
 	# One item in the way is swapped, more are not.
 	if others.size() > 1:
 		return false
 	if others.size() == 1 and others[0].stacks_with(item):
-		return _put_on(others[0], item, from_cell, from_slot)
+		return _put_on(others[0], item, from)
 	for other: ItemInstance in others:
-		bag.remove(other)
-	if not bag.place(item, cell):
+		grid.remove(other)
+	if not grid.place(item, cell):
 		return false
 	for other: ItemInstance in others:
-		if not _put_back(other, from_cell, from_slot):
+		if not _put_back(other, from):
 			return _fail("No room to swap")
 	return true
 
 
-func _try_slot(item: ItemInstance, wanted_slot: int, from_cell: Vector2i, from_slot: int) -> bool:
+func _try_slot(item: ItemInstance, wanted_slot: int, from: Place) -> bool:
 	var slot: int = wanted_slot
 	if slot == InventoryCommand.ANY_SLOT:
 		slot = _slot_to_stack(item)
@@ -374,23 +525,23 @@ func _try_slot(item: ItemInstance, wanted_slot: int, from_cell: Vector2i, from_s
 		return _fail("Only one of each accessory")
 	var there: ItemInstance = equipment.get_item(slot as Equipment.Slot)
 	if there != null and there.stacks_with(item):
-		return _put_on(there, item, from_cell, from_slot)
+		return _put_on(there, item, from)
 	var displaced: Array[ItemInstance] = equipment.displaced_by(item.data, slot as Equipment.Slot)
 	for other: ItemInstance in displaced:
 		equipment.remove(other)
 	equipment.put(slot as Equipment.Slot, item)
 	for other: ItemInstance in displaced:
-		if not _put_back(other, from_cell, from_slot):
+		if not _put_back(other, from):
 			return _fail("Bag is full")
 	return true
 
 
 ## Puts an item on top of an equal one. What is too much goes back.
-func _put_on(target: ItemInstance, item: ItemInstance, from_cell: Vector2i, from_slot: int) -> bool:
+func _put_on(target: ItemInstance, item: ItemInstance, from: Place) -> bool:
 	if target.count >= target.stack_limit():
 		return false
 	target.take_from(item)
-	return item.count <= 0 or _put_back(item, from_cell, from_slot)
+	return item.count <= 0 or _put_back(item, from)
 
 
 ## Returns the consumable slot with equal items and some room, or [constant InventoryCommand.ANY_SLOT].
@@ -403,12 +554,12 @@ func _slot_to_stack(item: ItemInstance) -> int:
 
 
 ## Finds a place for an item that had to move: where the other one came from, else the bag.
-func _put_back(item: ItemInstance, cell: Vector2i, slot: int) -> bool:
-	if slot >= 0 and equipment.accepts(slot as Equipment.Slot, item.data, character_class):
-		if equipment.displaced_by(item.data, slot as Equipment.Slot).is_empty():
-			equipment.put(slot as Equipment.Slot, item)
+func _put_back(item: ItemInstance, from: Place) -> bool:
+	if from.slot >= 0 and equipment.accepts(from.slot as Equipment.Slot, item.data, character_class):
+		if equipment.displaced_by(item.data, from.slot as Equipment.Slot).is_empty():
+			equipment.put(from.slot as Equipment.Slot, item)
 			return true
-	if cell != InventoryGrid.NO_CELL and bag.place(item, cell):
+	if from.grid != null and from.cell != InventoryGrid.NO_CELL and from.grid.place(item, from.cell):
 		return true
 	return bag.add(item)
 

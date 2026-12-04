@@ -68,7 +68,8 @@ light_color = Color(1, 0.96, 0.88, 1)
 light_energy = 0.85
 shadow_enabled = true
 shadow_blur = 0.6
-directional_shadow_max_distance = 60.0
+directional_shadow_mode = 0
+directional_shadow_max_distance = 45.0
 
 [node name="Ground" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)

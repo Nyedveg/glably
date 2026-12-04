@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PaintSpell" format=3]
+
+[ext_resource type="Script" path="res://scripts/casting/paint_spell.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/familiars/spider.tscn" id="spider"]
+[ext_resource type="PackedScene" path="res://scenes/familiars/armadillo.tscn" id="armadillo"]
+[ext_resource type="PackedScene" path="res://scenes/familiars/bear.tscn" id="bear"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Paint"
+description = "Paints a creature that fights beside you until it falls, three at most: a spider up to C, an armadillo from B, a bear from Triangle."
+icon = &"pet"
+gloop_cost = 40.0
+command = Array[StringName]([&"move_left", &"move_left", &"move_up"])
+familiars = Array[PackedScene]([ExtResource("spider"), ExtResource("armadillo"), ExtResource("bear")])
+from_ranks = PackedInt32Array(0, 4, 8)

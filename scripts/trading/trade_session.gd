@@ -1,7 +1,8 @@
 class_name TradeSession
 extends RefCounted
 ## A trade between two players. Offered items stay in the bag of their owner until both have accepted
-## the same offers; then everything changes hands at once, or nothing does.
+## the same offers; then everything changes hands at once, or nothing does. Between two machines it is a
+## [RemoteTrade].
 
 signal changed
 ## Over, with or without a swap.
@@ -108,13 +109,17 @@ func _contents_of(item: ItemInstance) -> int:
 ## Whatever has left its owner's bag is no longer offered, and stacks must not change unseen.
 func _check_items() -> void:
 	for side: int in 2:
-		for item: ItemInstance in offers[side].items():
-			if sides[side].inventory.bag.find(item.uid) != item:
-				offers[side].remove(item)
-				_note_change()
-			elif _contents[item.uid] != _contents_of(item):
-				_contents[item.uid] = _contents_of(item)
-				_note_change()
+		_check_side(side)
+
+
+func _check_side(side: int) -> void:
+	for item: ItemInstance in offers[side].items():
+		if sides[side].inventory.bag.find(item.uid) != item:
+			offers[side].remove(item)
+			_note_change()
+		elif _contents[item.uid] != _contents_of(item):
+			_contents[item.uid] = _contents_of(item)
+			_note_change()
 
 
 func _finish() -> void:

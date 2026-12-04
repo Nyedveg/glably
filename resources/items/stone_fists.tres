@@ -25,7 +25,6 @@ attack_speed = 0.1
 script = ExtResource("1")
 id = &"stone_fists"
 display_name = "Stone Fists"
-description = "Heavy handed."
 kind = 5
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

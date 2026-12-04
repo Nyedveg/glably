@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="e1"]
+[ext_resource type="Script" path="res://scripts/components/stats.gd" id="e2"]
+[ext_resource type="Script" path="res://scripts/status/statuses.gd" id="e3"]
+[ext_resource type="Script" path="res://scripts/components/damage_numbers.gd" id="e4"]
+[ext_resource type="Script" path="res://scripts/audio/hit_sounds.gd" id="e5"]
+[ext_resource type="Script" path="res://scripts/attributes/xp_reward.gd" id="e6"]
+[ext_resource type="Script" path="res://scripts/loot/loot_dropper.gd" id="e7"]
+[ext_resource type="Resource" path="res://resources/loot/dummy_loot.tres" id="e8"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton_model.tscn" id="e9"]
+[ext_resource type="PackedScene" path="res://scenes/items/cutlass.tscn" id="e10"]
+[ext_resource type="Script" path="res://scripts/visuals/soul_flames.gd" id="e11"]
+[ext_resource type="Script" path="res://scripts/visuals/status_effects.gd" id="e12"]
+[ext_resource type="Script" path="res://scripts/visuals/skeleton_animator.gd" id="e13"]
+[ext_resource type="Resource" path="res://resources/statuses/bleeding.tres" id="e14"]
+[ext_resource type="Material" path="res://resources/materials/balloon_red.tres" id="e15"]
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e16"]
+
+[sub_resource type="CapsuleShape3D" id="s1"]
+radius = 0.35
+height = 1.6
+
+[sub_resource type="SphereMesh" id="s2"]
+material = ExtResource("e15")
+radius = 0.165
+height = 0.19
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e15")
+size = Vector3(0.05, 0.12, 0.03)
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("e16")
+size = Vector3(0.07, 0.055, 0.02)
+
+[sub_resource type="TorusMesh" id="s5"]
+material = ExtResource("e15")
+inner_radius = 0.1
+outer_radius = 0.17
+rings = 10
+ring_segments = 4
+
+[node name="SkeletonPirate" type="CharacterBody3D"]
+collision_layer = 8
+collision_mask = 33
+script = ExtResource("e1")
+record_name = "Skeleton Pirate"
+speed = 4.9
+damage = 18.0
+windup = 0.25
+recover_time = 15.0
+dash_speed = 15.0
+status_chance = 0.3
+status = ExtResource("e14")
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("e2")
+team = &"enemies"
+max_health = 110
+health_regen = 0.0
+gloop_regen = 0.0
+
+[node name="Statuses" type="Node" parent="." node_paths=PackedStringArray("stats")]
+script = ExtResource("e3")
+stats = NodePath("../Stats")
+
+[node name="DamageNumbers" type="Node" parent="."]
+script = ExtResource("e4")
+height = 1.9
+
+[node name="HitSounds" type="Node" parent="."]
+script = ExtResource("e5")
+
+[node name="XpReward" type="Node" parent="."]
+script = ExtResource("e6")
+amount = 55
+
+[node name="LootDropper" type="Node" parent="."]
+script = ExtResource("e7")
+table = ExtResource("e8")
+highest_tier = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("s1")
+
+[node name="Pivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Model" parent="Pivot" instance=ExtResource("e9")]
+
+[node name="Weapon" parent="Pivot/Model/Hips/Torso/ShoulderRight/ElbowRight/HandRight" instance=ExtResource("e10")]
+transform = Transform3D(1, 0, 0, 0, 0.766, -0.6428, 0, 0.6428, 0.766, 0, 0, 0)
+
+[node name="Flames" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+script = ExtResource("e11")
+area = Vector3(0.32, 0.55, 0.28)
+
+[node name="StatusEffects" type="Node3D" parent="."]
+script = ExtResource("e12")
+head_height = 1.6
+
+[node name="Animator" type="Node" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("e13")
+model = NodePath("../Pivot/Model")
+
+[node name="Bandana" type="MeshInstance3D" parent="Pivot/Model/Hips/Torso/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+mesh = SubResource("s2")
+
+[node name="Knot" type="MeshInstance3D" parent="Pivot/Model/Hips/Torso/Head"]
+transform = Transform3D(0.8776, -0.4794, 0, 0.4794, 0.8776, 0, 0, 0, 1, 0.02, 0.22, 0.17)
+mesh = SubResource("s3")
+
+[node name="Patch" type="MeshInstance3D" parent="Pivot/Model/Hips/Torso/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06, 0.19, -0.155)
+mesh = SubResource("s4")
+
+[node name="Sash" type="MeshInstance3D" parent="Pivot/Model/Hips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("s5")
+
+[editable path="Pivot/Model"]

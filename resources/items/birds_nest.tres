@@ -26,7 +26,6 @@ critical_damage = 0.25
 script = ExtResource("1")
 id = &"birds_nest"
 display_name = "Bird's Nest"
-description = "Walk carefully."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

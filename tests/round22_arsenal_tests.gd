@@ -20,7 +20,7 @@ const NEW: Dictionary[String, Array] = {
 	"handaxe": ["handaxe", WeaponData.Grip.ONE_HANDED, WeaponData.Pace.NORMAL],
 	"mace": ["mace", WeaponData.Grip.ONE_HANDED, WeaponData.Pace.NORMAL],
 	"claws": ["claws", WeaponData.Grip.ONE_HANDED, WeaponData.Pace.VERY_FAST],
-	"throwing_knives": ["throwing_knives", WeaponData.Grip.ONE_HANDED, WeaponData.Pace.FAST],
+	"throwing_knives": ["throwing_knives", WeaponData.Grip.ONE_HANDED, WeaponData.Pace.SLOW],
 	"musket": ["musket", WeaponData.Grip.TWO_HANDED, WeaponData.Pace.SLUGGISH],
 	"frost_staff": ["staff", WeaponData.Grip.TWO_HANDED, WeaponData.Pace.SLOW],
 	"storm_staff": ["staff", WeaponData.Grip.TWO_HANDED, WeaponData.Pace.SLOW],
@@ -86,7 +86,7 @@ func _test_made_from_primitives() -> void:
 		var made: bool = (weapon.primitive != null and weapon.primitive.resource_path.get_file().get_basename() == row[0]
 			and weapon.grip == row[1] and weapon.pace == row[2] and weapon.primary != null and weapon.model != null
 			and weapon.has_valid_size() and (weapon.style != WeaponData.Style.MELEE or weapon.special != null)
-			and not weapon.display_name.is_empty() and not weapon.description.is_empty())
+			and not weapon.display_name.is_empty())
 		t.check("%s is made from the %s primitive with its grip, pace, attacks and model" % [id, row[0]], made, [weapon.primitive, weapon.grip, weapon.pace])
 
 
@@ -137,7 +137,7 @@ func _test_heavy() -> void:
 	_reset()
 	var star: WeaponData = ItemTests.load_item("morning_star") as WeaponData
 	var club: WeaponData = ItemTests.load_item("club") as WeaponData
-	t.check("the Morning Star may stun, the Club's Home run throws hardest", star.primary.status.is_stun and star.primary.status_chance < 1.0 and star.special.status.is_stun and club.special.knockback >= 18.0, "")
+	t.check("the Morning Star staggers instead of stunning, the Club's Home run throws hardest", star.primary.status == null and star.special.status == null and club.special.knockback >= 18.0, "")
 
 
 # --- Medium, light and the Musket ---
@@ -150,8 +150,7 @@ func _test_medium() -> void:
 	_reset()
 	await _wear("mace")
 	await _click_alt(30)
-	var weak: Hit = Hit.make(10.0, DamageType.Kind.PHYSICAL, Vector3.ZERO, _dummy)
-	t.check("the Mace's Crush weakens instead of stunning: its target deals a quarter less", Statuses.find_in(_dummy).has(&"weakened") and not Statuses.find_in(_dummy).has(&"stunned") and is_equal_approx(weak.amount, 7.5), weak.amount)
+	t.check("the Mace's Crush slows, its Bash gives nothing", Statuses.find_in(_dummy).has(&"slowed") and not Statuses.find_in(_dummy).has(&"weakened") and (ItemTests.load_item("mace") as WeaponData).primary.status == null, "")
 	await t.step(60)
 	_reset()
 	var claws: WeaponData = ItemTests.load_item("claws") as WeaponData

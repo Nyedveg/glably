@@ -25,6 +25,9 @@
 [ext_resource type="PackedScene" path="res://scenes/props/graveyard/dead_bush.tscn" id="e23"]
 [ext_resource type="PackedScene" path="res://scenes/props/graveyard/bones.tscn" id="e24"]
 [ext_resource type="PackedScene" path="res://scenes/props/graveyard/broken_fence.tscn" id="e25"]
+[ext_resource type="PackedScene" path="res://scenes/maps/pot.tscn" id="e26"]
+[ext_resource type="Script" path="res://scripts/loot/loot_dropper.gd" id="e27"]
+[ext_resource type="Resource" path="res://resources/loot/graveyard_finds.tres" id="e28"]
 
 [sub_resource type="BoxMesh" id="s1"]
 material = ExtResource("e6")
@@ -40,20 +43,23 @@ size = Vector3(0.08, 0.16, 0.08)
 
 [sub_resource type="CylinderMesh" id="s4"]
 material = ExtResource("e5")
-top_radius = 5.2
-bottom_radius = 5.2
-height = 0.04
+top_radius = 5.4
+bottom_radius = 6.2
+height = 0.3
 radial_segments = 16
 rings = 1
 
-[sub_resource type="TorusMesh" id="s5"]
+[sub_resource type="ConvexPolygonShape3D" id="s5"]
+points = PackedVector3Array(0, 0, 6.2, 0, 0.3, 5.4, 2.3726, 0, 5.7281, 2.0665, 0.3, 4.9889, 4.3841, 0, 4.3841, 3.8184, 0.3, 3.8184, 5.7281, 0, 2.3726, 4.9889, 0.3, 2.0665, 6.2, 0, 0, 5.4, 0.3, 0, 5.7281, 0, -2.3726, 4.9889, 0.3, -2.0665, 4.3841, 0, -4.3841, 3.8184, 0.3, -3.8184, 2.3726, 0, -5.7281, 2.0665, 0.3, -4.9889, 0, 0, -6.2, 0, 0.3, -5.4, -2.3726, 0, -5.7281, -2.0665, 0.3, -4.9889, -4.3841, 0, -4.3841, -3.8184, 0.3, -3.8184, -5.7281, 0, -2.3726, -4.9889, 0.3, -2.0665, -6.2, 0, 0, -5.4, 0.3, 0, -5.7281, 0, 2.3726, -4.9889, 0.3, 2.0665, -4.3841, 0, 4.3841, -3.8184, 0.3, 3.8184, -2.3726, 0, 5.7281, -2.0665, 0.3, 4.9889)
+
+[sub_resource type="TorusMesh" id="s6"]
 material = ExtResource("e8")
 inner_radius = 4.55
 outer_radius = 4.75
 rings = 24
 ring_segments = 3
 
-[sub_resource type="BoxMesh" id="s6"]
+[sub_resource type="BoxMesh" id="s7"]
 material = ExtResource("e8")
 size = Vector3(0.08, 0.02, 1)
 
@@ -144,72 +150,77 @@ material = ExtResource("e10")
 [node name="Ritual" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 
+[node name="Dais" type="StaticBody3D" parent="Ritual"]
+
+[node name="Shape" type="CollisionShape3D" parent="Ritual/Dais"]
+shape = SubResource("s5")
+
 [node name="Circle" type="MeshInstance3D" parent="Ritual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 mesh = SubResource("s4")
 
 [node name="Ring" type="MeshInstance3D" parent="Ritual"]
-transform = Transform3D(1, 0, 0, 0, 0.15, 0, 0, 0, 1, 0, 0.05, 0)
-mesh = SubResource("s5")
+transform = Transform3D(1, 0, 0, 0, 0.15, 0, 0, 0, 1, 0, 0.32, 0)
+mesh = SubResource("s6")
 
 [node name="Line1" type="MeshInstance3D" parent="Ritual"]
-transform = Transform3D(-0.9511, 0, 2.116, 0, 1, 0, -0.309, 0, -6.5125, 1.058, 0.06, 0.3438)
-mesh = SubResource("s6")
+transform = Transform3D(-0.9511, 0, 2.116, 0, 1, 0, -0.309, 0, -6.5125, 1.058, 0.33, 0.3438)
+mesh = SubResource("s7")
 
 [node name="Line2" type="MeshInstance3D" parent="Ritual"]
-transform = Transform3D(-0.5878, 0, -5.5398, 0, 1, 0, 0.809, 0, -4.0249, 0.6539, 0.06, -0.9)
-mesh = SubResource("s6")
+transform = Transform3D(-0.5878, 0, -5.5398, 0, 1, 0, 0.809, 0, -4.0249, 0.6539, 0.33, -0.9)
+mesh = SubResource("s7")
 
 [node name="Line3" type="MeshInstance3D" parent="Ritual"]
-transform = Transform3D(0.5878, 0, -5.5398, 0, 1, 0, 0.809, 0, 4.0249, -0.6539, 0.06, -0.9)
-mesh = SubResource("s6")
+transform = Transform3D(0.5878, 0, -5.5398, 0, 1, 0, 0.809, 0, 4.0249, -0.6539, 0.33, -0.9)
+mesh = SubResource("s7")
 
 [node name="Line4" type="MeshInstance3D" parent="Ritual"]
-transform = Transform3D(0.9511, 0, 2.116, 0, 1, 0, -0.309, 0, 6.5125, -1.058, 0.06, 0.3438)
-mesh = SubResource("s6")
+transform = Transform3D(0.9511, 0, 2.116, 0, 1, 0, -0.309, 0, 6.5125, -1.058, 0.33, 0.3438)
+mesh = SubResource("s7")
 
 [node name="Line5" type="MeshInstance3D" parent="Ritual"]
-transform = Transform3D(0, 0, 6.8476, 0, 1, 0, -1, 0, 0, 0, 0.06, 1.1125)
-mesh = SubResource("s6")
+transform = Transform3D(0, 0, 6.8476, 0, 1, 0, -1, 0, 0, 0, 0.33, 1.1125)
+mesh = SubResource("s7")
 
 [node name="Candle1" type="MeshInstance3D" parent="Ritual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6168, 0.08, 5.0474)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5558, 0.38, 4.8569)
 mesh = SubResource("s3")
 
 [node name="Candle2" type="MeshInstance3D" parent="Ritual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2748, 0.08, 3.1331)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1135, 0.38, 3.0148)
 mesh = SubResource("s3")
 
 [node name="Candle3" type="MeshInstance3D" parent="Ritual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 0.08, 0.022)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 0.38, 0.0212)
 mesh = SubResource("s3")
 
 [node name="Candle4" type="MeshInstance3D" parent="Ritual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3007, 0.08, -3.0974)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1384, 0.38, -2.9805)
 mesh = SubResource("s3")
 
 [node name="Candle5" type="MeshInstance3D" parent="Ritual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6587, 0.08, -5.0337)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5961, 0.38, -4.8438)
 mesh = SubResource("s3")
 
 [node name="Candle6" type="MeshInstance3D" parent="Ritual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6168, 0.08, -5.0474)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5558, 0.38, -4.8569)
 mesh = SubResource("s3")
 
 [node name="Candle7" type="MeshInstance3D" parent="Ritual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2748, 0.08, -3.1331)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1135, 0.38, -3.0148)
 mesh = SubResource("s3")
 
 [node name="Candle8" type="MeshInstance3D" parent="Ritual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3, 0.08, -0.022)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 0.38, -0.0212)
 mesh = SubResource("s3")
 
 [node name="Candle9" type="MeshInstance3D" parent="Ritual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3007, 0.08, 3.0974)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1384, 0.38, 2.9805)
 mesh = SubResource("s3")
 
 [node name="Candle10" type="MeshInstance3D" parent="Ritual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6587, 0.08, 5.0337)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5961, 0.38, 4.8438)
 mesh = SubResource("s3")
 
 [node name="Glow" type="OmniLight3D" parent="Ritual"]
@@ -222,47 +233,51 @@ flicker = 0.3
 speed = 3.0
 
 [node name="Caster1" type="Marker3D" parent="Ritual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 4.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 4.3)
 script = ExtResource("e12")
 pool = Array[PackedScene]([ExtResource("e13")])
 dormant = false
 posted = true
 
 [node name="Caster2" type="Marker3D" parent="Ritual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0895, 0.05, 1.3288)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0895, 0.35, 1.3288)
 script = ExtResource("e12")
 pool = Array[PackedScene]([ExtResource("e13")])
 dormant = false
 posted = true
 
 [node name="Caster3" type="Marker3D" parent="Ritual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5275, 0.05, -3.4788)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5275, 0.35, -3.4788)
 script = ExtResource("e12")
 pool = Array[PackedScene]([ExtResource("e13")])
 dormant = false
 posted = true
 
 [node name="Caster4" type="Marker3D" parent="Ritual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5275, 0.05, -3.4788)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5275, 0.35, -3.4788)
 script = ExtResource("e12")
 pool = Array[PackedScene]([ExtResource("e13")])
 dormant = false
 posted = true
 
 [node name="Caster5" type="Marker3D" parent="Ritual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0895, 0.05, 1.3288)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0895, 0.35, 1.3288)
 script = ExtResource("e12")
 pool = Array[PackedScene]([ExtResource("e13")])
 dormant = false
 posted = true
 
-[node name="BossEncounter" type="Node3D" parent="." node_paths=PackedStringArray("watched", "doors", "glow")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15.4)
+[node name="EntranceView" type="Node3D" parent="."]
+transform = Transform3D(0.9131, 0.0163, 0.4074, 0, 0.9992, -0.04, -0.4078, 0.0365, 0.9124, 4.2, 1.1, -6.2)
+
+[node name="BossEncounter" type="Node3D" parent="." node_paths=PackedStringArray("watched", "doors", "glow", "view")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -15.4)
 script = ExtResource("e14")
 boss_scene = ExtResource("e15")
 watched = NodePath("../Ritual")
 doors = NodePath("../Crypt/Doors")
 glow = NodePath("../Crypt/DoorGlow")
+view = NodePath("../EntranceView")
 
 [node name="AngelStatue1" parent="Props" instance=ExtResource("e16")]
 transform = Transform3D(0.9211, 0, 0.3894, 0, 1, 0, -0.3894, 0, 0.9211, -6, 0, -16)
@@ -476,3 +491,35 @@ transform = Transform3D(0.5284, 0, 0.849, 0, 1, 0, -0.849, 0, 0.5284, 11.5054, 0
 
 [node name="Bones10" parent="Props" instance=ExtResource("e24")]
 transform = Transform3D(-0.9418, 0, -0.3362, 0, 1, 0, 0.3362, 0, -0.9418, -13.1926, 0, 22.4127)
+
+[node name="Pot1" parent="Props" instance=ExtResource("e26")]
+transform = Transform3D(0.3946, 0, -0.9188, 0, 1, 0, 0.9188, 0, 0.3946, -14.1563, 0, 1.7532)
+
+[node name="RareDropper" type="Node" parent="Props/Pot1"]
+script = ExtResource("e27")
+table = ExtResource("e28")
+random_seed = 7
+
+[node name="Pot2" parent="Props" instance=ExtResource("e26")]
+transform = Transform3D(0.1284, 0, -0.9917, 0, 1, 0, 0.9917, 0, 0.1284, -3.3326, 0, 6.1982)
+
+[node name="RareDropper" type="Node" parent="Props/Pot2"]
+script = ExtResource("e27")
+table = ExtResource("e28")
+random_seed = 7
+
+[node name="Pot3" parent="Props" instance=ExtResource("e26")]
+transform = Transform3D(-0.9663, 0, 0.2575, 0, 1, 0, -0.2575, 0, -0.9663, -10.3186, 0, 1.664)
+
+[node name="RareDropper" type="Node" parent="Props/Pot3"]
+script = ExtResource("e27")
+table = ExtResource("e28")
+random_seed = 7
+
+[node name="Pot4" parent="Props" instance=ExtResource("e26")]
+transform = Transform3D(-0.8727, 0, -0.4883, 0, 1, 0, 0.4883, 0, -0.8727, -21.8352, 0, 7.2312)
+
+[node name="RareDropper" type="Node" parent="Props/Pot4"]
+script = ExtResource("e27")
+table = ExtResource("e28")
+random_seed = 7

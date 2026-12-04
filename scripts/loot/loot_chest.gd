@@ -2,7 +2,11 @@ class_name LootChest
 extends Interactable
 ## A wooden chest a boss leaves, holding its loot. Closed it glows and casts the light of the best tier
 ## inside, like an item on the ground but larger; opened (E) its lid swings up and the items arc out
-## around it, each with its own light. The [LootDropper]s of one body put their items into one chest.
+## around it, each with its own light. The [LootDropper]s of one body put their items into one chest. With friends
+## the host opens it; the others only know the best tier inside.
+
+## Opened by someone; a [DungeonRoom] may wake with it.
+signal opened
 
 ## Seconds the items lie once out, and how far from the chest they land.
 @export var item_lifetime: float = 300.0
@@ -14,6 +18,8 @@ extends Interactable
 var items: Array[ItemInstance] = []
 var is_open: bool = false
 
+## The best tier inside by rank, as the host tells it, or -1.
+var _told_rank: int = -1
 var _light: LootLight
 var _glow: LootGlow
 ## The physics frame the chest was made in, so that the droppers of one death share it.
@@ -32,20 +38,31 @@ static func for_body(body: Node3D, scene: PackedScene) -> LootChest:
 	var chest: LootChest = scene.instantiate() as LootChest
 	chest._made_on = Engine.get_physics_frames()
 	chest._random.seed = hash([Vector3i(body.global_position * 10.0), chest._made_on])
-	body.get_parent().add_child(chest)
+	WorldLink.bring(chest, body.get_parent())
 	chest.global_position = DropPoint.find(body, Vector2.ZERO, 0.0)
 	chest.rotation.y = body.rotation.y
 	body.set_meta(&"loot_chest", chest)
 	return chest
+## Time since the last pose frame ([PoseClock]).
+var _pose_time: float = 0.0
 
 
 func _ready() -> void:
 	super()
+	add_to_group(WorldLink.STATE_GROUP)
 	prompt = "Open"
 	_refresh_glow()
 
 
 func _process(delta: float) -> void:
+	_pose_time += delta
+	if PoseClock.advance(delta):
+		_animate(_pose_time)
+		_pose_time = 0.0
+
+
+## Swings the lid for the time gone since the last pose frame.
+func _animate(delta: float) -> void:
 	if _lid != null:
 		_lid.rotation.x = lerpf(_lid.rotation.x, lid_open if is_open else 0.0, 1.0 - exp(-lid_speed * delta))
 
@@ -71,11 +88,12 @@ func add(more: Array[ItemInstance]) -> void:
 	items.append_array(more)
 	if is_inside_tree():
 		_refresh_glow()
+		WorldLink.tell_state(self)
 
 
 ## The best tier inside, or null when it is empty.
 func best_quality() -> ItemQuality:
-	var best: ItemQuality = null
+	var best: ItemQuality = ItemQuality.all()[_told_rank] if _told_rank >= 0 else null
 	for item: ItemInstance in items:
 		if best == null or item.quality.rank > best.rank:
 			best = item.quality
@@ -86,16 +104,45 @@ func best_quality() -> ItemQuality:
 func open() -> void:
 	if is_open:
 		return
-	is_open = true
-	remove_from_group(Interactable.GROUP)
+	if not NetSession.decides(self):
+		WorldLink.ask(self, &"open")
+		return
 	var angle: float = _random.randf() * TAU
 	var top: Vector3 = global_position + Vector3.UP * 0.8
 	for item: ItemInstance in items:
 		var where: Vector3 = DropPoint.find(self, Vector2.from_angle(angle), spill_distance)
 		WorldItem.spawn(get_parent(), item, where, item_lifetime, top)
 		angle += TAU * 0.28
+	_show_open()
+	WorldLink.tell_state(self)
+	opened.emit()
+
+
+func _show_open() -> void:
+	is_open = true
+	remove_from_group(Interactable.GROUP)
 	items.clear()
+	_told_rank = -1
 	_refresh_glow()
+
+
+func take_ask(_by: Player, what: StringName, _args: Array) -> void:
+	if what == &"open":
+		open()
+
+
+func net_state() -> Array:
+	return [is_open, best_quality().rank if best_quality() != null else -1]
+
+
+func take_net_state(state: Array) -> void:
+	if not NetCheck.fits(state, [TYPE_BOOL, TYPE_INT]):
+		return
+	if state[0] and not is_open:
+		_show_open()
+	elif not is_open:
+		_told_rank = clampi(state[1], -1, ItemQuality.all().size() - 1)
+		_refresh_glow()
 
 
 func _refresh_glow() -> void:

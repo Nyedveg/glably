@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "Arcane bolt"
-gloop_cost = 3.0
+gloop_cost = 5.0
 windup = 0.06
 active = 0.0
 recovery = 0.22

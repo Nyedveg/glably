@@ -39,7 +39,7 @@ func run() -> void:
 # --- Loot ---
 
 func _test_table() -> void:
-	t.check("the table has every regular item and the pets", table.entries.size() == 109, table.entries.size())
+	t.check("the table has every regular item and the pets", table.entries.size() == 118, table.entries.size())
 	for entry: LootEntry in table.entries:
 		if entry.item == null or entry.weight <= 0.0 or entry.item.category != ItemData.Category.REGULAR:
 			t.check("every entry has a regular item and a weight", false, entry)
@@ -64,7 +64,9 @@ func _test_luck() -> void:
 	# Enough kills that the rarest (pets) turn up too.
 	for item: ItemInstance in _roll(7, 8000, 0.0, 0.0):
 		kinds[item.data.id] = true
-	t.check("everything in the table can drop", kinds.size() == table.entries.size(), kinds.size())
+	# Items that exist only from A (ItemData.lowest_tier) are too rare to count on here.
+	var expected: int = table.entries.filter(func(entry: LootEntry) -> bool: return entry.item.bottom_rank() < 5).size()
+	t.check("everything in the table can drop", kinds.size() >= expected, [kinds.size(), expected])
 	var golden: int = plain.filter(func(item: ItemInstance) -> bool: return item.quality.rank >= 6).size()
 	t.check("S and above is rare", golden > 0 and golden < 35, golden)
 	var several: LootTable = table.duplicate() as LootTable
@@ -201,9 +203,9 @@ func _test_level_bar() -> void:
 
 func _test_sheet() -> void:
 	var sheet: Dictionary[String, CharacterSheet.Row] = _sheet()
-	t.check("level", _records().has("Level 20") and _records()["Level 20"].value == "0 / 9254 xp" and _records()["Renown"].value == "0", _records().keys())
+	t.check("level", _records().has("Level 20") and _records()["Level 20"].value == "0 / 18509 xp" and _records()["Renown"].value == "0", _records().keys())
 	t.check("attributes against the class maximum", sheet["Dexterity"].value == "46 / 46" and is_equal_approx(sheet["Dexterity"].share, 1.0), sheet["Dexterity"].value)
-	t.check("dodge, attack speed and magic resistance", sheet["Dodge chance"].value == "19%" and sheet["Attack speed"].value == "146%" and sheet["Magic resistance"].value == "13%", [sheet["Dodge chance"].value, sheet["Attack speed"].value, sheet["Magic resistance"].value])
+	t.check("dodge, attack speed and magic resistance", sheet["Dodge chance"].value == "19%" and sheet["Attack speed"].value == "146%" and sheet["Magic resist"].value == "13%", [sheet["Dodge chance"].value, sheet["Attack speed"].value, sheet["Magic resist"].value])
 	t.check("flat reduction and size", sheet["Flat reduction"].value == "0.6" and sheet["Size and reach"].value == "103%", [sheet["Flat reduction"].value, sheet["Size and reach"].value])
 	t.check("the class action by its name", sheet["Dash"].value == "136%", sheet["Dash"].value)
 	items.wear("dagger")
@@ -220,7 +222,7 @@ func _test_sheet() -> void:
 	items.clear()
 	t.player.progression.reset()
 	sheet = _sheet()
-	t.check("experience below the highest level", _records()["Level 1"].value == "0 / 150 xp" and sheet["Luck"].value == "10 / 38", [_records()["Level 1"].value, sheet["Luck"].value])
+	t.check("experience below the highest level", _records()["Level 1"].value == "0 / 300 xp" and sheet["Luck"].value == "10 / 38", [_records()["Level 1"].value, sheet["Luck"].value])
 	t.check("everything fits on the page", StatsPage.height_of(t.player) < InventoryPanel.PANEL_SIZE.y - 4.0, StatsPage.height_of(t.player))
 	var pictured: bool = true
 	var widest: float = 0.0
@@ -285,7 +287,7 @@ func _test_cards() -> void:
 	t.check("and they fit on the screen", fits_specials, cards.card_rect(0))
 	t.check("back returns to the classes", cards.back() and cards.shown_class() == null and not cards.back(), "")
 	_press_card_key(cards, KEY_4)
-	t.check("the Ranger has four, without the Ammo Pouch, which needs a gun", chosen.is_empty() and cards.count() == 4, cards.count())
+	t.check("the Ranger has three, without the Ammo Pouch, which needs a gun", chosen.is_empty() and cards.count() == 3, cards.count())
 	_press_card_key(cards, KEY_2)
 	cards.chosen.disconnect(listen)
 	t.check("a number chooses the special too", chosen == [&"ranger", &"grapnel"], chosen)

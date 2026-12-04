@@ -11,6 +11,9 @@ uniform vec2 step_right = vec2(0.005, 0.0);
 uniform vec2 step_down = vec2(0.0, 0.005);
 uniform vec2 size_pixels = vec2(80.0);
 uniform bool is_round = true;
+/** Without one, what is not known and the border are left out: a see-through map over the game. */
+uniform bool has_background = true;
+uniform float opacity : hint_range(0.0, 1.0) = 1.0;
 uniform vec4 unknown_color : source_color = vec4(0.10, 0.09, 0.18, 0.82);
 uniform vec4 border_color : source_color = vec4(0.34, 0.31, 0.52, 1.0);
 uniform bool has_floor = false;
@@ -33,17 +36,23 @@ void fragment() {
 	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) {
 		known.a = 0.0;
 	}
-	COLOR = mix(unknown_color, vec4(known.rgb, 0.95), step(0.5, known.a));
+	bool is_known = known.a >= 0.5;
+	COLOR = is_known ? vec4(known.rgb, 0.95) : unknown_color;
 	if (has_floor) {
 		vec2 inside_uv = floor_center + floor_step_right * offset.x + floor_step_down * offset.y;
 		if (all(greaterThanEqual(inside_uv, vec2(0.0))) && all(lessThanEqual(inside_uv, floor_extent))) {
 			vec4 inside = textureLod(floor_plan, inside_uv, 0.0);
-			COLOR = mix(unknown_color, vec4(inside.rgb, 0.95), step(0.5, inside.a));
+			is_known = inside.a >= 0.5;
+			COLOR = is_known ? vec4(inside.rgb, 0.95) : unknown_color;
 		} else {
 			COLOR.rgb *= outside_dim;
 		}
 	}
-	if (edge > -2.0) {
+	if (has_background && edge > -2.0) {
 		COLOR = border_color;
 	}
+	if (!has_background && !is_known) {
+		discard;
+	}
+	COLOR.a *= opacity;
 }

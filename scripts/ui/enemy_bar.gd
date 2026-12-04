@@ -1,12 +1,15 @@
 class_name EnemyBar
 extends WorldPanelContent
 ## Above an enemy: a bar of health and armor, and over it the statuses it carries with the time they
-## have left. No plate. Shown while it is hurt or carries a status, and always for bosses. Only reads.
+## have left. No plate. Shown while it is hurt or carries a status, and always for
+## bosses and familiars (in green). Only reads.
 
 const BAR: Vector2 = Vector2(36.0, 3.0)
 const BOSS_BAR: Vector2 = Vector2(64.0, 4.0)
 
 @export var health_color: Color = Color(0.86, 0.32, 0.36)
+## For a player's familiar, which always shows its bar.
+@export var friend_color: Color = Color(0.45, 0.90, 0.50)
 @export var armor_color: Color = Color(0.62, 0.70, 0.82)
 @export var bar_back: Color = Color(0.16, 0.13, 0.22)
 
@@ -34,7 +37,7 @@ static func of(new_target: Node3D) -> EnemyBar:
 func is_shown() -> bool:
 	if not is_instance_valid(target) or stats.is_dead():
 		return false
-	return is_boss() or stats.health < stats.total_max_health() or not running().is_empty()
+	return is_boss() or target is Familiar or stats.health < stats.total_max_health() or not running().is_empty()
 
 
 func is_boss() -> bool:
@@ -81,5 +84,5 @@ func _draw() -> void:
 	var health: float = roundf(bar.x * stats.health / full)
 	draw_rect(box.grow(1.0), outline_color)
 	draw_rect(box, bar_back)
-	draw_rect(Rect2(box.position, Vector2(health, bar.y)), health_color)
+	draw_rect(Rect2(box.position, Vector2(health, bar.y)), friend_color if target is Familiar else health_color)
 	draw_rect(Rect2(box.position + Vector2(health, 0.0), Vector2(roundf(bar.x * stats.armor / full), bar.y)), armor_color)

@@ -238,9 +238,16 @@ func _test_reserved() -> void:
 				value += line.value_of(field) if line != null else 0.0
 			if value != 0.0:
 				users.append(data.id)
-				t.check("%s may have reserved stats" % data.id, data.category == ItemData.Category.ARTIFACT, field)
+				t.check("%s may have reserved stats" % data.id, data.category == ItemData.Category.RELIC, field)
 				t.check("%s has little of them" % data.id, value <= 0.05, value)
 	t.check("reserved stats are rare", users.size() == 1, users)
+	var flat: Array[StringName] = []
+	for file: String in DirAccess.get_files_at(ItemTests.ITEM_FOLDER):
+		var data: ItemData = load(ItemTests.ITEM_FOLDER + file) as ItemData if file.ends_with(".tres") else null
+		if data != null and [data.bonuses, data.secondary, data.tertiary].any(func(line: StatBonuses) -> bool: return line != null and line.flat_reduction != 0.0):
+			flat.append(data.id)
+			t.check("%s may have flat reduction: body armor from A" % data.id, data.kind == ItemData.Kind.ARMOR and data.bottom_rank() >= 5, data.bottom_rank())
+	t.check("which few have", flat == ([&"plate_armor"] as Array[StringName]), flat)
 	for item_set: ItemSet in ItemSetRegistry.all():
 		for bonus: SetBonus in item_set.bonuses:
 			for field: StringName in StatBonuses.RESERVED:

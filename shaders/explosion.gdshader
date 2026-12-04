@@ -30,4 +30,6 @@ void fragment() {
 	if (threshold < smoothstep(0.35, 1.0, progress + (noise - 0.5) * 0.3)) {
 		discard;
 	}
+	// See-through pass: stippled things stay out of the depth the outline pass reads.
+	ALPHA = 1.0;
 }

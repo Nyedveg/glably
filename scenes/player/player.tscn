@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/attributes/records.gd" id="records"]
 [ext_resource type="Script" path="res://scripts/visuals/status_effects.gd" id="status_effects"]
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/statuses/taunted.tres" id="revive_draw"]
 [ext_resource type="Script" path="res://scripts/player/movement/movement_machine.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/components/input_buffer.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/input/local_input_source.gd" id="4"]
@@ -29,6 +30,7 @@
 [ext_resource type="Script" path="res://scripts/items/effect_runner.gd" id="30"]
 [ext_resource type="Script" path="res://scripts/trading/trading.gd" id="31"]
 [ext_resource type="Script" path="res://scripts/status/statuses.gd" id="32"]
+[ext_resource type="Script" path="res://scripts/components/ally.gd" id="ally"]
 [ext_resource type="Script" path="res://scripts/inventory/hotbar.gd" id="33"]
 [ext_resource type="Script" path="res://scripts/attributes/attributes.gd" id="28"]
 [ext_resource type="Script" path="res://scripts/attributes/progression.gd" id="29"]
@@ -49,6 +51,7 @@ collision_mask = 33
 script = ExtResource("1")
 input_source = NodePath("LocalInputSource")
 character_class = ExtResource("25")
+revive_draw = ExtResource("revive_draw")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
@@ -124,6 +127,9 @@ team = &"players"
 [node name="Statuses" type="Node" parent="." node_paths=PackedStringArray("stats")]
 script = ExtResource("32")
 stats = NodePath("../Stats")
+
+[node name="Ally" type="Node" parent="."]
+script = ExtResource("ally")
 
 [node name="Attributes" type="Node" parent="."]
 script = ExtResource("28")

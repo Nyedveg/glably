@@ -1,8 +1,8 @@
 class_name ItemFrame
 extends RefCounted
 ## Draws what is around an item and its name. The colour is the tier; the shape is the kind of gear:
-## a plain frame, a wobbling one for artifacts, or two strands twisting round it for a boss's own
-## items and for set pieces, which also have one dot per piece of the set at the top.
+## a plain frame, a wobbling one for relics, or two strands twisting round it for legendary items
+## and for set pieces, which also have one dot per piece of the set at the top.
 
 const DOT_RADIUS: float = 1.5
 const DOT_STEP: float = 4.5
@@ -11,7 +11,7 @@ const EMPTY_DOT: Color = Color(0.10, 0.09, 0.18)
 const WOBBLE_STEP: float = 4.0
 const WOBBLE_HEIGHT: float = 1.0
 const WOBBLE_SPEED: float = 4.0
-## How tightly the strands of a boss item's frame twist, how far they swing out and how fast they run.
+## How tightly the strands of a legendary item's frame twist, how far they swing out and how fast they run.
 const SWIRL_STEP: float = 2.0
 const SWIRL_TURNS: float = 0.6
 const SWIRL_HEIGHT: float = 1.2
@@ -24,9 +24,9 @@ const PLATE_TEXT: Color = Color(0.08, 0.07, 0.15)
 static func draw(canvas: CanvasItem, rect: Rect2, item: ItemInstance, worn: int, alpha: float) -> void:
 	var color: Color = Color(item.color(), alpha)
 	match item.data.category:
-		ItemData.Category.ARTIFACT:
+		ItemData.Category.RELIC:
 			canvas.draw_polyline(wobbling(rect, Time.get_ticks_msec() / 1000.0), color, 1.5)
-		ItemData.Category.BOSS:
+		ItemData.Category.LEGENDARY:
 			_draw_swirl(canvas, rect, color, alpha)
 		ItemData.Category.SET:
 			_draw_swirl(canvas, rect, color, alpha)
@@ -37,7 +37,12 @@ static func draw(canvas: CanvasItem, rect: Rect2, item: ItemInstance, worn: int,
 			_draw_plain(canvas, rect, color)
 
 
-## Draws the name of an item, on a plate for artifacts. Returns the width used.
+## Returns true if its frame moves, so whoever draws it must draw it again and again.
+static func moves(item: ItemInstance) -> bool:
+	return item.data.category != ItemData.Category.REGULAR
+
+
+## Draws the name of an item, on a plate for relics. Returns the width used.
 static func draw_name(canvas: CanvasItem, item: ItemInstance, baseline: Vector2) -> float:
 	return draw_text(canvas, item, item.title(), baseline)
 
@@ -45,7 +50,7 @@ static func draw_name(canvas: CanvasItem, item: ItemInstance, baseline: Vector2)
 ## Draws a part of a name. Returns the width used.
 static func draw_text(canvas: CanvasItem, item: ItemInstance, text: String, baseline: Vector2) -> float:
 	var width: float = PixelFont.width_of(text)
-	if item.data.category != ItemData.Category.ARTIFACT:
+	if item.data.category != ItemData.Category.RELIC:
 		PixelFont.draw(canvas, baseline, text, item.color())
 		return width
 	width += PLATE_PADDING * 2.0 - 1.0
@@ -58,7 +63,7 @@ static func draw_text(canvas: CanvasItem, item: ItemInstance, text: String, base
 ## Width of a name, with its plate.
 static func name_width(item: ItemInstance) -> float:
 	var width: float = PixelFont.width_of(item.title())
-	return width + PLATE_PADDING * 2.0 - 1.0 if item.data.category == ItemData.Category.ARTIFACT else width
+	return width + PLATE_PADDING * 2.0 - 1.0 if item.data.category == ItemData.Category.RELIC else width
 
 
 ## Closed outline that swings in and out along the edge, a strand of a twisted rope running round;

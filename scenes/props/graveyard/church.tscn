@@ -8,10 +8,20 @@
 [ext_resource type="Material" path="res://resources/materials/stone_dark.tres" id="e6"]
 [ext_resource type="Material" path="res://resources/materials/wood.tres" id="e7"]
 [ext_resource type="Material" path="res://resources/materials/soul_fire.tres" id="e8"]
-[ext_resource type="Script" path="res://scripts/visuals/soul_flames.gd" id="e9"]
-[ext_resource type="Script" path="res://scripts/visuals/fire_light.gd" id="e10"]
-[ext_resource type="Resource" path="res://resources/projectiles/tower_skull.tres" id="e11"]
-[ext_resource type="PackedScene" path="res://scenes/maps/practice_turret.tscn" id="e12"]
+[ext_resource type="Script" path="res://scripts/maps/breakable.gd" id="e9"]
+[ext_resource type="Script" path="res://scripts/components/stats.gd" id="e10"]
+[ext_resource type="Script" path="res://scripts/status/statuses.gd" id="e11"]
+[ext_resource type="Script" path="res://scripts/visuals/soul_flames.gd" id="e12"]
+[ext_resource type="Script" path="res://scripts/visuals/fire_light.gd" id="e13"]
+[ext_resource type="Script" path="res://scripts/components/damage_numbers.gd" id="e14"]
+[ext_resource type="Script" path="res://scripts/audio/hit_sounds.gd" id="e15"]
+[ext_resource type="Resource" path="res://resources/sounds/smash.tres" id="e16"]
+[ext_resource type="Script" path="res://scripts/loot/loot_dropper.gd" id="e17"]
+[ext_resource type="Resource" path="res://resources/loot/pot_loot.tres" id="e18"]
+[ext_resource type="Resource" path="res://resources/loot/dummy_loot.tres" id="e19"]
+[ext_resource type="Resource" path="res://resources/loot/graveyard_finds.tres" id="e20"]
+[ext_resource type="Resource" path="res://resources/projectiles/tower_skull.tres" id="e21"]
+[ext_resource type="PackedScene" path="res://scenes/maps/practice_turret.tscn" id="e22"]
 
 [sub_resource type="BoxMesh" id="s1"]
 material = ExtResource("e7")
@@ -82,6 +92,13 @@ radial_segments = 4
 rings = 1
 
 [sub_resource type="BoxMesh" id="s17"]
+material = ExtResource("e6")
+size = Vector3(0.08, 0.45, 0.08)
+
+[sub_resource type="BoxShape3D" id="s18"]
+size = Vector3(0.9, 0.9, 0.9)
+
+[sub_resource type="BoxMesh" id="s19"]
 material = ExtResource("e8")
 size = Vector3(0.9, 0.9, 0.9)
 
@@ -382,31 +399,93 @@ material = ExtResource("e5")
 transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 0, 5.45, 0)
 mesh = SubResource("s16")
 
-[node name="Core" type="MeshInstance3D" parent="Belfry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+[node name="Chain" type="MeshInstance3D" parent="Belfry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.27, 0)
 mesh = SubResource("s17")
 
-[node name="Flames" type="CPUParticles3D" parent="Belfry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+[node name="Core" type="StaticBody3D" parent="Belfry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+collision_layer = 9
+collision_mask = 0
 script = ExtResource("e9")
+record_name = "Belfry Core"
+piece_color = Color(0.35, 1, 0.45, 1)
+piece_count = 20
+
+[node name="Stats" type="Node" parent="Belfry/Core"]
+script = ExtResource("e10")
+team = &"enemies"
+max_health = 150.0
+health_regen = 0.0
+gloop_regen = 0.0
+
+[node name="Statuses" type="Node" parent="Belfry/Core" node_paths=PackedStringArray("stats")]
+script = ExtResource("e11")
+stats = NodePath("../Stats")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Belfry/Core"]
+shape = SubResource("s18")
+
+[node name="Model" type="Node3D" parent="Belfry/Core"]
+
+[node name="Heart" type="MeshInstance3D" parent="Belfry/Core/Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s19")
+
+[node name="Flames" type="CPUParticles3D" parent="Belfry/Core/Model"]
+cast_shadow = 0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+script = ExtResource("e12")
 area = Vector3(0.5, 0.2, 0.5)
 size = 0.1
 
-[node name="Glow" type="OmniLight3D" parent="Belfry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+[node name="Glow" type="OmniLight3D" parent="Belfry/Core/Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 light_color = Color(0.35, 1, 0.45, 1)
 light_energy = 2.0
 omni_range = 16.0
-script = ExtResource("e10")
+script = ExtResource("e13")
 flicker = 0.25
 
-[node name="Skulls" parent="Belfry" instance=ExtResource("e12")]
+[node name="DamageNumbers" type="Node" parent="Belfry/Core"]
+script = ExtResource("e14")
+height = 0.8
+
+[node name="HitSounds" type="Node" parent="Belfry/Core"]
+script = ExtResource("e15")
+death = ExtResource("e16")
+
+[node name="Spill" type="Marker3D" parent="Belfry/Core"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.5)
+
+[node name="LootDropper" type="Node" parent="Belfry/Core" node_paths=PackedStringArray("spill")]
+script = ExtResource("e17")
+table = ExtResource("e18")
+random_seed = 11
+spill = NodePath("../Spill")
+rolls = 2
+
+[node name="Gear" type="Node" parent="Belfry/Core" node_paths=PackedStringArray("spill")]
+script = ExtResource("e17")
+table = ExtResource("e19")
+random_seed = 12
+spill = NodePath("../Spill")
+
+[node name="Rares" type="Node" parent="Belfry/Core" node_paths=PackedStringArray("spill")]
+script = ExtResource("e17")
+table = ExtResource("e20")
+random_seed = 13
+spill = NodePath("../Spill")
+
+[node name="Skulls" parent="Belfry" node_paths=PackedStringArray("power") instance=ExtResource("e22")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 0, -2.75)
 collision_layer = 0
-projectile = ExtResource("e11")
+projectile = ExtResource("e21")
 interval = 5.0
 reach = 34.0
 muzzle_height = 1.4
+marked = false
+power = NodePath("../Core")
 
 [node name="Stats" parent="Belfry/Skulls"]
 undying = true
@@ -419,3 +498,5 @@ visible = false
 
 [node name="Label" parent="Belfry/Skulls"]
 visible = false
+
+[editable path="Belfry/Skulls"]

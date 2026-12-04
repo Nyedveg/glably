@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/shell_tortoise.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
+[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Script" path="res://scripts/items/effects/pet_effect.gd" id="pet"]
+[ext_resource type="PackedScene" path="res://scenes/player/effects/pet_shell_tortoise.tscn" id="visual"]
+[ext_resource type="Resource" path="res://resources/statuses/shelled.tres" id="status"]
+
+[sub_resource type="Resource" id="normal_scaling"]
+script = ExtResource("values")
+hardness = 0.3
+
+[sub_resource type="Resource" id="line_bonuses_values"]
+script = ExtResource("values")
+hardness = 2
+
+[sub_resource type="Resource" id="line_bonuses"]
+script = ExtResource("b")
+max_armor = 10
+attributes = SubResource("line_bonuses_values")
+
+[sub_resource type="Resource" id="line_secondary"]
+script = ExtResource("b")
+max_health = 30
+
+[sub_resource type="Resource" id="line_tertiary_values"]
+script = ExtResource("values")
+hardness = 3.0
+
+[sub_resource type="Resource" id="line_tertiary"]
+script = ExtResource("b")
+armor_strength = 0.15
+attributes = SubResource("line_tertiary_values")
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("pet")
+visual = ExtResource("visual")
+description = "Plods after you and snaps at what comes near; now and then it shells up, and so do you."
+count = 1
+height = 0.0
+follow_smoothing = 7.0
+reach = 2.5
+damage = 3.0
+damage_type = 0
+attack_rate = 0.7
+follow_offset = Vector2(0.8, -0.9)
+attack_name = "Snap"
+special_name = "Shell Up"
+scaling = SubResource("normal_scaling")
+special_status = ExtResource("status")
+
+[resource]
+script = ExtResource("1")
+id = &"shell_tortoise"
+display_name = "Shell Tortoise"
+description = "Fights only while you are in combat."
+kind = 7
+grid_size = Vector2i(3, 3)
+effect = SubResource("effect")
+model = ExtResource("2")
+icon_rotation = Vector3(20, 140, 0)
+bonuses = SubResource("line_bonuses")
+secondary = SubResource("line_secondary")
+tertiary = SubResource("line_tertiary")

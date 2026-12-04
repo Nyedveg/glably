@@ -12,8 +12,10 @@ signal downed
 signal revived
 ## The character is about to be gone for good, still as it was: a last look before it is reset.
 signal perishing
-## The character is gone for good. A new one starts at level 1.
+## The character is gone for good; what is left of it stays where it died.
 signal perished
+## Performs a small gesture, which is only seen (see [Emote]).
+signal emoted(kind: Emote.Kind)
 ## Wants to go to another map, like with a warp stone. Whoever runs the map takes it there, see
 ## [GameShell].
 signal warp_requested(scene_path: String)
@@ -22,6 +24,11 @@ signal warp_requested(scene_path: String)
 const GROUP: StringName = &"players"
 ## More commands than this in one tick are dropped.
 const MAX_COMMANDS: int = 16
+## Seconds that help from another machine lasts, and ticks between two times it is told.
+const HELP_TIME: float = 0.35
+const HELP_TICKS: int = 6
+## Seconds what is left of a character that is gone may still fall.
+const GONE_FALL: float = 1.5
 
 ## Where frames come from. Swap it for a network or test source. If empty, nothing happens
 ## until someone calls [method simulate].
@@ -34,10 +41,16 @@ const MAX_COMMANDS: int = 16
 @export var is_remote: bool = false
 
 @export_group("Down")
-## Seconds a downed player waits for an ally before the character is gone.
-@export var down_time: float = 30.0
+## Seconds a downed player waits for an ally before the character is gone: the first time in a map, the
+## second, and every time after that.
+@export var down_times: PackedFloat32Array = [30.0, 15.0, 8.0]
 ## Seconds an ally has to hold interact.
 @export var revive_time: float = 3.0
+## While an ally holds interact on a downed player, the enemies this near turn on the helper: this status,
+## from the helper, for this long, given again now and then.
+@export var revive_draw_reach: float = 15.0
+@export var revive_draw_time: float = 2.0
+@export var revive_draw: StatusData
 ## Share of the maximum health a revived player gets up with.
 @export_range(0.05, 1.0, 0.05) var revive_share: float = 0.3
 ## While down and holding interact, the time runs out this many times faster: giving up.
@@ -46,6 +59,8 @@ const MAX_COMMANDS: int = 16
 var tick: int = 0
 ## Seconds left while down, else 0.
 var down_left: float = 0.0
+## Times this character went down in this map. Every map has its own player, so it starts over there.
+var downs: int = 0
 ## Seconds an ally has held interact on this downed player.
 var revive_progress: float = 0.0
 ## True while down and holding interact, so the time runs out faster.
@@ -64,9 +79,16 @@ var _queued_special: SpecialData
 var _queued_save: CharacterSave
 var _perish_queued: bool = false
 var _is_helped: bool = false
+## The same from an ally on another machine, who tells it only now and then.
+var _help_left: float = 0.0
 ## Interact counts for giving up only once it was let go after going down, so a hold from before
 ## (helping someone up) does not give up by accident.
 var _may_give_up: bool = false
+## Set while someone else plays it on another machine: then it is only shown here, never simulated.
+var mirror: PlayerMirror
+## Gone for good: it lies where it died, as a puddle, and nothing hurts it or goes for it any more.
+var is_gone: bool = false
+var _gone_for: float = 0.0
 
 @onready var movement: MovementMachine = $Movement
 @onready var input_buffer: InputBuffer = $InputBuffer
@@ -88,13 +110,16 @@ var _may_give_up: bool = false
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	add_to_group(Enemy.PREY)
 	_spawn_transform = global_transform
 	inventory.character_class = character_class.id
 	stats.died.connect(_on_died)
+	stats.protect = effects.taken
 	inventory.equipment_changed.connect(_on_equipment_changed)
 	progression.level_changed.connect(_on_level_changed)
 	statuses.started.connect(_on_statuses_changed)
 	statuses.ended.connect(_on_statuses_changed)
+	statuses.restacked.connect(_on_statuses_changed)
 	action.set_action(character_class.action)
 	refresh_stats()
 	stats.reset()
@@ -107,11 +132,17 @@ func _physics_process(delta: float) -> void:
 
 ## Advances the player by one tick. A server can call this with received frames.
 func simulate(frame: InputFrame, delta: float) -> void:
+	trading.listen(delta)
 	if _respawn_queued:
 		_respawn()
+		# Unless another one was chosen, which comes next.
+		if is_gone and _queued_class == null and _queued_save == null:
+			_become(character_class)
 	if _perish_queued:
 		_perish()
 	if _queued_class != null:
+		if is_gone:
+			_respawn()
 		_become(_queued_class)
 	if _queued_save != null:
 		_play(_queued_save)
@@ -182,13 +213,18 @@ func queue_character(save: CharacterSave) -> void:
 
 ## Returns true while down and waiting for an ally.
 func is_downed() -> bool:
-	return down_left > 0.0
+	return down_left > 0.0 or is_gone
 
 
-## Called by an ally holding interact on this downed player, once per tick.
-func help_up() -> void:
-	if is_downed():
+## Called by an ally holding interact on this downed player, once per tick. From another machine it comes less
+## often and lasts for [param lasting] seconds.
+func help_up(lasting: float = 0.0) -> void:
+	if mirror != null:
+		if Engine.get_physics_frames() % HELP_TICKS == 0:
+			WorldLink.ask(self, &"help")
+	elif is_downed():
 		_is_helped = true
+		_help_left = lasting
 
 
 ## Ends the character for good at the start of the next tick, e.g. after falling off the map.
@@ -199,6 +235,22 @@ func queue_perish() -> void:
 ## Sets the place to respawn at.
 func set_spawn(spawn: Transform3D) -> void:
 	_spawn_transform = spawn
+
+
+## Takes on class, level, oozes and worn items of a character without playing it: for a [PlayerMirror]. Only
+## what differs changes, and health stays as it is told.
+func show_character(save: CharacterSave) -> void:
+	if save.character_class != character_class:
+		_start_character(save.character_class)
+	progression.restore(save.level, save.xp, save.renown)
+	attributes.oozes = AttributeValues.new().plus(save.oozes)
+	inventory.show_worn(save.worn)
+	refresh_stats()
+
+
+## Returns true if the last jump or move was off the floor. For looks and sounds.
+func touches_floor() -> bool:
+	return mirror.jumped_off_floor if mirror != null else is_on_floor()
 
 
 ## Back at the spawn with full stats at the start of the next tick, the same character. For tests
@@ -259,9 +311,11 @@ func _apply_merchant_commands() -> void:
 
 
 func _on_died() -> void:
-	down_left = down_time
+	down_left = down_times[mini(downs, down_times.size() - 1)]
+	downs += 1
 	revive_progress = 0.0
 	_is_helped = false
+	_help_left = 0.0
 	_may_give_up = false
 	is_giving_up = false
 	trading.cancel()
@@ -292,9 +346,17 @@ func _advance_downed(frame: InputFrame, delta: float) -> void:
 	still.aim = frame.aim
 	still.look = frame.look
 	still.view = frame.view
+	if is_gone:
+		# What is left of it lies there; out of the world it stops falling.
+		_gone_for += delta
+		if _gone_for < GONE_FALL:
+			movement.step(still, delta)
+		tick += 1
+		return
 	movement.step(still, delta)
-	revive_progress = revive_progress + delta if _is_helped else 0.0
+	revive_progress = revive_progress + delta if _is_helped or _help_left > 0.0 else 0.0
 	_is_helped = false
+	_help_left = maxf(_help_left - delta, 0.0)
 	var holds: bool = frame.is_held(InputActions.INTERACT)
 	is_giving_up = holds and _may_give_up
 	_may_give_up = _may_give_up or not holds
@@ -309,15 +371,23 @@ func _advance_downed(frame: InputFrame, delta: float) -> void:
 	tick += 1
 
 
-## The character is gone: a new one of the same class starts at the spawn at level 1, without
-## items, oozes or records.
+## The character is gone for good: it stays dead where it is (see [member is_gone]) until the player goes
+## on as another one: a class or saved character chosen, or a respawn, which makes a new one of the same
+## class at level 1.
 func _perish() -> void:
 	_perish_queued = false
+	if is_gone:
+		return
 	perishing.emit()
 	down_left = 0.0
 	revive_progress = 0.0
-	_respawn()
-	_become(character_class)
+	is_giving_up = false
+	statuses.clear()
+	if not stats.is_dead():
+		stats.die()
+		down_left = 0.0
+	is_gone = true
+	_gone_for = 0.0
 	perished.emit()
 
 
@@ -373,13 +443,15 @@ func _play(save: CharacterSave) -> void:
 	records.kills = save.kills.duplicate()
 	records.drops = save.drops.duplicate()
 	records.consumables_dropped = save.consumables_dropped
-	inventory.restore(save.worn, save.bag)
+	inventory.restore(save.worn, save.bag, save.chests)
 	refresh_stats()
 	stats.reset()
 
 
 ## Ends what belonged to the character before: items, level, oozes, records and builds go.
 func _start_character(new_class: CharacterClass) -> void:
+	is_gone = false
+	downs = 0
 	character_class = new_class
 	for own: Build in Build.all_of(self):
 		own.tear_down()

@@ -17,6 +17,7 @@ func _ready() -> void:
 	var stats: Stats = Stats.find_in(get_parent())
 	stats.damaged.connect(_on_damaged)
 	stats.dodged.connect(func() -> void: _play(dodge))
+	stats.swallowed.connect(func() -> void: _play(dodge))
 	stats.armor_broken.connect(func() -> void: _play(armor_break))
 	stats.died.connect(func() -> void: _play(death))
 	stats.struck.connect(_on_struck)

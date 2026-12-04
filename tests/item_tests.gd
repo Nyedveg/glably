@@ -151,7 +151,7 @@ func _test_definitions() -> void:
 				is_right = weapon.primary == null and weapon.special == null
 			t.check("%s has the right attacks" % data.id, is_right, "")
 		_check_category(data)
-	t.check("125 items exist", count == 125, count)
+	t.check("136 items exist", count == 136, count)
 	var bad: ItemData = ItemData.new()
 	bad.kind = ItemData.Kind.HAT
 	bad.grid_size = Vector2i(1, 1)
@@ -161,14 +161,14 @@ func _test_definitions() -> void:
 func _check_category(data: ItemData) -> void:
 	var item_set: ItemSet = ItemSetRegistry.find_for(data.id)
 	t.check("%s is in a set or not" % data.id, (item_set != null) == (data.category == ItemData.Category.SET), "")
-	# Artifacts and pets have one; specials, boss items and accessories may.
-	var needs: bool = data.category == ItemData.Category.ARTIFACT or data.kind == ItemData.Kind.PET
-	var may: bool = needs or data is SpecialData or data.category == ItemData.Category.BOSS or data.kind == ItemData.Kind.ACCESSORY
+	# Pets and body armor have one; specials, relics, legendary items, accessories and hands may.
+	var needs: bool = data.kind in [ItemData.Kind.PET, ItemData.Kind.ARMOR]
+	var may: bool = needs or data is SpecialData or data.category in [ItemData.Category.RELIC, ItemData.Category.LEGENDARY] or data.kind in [ItemData.Kind.ACCESSORY, ItemData.Kind.HANDS]
 	t.check("%s has an effect or not" % data.id, (data.effect != null or not needs) and (data.effect == null or may), "")
 	if data.effect != null:
-		t.check("%s says what it does" % data.id, not data.effect.description.is_empty(), "")
-	if data.category == ItemData.Category.ARTIFACT:
-		t.check("%s has a skin" % data.id, data.skin != null and data.skin.versions.size() >= 2, "")
+		t.check("%s says what it does" % data.id, not data.effect.description.is_empty() or not data.effect.describe(ItemQuality.lowest(), null)[0].is_empty(), "")
+	if data.skin != null:
+		t.check("%s has rare versions of its skin" % data.id, data.skin.versions.size() >= 2, "")
 
 
 func _test_grid() -> void:
@@ -261,11 +261,11 @@ func _test_two_handed_full_bag() -> void:
 func _test_class() -> void:
 	clear()
 	inventory.character_class = &"tank"
-	var scroll: ItemInstance = give("whistle")
+	var scroll: ItemInstance = give("paintbrush")
 	var notices: Array[String] = []
 	var listen: Callable = func(text: String) -> void: notices.append(text)
 	inventory.message.connect(listen)
-	t.check("other classes cannot equip the Whistle", not inventory.apply(InventoryCommand.to_slot(scroll)) and inventory.bag.find(scroll.uid) != null, "")
+	t.check("other classes cannot equip the Paintbrush", not inventory.apply(InventoryCommand.to_slot(scroll)) and inventory.bag.find(scroll.uid) != null, "")
 	t.check("and are told why", notices.size() == 1 and notices[0].contains("Caster"), notices)
 	inventory.message.disconnect(listen)
 	var sword: ItemData = load_item("short_sword").duplicate() as ItemData
@@ -276,7 +276,7 @@ func _test_class() -> void:
 	for file: String in DirAccess.get_files_at(ITEM_FOLDER):
 		if file.ends_with(".tres") and not (load(ITEM_FOLDER + file) as ItemData).classes.is_empty():
 			limited.append((load(ITEM_FOLDER + file) as ItemData).id)
-	var specials: bool = limited.size() == 17
+	var specials: bool = limited.size() == 16
 	for id: StringName in limited:
 		specials = specials and load_item(id) is SpecialData
 	t.check("so far only specials are, and all of them", specials, limited)
@@ -479,6 +479,8 @@ func _test_kept_on_death() -> void:
 	t.check("items stay while down", inventory.equipment.slot_of(sword) >= 0 and inventory.bag.find(pin.uid) != null and t.player.is_downed(), "")
 	t.player.down_left = 0.05
 	await t.step(4)
+	t.player.queue_respawn()
+	await t.step(3)
 	t.check("and are gone with the character", inventory.equipment.slot_of(sword) < 0 and inventory.bag.find(pin.uid) == null and not t.player.stats.is_dead(), "")
 	clear()
 	await t.step(2)

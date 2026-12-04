@@ -6,6 +6,9 @@ extends Camera3D
 ## View only. It reaches the simulation solely through [member InputFrame.aim] and
 ## [member InputFrame.look]. All values can be changed while the game runs.
 
+## It has reached its place after [method glide_from].
+signal arrived
+
 ## Crosshair reach when nothing is hit.
 const AIM_DISTANCE: float = 80.0
 
@@ -47,6 +50,10 @@ const AIM_DISTANCE: float = 80.0
 ## Higher follows more tightly. Frame-rate independent.
 @export_range(0.5, 40.0, 0.5) var follow_smoothing: float = 16.0
 
+@export_group("Glide")
+## How much higher it goes halfway round the target, see [method glide_from].
+@export var glide_lift: float = 2.0
+
 @export_group("Collision")
 @export_flags_3d_physics var collision_mask: int = 1
 ## Kept clear around the camera.
@@ -64,6 +71,17 @@ var _current_distance: float = 0.0
 ## 0 is the normal view, 1 is fully zoomed.
 var _zoom: float = 0.0
 var _probe: SphereShape3D = SphereShape3D.new()
+## How far along, the side it goes round is settled.
+const GLIDE_DECIDES: float = 0.03
+## Where it glides from, see [method glide_from], and how long it still does.
+var _glide_start: Transform3D
+var _glide_fov: float = 0.0
+var _glide_time: float = 1.0
+var _glide_left: float = 0.0
+## 1 or -1: the way round, 0 before it is chosen.
+var _glide_side: float = 0.0
+## Whether it looks at the target halfway round.
+var _glide_looks: bool = true
 
 
 func _ready() -> void:
@@ -93,6 +111,73 @@ func _process(delta: float) -> void:
 	_focus = _focus.lerp(_target_position(), 1.0 - exp(-follow_smoothing * delta))
 	_zoom = lerpf(_zoom, 1.0 if _wants_zoom() else 0.0, 1.0 - exp(-zoom_smoothing * delta))
 	_apply(delta)
+	if _glide_left > 0.0:
+		_glide(delta)
+
+
+## Takes over from another camera and glides from its view to its own place in this many seconds, round
+## the target; then it emits [signal arrived]. The target may move meanwhile. Halfway it looks at the target,
+## or with [param at_target] off it only turns from the one view to the other.
+func glide_from(view: Camera3D, seconds: float, at_target: bool = true) -> void:
+	_glide_start = view.global_transform
+	_glide_fov = view.fov
+	_glide_time = seconds
+	_glide_left = seconds
+	_glide_side = 0.0
+	_glide_looks = at_target
+	make_current()
+	global_transform = _glide_start
+	fov = _glide_fov
+
+
+func is_gliding() -> bool:
+	return _glide_left > 0.0
+
+
+## Puts the view between where it glides from and its own place, as [method _apply] has just set it: on an
+## arc round the target and a little over it, looking at it, on the side with more room, and never through
+## a wall.
+func _glide(delta: float) -> void:
+	_glide_left = maxf(_glide_left - delta, 0.0)
+	var share: float = smoothstep(0.0, 1.0, 1.0 - _glide_left / _glide_time)
+	var pivot: Vector3 = _focus + Vector3.UP * focus_height
+	var from: Vector3 = _glide_start.origin - pivot
+	var to: Vector3 = global_position - pivot
+	var turn: float = wrapf(atan2(to.x, to.z) - atan2(from.x, from.z), -PI, PI)
+	if absf(turn) > PI * 0.5:
+		# A long way round: the target may have moved, so the side is chosen anew while it has hardly begun.
+		if share < GLIDE_DECIDES or _glide_side == 0.0:
+			_glide_side = signf(turn)
+			var other: float = turn - TAU * _glide_side
+			if _room(pivot, _arc(from, to, other, 0.5)) > _room(pivot, _arc(from, to, turn, 0.5)) + 0.5:
+				_glide_side = -_glide_side
+		turn = turn if signf(turn) == _glide_side else turn + TAU * _glide_side
+	var out: Vector3 = _arc(from, to, turn, share)
+	var at: Vector3 = pivot + out * _free_share(pivot, out)
+	var own: Quaternion = global_basis.get_rotation_quaternion()
+	# At both ends as the two cameras look, between them at the target.
+	var looks: Quaternion = Basis.looking_at(pivot - at).get_rotation_quaternion() if at.distance_to(pivot) > 0.1 else own
+	var start: Quaternion = _glide_start.basis.get_rotation_quaternion()
+	if _glide_looks:
+		looks = start.slerp(looks, smoothstep(0.0, 0.35, share)).slerp(own, smoothstep(0.65, 1.0, share))
+	else:
+		looks = start.slerp(own, share)
+	global_transform = Transform3D(Basis(looks), at)
+	fov = lerpf(_glide_fov, fov, share)
+	if _glide_left <= 0.0:
+		arrived.emit()
+
+
+## A point of the arc from one place round the target to another, from the target: [param turn] round it, and
+## higher in the middle.
+func _arc(from: Vector3, to: Vector3, turn: float, share: float) -> Vector3:
+	var angle: float = atan2(from.x, from.z) + turn * share
+	var out: float = lerpf(Vector2(from.x, from.z).length(), Vector2(to.x, to.z).length(), share)
+	return Vector3(sin(angle) * out, lerpf(from.y, to.y, share) + sin(share * PI) * glide_lift * absf(turn) / PI, cos(angle) * out)
+
+
+func _room(from: Vector3, motion: Vector3) -> float:
+	return motion.length() * _free_share(from, motion)
 
 
 ## Turns the view by degrees: x to the right, y down.

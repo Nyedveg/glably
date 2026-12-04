@@ -8,8 +8,7 @@
 
 [sub_resource type="Resource" id="sub1"]
 script = ExtResource("3")
-viscosity = 0.2
-luck = 0.2
+viscosity = 0.5
 
 [resource]
 script = ExtResource("1")

@@ -6,6 +6,8 @@ extends Node
 
 ## It killed something that counts, see [method killed].
 signal killed_one(victim: Node)
+## A hit of this character has landed on someone, after its status took hold.
+signal hit_one(hit: Hit, victim: Stats)
 
 ## Things on this group count as bosses.
 const BOSS_GROUP: StringName = &"bosses"

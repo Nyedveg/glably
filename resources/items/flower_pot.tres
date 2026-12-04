@@ -26,7 +26,6 @@ max_health = 25.0
 script = ExtResource("1")
 id = &"flower_pot"
 display_name = "Flower Pot"
-description = "Something is growing."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

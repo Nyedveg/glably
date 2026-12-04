@@ -25,7 +25,6 @@ armor_strength = 0.25
 script = ExtResource("1")
 id = &"dented_bucket"
 display_name = "Dented Bucket"
-description = "Still smells of paint."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

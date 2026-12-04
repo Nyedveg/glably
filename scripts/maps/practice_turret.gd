@@ -10,6 +10,10 @@ extends StaticBody3D
 ## Seconds until it works again.
 @export var repair_time: float = 8.0
 @export var shot_sound: ChipSound = preload("res://resources/sounds/shot.tres")
+## False keeps it off the map, like the belfry's caster, which nobody sees.
+@export var marked: bool = true
+## Optional: what it draws on, like the belfry's core. While that lies broken it shoots no more.
+@export var power: Breakable
 
 var _wait: float = 0.0
 var _repair_left: float = 0.0
@@ -19,12 +23,14 @@ var _repair_left: float = 0.0
 
 
 func _ready() -> void:
-	if Build.find_in(self) == null:
+	if marked and Build.find_in(self) == null:
 		add_to_group(MapView.TARGET_GROUP)
 	_stats.died.connect(_on_died)
 
 
 func _physics_process(delta: float) -> void:
+	if power != null and power.is_broken():
+		return
 	if _stats.is_dead():
 		_repair(delta)
 		return
@@ -38,10 +44,10 @@ func _physics_process(delta: float) -> void:
 	var muzzle: Vector3 = global_position + Vector3.UP * muzzle_height
 	var direction: Vector3 = HitQuery.center_of(target) - muzzle
 	_head.look_at(_head.global_position + Vector3(direction.x, 0.0, direction.z))
-	if _wait <= 0.0:
+	if _wait <= 0.0 and NetSession.decides(self):
 		_wait = interval
 		Projectile.launch(get_parent(), projectile, muzzle, muzzle + direction.normalized() * 0.6, direction, self, _make_hit(muzzle))
-		shot_sound.play_at(get_parent(), muzzle)
+		WorldLink.sound_at(shot_sound, get_parent(), muzzle)
 
 
 ## What a player has built hits for that player.

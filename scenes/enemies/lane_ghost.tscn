@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/lane_ghost.gd" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/ghost.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/ember.tres" id="e4"]
+
+[sub_resource type="SphereMesh" id="s1"]
+material = ExtResource("e2")
+radius = 0.38
+height = 0.76
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e2")
+top_radius = 0.36
+bottom_radius = 0.03
+height = 1.1
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e3")
+size = Vector3(0.1, 0.14, 0.04)
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("e4")
+size = Vector3(0.13, 0.07, 0.05)
+
+[node name="LaneGhost" type="Node3D" node_paths=PackedStringArray("body", "calm_eyes", "angry_eyes")]
+script = ExtResource("e1")
+body = NodePath("Body")
+calm_eyes = NodePath("Body/CalmEyes")
+angry_eyes = NodePath("Body/AngryEyes")
+
+[node name="Body" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="Head" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s1")
+cast_shadow = 0
+
+[node name="Tail" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 0.8253, 0.5646, 0, -0.5646, 0.8253, 0, -0.5, -0.36)
+mesh = SubResource("s2")
+cast_shadow = 0
+
+[node name="CalmEyes" type="Node3D" parent="Body"]
+
+[node name="Left" type="MeshInstance3D" parent="Body/CalmEyes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 0.05, 0.35)
+mesh = SubResource("s3")
+cast_shadow = 0
+
+[node name="Right" type="MeshInstance3D" parent="Body/CalmEyes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.05, 0.35)
+mesh = SubResource("s3")
+cast_shadow = 0
+
+[node name="AngryEyes" type="Node3D" parent="Body"]
+visible = false
+
+[node name="Left" type="MeshInstance3D" parent="Body/AngryEyes"]
+transform = Transform3D(0.9394, 0.3429, 0, -0.3429, 0.9394, 0, 0, 0, 1, -0.13, 0.07, 0.36)
+mesh = SubResource("s4")
+cast_shadow = 0
+
+[node name="Right" type="MeshInstance3D" parent="Body/AngryEyes"]
+transform = Transform3D(0.9394, -0.3429, 0, 0.3429, 0.9394, 0, 0, 0, 1, 0.13, 0.07, 0.36)
+mesh = SubResource("s4")
+cast_shadow = 0
+
+[node name="Light" type="OmniLight3D" parent="Body"]
+light_color = Color(0.6, 1, 0.9, 1)
+light_energy = 0.5
+omni_range = 3.0
+shadow_enabled = false

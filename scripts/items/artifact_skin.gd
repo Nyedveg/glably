@@ -32,10 +32,9 @@ func is_rare(index: int) -> bool:
 	return index > 0 and index < versions.size()
 
 
-## Returns the pattern number, and the version if it is a rare one.
+## Returns the version's name and the pattern number, e.g. "Piebald, pattern 417".
 func describe(pattern: int, index: int) -> String:
-	var text: String = "Pattern %03d" % pattern
-	return "%s, %s" % [text, get_version(index).title] if is_rare(index) else text
+	return "%s, pattern %03d" % [get_version(index).title, pattern]
 
 
 ## Makes the material of one copy.

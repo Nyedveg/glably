@@ -14,6 +14,8 @@ extends Node3D
 
 var _home: Vector3
 var _time: float = 0.0
+## Time since the last pose frame ([PoseClock]).
+var _pose_time: float = 0.0
 
 
 func _ready() -> void:
@@ -23,6 +25,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_pose_time += delta
+	if PoseClock.advance(delta):
+		_animate(_pose_time)
+		_pose_time = 0.0
+
+
+## Drifts for the time gone since the last pose frame.
+func _animate(delta: float) -> void:
 	_time += delta
 	var at: Vector3 = _place()
 	var way: Vector3 = at - position

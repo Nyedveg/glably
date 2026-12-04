@@ -1,6 +1,7 @@
 class_name WorldItem
 extends Node3D
-## An item lying on the ground. Found by [Interactor] through its group.
+## An item lying on the ground. Found by [Interactor] through its group. With friends the host decides about all of
+## them, see [method WorldLink.lay]: whoever asks first gets it.
 
 const GROUP: StringName = &"world_items"
 const SHADOW_SIZE: float = 0.7
@@ -25,6 +26,8 @@ const ARC_HEIGHT: float = 0.9
 var item: ItemInstance
 ## Seconds until it vanishes. 0 for never.
 var time_left: float = 0.0
+## Its number in a game with friends, the same on every machine. 0 alone.
+var told_id: int = 0
 
 var _display: Node3D
 var _light: LootLight
@@ -34,9 +37,21 @@ var _flight_left: float = 0.0
 var _flown: Vector3 = Vector3.ZERO
 
 
-## Puts an existing item on the ground. With a [param lifetime] it vanishes after that long. Dropped
-## by someone, its model pops out of [param from] and arcs to where it lies.
+## Puts an existing item on the ground, for everyone. With a [param lifetime] it vanishes after that long. Dropped
+## by someone, its model pops out of [param from] and arcs to where it lies. In a friend's game the host is asked to
+## do it, and this returns null.
 static func spawn(parent: Node, instance: ItemInstance, where: Vector3, lifetime: float = 0.0, from: Vector3 = Vector3.INF) -> WorldItem:
+	if NetSession.is_guest():
+		WorldLink.ask(null, &"lay", [CharacterSave.item_dict(instance), where, lifetime, from if from.is_finite() else where])
+		return null
+	var world_item: WorldItem = put(parent, instance, where, lifetime, from)
+	if WorldLink.current() != null:
+		WorldLink.current().lay(world_item)
+	return world_item
+
+
+## The same only on this machine.
+static func put(parent: Node, instance: ItemInstance, where: Vector3, lifetime: float = 0.0, from: Vector3 = Vector3.INF) -> WorldItem:
 	var world_item: WorldItem = WorldItem.new()
 	world_item.data = instance.data
 	world_item.item = instance
@@ -63,17 +78,39 @@ func _ready() -> void:
 		model.rotation_degrees = data.icon_rotation
 		_display.add_child(model)
 		VisualLayers.mark_item(model)
+		# A hard light rim (the toon shader's highlight), so it stands out to be picked up.
+		for node: Node in [model as Node] + model.find_children("*", "GeometryInstance3D", true, false):
+			if node is GeometryInstance3D:
+				(node as GeometryInstance3D).set_instance_shader_parameter(&"highlight", 1.0)
 	_light = LootLight.create(item.quality)
 	add_child(_light)
 	VisualLayers.mark_item(_light)
 
 
+## Takes it off the ground, once: null if someone else was faster.
+func take() -> ItemInstance:
+	if not is_in_group(GROUP):
+		return null
+	# Gone at once, so it cannot be taken twice before it is freed.
+	remove_from_group(GROUP)
+	queue_free()
+	return item
+
+
+## Where its model comes flying from now, or where it lies.
+func flies_from() -> Vector3:
+	return global_position + (_flown if _flight_left > 0.0 else Vector3.ZERO)
+
+
 func _physics_process(delta: float) -> void:
-	if time_left > 0.0:
-		time_left -= delta
-		if time_left <= 0.0:
-			remove_from_group(GROUP)
-			queue_free()
+	if time_left <= 0.0:
+		return
+	time_left -= delta
+	if time_left <= 0.0 and NetSession.decides(self):
+		take()
+	elif time_left <= 0.0:
+		# The host says when it is gone.
+		time_left = 0.01
 
 
 func _process(delta: float) -> void:

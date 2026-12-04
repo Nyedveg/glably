@@ -25,7 +25,6 @@ max_armor = 11
 script = ExtResource("1")
 id = &"evil_eye"
 display_name = "Evil Eye"
-description = "Whoever carries a curse hits you softer."
 kind = 0
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

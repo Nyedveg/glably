@@ -3,8 +3,8 @@ extends CanvasLayer
 ## Opens and closes the inventory: its panel, with the equipment around a view of the character,
 ## slides in from the right. The camera stays where it is. While open the mouse is free, and looking,
 ## attacking, casting and picking up are off. Moving and jumping still work, and the equip button (Q)
-## drops the item under the mouse. Opens by itself for a trade, and with a merchant's trade when one is
-## chosen in [MerchantDialogue]; closing it ends the trade.
+## drops the item under the mouse. Opens by itself for a trade, with a merchant's trade when one is
+## chosen in [MerchantDialogue], and with a chest of the vault when one is used; closing it ends the trade.
 
 @export var player: Player
 @export var camera: FollowCamera
@@ -23,16 +23,19 @@ var _progress: float = 0.0
 @onready var _panel: InventoryPanel = $Panel
 @onready var _trade: TradePanel = $Trade
 @onready var _merchant: MerchantPanel = $Merchant
+@onready var _vault: VaultPanel = $Vault
 
 
 func _ready() -> void:
 	visible = false
 	_trade.visible = false
 	_merchant.visible = false
+	_vault.visible = false
 	if player != null:
 		_panel.bind(player)
 		_trade.bind(player)
 		_merchant.bind(player)
+		_vault.bind(player)
 		player.trading.session_changed.connect(_on_session_changed)
 
 
@@ -49,6 +52,8 @@ func _process(delta: float) -> void:
 	# Walking away ends the talk.
 	if _merchant.is_shown() and not _merchant.merchant.is_near(player):
 		_merchant.show_merchant(null)
+	if _vault.is_shown() and not _vault.is_near():
+		_vault.show_chest(null)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -73,6 +78,7 @@ func set_open(open: bool) -> void:
 		player.queue_trade(TradeCommand.cancel())
 	if not open:
 		_merchant.show_merchant(null)
+		_vault.show_chest(null)
 	_panel.cancel_drag()
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP if open else Control.MOUSE_FILTER_IGNORE
 	if open:
@@ -92,7 +98,18 @@ func open_merchant(merchant: Merchant, mode: MerchantPanel.Mode = MerchantPanel.
 		return
 	set_open(true)
 	if is_open:
+		_vault.show_chest(null)
 		_merchant.show_merchant(merchant, mode)
+
+
+## Opens the inventory with a chest of the vault beside it.
+func open_vault(chest: VaultChest) -> void:
+	if player.trading.session != null:
+		return
+	set_open(true)
+	if is_open:
+		_merchant.show_merchant(null)
+		_vault.show_chest(chest)
 
 
 ## A trade needs the inventory. It stays open afterwards, to look at what one got.
@@ -100,4 +117,5 @@ func _on_session_changed(session: TradeSession) -> void:
 	if session == null:
 		return
 	_merchant.show_merchant(null)
+	_vault.show_chest(null)
 	set_open(true)

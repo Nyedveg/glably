@@ -24,6 +24,10 @@ enum Shape {
 ## critical hits.
 @export_range(0.0, 1.0, 0.01) var status_chance: float = 1.0
 
+## How much stronger the damage of [member status], or of the status of its puddle, is per point of the
+## thrower's Viscosity: 0.02 makes 50 points double it.
+@export var status_per_viscosity: float = 0.0
+
 @export_group("Chain")
 ## On a hit, also hits up to this many other enemies near the target, in its sight. 0 for none.
 ## Chained hits jump no further and give no status.

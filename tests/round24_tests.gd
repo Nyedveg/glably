@@ -184,7 +184,7 @@ func _test_resting() -> void:
 	stats.enter_combat()
 	await t.step(60)
 	var fighting: float = stats.gloop - 10.0
-	t.check("out of combat gloop comes back three times as fast", absf(resting - rate * 3.0) < 0.2 and absf(fighting - rate) < 0.2, [resting, fighting, rate])
+	t.check("out of combat gloop comes back six times as fast", absf(resting - rate * 6.0) < 0.3 and absf(fighting - rate) < 0.2, [resting, fighting, rate])
 	t.use_config(TestRunner.neutral_config())
 	stats.reset()
 
@@ -238,8 +238,8 @@ func _test_subclass() -> void:
 	t.check("the worn special names the subclass", InventoryPanel.class_title(player) == "Caster: Warlock", InventoryPanel.class_title(player))
 	items.clear()
 	t.check("without one there is only the class", InventoryPanel.class_title(player) == "Caster", InventoryPanel.class_title(player))
-	var card: ItemCard = ItemCard.of(ItemInstance.create(ItemTests.load_item("whistle")), player)
-	t.check("a special's card says its subclass", card.kind_text.ends_with(", Summoner"), card.kind_text)
+	var card: ItemCard = ItemCard.of(ItemInstance.create(ItemTests.load_item("paintbrush")), player)
+	t.check("a special's card says its subclass", card.kind_text.ends_with(", Artist"), card.kind_text)
 	var tagged: Array[StringName] = []
 	for file: String in DirAccess.get_files_at(ItemTests.ITEM_FOLDER):
 		var data: SpecialData = load(ItemTests.ITEM_FOLDER + file) as SpecialData

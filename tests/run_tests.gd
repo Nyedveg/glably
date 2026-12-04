@@ -25,6 +25,8 @@ var _checks: int = 0
 
 
 func _ready() -> void:
+	# No test asks the router, calls out on the network or starts Steam.
+	NetSession.is_private = true
 	map = MAP.instantiate()
 	# Settings of whoever plays here must not change what is tested.
 	(map.get_node("Shell/StartMenu") as StartMenu).loads_settings = false
@@ -146,6 +148,17 @@ func _run_all() -> void:
 	await Round27Tests.new(self).run()
 	await Round28Tests.new(self).run()
 	await Round29Tests.new(self).run()
+	await Round30Tests.new(self).run()
+	await Round31Tests.new(self).run()
+	await Round32Tests.new(self).run()
+	await Round33Tests.new(self).run()
+	await Round34Tests.new(self).run()
+	await Round34Stage2Tests.new(self).run()
+	await Round34Stage3Tests.new(self).run()
+	await Round34Stage4Tests.new(self).run()
+	await NetTests.new(self).run()
+	await SteamTests.new(self).run()
+	await TalkTests.new(self).run()
 
 
 ## Attributes that give nothing: 100 health and gloop, normal size, speed and damage.
@@ -805,9 +818,12 @@ func _test_death() -> void:
 	check("for 30 s", absf(player.down_left - (30.0 - 32.0 / 60.0)) < 0.05, player.down_left)
 	player.down_left = 0.2
 	await step(14)
-	check("then the character is gone, a new one at the spawn", not player.is_downed() and player.position.distance_to(OPEN_GROUND) < 0.3, player.position)
-	check("with full stats", player.stats.health == 100.0 and player.stats.gloop == 100.0, player.stats.health)
+	check("then the character is gone, dead where it lies", player.is_gone and player.stats.is_dead() and player.position.distance_to(where) < 0.5, player.position)
 	input.release_all()
+	player.queue_respawn()
+	await step(3)
+	check("until it respawns as a new one at the spawn", not player.is_gone and not player.is_downed() and player.position.distance_to(OPEN_GROUND) < 0.3, player.position)
+	check("with full stats", player.stats.health == 100.0 and player.stats.gloop == 100.0, player.stats.health)
 
 
 func _test_kill_plane() -> void:
@@ -820,8 +836,14 @@ func _test_kill_plane() -> void:
 	var fell: bool = await step_until(func() -> bool: return player.position.y < -10.0, 200)
 	check("can fall off the map", fell, player.position)
 	input.release_all()
-	var back: bool = await step_until(func() -> bool: return player.position.distance_to(spawn) < 0.5, 200)
-	check("falling off the map ends the character, without being down", back and not player.is_downed(), player.position)
+	var gone: bool = await step_until(func() -> bool: return player.is_gone, 200)
+	await step(150)
+	var stopped: float = player.position.y
+	await step(10)
+	check("falling off the map ends the character, without being down, and it soon stops falling", gone and player.down_left <= 0.0 and player.position.y == stopped, player.position)
+	player.queue_respawn()
+	await step(3)
+	check("a respawn brings a new one to the spawn", player.position.distance_to(spawn) < 0.5 and not player.is_gone, player.position)
 	check("a new one starts with full stats", player.stats.health == 100.0, player.stats.health)
 	check("and at level 1", player.progression.level == 1, player.progression.level)
 

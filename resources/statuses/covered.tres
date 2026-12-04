@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://scripts/status/status_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="2"]
+
+[sub_resource type="Resource" id="bonuses"]
+script = ExtResource("2")
+flat_reduction = 0.8
+
+[resource]
+script = ExtResource("1")
+id = &"covered"
+display_name = "Covered"
+icon = &"flat_reduction"
+duration = 1.0
+is_good = true
+is_quiet = true
+bonuses = SubResource("bonuses")

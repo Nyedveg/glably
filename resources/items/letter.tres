@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ConsumableData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/consumable_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/letter.tscn" id="2"]
+[ext_resource type="Material" path="res://resources/materials/metal.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"letter"
+display_name = "Letter"
+description = "Melted from gear at the Blacksmith. He takes letters of the tier an item is raised to."
+kind = 6
+grid_size = Vector2i(1, 1)
+model = ExtResource("2")
+max_stack = 50
+is_scrap = true
+letter_material = ExtResource("3")

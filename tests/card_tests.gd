@@ -248,9 +248,9 @@ func _test_shield_card() -> void:
 
 func _test_artifact_card() -> void:
 	var card: ItemCard = ItemCard.of(ItemInstance.create(ItemTests.load_item("baggy_skin"), tiers[6]), t.player)
-	t.check("artifacts say what they do", card.kind_text == "Armor, artifact" and card.effect_lines.size() == 1 and "twice as far" in card.effect_lines[0], card.effect_lines)
-	t.check("and give armor and a little reduction", card.row("Armor").value == "+28" and card.row("Damage reduction").value == "+1%", [card.row("Armor").value, card.row("Damage reduction").value])
-	t.check("and their pattern", card.skin_text == "Pattern 000", card.skin_text)
+	t.check("relics say what they do", card.kind_text == "Accessory, relic" and card.effect_lines.size() == 1 and "twice as far" in card.effect_lines[0], card.effect_lines)
+	t.check("and give armor and a little reduction", card.row("Armor").value == "+20" and card.row("Damage reduction").value == "+1%", [card.row("Armor").value, card.row("Damage reduction").value])
+	t.check("and their pattern", card.skin_text == "Hand-me-down, pattern 000", card.skin_text)
 	t.check("set pieces say so", ItemCard.of(ItemInstance.create(ItemTests.load_item("cursed_finger")), t.player).kind_text == "Accessory, set piece", "")
 
 
@@ -269,7 +269,7 @@ func _test_any_level() -> void:
 	for file: String in DirAccess.get_files_at(ItemTests.ITEM_FOLDER):
 		if file.ends_with(".tres") and not (load(ItemTests.ITEM_FOLDER + file) as ItemData).allows_class(&"assassin"):
 			for_others.append((load(ItemTests.ITEM_FOLDER + file) as ItemData).id)
-	t.check("at level 1 everything can be worn, unless it is for another class", refused == for_others and refused.size() == 14, refused)
+	t.check("at level 1 everything can be worn, unless it is for another class", refused == for_others and refused.size() == 13, refused)
 	items.clear()
 
 
@@ -299,8 +299,8 @@ func _test_tiles() -> void:
 		if slot not in Hotbar.SLOTS and rect.intersects(panel.view_rect()):
 			t.check("slots leave the character free", false, slot)
 		for size: Vector2i in ItemData.ALLOWED_SIZES[Equipment.KIND_OF[slot]]:
-			# A pet is shown shrunk in its slot.
-			if slot != Equipment.Slot.PET and (rect.size.x < size.x * InventoryPanel.CELL or rect.size.y < size.y * InventoryPanel.CELL):
+			# A pet or a special is shown shrunk in its slot.
+			if slot not in [Equipment.Slot.PET, Equipment.Slot.SPECIAL] and (rect.size.x < size.x * InventoryPanel.CELL or rect.size.y < size.y * InventoryPanel.CELL):
 				t.check("every item fits its slot", false, [slot, size])
 	var bag: Rect2 = Rect2(InventoryPanel.BAG_POSITION, Vector2(inventory.bag.size * InventoryPanel.CELL))
 	t.check("the bag fits", Rect2(Vector2.ZERO, InventoryPanel.PANEL_SIZE).encloses(bag) and bag.end.y < InventoryPanel.HOTBAR_TOP, bag)
@@ -383,25 +383,24 @@ func _test_cards_on_screen() -> void:
 	_test_upgrades(panel)
 
 
-## Bag items better than what they would replace get an arrow.
+## Bag items get an arrow for what wearing them does to the gear score.
 func _test_upgrades(panel: InventoryPanel) -> void:
 	items.wear("mushroom_cap", InventoryCommand.ANY_SLOT, 6)
 	var worse: ItemInstance = items.give("dented_bucket")
 	var better: ItemInstance = items.give("dented_bucket", 12)
 	var jelly: ItemInstance = items.give("red_jelly", 12)
-	var scroll: ItemInstance = items.give("scroll_of_fireball", 12)
-	t.check("a better hat is an upgrade", ItemCard.is_upgrade(better, t.player) and panel.is_marked_upgrade(better), "")
-	t.check("a worse one is not", not ItemCard.is_upgrade(worse, t.player), "")
-	t.check("nor consumables or specials", not ItemCard.is_upgrade(jelly, t.player) and not ItemCard.is_upgrade(scroll, t.player), "")
+	t.check("a hat that raises the gear score points up", ItemCard.upgrade_direction(better, t.player) == 1 and panel.upgrade_mark(better) == 1, "")
+	t.check("one that lowers it points down", ItemCard.upgrade_direction(worse, t.player) == -1 and panel.upgrade_mark(worse) == -1, "")
+	t.check("consumables have none", ItemCard.upgrade_direction(jelly, t.player) == 0, "")
 	var worn: ItemInstance = inventory.equipment.get_item(Equipment.Slot.HAT)
-	t.check("nor what is worn", not ItemCard.is_upgrade(worn, t.player), "")
+	t.check("nor has what is worn", ItemCard.upgrade_direction(worn, t.player) == 0, "")
 	items.clear()
 	var leaf: ItemInstance = items.give("leaf_pin")
-	t.check("anything beats an empty slot", ItemCard.is_upgrade(leaf, t.player) and panel.is_marked_upgrade(leaf), "")
+	t.check("anything beats an empty slot", ItemCard.upgrade_direction(leaf, t.player) == 1 and panel.upgrade_mark(leaf) == 1, "")
 	var dagger: ItemInstance = items.give("dagger", 12)
 	items.wear("dagger", Equipment.Slot.WEAPON_RIGHT)
 	items.wear("dagger", Equipment.Slot.WEAPON_LEFT)
-	t.check("weapons by damage per second", ItemCard.is_upgrade(dagger, t.player) and not ItemCard.is_upgrade(items.give("dagger"), t.player), "")
+	t.check("weapons too, and the same one again has none", ItemCard.upgrade_direction(dagger, t.player) == 1 and ItemCard.upgrade_direction(items.give("dagger"), t.player) == 0, "")
 	items.clear()
 
 

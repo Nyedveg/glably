@@ -6,8 +6,15 @@ extends Resource
 @export var display_name: String = ""
 ## Seconds.
 @export var duration: float = 5.0
+## Getting it again adds a stack, up to this many; all of them run out together. 1 for none. Its bonuses count
+## once per stack.
+@export_range(1, 99) var max_stacks: int = 1
 ## Shown as a buff, not as a debuff.
 @export var is_good: bool = false
+## The rest of one of the carrier's own effects: [member StatBonuses.status_resistance] does not shorten it.
+@export var is_rest: bool = false
+## No word floats up when it starts, for those that come and go all the time.
+@export var is_quiet: bool = false
 ## Its picture, a name from [StatIcon]. Empty for a plain mark.
 @export var icon: StringName = &""
 ## Optional.
@@ -44,3 +51,10 @@ extends Resource
 @export var is_invisible: bool = false
 ## The next attack is a critical hit, and ends this.
 @export var sure_critical: bool = false
+
+
+## Returns a copy whose bonuses are as large as a tier makes them.
+func at_tier(quality: ItemQuality) -> StatusData:
+	var copy: StatusData = duplicate() as StatusData
+	copy.bonuses = bonuses.scaled(quality.multiplier, quality.share_multiplier)
+	return copy

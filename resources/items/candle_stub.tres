@@ -26,7 +26,6 @@ gloop_regen = 1.0
 script = ExtResource("1")
 id = &"candle_stub"
 display_name = "Candle Stub"
-description = "Drips down the back."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

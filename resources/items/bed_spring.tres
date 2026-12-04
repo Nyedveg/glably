@@ -26,7 +26,6 @@ action_strength = 0.125
 script = ExtResource("1")
 id = &"bed_spring"
 display_name = "Bed Spring"
-description = "Took the mattress's dignity with it."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

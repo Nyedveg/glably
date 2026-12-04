@@ -4,7 +4,8 @@ extends SubViewport
 ## size its Might gives, a complete set's body, the hat, accessories in the body, and hands (gloves if
 ## worn) with what they hold. For the class selection, the character slots and the estate's pedestals.
 
-const CONFIG: AttributeConfig = preload("res://resources/attribute_config.tres")
+## Loaded on first use: its script refers back to this one through [Stats].
+const CONFIG: String = "res://resources/attribute_config.tres"
 
 @export var background: Color = Color(0.20, 0.18, 0.33)
 @export var turn_speed: float = 35.0
@@ -39,8 +40,9 @@ static func size_of(save: CharacterSave) -> float:
 	var bonuses: StatBonuses = gear.total_bonuses()
 	gear.free()
 	var worn_might: float = bonuses.attributes.might if bonuses.attributes != null else 0.0
-	var might: float = save.character_class.max_attributes.might * CONFIG.growth(save.level) + save.oozes.might + worn_might
-	return maxf(CONFIG.base_size + CONFIG.size_of(might) + bonuses.size, 0.1)
+	var config: AttributeConfig = load(CONFIG) as AttributeConfig
+	var might: float = save.character_class.max_attributes.might * config.growth(save.level) + save.oozes.might + worn_might
+	return maxf(config.base_size + config.size_of(might) + bonuses.size, 0.1)
 
 
 ## A model of a character of a class wearing [param worn], facing +Z, standing on its origin, as

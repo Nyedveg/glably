@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/items/effects/upgrade_status_effect.gd" id="effect_script"]
 [ext_resource type="Resource" path="res://resources/statuses/poisoned.tres" id="from"]
 [ext_resource type="Resource" path="res://resources/statuses/infected.tres" id="to"]
+[ext_resource type="Resource" path="res://resources/qualities/a.tres" id="lowest"]
 
 [sub_resource type="Resource" id="line_secondary_values"]
 script = ExtResource("values")
@@ -23,15 +24,15 @@ critical_chance = 0.0367
 
 [sub_resource type="Resource" id="effect"]
 script = ExtResource("effect_script")
-description = "Poison you give becomes Infection: it spreads to enemies near the infected, again and again."
+description = "Poison you apply becomes Infection: it spreads to enemies near the infected, again and again."
 from = ExtResource("from")
 to = ExtResource("to")
 
 [resource]
 script = ExtResource("1")
 id = &"plague_bell"
+lowest_tier = ExtResource("lowest")
 display_name = "Plague Bell"
-description = "Ring it and they all fall ill."
 kind = 0
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

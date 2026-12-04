@@ -64,6 +64,8 @@ extends Resource
 @export var jump_height_per_point: float = 0.008
 ## Strength of the class action.
 @export var action_strength_per_point: float = 0.012
+## Reach, radius and throwing distance of abilities.
+@export var effect_range_per_point: float = 0.005
 ## Added before the curve, like dodge: 200 points give 50%.
 @export var magic_resistance_per_point: float = 0.005
 ## Share before the curve that gives 50% magic resistance, gear included.
@@ -76,7 +78,7 @@ extends Resource
 ## Seconds without taking or dealing a hit until combat is over.
 @export var combat_time: float = 5.0
 ## Health and gloop come back this many times faster outside of combat.
-@export var resting_regen: float = 3.0
+@export var resting_regen: float = 6.0
 ## Share before the curve that gives 50% damage reduction. Reserved bonuses are small, so they barely
 ## bend.
 @export_range(0.0, 10.0, 0.01) var damage_reduction_half: float = 1.0
@@ -123,6 +125,7 @@ func bonuses_for(values: AttributeValues) -> StatBonuses:
 	bonuses.drop_quality = values.luck * drop_quality_per_point
 	bonuses.jump_height = values.elasticity * jump_height_per_point
 	bonuses.action_strength = values.elasticity * action_strength_per_point
+	bonuses.effect_range = values.elasticity * effect_range_per_point
 	bonuses.magic_resistance = values.elasticity * magic_resistance_per_point
 	return bonuses
 

@@ -9,18 +9,20 @@ signal failed
 
 @export var player: Player
 
-## The shield bash of every class, the same for all. A [ShieldBashAction]; typed as a plain resource since
-## its script refers back to this one, which a parse check alone cannot untangle.
-const BASH: Resource = preload("res://resources/actions/shield_bash.tres")
+## The shield bash of every class, the same for all. A [ShieldBashAction], loaded on first use since its
+## script refers back to this one.
+const BASH: String = "res://resources/actions/shield_bash.tres"
 
 var action: ClassAction
+## The charge told by the machine that plays this player, see [PlayerMirror]; below 0 the action's own.
+var shown_charge: float = -1.0
 ## The player's own copy of [constant BASH].
 var bash: ShieldBashAction
 
 
 ## The shield bash every class shares, see [constant BASH].
 static func bash_definition() -> ShieldBashAction:
-	return BASH as ShieldBashAction
+	return load(BASH) as ShieldBashAction
 
 
 ## Replaces the action. [param definition] may be null.
@@ -57,4 +59,6 @@ func damage_factor() -> float:
 
 ## How far the action is charged, 0 to 1.
 func charge() -> float:
+	if shown_charge >= 0.0:
+		return shown_charge
 	return action.charge() if action != null else 0.0

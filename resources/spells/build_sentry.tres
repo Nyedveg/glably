@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "Build sentry"
-description = "Shoots at enemies for 45 s. Two builds at a time."
+description = "Shoots at enemies for 45 s."
 icon = &"gear"
 gloop_cost = 30.0
 command = Array[StringName]([&"move_down", &"move_up", &"move_down"])

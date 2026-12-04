@@ -38,6 +38,12 @@ func force() -> void:
 	_resize(_config.crouch_height)
 
 
+## Crouches or stands as told, whatever the room: for a player shown from another machine.
+func show(is_crouched: bool) -> void:
+	crouched = is_crouched
+	_resize(_config.crouch_height if crouched else _config.stand_height)
+
+
 func _resize(height: float) -> void:
 	var safe_height: float = maxf(height, _config.collider_radius * 2.0)
 	if is_equal_approx(_capsule.height, safe_height) and is_equal_approx(_capsule.radius, _config.collider_radius):

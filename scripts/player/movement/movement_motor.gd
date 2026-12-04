@@ -17,6 +17,8 @@ signal vault_started(ledge: Ledge)
 
 ## Room kept above a step and below the body.
 const STEP_CLEARANCE: float = 0.02
+## Ticks between two pushes of a physics object that another machine moves.
+const FAR_PUSH_TICKS: int = 4
 
 var body: CharacterBody3D
 var config: MovementConfig
@@ -513,7 +515,11 @@ func _push_physics_objects() -> void:
 		var direction: Vector3 = -collision.get_normal()
 		direction.y = 0.0
 		var missing_speed: float = (pre_move_velocity - rigid.linear_velocity).dot(direction)
-		if missing_speed > 0.0:
+		if missing_speed > 0.0 and not NetSession.decides(rigid):
+			# Shown from the host, where it is pushed: as hard, but not every tick.
+			if Engine.get_physics_frames() % FAR_PUSH_TICKS == 0:
+				Knockback.push(rigid, direction * missing_speed * minf(config.push_strength * FAR_PUSH_TICKS, 1.0))
+		elif missing_speed > 0.0:
 			rigid.apply_central_impulse(direction * missing_speed * rigid.mass * config.push_strength)
 
 

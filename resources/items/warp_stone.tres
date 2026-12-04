@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"warp_stone"
 display_name = "Warp Stone"
-description = "Crumbles in the hand and takes you home to Glably's Estate."
+description = "Used up: takes you to Glably's Estate."
 kind = 6
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

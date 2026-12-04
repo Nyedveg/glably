@@ -8,7 +8,7 @@
 script = ExtResource("1")
 id = &"salve"
 display_name = "Salve"
-description = "Smells of mint."
+description = "Any class can cast it, as often as it likes."
 kind = 6
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

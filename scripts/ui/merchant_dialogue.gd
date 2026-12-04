@@ -1,9 +1,9 @@
 class_name MerchantDialogue
 extends CanvasLayer
-## Talking to a merchant: a box with its portrait, the top half of it filmed live, its greeting and two
-## choices. Barter opens its fixed swaps beside the inventory, Combine its box for three items of one
-## tier (see [MerchantPanel]). While it is open the mouse is free and the game takes no controls.
-## Escape or the cross closes it.
+## Talking to a merchant: a box with its portrait, the top half of it filmed live, its greeting and a choice
+## for each of its trades: Barter opens its fixed swaps beside the inventory, if it has any, Combine its box
+## for six pieces of gear, Melt and Temper the Blacksmith's boxes (see [MerchantPanel]). While it is open
+## the mouse is free and the game takes no controls. Escape or the cross closes it.
 
 const SIZE: Vector2 = Vector2(300.0, 88.0)
 const PORTRAIT: int = 72
@@ -12,8 +12,9 @@ const BUTTON_SIZE: Vector2 = Vector2(64.0, 18.0)
 const CROSS_SIZE: float = 9.0
 ## Above the bottom of the screen, clear of the HUD.
 const BOTTOM: float = 52.0
-## What the choices say, in the order of [enum MerchantPanel.Mode].
-const CHOICES: Array[String] = ["Barter", "Combine"]
+const CHOICES: Dictionary[MerchantPanel.Mode, String] = {
+	MerchantPanel.Mode.BARTER: "Barter", MerchantPanel.Mode.COMBINE: "Combine", MerchantPanel.Mode.MELT: "Melt", MerchantPanel.Mode.TEMPER: "Temper",
+}
 ## How far in front of its face the portrait is filmed from, and how far above the face the camera
 ## stands and looks, level.
 const FILM_DISTANCE: float = 1.25
@@ -78,13 +79,26 @@ func close() -> void:
 	ClassSelect.set_controls(player, camera, true)
 
 
-## Takes a choice, see [enum MerchantPanel.Mode]: the talk ends and that trade opens beside the
-## inventory.
+## The trades of whoever is talked to, in the order of their buttons.
+func modes() -> Array[MerchantPanel.Mode]:
+	var found: Array[MerchantPanel.Mode] = []
+	if merchant != null and not merchant.offers.is_empty():
+		found.append(MerchantPanel.Mode.BARTER)
+	if merchant != null and merchant.trade_up_pool != null:
+		found.append(MerchantPanel.Mode.COMBINE)
+	if merchant != null and merchant.smiths:
+		found.append(MerchantPanel.Mode.MELT)
+		found.append(MerchantPanel.Mode.TEMPER)
+	return found
+
+
+## Takes a choice of [method modes]: the talk ends and that trade opens beside the inventory.
 func choose(index: int) -> void:
 	var talked: Merchant = merchant
+	var offered: Array[MerchantPanel.Mode] = modes()
 	close()
-	if inventory_screen != null and talked != null:
-		inventory_screen.open_merchant(talked, index as MerchantPanel.Mode)
+	if inventory_screen != null and talked != null and index < offered.size():
+		inventory_screen.open_merchant(talked, offered[index])
 
 
 ## Area of the box on the screen.
@@ -101,7 +115,7 @@ func portrait_rect() -> Rect2:
 ## The button of a choice.
 func choice_rect(index: int) -> Rect2:
 	var box: Rect2 = box_rect()
-	var right: float = box.end.x - PADDING - (CHOICES.size() - index) * (BUTTON_SIZE.x + 6.0) + 6.0
+	var right: float = box.end.x - PADDING - (modes().size() - index) * (BUTTON_SIZE.x + 6.0) + 6.0
 	return Rect2(Vector2(right, box.end.y - PADDING - BUTTON_SIZE.y), BUTTON_SIZE)
 
 
@@ -138,7 +152,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"menu"):
 		close()
 	elif event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_right"):
-		selected = posmod(selected + (1 if event.is_action_pressed(&"ui_right") else -1), CHOICES.size())
+		selected = posmod(selected + (1 if event.is_action_pressed(&"ui_right") else -1), maxi(modes().size(), 1))
 	# Space also counts as accept, but a stray jump must not choose.
 	elif event.is_action_pressed(&"ui_accept") and (key == null or key.keycode != KEY_SPACE):
 		choose(selected)
@@ -150,14 +164,14 @@ func _on_gui_input(event: InputEvent) -> void:
 	var mouse: InputEventMouse = event as InputEventMouse
 	if mouse == null:
 		return
-	for i: int in CHOICES.size():
+	for i: int in modes().size():
 		if choice_rect(i).has_point(mouse.position):
 			selected = i
 	var click: InputEventMouseButton = event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		if cross_rect().has_point(click.position):
 			close()
-		for i: int in CHOICES.size():
+		for i: int in modes().size():
 			if choice_rect(i).has_point(click.position):
 				choose(i)
 				break
@@ -185,11 +199,11 @@ func _draw_box() -> void:
 	for line: String in PixelFont.wrap(merchant.greeting, box.end.x - PADDING - left):
 		PixelFont.draw(_box, Vector2(left, y), line, faint_color)
 		y += PixelFont.LINE
-	for i: int in CHOICES.size():
+	for i: int in modes().size():
 		var area: Rect2 = choice_rect(i)
 		_box.draw_rect(area, lit_color if i == selected else button_color)
 		_box.draw_rect(area, line_color, false, 1.0)
-		PixelFont.draw_centered(_box, area.position + Vector2(area.size.x * 0.5, 12.0), CHOICES[i], text_color)
+		PixelFont.draw_centered(_box, area.position + Vector2(area.size.x * 0.5, 12.0), CHOICES[modes()[i]], text_color)
 	var cross: Rect2 = cross_rect()
 	_box.draw_line(cross.position, cross.end, faint_color, 1.0)
 	_box.draw_line(Vector2(cross.end.x, cross.position.y), Vector2(cross.position.x, cross.end.y), faint_color, 1.0)

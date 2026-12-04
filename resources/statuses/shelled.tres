@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://scripts/status/status_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="2"]
+
+[sub_resource type="Resource" id="bonuses"]
+script = ExtResource("2")
+armor_strength = 0.5
+
+[resource]
+script = ExtResource("1")
+id = &"shelled"
+display_name = "Shelled"
+icon = &"max_armor"
+duration = 3.0
+is_good = true
+bonuses = SubResource("bonuses")
+healing = 3.0

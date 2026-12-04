@@ -26,7 +26,6 @@ attack_speed = 0.125
 script = ExtResource("1")
 id = &"viking_helm"
 display_name = "Viking Helm"
-description = "The horns are mostly for show."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

@@ -170,7 +170,7 @@ func _test_impact() -> void:
 		impact = made.back()
 	t.check("a hit bursts where it lands, in the colour of its damage", impact != null and impact.emitting and (impact.mesh.surface_get_material(0) as ShaderMaterial).get_shader_parameter(&"dust_color") == DamageType.COLORS[DamageType.Kind.FIRE], made.size() - before)
 	t.check("towards where it came from, more for a critical hit", impact != null and impact.direction.dot((source - impact.global_position).normalized()) > 0.99 and impact.amount == Impact.CRITICAL_MOTES and impact.global_position.distance_to(HitQuery.center_of(player)) <= Impact.DEPTH + 0.01, made.size())
-	t.check("with a knock", _playing(shell, Impact.SOUND) != null, "")
+	t.check("with a knock", _playing(shell, Impact.sound()) != null, "")
 	player.stats.take_damage(5.0)
 	t.check("damage from nowhere bursts nowhere", _impacts(shell).size() == made.size(), _impacts(shell).size())
 	player.stats.reset()
@@ -327,7 +327,7 @@ func _test_graveyard() -> void:
 		lines.append(entry.label)
 	t.check("the main menu shows it, with level or renown", lines[0] == "Tank, Renown 4" and lines[1] == "Tank, Level 12" and lines.back() == "Back" and lines.size() == SaveSlots.GRAVES + 1, lines)
 	start._unhandled_input(_cancel())
-	t.check("Escape goes back to the title", not start._in_graveyard and start._view.entries[1].label == "Graveyard", "")
+	t.check("Escape goes back to the title", not start._in_graveyard and start._view.entries[2].label == "Graveyard", "")
 	start.visible = false
 	ClassSelect.set_controls(player, null, true)
 	TestRunner.clear_saves()

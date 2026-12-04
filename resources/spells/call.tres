@@ -1,20 +1,11 @@
-[gd_resource type="Resource" script_class="DetonateSpell" format=3]
+[gd_resource type="Resource" script_class="MarkSpell" format=3]
 
-[ext_resource type="Script" path="res://scripts/casting/detonate_spell.gd" id="1"]
-[ext_resource type="Resource" path="res://resources/statuses/marked.tres" id="2"]
-[ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="3"]
-
-[sub_resource type="Resource" id="sub1"]
-script = ExtResource("3")
-viscosity = 0.3
-luck = 0.3
+[ext_resource type="Script" path="res://scripts/casting/mark_spell.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 display_name = "Call"
-description = "Every marked enemy within 15 m takes 22 arcane damage and loses its mark."
+description = "Sets off every mark you have out, however far away."
 icon = &"arcane"
 gloop_cost = 20.0
 command = Array[StringName]([&"move_right", &"move_left", &"move_right"])
-status = ExtResource("2")
-scaling = SubResource("sub1")

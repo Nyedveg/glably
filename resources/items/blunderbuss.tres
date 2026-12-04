@@ -27,7 +27,6 @@ critical_damage = 0.45
 script = ExtResource("1")
 id = &"blunderbuss"
 display_name = "Blunderbuss"
-description = "Loads anything. Mostly nails."
 kind = 3
 grid_size = Vector2i(1, 3)
 model = ExtResource("2")

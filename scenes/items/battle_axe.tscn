@@ -41,31 +41,31 @@ size = Vector3(0.08, 0.08, 0.08)
 [node name="BattleAxe" type="Node3D"]
 
 [node name="Haft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.0, 0, 0, 0, 0, 1.0, 0, -1.0, 0, 0, 0, -0.3)
+transform = Transform3D(0, 0, 1, -1, 0, 0, 0, -1, 0, 0, 0, -0.3)
 cast_shadow = 0
 mesh = SubResource("mesh0")
 
 [node name="Grip" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.0, 0, 0, 0, 0, -1.0, 0, 1.0, 0, 0, 0, 0.05)
+transform = Transform3D(0, 0, -1, -1, 0, 0, 0, 1, 0, 0, 0, 0.05)
 cast_shadow = 0
 mesh = SubResource("mesh1")
 
 [node name="Head" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0.17, 0, -0.76)
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, -0.17, -0.76)
 cast_shadow = 0
 mesh = SubResource("mesh2")
 
 [node name="Edge" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0.36, 0, -0.76)
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, -0.36, -0.76)
 cast_shadow = 0
 mesh = SubResource("mesh3")
 
 [node name="Spike" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, -1.0, 0, 1.0, 0, 0, 0, 0, 1.0, -0.1, 0, -0.76)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.76)
 cast_shadow = 0
 mesh = SubResource("mesh4")
 
 [node name="Cap" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0, 0, -0.86)
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, -0.86)
 cast_shadow = 0
 mesh = SubResource("mesh5")

@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/visuals/pet_visual.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/flitter_bat.tscn" id="2"]
+
+[node name="PetFlitterBat" type="Node3D"]
+script = ExtResource("1")
+model = ExtResource("2")
+on_ground = false

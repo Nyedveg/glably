@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://scenes/items/moss_shawl.tscn" id="2"]
 [ext_resource type="Script" path="res://scripts/items/stat_bonuses.gd" id="b"]
 [ext_resource type="Script" path="res://scripts/attributes/attribute_values.gd" id="values"]
+[ext_resource type="Script" path="res://scripts/items/effects/aura_effect.gd" id="effect_script"]
+[ext_resource type="Resource" path="res://resources/statuses/windborne.tres" id="effect_status"]
 
 [sub_resource type="Resource" id="line_bonuses"]
 script = ExtResource("b")
@@ -22,11 +24,16 @@ attributes = SubResource("line_secondary_values")
 script = ExtResource("b")
 dodge_chance = 0.12
 
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("effect_script")
+status = ExtResource("effect_status")
+when = 2
+interval = 0.1
+
 [resource]
 script = ExtResource("1")
 id = &"moss_shawl"
 display_name = "Moss Shawl"
-description = "Soft, quiet and a little damp."
 kind = 2
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")
@@ -34,3 +41,4 @@ icon_rotation = Vector3(20, 0, 0)
 bonuses = SubResource("line_bonuses")
 secondary = SubResource("line_secondary")
 tertiary = SubResource("line_tertiary")
+effect = SubResource("effect")

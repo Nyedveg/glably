@@ -48,7 +48,6 @@ attributes = SubResource("line_tertiary_values")
 script = ExtResource("1")
 id = &"rainbow_marble"
 display_name = "Rainbow Marble"
-description = "A little of everything, and more of it the better it is."
 kind = 0
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

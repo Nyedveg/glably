@@ -25,7 +25,6 @@ jump_height = 0.11
 script = ExtResource("1")
 id = &"leaf_pin"
 display_name = "Leaf Pin"
-description = "Catches the wind."
 kind = 0
 grid_size = Vector2i(1, 1)
 model = ExtResource("2")

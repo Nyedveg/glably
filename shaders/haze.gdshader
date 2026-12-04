@@ -43,4 +43,6 @@ void fragment() {
 		discard;
 	}
 	ALBEDO = mix(color * 0.7, color, patches);
+	// See-through pass: stippled things stay out of the depth the outline pass reads.
+	ALPHA = 1.0;
 }

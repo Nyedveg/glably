@@ -123,7 +123,7 @@ func _test_critical_projectile() -> void:
 	_dummy_stats().reset()
 	_aim_at_dummy()
 	await _click()
-	t.check("shots can be critical", is_equal_approx(_dealt(), CombatTests.hit_of("crossbow") * 1.5), _dealt())
+	t.check("shots can be critical", is_equal_approx(_dealt(), CombatTests.hit_of("crossbow") * 2.0), _dealt())
 	stats.critical_chance = 0.0
 	items.clear()
 
@@ -149,7 +149,7 @@ func _test_critical_bonuses() -> void:
 	bonus.critical_damage = 0.5
 	stats.critical_chance = 0.05
 	stats.set_bonuses(bonus)
-	t.check("bonuses raise chance and damage", is_equal_approx(stats.total_critical_chance(), 0.25) and is_equal_approx(stats.total_critical_damage(), 2.0), "")
+	t.check("bonuses raise chance and damage", is_equal_approx(stats.total_critical_chance(), 0.25) and is_equal_approx(stats.total_critical_damage(), 2.5), "")
 	bonus.critical_chance = 5.0
 	stats.set_bonuses(bonus)
 	t.check("the chance ends at 100%", stats.total_critical_chance() == 1.0, "")

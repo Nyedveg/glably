@@ -14,7 +14,8 @@ func _ready() -> void:
 
 func _on_body_entered(body: Node3D) -> void:
 	var player: Player = body as Player
-	if player == null:
+	# Someone shown from another machine falls there.
+	if player == null or player.mirror != null:
 		return
 	if catch_at == null:
 		player.queue_perish()

@@ -26,7 +26,6 @@ critical_chance = 0.0417
 script = ExtResource("1")
 id = &"top_hat"
 display_name = "Top Hat"
-description = "Something rattles inside it."
 kind = 1
 grid_size = Vector2i(2, 2)
 model = ExtResource("2")

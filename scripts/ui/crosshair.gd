@@ -25,7 +25,7 @@ func _process(delta: float) -> void:
 	var is_ranged: bool = weapon != null and weapon.style == WeaponData.Style.RANGED
 	# Not while a menu has the mouse, like the inventory.
 	var camera: FollowCamera = get_viewport().get_camera_3d() as FollowCamera
-	var in_menu: bool = camera != null and not camera.look_enabled
+	var in_menu: bool = camera == null or not camera.look_enabled
 	visible = (_combat.is_zooming or is_ranged or _combat.primed != null) and not in_menu
 	_spread = lerpf(_spread, 0.0 if _combat.is_zooming else loose_gap, 1.0 - exp(-14.0 * delta))
 	queue_redraw()

@@ -1,9 +1,13 @@
 class_name PetEffect
 extends MinionEffect
-## A pet: one buddy that stays beside its wearer and attacks what comes near. Its own rate times the
-## wearer's attack speed (so Dexterity) says how often; now and then, more often with more Viscosity,
-## it uses its special attack instead. Both grow with the tier and with the wearer's attributes, and
-## can be critical hits. While the wearer is down it does nothing.
+## A pet: one buddy that stays beside its wearer and, while the wearer is in combat, attacks what comes
+## near. Its own rate times the wearer's attack speed (so Dexterity) says how often; now and then, more
+## often with more Viscosity, it uses its special attack instead. Both grow with the tier and with the
+## wearer's attributes, and can be critical hits. While the wearer is down it does nothing.
+## A pet that does not fly has weight: it stays on the ground, falls off ledges and hops up to its wearer.
+
+## Its special gave the wearer a status (see [member special_status]) instead of hitting anything.
+signal gifted
 
 @export_group("Pet")
 ## Normal attacks per second, before the wearer's attack speed.
@@ -20,9 +24,17 @@ extends MinionEffect
 ## Faster than this, in metres per second, the wearer counts as moving: it waits behind where the wearer
 ## goes, not where the camera looks.
 @export var moving_speed: float = 0.5
+## Hovers beside its wearer at [member MinionEffect.height]; otherwise it walks, with [member gravity].
+@export var flies: bool = false
+@export var gravity: float = 32.0
+## A walking pet hops when its place is this far above it, and this much higher than needed.
+@export var hop_from: float = 0.5
+@export var hop_room: float = 0.4
+## How far down a walking pet looks for ground beside a wearer in the air.
+@export var ground_reach: float = 30.0
 ## Ground beside the wearer counts if it is at most this far above or below the wearer's feet.
 @export var step_height: float = 0.7
-## While the wearer is in the air, it floats beside the wearer at least this high above the feet.
+## While the wearer is in the air, a flying pet floats beside the wearer at least this high above the feet.
 @export var air_height: float = 0.4
 
 @export_group("Special")
@@ -36,6 +48,9 @@ extends MinionEffect
 @export var special_knockback: float = 0.0
 ## Chance per point of Viscosity, before the curve: 0.005 makes 50% at 200 points.
 @export var special_per_point: float = 0.005
+## Optional: the special gives the wearer this status (at the pet's tier) instead of hitting, like the
+## Shell Tortoise's Shelled and the Flitter Bat's Blurred.
+@export var special_status: StatusData
 
 ## Returned when there is no ground to stand on.
 const NO_GROUND: Vector3 = Vector3(INF, INF, INF)
@@ -67,10 +82,14 @@ func reset() -> void:
 
 func step(frame: InputFrame, delta: float) -> void:
 	interval = 1.0 / maxf(attack_rate * player.stats.total_attack_speed(), 0.01)
+	super(frame, delta)
+
+
+func follow(delta: float) -> void:
 	var moving: Vector2 = player.movement.motor.horizontal_velocity()
 	if moving.length() > moving_speed:
 		_heading = moving.normalized()
-	super(frame, delta)
+	super(delta)
 
 
 ## Its attacks are on the card in parts of their own (see [ItemCard]); this says the rest.
@@ -102,31 +121,40 @@ func _follow(index: int, delta: float) -> void:
 		positions[index] = place
 		velocity = Vector3.ZERO
 		return
-	velocity += ((place - positions[index]) * spring - velocity * damping) * delta
+	var pull: Vector3 = (place - positions[index]) * spring - velocity * damping
+	if not flies:
+		# Pulled along the ground only; up and down it has weight.
+		pull.y = -gravity
+	velocity += pull * delta
 	positions[index] += velocity * delta
-	_stay_on_ground(index, place)
+	var is_standing: bool = _stay_on_ground(index, place)
+	var up: float = place.y - positions[index].y
+	if not flies and is_standing and up > hop_from:
+		velocity.y = sqrt(2.0 * gravity * (up + hop_room))
 
 
 ## Never sinks into the ground under it, so a landing it swings past, or a step or crest it cuts over,
-## leaves it on top. Rays against the world only, so it is the same everywhere.
-func _stay_on_ground(index: int, place: Vector3) -> void:
+## leaves it on top. Rays against the world only, so it is the same everywhere. Returns whether it stands.
+func _stay_on_ground(index: int, place: Vector3) -> bool:
 	var at: Vector3 = positions[index]
 	var above: Vector3 = Vector3(at.x, maxf(at.y, place.y) + step_height, at.z)
 	var hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(above, at, HitQuery.WORLD_MASK))
 	if not hit.is_empty():
 		positions[index].y = (hit["position"] as Vector3).y
 		velocity.y = maxf(velocity.y, 0.0)
+	return not hit.is_empty()
 
 
 ## On the ground: on the first ground beside or behind the wearer that can be stood on, else at the
-## wearer's feet. In the air: floating beside the wearer. Behind is behind where the wearer goes.
+## wearer's feet. In the air: floating beside the wearer if it flies, else on the ground below that.
+## Behind is behind where the wearer goes.
 func _place_of(_index: int) -> Vector3:
 	var feet: Vector3 = player.global_position
 	var ahead: Vector3 = Vector3(_heading.x, 0.0, _heading.y)
 	var right: Vector3 = ahead.cross(Vector3.UP)
 	var side: Vector3 = right * follow_offset.x + ahead * follow_offset.y
 	if not player.movement.motor.on_floor:
-		return feet + side + Vector3.UP * maxf(height, air_height)
+		return feet + side + Vector3.UP * maxf(height, air_height) if flies else _below(feet + side)
 	var behind: Vector3 = ahead * follow_offset.y
 	var spots: Array[Vector3] = [side, side - right * follow_offset.x * 2.0, behind, right * follow_offset.x, -right * follow_offset.x]
 	for spot: Vector3 in spots:
@@ -134,6 +162,13 @@ func _place_of(_index: int) -> Vector3:
 		if ground != NO_GROUND:
 			return ground + Vector3.UP * height
 	return feet + behind.limit_length(0.35) + Vector3.UP * height
+
+
+## The ground under a point in the air, or the point itself over a drop without end.
+func _below(point: Vector3) -> Vector3:
+	var hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(
+		PhysicsRayQueryParameters3D.create(point + Vector3.UP * step_height, point + Vector3.DOWN * ground_reach, HitQuery.WORLD_MASK))
+	return point if hit.is_empty() else hit["position"]
 
 
 ## Ground at a spot that the wearer could step to, or [constant NO_GROUND].
@@ -149,14 +184,21 @@ func _ground_at(feet: Vector3, spot: Vector3) -> Vector3:
 	return hit["position"]
 
 
+## Only in its wearer's fights: it never starts one.
 func _strike(index: int) -> bool:
+	if not player.stats.is_in_combat():
+		return false
 	var target: Node3D = _find_target(positions[index])
 	if target == null:
 		return false
 	var attributes: AttributeValues = player.attributes.total
 	var factor: float = player.combat.roll_critical()
 	last_was_special = _random.randf() < special_chance(attributes)
-	if last_was_special:
+	if last_was_special and special_status != null:
+		player.statuses.apply(special_status, player, quality.multiplier, quality)
+		gifted.emit()
+		return true
+	elif last_was_special:
 		var center: Vector3 = HitQuery.center_of(target)
 		for victim: Node3D in _special_victims(target, center):
 			var hit: Hit = Hit.make(special_damage_for(quality, attributes) * factor, special_type, positions[index], player, factor > 1.0)

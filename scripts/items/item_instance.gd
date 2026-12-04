@@ -20,9 +20,13 @@ static func create(item_data: ItemData, item_quality: ItemQuality = null) -> Ite
 	instance.uid = _next_uid
 	instance.data = item_data
 	instance.quality = item_quality if item_quality != null else ItemQuality.lowest()
-	# A boss's own item only ever exists at its tier, a rankless one at the lowest.
-	if item_data.boss_tier != null:
+	# A boss's own item drops only at its tier (see LootTable.roll_one) and never exists below it; the
+	# Blacksmith may raise it. A rankless one is always at the lowest.
+	if item_data.boss_tier != null and instance.quality.rank < item_data.boss_tier.rank:
 		instance.quality = item_data.boss_tier
+	# Nor below its lowest tier (the creative menu, a save, a test asking for less get that tier).
+	if not item_data.exists_at(instance.quality):
+		instance.quality = ItemQuality.all()[item_data.bottom_rank()]
 	if item_data is ConsumableData and (item_data as ConsumableData).rankless:
 		instance.quality = ItemQuality.lowest()
 	_next_uid += 1
@@ -30,9 +34,16 @@ static func create(item_data: ItemData, item_quality: ItemQuality = null) -> Ite
 
 
 ## Returns true if another item can be put on top of this one: the same consumable that stacks, of
-## the same size.
+## the same size, or of the same tier where it keeps one (letters).
 func stacks_with(other: ItemInstance) -> bool:
-	return data is ConsumableData and (data as ConsumableData).max_stack > 1 and other != self and data == other.data and ConsumableData.size_of(quality) == ConsumableData.size_of(other.quality)
+	if not data is ConsumableData or (data as ConsumableData).max_stack <= 1 or other == self or data != other.data:
+		return false
+	return quality == other.quality if has_tier() else ConsumableData.size_of(quality) == ConsumableData.size_of(other.quality)
+
+
+## Returns true if another item is the same thing to look at and to wear: kind, tier and pattern.
+func looks_like(other: ItemInstance) -> bool:
+	return data == other.data and quality == other.quality and pattern == other.pattern and version == other.version
 
 
 ## How many fit in one cell or slot.
