@@ -4,9 +4,11 @@ extends Node3D
 ## [member max_rooms] rooms, each of another kind. A main way leads from the first room, entered by its
 ## south door at this node, to the boss's room; a branch of [member min_branch] to [member max_branch]
 ## rooms leaves it somewhere between and ends in a dead end. Rooms join door to door through a
-## [member passage] turned their way and keep [member spacing] apart elsewhere. All of it is drawn with
-## the run's generator before a room is added, starting again when a draw runs into a dead end of its
-## own. It sizes [member ground], grows a [DeadForest] around it all and gives [member map_display] its
+## [member passage] (or one of [member passages]) turned their way and keep [member spacing] apart
+## elsewhere. Without a [member final_room] the main way ends in an ordinary room, and a portal
+## [member home] opens in it once it is cleared. All of it is drawn with the run's generator before a room
+## is added, starting again when a draw runs into a dead end of its own. It sizes [member ground], grows a
+## [DeadForest] around it all (unless [member tree_density] is 0) and gives [member map_display] its
 ## bounds before the shell is ready, so it must come before "Shell" in the map. On the first physics
 ## tick it rolls every [EnemySpawn] for the players in the map (see [DungeonScaling]); bosses grow the
 ## same way when they rise. It also seeds the rooms' [DugGrave]s, fills their [LootChest]s and caps
@@ -40,7 +42,11 @@ class Link:
 	var area: Rect2
 
 @export var rooms: Array[PackedScene] = []
+## The boss's room at the end of the main way; empty for one of [member rooms] with a portal home.
 @export var final_room: PackedScene
+## Where the portal opens in the last room without a boss: at its "PortalSpot", else its middle.
+@export_file("*.tscn") var home: String = "res://scenes/maps/estate.tscn"
+@export var home_text: String = "Glably's Estate"
 ## Rooms in a run, the boss's and the branch's included, at most one more than there are kinds.
 @export var min_rooms: int = 8
 @export var max_rooms: int = 10
@@ -55,13 +61,15 @@ class Link:
 @export var pool: Array[PackedScene] = []
 @export var scaling: DungeonScaling
 @export var passage: PackedScene
+## Passages drawn from for each link instead of [member passage], when there are any.
+@export var passages: Array[PackedScene] = []
 @export var passage_length: float = 6.0
 @export var passage_width: float = 4.5
 ## How far apart rooms keep where no passage joins them.
 @export var spacing: float = 6.0
 ## Kept free south of the first room's south door: the way in (x across, z deep).
 @export var arrival_room: Vector2 = Vector2(14.0, 12.0)
-## A path reaches this far into a room from each door in use.
+## A path reaches this far into a room from each door in use; 0 lays none.
 @export var path_length: float = 10.0
 @export var path_material: Material = preload("res://resources/materials/slate.tres")
 ## Draws tried before giving up.
@@ -124,7 +132,8 @@ func _ready() -> void:
 		_lay_ground(whole.grow(forest_margin + 20.0))
 	if map_display != null:
 		map_display.bounds = whole.grow(4.0)
-	_grow_forest(whole)
+	if tree_density > 0.0:
+		_grow_forest(whole)
 	_prepare_rooms()
 
 
@@ -258,7 +267,7 @@ func _draw() -> bool:
 		return false
 	for i: int in range(1, _main_count):
 		var choices: Array[PackedScene] = rooms
-		if i == _main_count - 1:
+		if i == _main_count - 1 and final_room != null:
 			choices = [final_room]
 		if _attach(_plans[i - 1], choices, used_kinds) == null:
 			return false
@@ -424,7 +433,8 @@ func _build() -> void:
 		else:
 			branch.append(room)
 		areas.append_array(room.areas())
-		_lay_paths(room, plan.used)
+		if path_length > 0.0:
+			_lay_paths(room, plan.used)
 		for node: Node in room.find_children("*", "MeshInstance3D", true, false):
 			(node as MeshInstance3D).visibility_range_end = draw_distance
 	for join: Array in _joins:
@@ -438,7 +448,7 @@ func _build() -> void:
 		link.area = join[4]
 		links.append(link)
 		areas.append(link.area)
-		var made: Node3D = passage.instantiate() as Node3D
+		var made: Node3D = (passage if passages.is_empty() else passages[random.randi_range(0, passages.size() - 1)]).instantiate() as Node3D
 		made.position = Vector3(link.start.x, 0.0, link.start.y)
 		made.basis = Basis.looking_at(Vector3(link.out.x, 0.0, link.out.y))
 		add_child(made)
@@ -447,6 +457,8 @@ func _build() -> void:
 		if path != null and link.out.x != 0.0:
 			path.global_basis = Basis.IDENTITY
 			path.size = Vector2(path.size.y, path.size.x)
+	if final_room == null:
+		main_way.back().cleared.connect(_open_home.bind(main_way.back()))
 
 
 ## A short path in from every door in use.
@@ -512,6 +524,13 @@ func _grow_forest(whole: Rect2) -> void:
 	forest.logs = roundi(forest.trees * 0.09)
 	forest.stones = roundi(forest.trees * 0.21)
 	add_child(forest)
+
+
+## The way out of a run without a boss, once its last room is cleared. With friends the host's is everyone's.
+func _open_home(room: DungeonRoom) -> void:
+	if NetSession.decides(self):
+		var spot: Node3D = room.get_node_or_null("PortalSpot") as Node3D
+		TeleportDoor.open_beside(spot if spot != null else room, room, Vector2.ZERO, 0.0, home, home_text)
 
 
 func _on_boss_risen(boss: Enemy) -> void:

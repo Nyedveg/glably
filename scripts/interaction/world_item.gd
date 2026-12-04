@@ -39,8 +39,9 @@ var _flown: Vector3 = Vector3.ZERO
 
 ## Puts an existing item on the ground, for everyone. With a [param lifetime] it vanishes after that long. Dropped
 ## by someone, its model pops out of [param from] and arcs to where it lies. In a friend's game the host is asked to
-## do it, and this returns null.
+## do it, and this returns null. What would land in the sea comes ashore ([method Water.ashore]).
 static func spawn(parent: Node, instance: ItemInstance, where: Vector3, lifetime: float = 0.0, from: Vector3 = Vector3.INF) -> WorldItem:
+	where = Water.ashore(parent, where)
 	if NetSession.is_guest():
 		WorldLink.ask(null, &"lay", [CharacterSave.item_dict(instance), where, lifetime, from if from.is_finite() else where])
 		return null

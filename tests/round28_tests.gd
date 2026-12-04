@@ -34,8 +34,9 @@ func _test_layout() -> void:
 	var doors: Array[String] = []
 	for node: Node in estate.find_children("*", "TeleportDoor", true, false):
 		doors.append((node as TeleportDoor).destination)
-	t.check("the only open portal leads to the graveyard, from the Gate Hall", doors.filter(func(path: String) -> bool: return not path.is_empty()) == ["res://scenes/maps/graveyard.tscn"]
-		and rooms.get_node_or_null("GateHall/GraveyardDoor") is TeleportDoor, doors)
+	t.check("the open portals lead to the graveyard and (round 34) the beach, from the Gate Hall", doors.filter(func(path: String) -> bool: return not path.is_empty())
+		== ["res://scenes/maps/graveyard.tscn", "res://scenes/maps/beach.tscn"] and rooms.get_node_or_null("GateHall/GraveyardDoor") is TeleportDoor
+		and rooms.get_node_or_null("GateHall/BeachDoor") is TeleportDoor, doors)
 	var wilderness: TeleportDoor = estate.get_node_or_null("Harbour/BigBalloon/WildernessDoor") as TeleportDoor
 	t.check("the big airship carries the way to the Wilderness, not open yet, on a wooden deck under an envelope that bobs", wilderness != null and wilderness.destination.is_empty()
 		and wilderness.sign_text.begins_with("The Wilderness") and (estate.get_node("Harbour/BigBalloon/Deck") as BlockoutBox).material.resource_path.ends_with("wood.tres")

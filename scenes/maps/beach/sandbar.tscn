@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/sand_island.gd" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/sand.tres" id="e2"]
+
+[node name="Sandbar" type="Node3D"]
+
+[node name="Sand" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("e1")
+outline = PackedVector2Array(-2, 1.5, 2, 1.5, 2.465, -2.8, 2.1441, -5.6, 2.4515, -8.4, 1.9955, -11.2, 2, -15.5, -2, -15.5, -2.2097, -11.2, -2.0646, -8.4, -2.4673, -5.6, -1.913, -2.8)
+depth = 2.4
+run = 2
+material = ExtResource("e2")
+lies_on = 1

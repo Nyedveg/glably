@@ -9,6 +9,7 @@ to the project root) and are the source of truth for what they write.
 | `graveyard_rooms.py` | after `graveyard.py`: props `dug_grave`, `giant_grave`, `spirit`, `church`, `urn`; `scenes/enemies/lane_ghost.tscn`; rooms `graverobber`, `haunted_church`, `ghastly`, `giant_graveyard`, `urn_crypt`, `mass_grave`, `bog`, `gallows_hill`, `mausoleum_maze`; the map's room list; `resources/materials/ghost.tres`, `bog.tres` |
 | `estate.py` | `scenes/maps/estate.tscn` (with the airships, `balloon()`), `scenes/maps/estate/rooms/*`, `estate/dungeon.tscn`, `scenes/npcs/plop|thwap|sizzle.tscn`, `scenes/props/vault_chest.tscn` and `vault_chest_shared.tscn`, `resources/materials/balloon_red|balloon_cream.tres` |
 | `title.py` | `scenes/ui/title_world.tscn`: the title screen's ramps, surfing slimes, clouds, camera (round 34) |
+| `beach.py` | `resources/materials/sand|beach_grass|sea|shaft.tres`, `scenes/props/beach/*` (palm, barrel, powder_barrel, rowing_boat, sign, x_mark, lantern, hut), `scenes/maps/beach/rope_bridge.tscn` and `sandbar.tscn`, `scenes/maps/beach/islands/*` (landing, cove, palm_hill, powder_store), `scenes/maps/beach.tscn` (round 34, stage 5) |
 | `room.py` | library: the dungeon `Room` helper |
 | `tscn.py` | library: the scene writer |
 | `items.py` | library: items on the value budget, models, loot entries (no side effects) |
@@ -16,6 +17,7 @@ to the project root) and are the source of truth for what they write.
 ```
 python -I tools/generators/graveyard.py && python -I tools/generators/graveyard_rooms.py
 python -I tools/generators/estate.py
+python -I tools/generators/beach.py
 ```
 
 Everything else in `scenes/` and `resources/` (enemies, items, materials, most props) is edited by hand
@@ -70,6 +72,8 @@ undo work. Edit those files directly.
 - Every `CPUParticles3D` is written with `cast_shadow` off; `mesh(..., shadow=False)` for ghosts and glows.
 - Melee models strike with -Y (tip -Z). Lying or leaning ones placed by hand need their own roll.
 - Rooms have no paths or lanterns of their own; the layout lays paths in from the doors it uses.
+- **Islands** (`beach.py`'s `Island(Room)`, `fence=False`): things go only on dry land (`free` checks the outline and keeps 1.2 m from the shore, and `ground` lists raised areas to keep off). Choose the portal spot and the light shafts first, in `__init__`, while there is room: chosen last, the cove had none (2026-12-04).
+- A `SandIsland`'s outline is in the island's (x, z); an island needs a sand ring of about 5 m round any terraces, or its spawns find no room (palm hill, 2026-12-04).
 
 ## Creatures (`beach_enemies.py`, `familiars.py`)
 - Parts go onto the skeleton's joints by path (`Pivot/Model/Hips/Torso/Head`). An arm hangs down at rest: a gun is

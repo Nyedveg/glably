@@ -444,7 +444,7 @@ Round 28 (redone): a rock moored in the night sky above a night sea far below (p
 |---|---|---|
 | Keep | x -16 to 14, z -42 to -14, floor y 12 | walls of three heights (west 27, middle 30, east 22) with battlements and lit windows; the gate at x 1 to 5 |
 | Great Hall | x -7.5 to 5.5, z -40.5 to -15.5 | 16 m to its roof; a mezzanine at 7 m along the west and north, reached by a 30° stair along the east; the dais under the north mezzanine with the three pedestals at x -5, -2 and 1, z -37.5; a hearth, two chandeliers, banners; the view of the pedestals at -2, 14.2, -31.1 |
-| Gate Hall | west wing, ground | three arches: the Haunted Graveyard's portal (challenge F, levels 1 to 3) on green runes, two "Sealed" |
+| Gate Hall | west wing, ground | three arches: the Haunted Graveyard's portal (challenge F, levels 1 to 3) on green runes, the Undying Beach's (challenge F, levels 2 to 4, turquoise; round 34) in the second, one "Sealed" |
 | Quest Hall | west wing, upper floor (y 19) | a long table with a map and candles, chairs, a quest board with notes; doors to the mezzanine and to the west terrace |
 | South balcony | over the gate, y 19 | off the mezzanine; a drop to the plaza |
 | Catacombs | under the keep's east part, y 4 to 11.5 | down a stairwell in the east wing (from its south end, rails round it): the forge with the Blacksmith (no eyes), an anvil, a trough, a weapon rack; the **Vault** behind a gate of bars standing open (round 34): eight chests and a shelf of jars. Four iron-bound ones along the west wall are the character's own, four gold-bound ones facing them are shared by every character saved on the computer; each holds 9 x 5 (see "The vault" below) |
@@ -509,8 +509,30 @@ Round 28 (redone): a rock moored in the night sky above a night sea far below (p
 | Skeleton Brute (round 30) | 200 | 80 | a skeleton half again as large with the Maul: walks at 3.4 m/s, sees 12 m, hits for 26 in 2.1 m (windup 0.6 s, every 2 s) and throws at 12 m/s; takes half of every push; never staggered; weight 3 like the bull and the caster; the common table twice | 15 s |
 | Novice Necromancer (boss) | 650 | 200 | 2.9 m tall, cloaked, with a staff; sees 20 m, chases 30 s within 60 m, keeps 5 m away. Staff in 2.2 m: 20 and knockback 9 (windup 0.45 s). Green bolt: 14, fire, burns, every 2.6 s (windup 0.5 s). Three homing flaming skulls: 18 each, every 9 s (windup 0.8 s). While none of his stand, raises three skeletons every 22 s (windup 1.2 s) that drop nothing, do not come back and crumble when he falls. **Fireball from the sky** (round 30): every 12 s (the first after 7 s, windup 0.7 s) he marks his target's spot with the red telegraph and 1 s later a green fireball lands there: 45 fire in 2.6 m and a throw of 13 m/s. **With friends** (round 34): the fireball marks every player up within 30 m of him at once, and he raises one skeleton more for every further player there. Never staggered. Takes 35% of every push (`Enemy.knockback_taken`) | never |
 
-## Undying Beach (enemies only so far; the map's plan is in UNDYING_BEACH.md)
-A cave with a shore, for levels 2 to 4 (challenge F), harder than the graveyard. The map does not exist yet (islands with sandy shores and grassy middles, joined by bridges and boats, some replaced by ships). Its enemies do, written by `tools/generators/beach_enemies.py`; the creative menu's last tab (F9) puts any enemy in front of you. Numbers are first guesses. All drop from the common table up to E; none come back in a dungeon.
+## Undying Beach (metres, north is -Z; stage 1 of its plan in UNDYING_BEACH.md)
+`scenes/maps/beach.tscn` (round 34, stage 5), behind the Gate Hall's second arch, for levels 2 to 4 (challenge F), harder than the graveyard. A sea cave whose walls are lost in a turquoise haze (fog from 10 to 52 m, the background the fog's colour), lit by a pale moon, shafts of moonlight from the roof and warm lanterns. Written by `tools/generators/beach.py`, its enemies by `beach_enemies.py`; the creative menu's last tab (F9) puts any enemy in front of you. Numbers are first guesses.
+
+**A run is four islands** (`DungeonLayout` again, a new order every visit): the **landing** always first, entered from the strip of sand at the portal home in its south; then the crescent cove, palm hill and the powder store in a drawn order, one after another without a branch. Islands are 44 m cells with a wavy shore inside them (a `SandIsland`: sand that slopes from the shore 2.4 m down over 2 m into the sea, grass on top), 14 m apart. **Between them** a **rope bridge** (14 m, a 2.5 m deck of planks on two beams, posts and sagging ropes that hold nobody, a lantern at each end) or, one time in three, a **sandbar** (4 to 5 m wide). An island wakes and burns its flame walls like a graveyard room; its walls are 14 m wide, over the tongue of sand and the shallows beside it. **There is no boss yet:** once the last island is cleared, a portal home opens at its chosen spot. Arriving, the screen fades in from black under "Undying Beach".
+
+**The sea** (`Water`, its surface 1.2 m below the sand): the first 0.9 m are **shallows**, where one only wades. Whoever sinks deeper:
+- **a player** loses 20% of their whole health (armor takes its part, as of any hit; it cannot be dodged and can finish you) and is **washed ashore** where they last stood dry, stopped, with a splash and "Washed ashore";
+- **an ordinary enemy drowns**, as a kill of whoever hurt it last (experience, records, loot on the nearest sand);
+- **a heavy one** (weight 3 and up: the cannoneer) loses half its health and climbs out at the firm ground nearest to where it last stood;
+- **a familiar** is gone, as when left behind; parrots fly and are left alone;
+- **items** that would land in it come ashore on the nearest sand.
+
+Enemies' ways end where the ground goes under the sea, so they do not walk in by themselves; they are thrown in.
+
+| Island | Size | Notes |
+|---|---|---|
+| Landing | a shore about 29 m across | quiet: a wrecked rowing boat, a sign (E: '"Turn back." Signed, the Captain.', then 'Somebody drew a skull under it. A good skull.'), 5 palms, 2 Skeleton Pirates, 2 barrels and an X; lanterns beside its doors |
+| Crescent cove | 37 m across, a half moon round a lagoon 18 m wide that opens east (its mouth about 10 m) | run round, or throw yourself across the mouth; 6 palms, two rocks, 6 enemies rolled from the pool, 3 barrels and an X |
+| Palm hill | 37 m across | two **grass terraces**, 1.5 m (18 x 14) and 3 m (9 x 7) high, each reached by a ramp of 4 m; **2 Skeleton Musketeers posted on top** shoot down at the shore; palms on the terraces, rocks, 4 enemies rolled, 3 barrels and an X |
+| Powder store | 34 m across | three huts (thatch on wooden walls, an open door), four stacks of 2 or 3 **powder barrels**, a **Skeleton Bombardier** beside three of them, 2 more pirates or musketeers, 3 barrels and an X |
+
+**Barrels** break like pots (40 health, the pots' table). **Powder barrels** (black, a pale band with a cross, a fuse; 20 health) hold nothing and **blow up** for whoever breaks them, like a bombardier: 45 fire in 3.5 m (40% at the edge) and a throw of 14 m/s. The blast hurts **everyone**, players, enemies and other barrels, so a stack goes up together; what it does to enemies counts for whoever broke the first. **An X in the sand** (`DugGrave`): E digs it once: 60% an item (the common table, at most of the dungeon's rank), else a Skeleton Pirate climbs out at once; the X sinks and a hole shows.
+
+**Enemies** rolled by weight from the pool: the pirate, the bombardier, the musketeer (weight 1), the cannoneer and the parrots (weight 3); **no thief yet** (it waits for islands where its escape is fair). The graveyard's party scaling (`graveyard_scaling.tres`). All drop from the common table up to E; none come back.
 
 | Enemy | Health | Xp | Does |
 |---|---|---|---|

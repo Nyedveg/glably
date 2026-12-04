@@ -56,6 +56,7 @@ timeout: run warnings on test scripts first.
 - `tools/warnings.sh` cut off by a `timeout` leaves `override.cfg` behind, and every later run treats warnings as
   errors or refuses: give it time (a few seconds a file) and check with `ls override.cfg` after.
 - A run is drawn anew on every load: to film one room kind, load the graveyard until `layout.placed` has it.
+- **A room no player is within 45 m of is paused:** an explosion or an enemy filmed there stands still. Place the player near what is filmed (2026-12-04, a powder barrel's blast froze).
 - The user's real mouse moves the inventory's `_mouse`: set it again every frame before `snap`.
 - `python sheet.py out.png cols scale a.png b.png ...` style contact sheets (PIL is installed, but `python -I` hides it) save many reads.
 

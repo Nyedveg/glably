@@ -10,7 +10,7 @@ Talked about, not decided or not begun. Nothing here is built. Take an entry out
 Takes over bartering (Gobshas's old second mechanic), so that the three never overlap: Gobshas combines, the Blacksmith improves, the quest giver swaps.
 
 ## The Undying Beach
-The plan and its six open questions are in `UNDYING_BEACH.md`. Two matter before its first stage: is losing 20% of the health per fall right at level 2, and does the beach need the Necromancer beaten first?
+The plan and its open questions are in `UNDYING_BEACH.md`. Its first stage is built (2026-12-04) with its arch open to everyone. Still open: is losing 20% of the health per fall right at level 2, once it has been played?
 
 ## Body armors, not built
 One whose armor grows back sooner, one that shields your summons, one that protects whoever revives.

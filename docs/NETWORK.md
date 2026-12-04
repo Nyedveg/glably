@@ -118,6 +118,12 @@ On a machine that does not decide, `take_hit` sends the hit if the own player de
 - **Nobody lives any more:** after 6 s all go home.
 - **A character gone for good** stays gone: a lost connection never kills one, but leaving while down does, as alone.
 
+## The sea (round 34, stage 5)
+Nothing new is sent; the protocol stays.
+- **The sea** (`Water`) is worked out on every machine for what that machine decides about: a player's own machine washes it ashore (its hit and its move are its own, seen by the others as motion), the host drowns its enemies, and each familiar's machine sends it away. Mirrored bodies are left alone. A guest who throws an enemy in pushes it on the host as any push; the drowning is a hit with the guest as last attacker, so the kill and its loot are theirs.
+- **A powder barrel** dies on every machine (`Stats` says so where it does not decide), and each blows it up for what it decides about, like an explosion of the world (`sends = false`).
+- **The portal home** of the last island is the host's, opened when its room is cleared and brought into the map like a boss's (`WorldLink.bring`).
+
 ## Steam (stage 4)
 Friends reach each other without an address or an open port. Only the way the packets take is different: `NetSession`, `World`, `Party` and every message stay the same (`protocol` did not change).
 

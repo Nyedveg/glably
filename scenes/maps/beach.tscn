@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/sand_island.gd" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/sand.tres" id="e2"]
+[ext_resource type="PackedScene" path="res://scenes/maps/teleport_door.tscn" id="e3"]
+[ext_resource type="Script" path="res://scripts/maps/water.gd" id="e4"]
+[ext_resource type="Material" path="res://resources/materials/sea.tres" id="e5"]
+[ext_resource type="Script" path="res://scripts/maps/dungeon_layout.gd" id="e6"]
+[ext_resource type="PackedScene" path="res://scenes/maps/beach/islands/landing.tscn" id="e7"]
+[ext_resource type="PackedScene" path="res://scenes/maps/beach/islands/cove.tscn" id="e8"]
+[ext_resource type="PackedScene" path="res://scenes/maps/beach/islands/palm_hill.tscn" id="e9"]
+[ext_resource type="PackedScene" path="res://scenes/maps/beach/islands/powder_store.tscn" id="e10"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton_pirate.tscn" id="e11"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton_bombardier.tscn" id="e12"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton_musketeer.tscn" id="e13"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton_cannoneer.tscn" id="e14"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/undead_parrot.tscn" id="e15"]
+[ext_resource type="Resource" path="res://resources/dungeons/graveyard_scaling.tres" id="e16"]
+[ext_resource type="PackedScene" path="res://scenes/maps/beach/rope_bridge.tscn" id="e17"]
+[ext_resource type="PackedScene" path="res://scenes/maps/beach/sandbar.tscn" id="e18"]
+[ext_resource type="Script" path="res://scripts/components/kill_plane.gd" id="e19"]
+[ext_resource type="PackedScene" path="res://scenes/maps/game_shell.tscn" id="e20"]
+[ext_resource type="Script" path="res://scripts/audio/ambience.gd" id="e21"]
+[ext_resource type="Resource" path="res://resources/sounds/wind.tres" id="e22"]
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.04, 0.15, 0.17, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.62, 0.66, 1)
+ambient_light_energy = 0.55
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.04, 0.15, 0.17, 1)
+fog_density = 1.0
+fog_sky_affect = 1.0
+fog_depth_begin = 10.0
+fog_depth_end = 52.0
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(7, 40, 0.4)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(0.4, 40, 2.4)
+
+[sub_resource type="PlaneMesh" id="s4"]
+material = ExtResource("e5")
+size = Vector2(600, 600)
+subdivide_width = 199
+subdivide_depth = 199
+
+[sub_resource type="BoxShape3D" id="s5"]
+size = Vector3(800, 10, 800)
+
+[node name="UndyingBeach" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.766, 0.545, -0.341, 0, 0.53, 0.848, 0.643, -0.65, 0.406, 0, 20, 0)
+light_color = Color(0.62, 0.84, 1, 1)
+light_energy = 0.45
+shadow_enabled = true
+shadow_blur = 0.6
+directional_shadow_mode = 0
+directional_shadow_max_distance = 45.0
+
+[node name="Arrival" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("e1")
+outline = PackedVector2Array(-3.4, -1, 3.4, -1, 3, 2, -3, 2)
+depth = 2.4
+run = 2
+material = ExtResource("e2")
+lies_on = 1
+
+[node name="EntranceWall" type="StaticBody3D" parent="."]
+collision_layer = 32
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="EntranceWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, 1.4)
+shape = SubResource("s2")
+
+[node name="SideWest" type="CollisionShape3D" parent="EntranceWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 20, 0.6)
+shape = SubResource("s3")
+
+[node name="SideEast" type="CollisionShape3D" parent="EntranceWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 20, 0.6)
+shape = SubResource("s3")
+
+[node name="EstateDoor" parent="." instance=ExtResource("e3")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0.4)
+destination = "res://scenes/maps/estate.tscn"
+sign_text = "Glably's Estate"
+
+[node name="Spawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -6)
+
+[node name="Water" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 0)
+script = ExtResource("e4")
+
+[node name="Surface" type="MeshInstance3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -100)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Dungeon" type="Node3D" parent="." node_paths=PackedStringArray("map_display")]
+script = ExtResource("e6")
+rooms = Array[PackedScene]([ExtResource("e7"), ExtResource("e8"), ExtResource("e9"), ExtResource("e10")])
+min_rooms = 4
+max_rooms = 4
+min_branch = 0
+max_branch = 0
+pool = Array[PackedScene]([ExtResource("e11"), ExtResource("e12"), ExtResource("e13"), ExtResource("e14"), ExtResource("e15")])
+scaling = ExtResource("e16")
+passages = Array[PackedScene]([ExtResource("e17"), ExtResource("e17"), ExtResource("e18")])
+passage_length = 14
+spacing = 14
+path_length = 0.0
+tree_density = 0.0
+map_display = NodePath("../Shell/MapDisplay")
+
+[node name="KillPlane" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -25, 0)
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("e19")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="KillPlane"]
+shape = SubResource("s5")
+
+[node name="Shell" parent="." node_paths=PackedStringArray("spawn") instance=ExtResource("e20")]
+spawn = NodePath("../Spawn")
+area_name = "Undying Beach"
+
+[node name="Ambience" type="Node" parent="."]
+script = ExtResource("e21")
+sound = ExtResource("e22")
+volume_db = -14.0

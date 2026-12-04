@@ -188,6 +188,8 @@ func _body_color(body: Node) -> Color:
 		return _base_color((body as BlockoutBox).material)
 	if body is BlockoutRamp:
 		return _base_color((body as BlockoutRamp).material)
+	if body is SandIsland:
+		return _base_color((body as SandIsland).material)
 	for node: Node in body.find_children("*", "MeshInstance3D", true, false):
 		var mesh: Mesh = (node as MeshInstance3D).mesh
 		if mesh != null and mesh.get_surface_count() > 0:

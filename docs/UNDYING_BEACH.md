@@ -1,5 +1,5 @@
-# The Undying Beach: plan (2026-12-03, nothing of the map is built)
-The second dungeon: challenge F, levels 2 to 4, harder than the graveyard. Its six enemies exist (DESIGN, "Undying Beach"). Every number here is a first guess. Questions that are still open stand at the end.
+# The Undying Beach: plan (2026-12-03; stage 1 built 2026-12-04)
+The second dungeon: challenge F, levels 2 to 4, harder than the graveyard. Its six enemies exist, and since round 34 its first four islands (DESIGN, "Undying Beach", says what is built). Every number here is a first guess. Questions that are still open stand at the end.
 
 ## The place
 A sea cave so large that its walls are lost in haze. Moonlight falls through holes in the roof in wide shafts onto the sand, the water glows turquoise from below, and warm lanterns hang on wrecks, piers and bridges. Where the graveyard is green and grey, the beach is **turquoise, sand and lantern orange**.
@@ -94,7 +94,7 @@ A mini-boss at C, like the Necromancer, on the deck of a ship at anchor. You com
 
 ## Stages
 Each can be played on its own and ends with tests, stills and the frame time.
-1. **Water and sand:** the water with its rules, the look of the cave, islands `landing`, `cove`, `palm hill`, `powder store`, the rope bridge and the sandbar; the layout's choice of passages; the arch in the Gate Hall.
+1. **Water and sand** (built 2026-12-04): the water with its rules, the look of the cave, islands `landing`, `cove`, `palm hill`, `powder store`, the rope bridge and the sandbar; the layout's choice of passages; the arch in the Gate Hall. Unlike the plan: a run is these four islands in a line (the landing first, no branch) and the last opens a portal home once cleared; armor takes its part of a fall; there is no thief yet, no message in a bottle and no captain; the landing has no portal home of its own but the strip of sand south of it.
 2. **The rest of the islands**, the broken bridge and the boat.
 3. **The two ships.**
 4. **The captain**, his entrance, his relics, the branch's chest.
@@ -107,7 +107,7 @@ Each can be played on its own and ends with tests, stills and the frame time.
 ## Open questions
 1. **Washed ashore as a chain:** two falls in a fight cost 40%. Is 20% right at level 2, or should the second within 10 s cost less?
 2. **Friendly knockback:** today only enemies and explosions throw. On narrow bridges, should a friend's explosion be able to throw you into the sea?
-3. **Should the beach need the graveyard's boss** to have fallen once, or is its arch open to everyone?
+3. ~~Should the beach need the graveyard's boss to have fallen once?~~ Its arch is open to everyone (the user, 2026-12-04).
 4. **Parrots on water:** they fly. Should they be the one enemy that follows you onto boats and bridges?
 5. **Boats with more players:** does it wait for everyone, or leave with whoever is aboard?
 6. **Other lands later:** a real boss at the end of both dungeons, or a third one first?

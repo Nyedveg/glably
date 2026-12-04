@@ -8,6 +8,9 @@ extends Node3D
 ## enemy inside it stands, and in the boss's room until the boss has fallen. Its enemies never come
 ## back.
 
+## Once, on every machine, when it is cleared.
+signal cleared
+
 enum Side { NORTH = 1, EAST = 2, SOUTH = 4, WEST = 8 }
 
 ## A way in or out: the middle of a cell edge on the outline, in the room's space (x, z).
@@ -54,6 +57,8 @@ class Door:
 ## A run may start in it: entered from the south at the portal, the spawn 6 m in. Not for a room whose
 ## south door leads up a ramp (the mass grave).
 @export var can_be_first: bool = true
+## How wide its flame walls are: an island's span the sand beside its bridge too, where one could wade round.
+@export var wall_width: float = 4.6
 ## Ticks between two looks at whether it is cleared.
 @export var clear_check_ticks: int = 10
 ## Cells of its [RoomPaths] surveyed each tick, once a player is in it.
@@ -159,6 +164,7 @@ func open(ways: Array[Door], walled: Array[Door]) -> void:
 		wall.name = "FlameWall%d" % (walls.size() + 1)
 		wall.position = Vector3(door.point.x, 0.0, door.point.y)
 		wall.room = self
+		wall.width = wall_width
 		if door.out.x != 0.0:
 			wall.rotation.y = PI * 0.5
 		add_child(wall)
@@ -286,6 +292,7 @@ func _clear() -> void:
 	for wall: FlameWall in walls:
 		wall.put_out()
 	WorldLink.tell_state(self)
+	cleared.emit()
 
 
 func _flat(point: Vector3) -> Vector2:

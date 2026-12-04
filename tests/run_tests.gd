@@ -156,6 +156,7 @@ func _run_all() -> void:
 	await Round34Stage2Tests.new(self).run()
 	await Round34Stage3Tests.new(self).run()
 	await Round34Stage4Tests.new(self).run()
+	await Round34Stage5Tests.new(self).run()
 	await NetTests.new(self).run()
 	await SteamTests.new(self).run()
 	await TalkTests.new(self).run()

@@ -172,12 +172,16 @@ def gate_hall(s):
         s.box("Pillar%dA" % (i + 1), ".", (-2.6, 0, z - 2.3), (0.8, 5.0, 0.8), "stone_dark")
         s.box("Pillar%dB" % (i + 1), ".", (-2.6, 0, z + 2.3), (0.8, 5.0, 0.8), "stone_dark")
         s.box("Lintel%d" % (i + 1), ".", (-2.6, 5.0, z), (1.0, 0.8, 5.4), "stone_dark")
-        if i > 0:
+        if i > 1:
             s.mesh("Sealed%d" % (i + 1), ".", tr((-2.85, 2.2, z)), s.box_mesh((0.2, 4.4, 3.8), "pupil"))
             s.node("SealedSign%d" % (i + 1), "Label3D", ".", {"transform": tr((-2.3, 3.4, z)), "pixel_size": "0.016", "billboard": "1", "texture_filter": "0",
                                                                 "modulate": color(0.7, 0.72, 0.85), "text": '"Sealed"', "font_size": "22", "outline_size": "8"})
     s.node("GraveyardDoor", None, ".", {"transform": turned((-2.2, 0, -6.0), math.pi / 2), "destination": '"res://scenes/maps/graveyard.tscn"',
                                          "sign_text": '"Haunted Graveyard"', "color": color(0.35, 1, 0.45), "challenge": "0", "levels": "Vector2i(1, 3)"},
+           instance=s.scene("res://scenes/maps/teleport_door.tscn"))
+    # Round 34, stage 5: the second arch opens onto the Undying Beach.
+    s.node("BeachDoor", None, ".", {"transform": turned((-2.2, 0, 0.0), math.pi / 2), "destination": '"res://scenes/maps/beach.tscn"',
+                                     "sign_text": '"Undying Beach"', "color": color(0.3, 0.95, 0.9), "challenge": "0", "levels": "Vector2i(2, 4)"},
            instance=s.scene("res://scenes/maps/teleport_door.tscn"))
     s.patch("Runes", ".", (-0.6, 0.02, -6.0), (2.4, 2.4), "soul_fire")
     light(s, "Light", ".", (0.5, 5.0, 0), 1.0, 12.0, color(0.6, 1.0, 0.7))

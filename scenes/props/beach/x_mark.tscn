@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/dug_grave.gd" id="e1"]
+[ext_resource type="Resource" path="res://resources/loot/dummy_loot.tres" id="e2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton_pirate.tscn" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/dirt.tres" id="e4"]
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e5"]
+[ext_resource type="Material" path="res://resources/materials/sand.tres" id="e6"]
+
+[sub_resource type="CylinderMesh" id="s1"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 0.02
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s2"]
+top_radius = 0.33
+bottom_radius = 0.33
+height = 0.02
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="s3"]
+size = Vector3(1.05, 0.02, 1.05)
+
+[sub_resource type="BoxMesh" id="s4"]
+size = Vector3(0.18, 0.02, 1.25)
+
+[node name="XMark" type="StaticBody3D" node_paths=PackedStringArray("lid")]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("e1")
+item_chance = 0.6
+loot = ExtResource("e2")
+pool = Array[PackedScene]([ExtResource("e3")])
+out_distance = 1.1
+lid = NodePath("Lid")
+lid_moved = Vector3(0, -0.4, 0)
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+mesh = SubResource("s1")
+surface_material_override/0 = ExtResource("e4")
+instance_shader_parameters/depth_layer = 1.0
+
+[node name="Hole" type="MeshInstance3D" parent="."]
+mesh = SubResource("s2")
+surface_material_override/0 = ExtResource("e5")
+instance_shader_parameters/depth_layer = 2.0
+
+[node name="Lid" type="Node3D" parent="."]
+
+[node name="Cover" type="MeshInstance3D" parent="Lid"]
+mesh = SubResource("s3")
+surface_material_override/0 = ExtResource("e6")
+instance_shader_parameters/depth_layer = 3.0
+
+[node name="Stroke1" type="MeshInstance3D" parent="Lid"]
+mesh = SubResource("s4")
+surface_material_override/0 = ExtResource("e5")
+instance_shader_parameters/depth_layer = 4.0
+transform = Transform3D(0.7074, 0, 0.7068, 0, 1, 0, -0.7068, 0, 0.7074, 0, 0, 0)
+
+[node name="Stroke2" type="MeshInstance3D" parent="Lid"]
+mesh = SubResource("s4")
+surface_material_override/0 = ExtResource("e5")
+instance_shader_parameters/depth_layer = 4.0
+transform = Transform3D(0.7074, 0, -0.7068, 0, 1, 0, 0.7068, 0, 0.7074, 0, 0, 0)

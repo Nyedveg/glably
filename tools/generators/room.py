@@ -15,7 +15,7 @@ class Room:
     """A dungeon room: its cells (x, z, width, depth), a door in the middle of every cell edge on the
     outline (on the sides allowed: 1 north, 2 east, 4 south, 8 west), and a lane kept free 10 m in from
     every door, even of landmarks, since the layout decides which doors are used."""
-    def __init__(self, file, root_name, kind, size, final=False, seed=1, cells=None, sides=15, first=True):
+    def __init__(self, file, root_name, kind, size, final=False, seed=1, cells=None, sides=15, first=True, fence=True):
         self.s = Scene(root_name, "Node3D")
         self.file = file
         self.size = size
@@ -34,8 +34,8 @@ class Room:
         # Written when saved, so a room may add to it (see the ghastly room's trigger).
         self.root_props = root
         self.root_paths = []
-        fence = {"script": s.script("res://scripts/maps/grave_fence.gd"), "size": vec2(*size), "south": "1", "north": "0" if final else "1"}
-        s.node("Fence", "Node3D", ".", fence)
+        if fence:
+            s.node("Fence", "Node3D", ".", {"script": s.script("res://scripts/maps/grave_fence.gd"), "size": vec2(*size), "south": "1", "north": "0" if final else "1"})
         s.node("Props", "Node3D", ".")
         s.node("Enemies", "Node3D", ".")
         self.taken = []

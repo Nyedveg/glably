@@ -4,7 +4,8 @@ extends RefCounted
 ## height of the ground in each (the highest thing in it, felt out from above with a box), and paths over
 ## it. From cell to cell an enemy walks, climbs up to [constant WALK_UP] (or jumps up to [constant JUMP_UP]
 ## if it can) and drops up to [constant DROP]. So huts, shelves and tall stones are walked round, low ones
-## jumped, pits left by their ramps. Surveyed a few cells a tick; only what stood there then counts.
+## jumped, pits left by their ramps. Ground under the map's [Water] counts as nobody's. Surveyed a few cells a
+## tick; only what stood there then counts.
 
 const CELL: float = 1.0
 const WALK_UP: float = 0.6
@@ -17,10 +18,14 @@ const FROM_ABOVE: float = 16.0
 const LOWEST: float = -8.0
 ## Ways over something low cost this much more than round it.
 const CLIMB_WEIGHT: float = 3.0
+## How many cells round a point under water or outside the room the nearest known one is looked for.
+const SEARCH: int = 8
 
 var _origin: Vector2
 var _size: Vector2i
 var _floor_y: float
+## Ground below this is under water.
+var _water_level: float = -INF
 var _heights: PackedFloat32Array = []
 var _cells: Array[Vector2i] = []
 var _surveyed: int = 0
@@ -35,6 +40,9 @@ func _init(room: DungeonRoom) -> void:
 		whole = whole.merge(cell)
 	_origin = whole.position + Vector2(room.global_position.x, room.global_position.z)
 	_floor_y = room.global_position.y
+	var water: Water = Water.find(room)
+	if water != null:
+		_water_level = water.level()
 	_size = Vector2i((whole.size / CELL).ceil())
 	_heights.resize(_size.x * _size.y)
 	_heights.fill(NAN)
@@ -136,7 +144,8 @@ func _middle(cell: Vector2i) -> Vector3:
 	return Vector3(flat.x, _floor_y, flat.y)
 
 
-## The cell at a point, or the one beside it nearest to its height; -1 outside.
+## The cell at a point, or the one beside it nearest to its height; under water or outside the room the
+## nearest known one; -1 if none is near.
 func _nearest(at: Vector3) -> int:
 	var middle: Vector2i = _cell_of(at)
 	var best: int = -1
@@ -152,7 +161,27 @@ func _nearest(at: Vector3) -> int:
 			if distance < best_distance:
 				best = _index(cell)
 				best_distance = distance
-	return best
+	return best if best >= 0 else _nearest_known(middle)
+
+
+## The known cell nearest to [param cell], looked for in rings round it; -1 if none is within [constant SEARCH].
+func _nearest_known(cell: Vector2i) -> int:
+	var from: Vector2i = cell.clamp(Vector2i.ZERO, _size - Vector2i.ONE)
+	for ring: int in SEARCH + 1:
+		var best: int = -1
+		var best_distance: float = INF
+		for y: int in range(-ring, ring + 1):
+			for x: int in range(-ring, ring + 1):
+				var other: Vector2i = from + Vector2i(x, y)
+				if maxi(absi(x), absi(y)) != ring or not _has(other) or is_nan(_heights[_index(other)]):
+					continue
+				var distance: float = Vector2(other - cell).length()
+				if distance < best_distance:
+					best = _index(other)
+					best_distance = distance
+		if best >= 0:
+			return best
+	return -1
 
 
 func _height_at(space: PhysicsDirectSpaceState3D, cell: Vector2i) -> float:
@@ -167,7 +196,8 @@ func _height_at(space: PhysicsDirectSpaceState3D, cell: Vector2i) -> float:
 	var moved: PackedFloat32Array = space.cast_motion(query)
 	if moved.is_empty() or moved[0] >= 1.0:
 		return NAN
-	return top - _box.size.y * 0.5 + query.motion.y * moved[0]
+	var height: float = top - _box.size.y * 0.5 + query.motion.y * moved[0]
+	return height if height >= _water_level else NAN
 
 
 func _lay(up: float) -> AStar3D:

@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/haze.gdshader" id="1"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/color = Color(0.66, 0.86, 0.96, 1)
+shader_parameter/coverage = 0.3
+shader_parameter/drift = 0.25
+shader_parameter/patch_size = 4.0

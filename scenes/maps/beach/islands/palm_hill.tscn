@@ -1,0 +1,190 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/dungeon_room.gd" id="e1"]
+[ext_resource type="Script" path="res://scripts/maps/sand_island.gd" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/sand.tres" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/beach_grass.tres" id="e4"]
+[ext_resource type="Script" path="res://scripts/maps/blockout_ramp.gd" id="e5"]
+[ext_resource type="Script" path="res://scripts/maps/enemy_spawn.gd" id="e6"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton_musketeer.tscn" id="e7"]
+[ext_resource type="PackedScene" path="res://scenes/props/beach/palm.tscn" id="e8"]
+[ext_resource type="PackedScene" path="res://scenes/props/rock.tscn" id="e9"]
+[ext_resource type="PackedScene" path="res://scenes/props/beach/lantern.tscn" id="e10"]
+[ext_resource type="PackedScene" path="res://scenes/props/beach/barrel.tscn" id="e11"]
+[ext_resource type="PackedScene" path="res://scenes/props/beach/x_mark.tscn" id="e12"]
+[ext_resource type="Material" path="res://resources/materials/shaft.tres" id="e13"]
+[ext_resource type="Script" path="res://scripts/maps/awakening.gd" id="e14"]
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = ExtResource("e13")
+top_radius = 1.8
+bottom_radius = 2.8
+height = 26.0
+radial_segments = 10
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[node name="PalmHillIsland" type="Node3D"]
+script = ExtResource("e1")
+kind = &"palm_hill"
+size = Vector2(44, 44)
+is_final = false
+can_be_first = false
+wall_width = 14.0
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="Land" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("e2")
+outline = PackedVector2Array(22, 0, 22, 1.5384, 21.1374, 2.9707, 19.6079, 4.1678, 18.3569, 5.2638, 17.5038, 6.3709, 16.8653, 7.5089, 16.1276, 8.5752, 15.305, 9.5636, 14.4149, 10.4731, 13.4757, 11.3075, 12.5048, 12.0757, 11.5164, 12.7902, 10.5201, 13.4651, 9.5201, 14.1141, 8.5147, 14.7479, 7.4977, 15.3727, 6.4596, 15.988, 5.4253, 16.6974, 4.4993, 18.0457, 3.5058, 19.8824, 2.3123, 22, 0.7683, 22, -0.7683, 22, -2.3123, 22, -3.6047, 20.4435, -4.8046, 19.2701, -5.9864, 18.4242, -7.237, 17.9123, -8.4652, 17.3562, -9.6397, 16.6965, -10.7569, 15.9478, -11.8158, 15.1235, -12.8163, 14.234, -13.7582, 13.2862, -14.6396, 12.2841, -15.456, 11.2295, -16.2002, 10.123, -16.8624, 8.9659, -17.4317, 7.7611, -17.8971, 6.514, -18.5556, 5.3207, -19.6313, 4.1728, -21.097, 2.965, -22, 1.5384, -22, 0, -22, -1.5384, -20.9357, -2.9423, -19.06, -4.0513, -17.6172, -5.0517, -16.7769, -6.1063, -16.2872, -7.2515, -15.7583, -8.3788, -15.1851, -9.4887, -14.5592, -10.5779, -13.8703, -11.6386, -13.1086, -12.6588, -12.2665, -13.6234, -11.3405, -14.5152, -10.3319, -15.3177, -9.2473, -16.0167, -8.0975, -16.6023, -6.8969, -17.0704, -5.6914, -17.5163, -4.6034, -18.4634, -3.5179, -19.9511, -2.3123, -22, -0.7683, -22, 0.7683, -22, 2.3123, -22, 3.5011, -19.8557, 4.5599, -18.2889, 5.6327, -17.3357, 6.8542, -16.9648, 8.1054, -16.6186, 9.3449, -16.1858, 10.559, -15.6543, 11.7315, -15.0157, 12.8456, -14.2664, 13.885, -13.4086, 14.8365, -12.4493, 15.6906, -11.3999, 16.4421, -10.2742, 17.0903, -9.0871, 17.6378, -7.8528, 18.0891, -6.5839, 18.7394, -5.3734, 19.7932, -4.2072, 21.1806, -2.9767, 22, -1.5384)
+depth = 2.4
+run = 2
+material = ExtResource("e3")
+
+[node name="Terrace" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+script = ExtResource("e2")
+outline = PackedVector2Array(-7, -8, 7, -8, 9, -6, 9, 4, 7, 6, -7, 6, -9, 4, -9, -6)
+depth = 1.9
+run = 0.35
+material = ExtResource("e4")
+
+[node name="Top" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+script = ExtResource("e2")
+outline = PackedVector2Array(-2.5, -6, 4.5, -6, 5.5, -5, 5.5, 0, 4.5, 1, -2.5, 1, -3.5, 0, -3.5, -5)
+depth = 1.9
+run = 0.35
+material = ExtResource("e4")
+
+[node name="RampLow" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 10)
+script = ExtResource("e5")
+angle = 20.556
+height = 1.5
+width = 3.0
+material = ExtResource("e3")
+
+[node name="RampHigh" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.5, 5)
+script = ExtResource("e5")
+angle = 20.556
+height = 1.5
+width = 3.0
+material = ExtResource("e4")
+
+[node name="Posted1" type="Marker3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 3.05, -3.5)
+script = ExtResource("e6")
+pool = Array[PackedScene]([ExtResource("e7")])
+dormant = true
+posted = true
+
+[node name="Posted2" type="Marker3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3.05, -1)
+script = ExtResource("e6")
+pool = Array[PackedScene]([ExtResource("e7")])
+dormant = true
+posted = true
+
+[node name="Palm1" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9848, 0, -0.1735, 0, 1, 0, 0.1735, 0, 0.9848, -7, 1.5, -5.5)
+
+[node name="Palm2" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.8522, 0, -0.5233, 0, 1, 0, 0.5233, 0, 0.8522, 7, 1.5, 3.5)
+
+[node name="Palm3" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.7128, 0, -0.7014, 0, 1, 0, 0.7014, 0, 0.7128, -7.5, 1.5, 3)
+
+[node name="Palm4" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(-0.2154, 0, -0.9765, 0, 1, 0, 0.9765, 0, -0.2154, -2, 3, -5)
+
+[node name="Rock1" parent="Props" instance=ExtResource("e9")]
+transform = Transform3D(1.4, 0, 0, 0, 1.2, 0, 0, 0, 1.4, 12, -0.2, -9)
+
+[node name="Lantern1" parent="Props" instance=ExtResource("e10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0, -13)
+
+[node name="Lantern2" parent="Props" instance=ExtResource("e10")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, -3.2)
+
+[node name="Lantern3" parent="Props" instance=ExtResource("e10")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.2, 0, 13)
+
+[node name="Lantern4" parent="Props" instance=ExtResource("e10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13, 0, 3.2)
+
+[node name="Palm5" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(-0.8992, 0, 0.4376, 0, 1, 0, -0.4376, 0, -0.8992, -11.9768, 0, 4.969)
+
+[node name="Palm6" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9365, 0, -0.3507, 0, 1, 0, 0.3507, 0, 0.9365, -16.8279, 0, 3.4264)
+
+[node name="Palm7" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(-0.2675, 0, 0.9636, 0, 1, 0, -0.9636, 0, -0.2675, -14.1281, 0, -4.58)
+
+[node name="Palm8" parent="Props" instance=ExtResource("e8")]
+transform = Transform3D(0.9968, 0, 0.0797, 0, 1, 0, -0.0797, 0, 0.9968, 12.2231, 0, 3.5835)
+
+[node name="Spawn3" type="Marker3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4125, 0.05, -11.6456)
+script = ExtResource("e6")
+dormant = true
+posted = false
+
+[node name="Spawn4" type="Marker3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.254, 0.05, -3.9619)
+script = ExtResource("e6")
+dormant = true
+posted = false
+
+[node name="Spawn5" type="Marker3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8433, 0.05, 5.9528)
+script = ExtResource("e6")
+dormant = true
+posted = false
+
+[node name="Spawn6" type="Marker3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4633, 0.05, -10.7779)
+script = ExtResource("e6")
+dormant = true
+posted = false
+
+[node name="Barrel1" parent="Props" instance=ExtResource("e11")]
+transform = Transform3D(0.2019, 0, -0.9794, 0, 1, 0, 0.9794, 0, 0.2019, 10.6133, 0, -7.0065)
+
+[node name="Barrel2" parent="Props" instance=ExtResource("e11")]
+transform = Transform3D(-0.7858, 0, -0.6184, 0, 1, 0, 0.6184, 0, -0.7858, 6.4784, 0, 10.683)
+
+[node name="Barrel3" parent="Props" instance=ExtResource("e11")]
+transform = Transform3D(-0.5429, 0, 0.8398, 0, 1, 0, -0.8398, 0, -0.5429, 15.8521, 0, -5.7255)
+
+[node name="XMark1" parent="Props" instance=ExtResource("e12")]
+transform = Transform3D(0.3092, 0, 0.951, 0, 1, 0, -0.951, 0, 0.3092, 7.4991, 0, -9.5015)
+
+[node name="Shaft1" type="Node3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9546, 0, 7.6455)
+
+[node name="Column" type="MeshInstance3D" parent="Props/Shaft1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13, 0)
+mesh = SubResource("s1")
+cast_shadow = 0
+
+[node name="Spot" type="SpotLight3D" parent="Props/Shaft1"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 20, 0)
+light_color = Color(0.66, 0.86, 1, 1)
+light_energy = 6.0
+spot_range = 26.0
+spot_angle = 9.0
+spot_attenuation = 0.5
+
+[node name="PortalSpot" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 3, -2.5)
+
+[node name="Awakening" type="Node3D" parent="." node_paths=PackedStringArray("sleepers")]
+script = ExtResource("e14")
+sleepers = NodePath("../Enemies")

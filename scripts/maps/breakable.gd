@@ -14,6 +14,14 @@ const DUST_SHADER: Shader = preload("res://shaders/dust.gdshader")
 ## flaming skull of a tombstone. Made in its own name, so its [Stats] team decides whom it hurts.
 @export var stray: ProjectileData
 @export var stray_damage: float = 12.0
+## Optional: it blows up when it breaks, like a bombardier, a powder barrel: [member blast_damage] near its
+## middle and less towards [member blast_radius], to everyone and everything (other barrels too), and a throw.
+## Whoever broke it gets what it does to enemies.
+@export var blast_damage: float = 0.0
+@export var blast_radius: float = 3.5
+@export_range(0.0, 1.0, 0.05) var blast_edge: float = 0.4
+@export var blast_knockback: float = 14.0
+@export var blast_colors: PackedColorArray = PackedColorArray()
 ## Colour of the pieces it bursts into.
 @export var piece_color: Color = Color(0.76, 0.42, 0.28)
 @export var piece_count: int = 14
@@ -63,6 +71,8 @@ func _on_died() -> void:
 	_burst()
 	if stray != null and NetSession.decides(self):
 		_release_stray()
+	if blast_damage > 0.0:
+		_blast()
 
 
 func net_state() -> Array:
@@ -86,6 +96,23 @@ func _release_stray() -> void:
 				target = body
 	var way: Vector3 = (HitQuery.center_of(target) - from).normalized() if target != null else Vector3.UP
 	Projectile.launch(get_parent(), stray, from, from, way, self, Hit.make(stray_damage, stray.damage_type, from, self))
+
+
+## On every machine: each hurts and throws what it decides about.
+func _blast() -> void:
+	var center: Vector3 = global_position + Vector3.UP * 0.6
+	var killer: Node3D = _stats.get_last_attacker()
+	if not killer is Player:
+		killer = self
+	for body: Node3D in HitQuery.find(get_world_3d(), center, blast_radius, center, [get_rid()]):
+		if not NetSession.decides(body):
+			continue
+		var share: float = lerpf(1.0, blast_edge, clampf((HitQuery.center_of(body).distance_to(center) - 0.6) / blast_radius, 0.0, 1.0))
+		var hit: Hit = Hit.make(blast_damage * share, DamageType.Kind.FIRE, center, self if body.is_in_group(Enemy.PREY) else killer)
+		hit.team = &""
+		Stats.find_in(body).take_hit(hit)
+	Knockback.explode(get_world_3d(), center, blast_radius, blast_knockback, [get_rid()], false)
+	Explosion.spawn(get_parent(), center, blast_radius, blast_colors)
 
 
 ## Only looks: pieces fly off and fall.

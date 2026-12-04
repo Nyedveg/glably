@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/blockout_box.gd" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/wood.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/straw.tres" id="e4"]
+
+[sub_resource type="BoxMesh" id="s1"]
+material = ExtResource("e3")
+size = Vector3(1.2, 1.9, 0.02)
+
+[node name="Hut" type="Node3D"]
+
+[node name="Back" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.5)
+script = ExtResource("e1")
+size = Vector3(4.2, 2.3, 0.2)
+material = ExtResource("e2")
+
+[node name="SideWest" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 0)
+script = ExtResource("e1")
+size = Vector3(0.2, 2.3, 3)
+material = ExtResource("e2")
+
+[node name="SideEast" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0)
+script = ExtResource("e1")
+size = Vector3(0.2, 2.3, 3)
+material = ExtResource("e2")
+
+[node name="FrontWest" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 0, 1.5)
+script = ExtResource("e1")
+size = Vector3(1.5, 2.3, 0.2)
+material = ExtResource("e2")
+
+[node name="FrontEast" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0, 1.5)
+script = ExtResource("e1")
+size = Vector3(1.5, 2.3, 0.2)
+material = ExtResource("e2")
+
+[node name="Lintel" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 1.5)
+script = ExtResource("e1")
+size = Vector3(1.2, 0.4, 0.2)
+material = ExtResource("e2")
+
+[node name="Dark" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1.38)
+mesh = SubResource("s1")
+
+[node name="RoofSouth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.8525, -0.5227, 0, 0.5227, 0.8525, 0, 2.615, 0.9378)
+script = ExtResource("e1")
+size = Vector3(4.8, 0.12, 2.2)
+material = ExtResource("e4")
+
+[node name="RoofNorth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.8525, 0.5227, 0, -0.5227, 0.8525, 0, 2.615, -0.9378)
+script = ExtResource("e1")
+size = Vector3(4.8, 0.12, 2.2)
+material = ExtResource("e4")

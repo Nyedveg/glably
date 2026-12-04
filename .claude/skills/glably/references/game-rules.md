@@ -71,3 +71,8 @@
 - Every body armor needs an effect of its own (`item_tests` checks it); they sit on `ItemEffect.taken`, an aura or
   a condition (`aura_effect`). Flat reduction only on armor from A. Names in lists stay short ("Magic resist").
 - Who counts as an ally is an `Ally` child node, nothing else. Summons need it through their generator.
+
+## The sea (round 34, stage 5)
+- A place to put someone back is checked for firm ground (`Water.nearest_dry`): the last spot a body stood dry may be the edge it was thrown from (2026-12-04).
+- The sea's rules run per machine for what each decides about; mirrored, flying, dormant and paused bodies are skipped. Anything new that can land in the sea goes through `Water.ashore` (items do, in `WorldItem.spawn`).
+- A room of a run without a boss ends the main way: its `cleared` opens the portal home (`DungeonLayout._open_home`).

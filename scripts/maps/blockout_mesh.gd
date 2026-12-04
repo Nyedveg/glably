@@ -42,6 +42,11 @@ func add_quad(normal: Vector3, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -
 			_add_triangle(normal, p00, p11, p01)
 
 
+## Adds one triangle facing [param normal], in any order; keep it small (see [constant CELL]).
+func add_triangle(normal: Vector3, a: Vector3, b: Vector3, c: Vector3) -> void:
+	_add_triangle(normal, a, b, c)
+
+
 ## Finishes the mesh.
 func commit(material: Material) -> ArrayMesh:
 	var mesh: ArrayMesh = _tool.commit()

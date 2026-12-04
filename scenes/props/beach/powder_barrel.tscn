@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/breakable.gd" id="e1"]
+[ext_resource type="Script" path="res://scripts/components/stats.gd" id="e2"]
+[ext_resource type="Script" path="res://scripts/status/statuses.gd" id="e3"]
+[ext_resource type="Material" path="res://resources/materials/stone_dark.tres" id="e4"]
+[ext_resource type="Material" path="res://resources/materials/iron.tres" id="e5"]
+[ext_resource type="Material" path="res://resources/materials/paper.tres" id="e6"]
+[ext_resource type="Material" path="res://resources/materials/pupil.tres" id="e7"]
+[ext_resource type="Material" path="res://resources/materials/straw.tres" id="e8"]
+[ext_resource type="Script" path="res://scripts/components/damage_numbers.gd" id="e9"]
+[ext_resource type="Script" path="res://scripts/audio/hit_sounds.gd" id="e10"]
+[ext_resource type="Resource" path="res://resources/sounds/explosion.tres" id="e11"]
+
+[sub_resource type="CylinderShape3D" id="s1"]
+radius = 0.36
+height = 0.94
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e4")
+top_radius = 0.31
+bottom_radius = 0.31
+height = 0.9
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s3"]
+material = ExtResource("e4")
+top_radius = 0.35
+bottom_radius = 0.35
+height = 0.4
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s4"]
+material = ExtResource("e5")
+top_radius = 0.335
+bottom_radius = 0.335
+height = 0.06
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s5"]
+material = ExtResource("e6")
+top_radius = 0.355
+bottom_radius = 0.355
+height = 0.16
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="s6"]
+material = ExtResource("e7")
+size = Vector3(0.05, 0.15, 0.03)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = ExtResource("e8")
+size = Vector3(0.03, 0.14, 0.03)
+
+[node name="PowderBarrel" type="StaticBody3D"]
+collision_layer = 9
+collision_mask = 0
+script = ExtResource("e1")
+record_name = "Powder Barrel"
+blast_damage = 45.0
+blast_radius = 3.5
+piece_color = Color(0.2, 0.18, 0.17, 1)
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("e2")
+max_health = 20.0
+health_regen = 0.0
+gloop_regen = 0.0
+
+[node name="Statuses" type="Node" parent="." node_paths=PackedStringArray("stats")]
+script = ExtResource("e3")
+stats = NodePath("../Stats")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
+shape = SubResource("s1")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("s2")
+
+[node name="Belly" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("s3")
+
+[node name="HoopLow" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+mesh = SubResource("s4")
+
+[node name="HoopHigh" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
+mesh = SubResource("s4")
+
+[node name="Band" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("s5")
+
+[node name="Cross1" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.7648, -0.6442, 0, 0.6442, 0.7648, 0, 0, 0, 1, 0, 0.45, 0.355)
+mesh = SubResource("s6")
+
+[node name="Cross2" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.7648, 0.6442, 0, -0.6442, 0.7648, 0, 0, 0, 1, 0, 0.45, 0.355)
+mesh = SubResource("s6")
+
+[node name="Fuse" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.9211, 0.3894, 0, -0.3894, 0.9211, 0, 0, 0, 1, 0.08, 0.95, 0)
+mesh = SubResource("s7")
+
+[node name="DamageNumbers" type="Node" parent="."]
+script = ExtResource("e9")
+height = 1.2
+
+[node name="HitSounds" type="Node" parent="."]
+script = ExtResource("e10")
+death = ExtResource("e11")

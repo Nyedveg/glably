@@ -1,5 +1,19 @@
 # Decisions
 
+## 2026-12-04, round 34, stage 5: the Undying Beach, stage 1
+- **The sea is a node that watches feet, not physics** (as planned): nothing of it collides; whoever's feet are 0.9 m under its surface is taken out. Each machine does it for what it decides about, so nothing new is sent.
+- **Armor takes its part of the fall** (the plan said armor stays as it is): the fall is a hit through `Stats.take_hit` like all damage, and a hit that skipped armor would be the one exception. It cannot be dodged.
+- **Washed ashore onto firm ground near where one last stood dry:** the last dry spot is often the very edge one was thrown from, and standing there again could drop one back in. The same for a heavy enemy climbing out.
+- **A drowned enemy takes its health and armor ten times over, as a hit from whoever hurt it last,** so experience, records, kill effects and loot work as for any kill; its loot comes ashore (`Water.ashore`).
+- **The islands' flame walls are 14 m wide:** at 4.6 m one could wade round the end of a bridge in the shallows beside it.
+- **No thief yet:** the plan wants at most one an island and none on the first two; with four islands and nothing that limits a kind, it waits for the rest of the islands.
+- **No boss yet:** the last island opens a portal home once cleared (`DungeonRoom.cleared`, a layout without a `final_room`), as asked for stage 1.
+- **Passages are drawn from a list that may repeat a scene** (two bridges, one sandbar): one way in three is a sandbar, as planned, without a setting for weights.
+- **The sea is opaque and unshaded:** a see-through plane of 600 m costs much and confuses the outlines' depth. The islands' sides slope under it, so the shore still reads.
+- **The background is the fog's colour** (`fog_sky_affect` 1): with 0 a black sky showed above the haze, and the cave had an edge.
+- **A dug X shows a rim of dirt round a dark middle:** a plain black square looked like a hole in the picture, not in the sand.
+- **Tests throw enemies into the sea instead of putting them there:** a body moved by hand keeps the floor of the tick before, so the water noted the sea as dry ground.
+
 ## 2026-12-04, round 34, stage 4: the vault and the crystal
 - **Each player's own vault** (the user's design): four chests of the character's own and four shared by every character on the computer, 9 x 5 each. They live in the player's `Inventory`, not in the world, so a friend's estate shows the same chests and each player sees their own; nothing about them is sent.
 - **The shared chests are kept in `characters.json`, not a file of their own** (the plan said `vault.json`): one write holds the character and the shared chests, so moving an item between them can never be saved twice or lost by a crash between two files.

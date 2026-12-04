@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/trunk.tres" id="e1"]
+[ext_resource type="Material" path="res://resources/materials/leaf.tres" id="e2"]
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="e3"]
+
+[sub_resource type="CylinderShape3D" id="s1"]
+radius = 0.24
+height = 3.0
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e1")
+top_radius = 0.15
+bottom_radius = 0.2
+height = 0.9
+radial_segments = 6
+rings = 1
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("e2")
+size = Vector3(0.55, 0.05, 2.5)
+
+[sub_resource type="SphereMesh" id="s4"]
+material = ExtResource("e3")
+radius = 0.13
+height = 0.26
+radial_segments = 6
+rings = 3
+
+[node name="Palm" type="StaticBody3D"]
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 1.5, 0)
+shape = SubResource("s1")
+
+[node name="Trunk1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9992, 0.04, 0, -0.04, 0.9992, 0, 0, 0, 1, 0.0168, 0.4197, 0)
+mesh = SubResource("s2")
+
+[node name="Trunk2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.996, 0.0899, 0, -0.0899, 0.996, 0, 0, 0, 1, 0.0713, 1.2576, 0)
+mesh = SubResource("s2")
+
+[node name="Trunk3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9902, 0.1395, 0, -0.1395, 0.9902, 0, 0, 0, 1, 0.1677, 2.0918, 0)
+mesh = SubResource("s2")
+
+[node name="Trunk4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.982, 0.1889, 0, -0.1889, 0.982, 0, 0, 0, 1, 0.3056, 2.9202, 0)
+mesh = SubResource("s2")
+
+[node name="Trunk5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9713, 0.2377, 0, -0.2377, 0.9713, 0, 0, 0, 1, 0.4848, 3.7406, 0)
+mesh = SubResource("s2")
+
+[node name="Trunk6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9582, 0.286, 0, -0.286, 0.9582, 0, 0, 0, 1, 0.7047, 4.551, 0)
+mesh = SubResource("s2")
+
+[node name="Frond1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9553, 0.093, 0.2805, 0, 0.9492, -0.3146, -0.2955, 0.3005, 0.9068, 1.1614, 4.676, 1.0882)
+mesh = SubResource("s3")
+
+[node name="Frond2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.3646, 0.3966, 0.8425, 0, 0.9048, -0.4259, -0.9312, 0.1553, 0.3299, 1.8358, 4.5423, 0.3958)
+mesh = SubResource("s3")
+
+[node name="Frond3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.5007, 0.4598, 0.7334, 0, 0.8473, -0.5312, -0.8656, -0.266, -0.4242, 1.7049, 4.416, -0.5091)
+mesh = SubResource("s3")
+
+[node name="Frond4" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.9889, 0.0466, 0.1407, 0, 0.9492, -0.3146, -0.1483, -0.3111, -0.9387, 0.9937, 4.676, -1.1265)
+mesh = SubResource("s3")
+
+[node name="Frond5" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.7325, -0.29, -0.6159, 0, 0.9048, -0.4259, 0.6808, -0.312, -0.6627, 0.0857, 4.5423, -0.7953)
+mesh = SubResource("s3")
+
+[node name="Frond6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0755, -0.5297, -0.8448, 0, 0.8473, -0.5312, 0.9971, 0.0401, 0.064, -0.189, 4.416, 0.0768)
+mesh = SubResource("s3")
+
+[node name="Frond7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8267, -0.177, -0.5341, 0, 0.9492, -0.3146, 0.5627, 0.26, 0.7847, 0.1839, 4.676, 0.9417)
+mesh = SubResource("s3")
+
+[node name="Nut1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9848, 4.7534, 0.05)
+mesh = SubResource("s4")
+
+[node name="Nut2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7448, 4.7534, 0.14)
+mesh = SubResource("s4")
+
+[node name="Nut3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8248, 4.7534, -0.15)
+mesh = SubResource("s4")
